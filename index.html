@@ -31,6 +31,24 @@
         --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
         --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
         --radius: 12px;
+        color-scheme: light;
+      }
+      html[data-theme="dark"] {
+        color-scheme: dark;
+        --primary: #66bb6a;
+        --primary-dark: #2e7d32;
+        --primary-light: #43a047;
+        --primary-bg: #1b3324;
+        --danger: #ef5350;
+        --warning: #ffb74d;
+        --success: #66bb6a;
+        --bg: #121814;
+        --card: #1e2621;
+        --text: #e8f0ea;
+        --text-muted: #a8b8ad;
+        --border: #33443a;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.55);
       }
       html,
       body {
@@ -841,6 +859,42 @@
         margin-top: 6px;
       }
 
+      /* ===== Dark mode: elemen dengan warna hardcoded ===== */
+      html[data-theme="dark"] .card,
+      html[data-theme="dark"] .metric-card,
+      html[data-theme="dark"] .list-item,
+      html[data-theme="dark"] .modal,
+      html[data-theme="dark"] .bottom-nav,
+      html[data-theme="dark"] .auth-field input,
+      html[data-theme="dark"] .form-input,
+      html[data-theme="dark"] .form-select,
+      html[data-theme="dark"] .form-textarea,
+      html[data-theme="dark"] .form-select option {
+        background: var(--card);
+        color: var(--text);
+        -webkit-text-fill-color: var(--text);
+        color-scheme: dark;
+      }
+      html[data-theme="dark"] .btn-outline {
+        background: transparent;
+      }
+      html[data-theme="dark"] .chip-contoh {
+        background: #3a2f12;
+        color: #ffe0a0;
+      }
+      html[data-theme="dark"] .sample-note {
+        background: #2d2817;
+        border-color: #5c4a1c;
+        color: #ffe0a0;
+      }
+      html[data-theme="dark"] .musim-card,
+      html[data-theme="dark"] .laba-box {
+        background: linear-gradient(135deg, #2e7d32 0%, #388e3c 100%);
+      }
+      html[data-theme="dark"] .laba-box.rugi {
+        background: linear-gradient(135deg, #b71c1c 0%, #c62828 100%);
+      }
+
       @media print {
         * {
           animation: none !important;
@@ -868,6 +922,16 @@
           color: black !important;
           background: #e8f5e9 !important;
           border: 2px solid #2e7d32;
+        }
+        html[data-theme="dark"] body {
+          background: white !important;
+          color: #212121 !important;
+        }
+        html[data-theme="dark"] .card,
+        html[data-theme="dark"] .metric-card,
+        html[data-theme="dark"] .list-item {
+          background: white !important;
+          color: #212121 !important;
         }
       }
 
@@ -977,20 +1041,34 @@
           </svg>
           Taniku
         </div>
-        <button
-          type="button"
-          class="header-icon-button"
-          onclick="openAccountModal()"
-          aria-label="Akun dan Sinkronisasi"
-          title="Akun dan Sinkronisasi"
-          id="accountButton"
-        >
-          <svg class="header-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="3.5" />
-            <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
-          </svg>
-          <span id="syncDot" class="sync-dot pending"></span>
-        </button>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="header-icon-button"
+            id="themeButton"
+            onclick="toggleTheme()"
+            aria-label="Aktifkan mode gelap"
+            title="Aktifkan mode gelap"
+          >
+            <svg class="header-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="header-icon-button"
+            onclick="openAccountModal()"
+            aria-label="Akun dan Sinkronisasi"
+            title="Akun dan Sinkronisasi"
+            id="accountButton"
+          >
+            <svg class="header-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="3.5" />
+              <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+            </svg>
+            <span id="syncDot" class="sync-dot pending"></span>
+          </button>
+        </div>
       </header>
 
       <main class="app-main">
@@ -1137,6 +1215,7 @@
       const AUTH_KEY = "taniku_auth";
       const LAST_USER_KEY = "taniku_last_user";
       const AUTH_SKIP_KEY = "taniku_auth_skip";
+      const THEME_KEY = "taniku_theme";
       const SEED_VERSION_KEY = "taniku_seed_version";
       const SEED_VERSION = 10;
       const COLLECTIONS = ["lahan", "musimTanam", "aktivitas", "panen"];
@@ -2534,15 +2613,27 @@
           if (typeof Chart === "undefined") return;
           const labels = Object.keys(biayaByKat);
           const data = Object.values(biayaByKat);
-          const colors = [
-            "#2e7d32",
-            "#66bb6a",
-            "#f57c00",
-            "#d32f2f",
-            "#388e3c",
-            "#1b5e20",
-            "#757575",
-          ];
+          const dark = document.documentElement.getAttribute("data-theme") === "dark";
+          if (dark) Chart.defaults.color = "#a8b8ad";
+          const colors = dark
+            ? [
+                "#81c784",
+                "#66bb6a",
+                "#ffb74d",
+                "#ef5350",
+                "#4caf50",
+                "#388e3c",
+                "#b0bec5",
+              ]
+            : [
+                "#2e7d32",
+                "#66bb6a",
+                "#f57c00",
+                "#d32f2f",
+                "#388e3c",
+                "#1b5e20",
+                "#757575",
+              ];
           const c1 = document.getElementById("biayaChart");
           if (c1) {
             if (c1._chart) c1._chart.destroy();
@@ -2570,7 +2661,9 @@
                 datasets: [
                   {
                     data: [pendapatan, biaya],
-                    backgroundColor: ["#388e3c", "#d32f2f"],
+                    backgroundColor: dark
+                      ? ["#66bb6a", "#ef5350"]
+                      : ["#388e3c", "#d32f2f"],
                   },
                 ],
               },
@@ -3168,8 +3261,64 @@
         });
       }
 
+      // ============ THEME ============
+      const MOON_ICON =
+        '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />';
+      const SUN_ICON =
+        '<circle cx="12" cy="12" r="4" />' +
+        '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41' +
+        'M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />';
+
+      function preferredTheme() {
+        const saved = localStorage.getItem(THEME_KEY);
+        if (saved === "dark" || saved === "light") return saved;
+        if (
+          window.matchMedia &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+        ) {
+          return "dark";
+        }
+        return "light";
+      }
+
+      function applyTheme(theme) {
+        const dark = theme === "dark";
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#121814" : "#2e7d32");
+        const button = document.getElementById("themeButton");
+        if (button) {
+          const label = dark ? "Kembali ke mode terang" : "Aktifkan mode gelap";
+          button.title = label;
+          button.setAttribute("aria-label", label);
+          const svg = button.querySelector("svg");
+          if (svg) svg.innerHTML = dark ? SUN_ICON : MOON_ICON;
+        }
+        state.theme = dark ? "dark" : "light";
+      }
+
+      function toggleTheme() {
+        const next =
+          document.documentElement.getAttribute("data-theme") === "dark"
+            ? "light"
+            : "dark";
+        localStorage.setItem(THEME_KEY, next);
+        applyTheme(next);
+        renderCurrentPage();
+      }
+
       // ============ INIT ============
       function init() {
+        applyTheme(preferredTheme());
+        if (window.matchMedia && !localStorage.getItem(THEME_KEY)) {
+          const query = window.matchMedia("(prefers-color-scheme: dark)");
+          if (typeof query.addEventListener === "function") {
+            query.addEventListener("change", function (event) {
+              applyTheme(event.matches ? "dark" : "light");
+              renderCurrentPage();
+            });
+          }
+        }
         state.auth = loadAuth();
         const userId = state.auth
           ? state.auth.userId
@@ -3247,6 +3396,7 @@
       window.skipAuth = skipAuth;
       window.syncNow = syncNow;
       window.logoutAccount = logoutAccount;
+      window.toggleTheme = toggleTheme;
     </script>
   </body>
 </html>

@@ -18,6 +18,8 @@ APK release tersedia di halaman
 - **Akun (daftar/masuk)** dan **sinkronisasi otomatis** ke server PHP/MySQL
 - **Merge per catatan**: perubahan dari beberapa perangkat digabungkan, bukan
   ditimpa seluruhnya; penghapusan ikut tersinkron
+- Mode gelap (toggle di header, mengikuti preferensi sistem pada kunjungan
+  pertama, tersimpan di perangkat)
 - Tetap bisa dipakai offline tanpa akun
 - Saat pertama dipasang, aplikasi dimulai tanpa data; pengguna menambahkan
   lahan dan musim tanam sendiri
