@@ -24,8 +24,10 @@ APK release tersedia di halaman
 
 ## Kebutuhan
 
-- JDK 17+ (sistem ini memakai JDK 21)
-- Android SDK: platform 36, build-tools 36.0.0, platform-tools
+- JDK 17+ (kompatibel dengan JDK 27 memakai Gradle 9.8.2)
+- Android SDK: platform 37 (`compileSdk`), build-tools 36.0.0, platform-tools
+- Gradle wrapper 9.8.2 dan Android Gradle Plugin 9.5.3 (di-download otomatis
+  saat build pertama)
 
 ## Build
 
