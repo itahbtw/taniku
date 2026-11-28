@@ -159,6 +159,7 @@
         align-items: center;
       }
       .header-backup {
+        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -184,18 +185,28 @@
         align-items: center;
         gap: 8px;
       }
-      .header-sync {
-        font-size: 17px;
-        line-height: 1;
+      .header-account-icon {
+        width: 19px;
+        height: 19px;
       }
-      .header-sync.pending {
-        color: #fff3cd;
+      .sync-dot {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #fff3cd;
+        box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.9);
       }
-      .header-sync.error {
-        color: #ffcdd2;
+      .sync-dot.ok {
+        background: #b9f6ca;
       }
-      .header-sync.ok {
-        color: #d9ffd9;
+      .sync-dot.pending {
+        background: #fff3cd;
+      }
+      .sync-dot.error {
+        background: #ffcdd2;
       }
       .auth-tabs {
         display: flex;
@@ -966,30 +977,20 @@
           </svg>
           Taniku
         </div>
-        <div class="header-actions">
-          <button
-            type="button"
-            class="header-backup"
-            onclick="openAccountModal()"
-            aria-label="Akun dan Sinkronisasi"
-            title="Akun dan Sinkronisasi"
-          >
-            <span id="syncIcon" class="header-sync pending">☁</span>
-          </button>
-          <button
-            type="button"
-            class="header-backup"
-            onclick="openBackupModal()"
-            aria-label="Cadangan Data"
-            title="Cadangan Data"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
-          </button>
-        </div>
+        <button
+          type="button"
+          class="header-backup"
+          onclick="openAccountModal()"
+          aria-label="Akun dan Sinkronisasi"
+          title="Akun dan Sinkronisasi"
+          id="accountButton"
+        >
+          <svg class="header-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="3.5" />
+            <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+          </svg>
+          <span id="syncDot" class="sync-dot pending"></span>
+        </button>
       </header>
 
       <main class="app-main">
@@ -1598,16 +1599,14 @@
       }
 
       function updateSyncIndicator(status, message) {
-        const icon = document.getElementById("syncIcon");
-        if (!icon) return;
+        const dot = document.getElementById("syncDot");
+        const button = document.getElementById("accountButton");
+        if (!dot) return;
         if (message) state.syncMessage = message;
-        icon.className = "header-sync " +
+        dot.className =
+          "sync-dot " +
           (status === "ok" ? "ok" : status === "error" ? "error" : "pending");
-        icon.textContent =
-          status === "ok" ? "✓" :
-          status === "syncing" ? "⟳" :
-          status === "error" ? "!" : "☁";
-        icon.title = state.syncMessage || "Sinkronisasi";
+        if (button) button.title = state.syncMessage || "Akun dan Sinkronisasi";
         const text = document.getElementById("syncStatusText");
         if (text) text.textContent = state.syncMessage || "Belum disinkronisasi";
       }
@@ -1838,8 +1837,9 @@
         ${register ? "Buat Akun" : "Masuk"}
       </button>
     </form>
-    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="skipAuth()">
-      Lanjut tanpa akun
+    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:8px;display:flex;flex-direction:column;gap:2px;padding:8px;" onclick="skipAuth()">
+      <span style="font-size:15px;font-weight:600;">Lanjutkan tanpa akun</span>
+      <span style="font-size:11px;font-weight:400;opacity:0.75;">Data hanya tersimpan di perangkat ini</span>
     </button>
     <div class="auth-note">Data kamu hanya dapat diakses dengan akun ini.</div>`
         );
@@ -1860,7 +1860,7 @@
     </div>
     <div style="display:flex; gap:8px;">
       <button type="button" class="btn btn-primary" style="flex:1;" onclick="setAuthMode('login')">Masuk / Daftar</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="skipAuth()">Tanpa akun</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="skipAuth()">Lanjutkan tanpa akun</button>
     </div>`
         );
       }
