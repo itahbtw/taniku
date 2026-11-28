@@ -57,7 +57,7 @@ dependencies {
     implementation("androidx.webkit:webkit:1.14.0")
 }
 
-val syncWebAssets by tasks.registering(Copy::class) {
+val syncWebAssets = tasks.register<Copy>("syncWebAssets") {
     from(rootProject.file("index.html"))
     from(rootProject.file("chart.umd.min.js"))
     into(layout.projectDirectory.dir("src/main/assets"))
