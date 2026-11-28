@@ -14,8 +14,6 @@ APK release tersedia di halaman
 - Catatan aktivitas dan biaya produksi
 - Catatan panen dan penjualan
 - Laporan laba-rugi (bisa dicetak lewat dialog print Android)
-- Ekspor dan impor cadangan data (file JSON) lewat tombol cadangan di pojok
-  kanan atas header (di browser juga bisa)
 - Data tersimpan lokal di WebView (`localStorage`)
 - **Akun (daftar/masuk)** dan **sinkronisasi otomatis** ke server PHP/MySQL
 - **Merge per catatan**: perubahan dari beberapa perangkat digabungkan, bukan
@@ -107,7 +105,6 @@ versi online lagi saat koneksi kembali.
   di-commit.
 - Menghapus data aplikasi akan menghapus data Taniku di perangkat itu, tetapi
   data yang sudah tersinkron bisa diambil lagi dengan masuk ke akun yang sama.
-- Tetap disarankan memakai tombol **Cadangan Data** secara berkala.
 - Build release memakai R8 (minify + resource shrink). APK kini memerlukan
   izin `INTERNET` untuk sinkronisasi.
 - Kunci JavaScript bridge (`TanikuAndroid`) dijaga lewat
