@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Taniku</string>
-    <!-- Ganti dengan domain website Taniku yang sudah dibuat di InfinityFree -->
-    <string name="api_base_url">https://GANTI-DENGAN-DOMAIN-KAMU.infinityfreeapp.com/api</string>
+    <!-- Alamat website/API Taniku (dipakai sebagai referensi) -->
+    <string name="api_base_url">https://taniku.infinityfree.me/api</string>
 </resources>

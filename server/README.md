@@ -3,6 +3,9 @@
 Backend untuk akun dan sinkronisasi. Cocok untuk shared hosting seperti
 InfinityFree (PHP 8.x + MySQL/MariaDB, tanpa Node.js / SSH).
 
+Sudah dipasang di: **https://taniku.infinityfree.me/** (folder FTP
+`/taniku.infinityfree.me/htdocs/`).
+
 ## Isi folder
 
 ```
@@ -95,7 +98,25 @@ jadi fitur dan tampilannya selalu selaras.
   (yang lebih baru menang; penghapusan ikut digabung), lalu mengirim hasilnya
   dengan nomor versi. Jika ada perangkat lain mengirim bersamaan, server
   menolak (`409`) dan client mengulang penggabungan otomatis.
-- Token login disimpan ter-hash di database dan berlaku 30 hari.
+- Token login disimpan ter-hash di database dan berlaku 30 hari. Karena
+  InfinityFree membuang header `Authorization`, token dikirim lewat header
+  `X-Taniku-Token` (header `Authorization` tetap dikirim sebagai cadangan).
+
+## Batasan penting InfinityFree
+
+InfinityFree free hosting punya *browser security system* (`__test` / `aes.js`)
+yang **tidak bisa dimatikan**. Dampaknya:
+
+- API hanya bisa dipanggil dari halaman yang **sama domainnya** dengan API.
+- AJAX lintas domain dan HTTP client dari aplikasi native diblokir.
+
+Karena itu APK memuat `https://taniku.infinityfree.me/` langsung di WebView.
+Jika offline saat pertama dibuka, APK memakai `index.html` dari aset lokal dan
+akan membuka versi online lagi saat koneksi kembali. Data tetap tersimpan di
+`localStorage` dan tersinkron saat halaman online.
+
+Jika ingin APK benar-benar offline-first dengan API lintas domain, perlu
+hosting yang tidak memakai challenge ini (atau hosting premium / VPS).
 
 ## Catatan keamanan
 

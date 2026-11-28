@@ -38,7 +38,7 @@ function send_cors(): void
     if ($origin !== '' && in_array($origin, $allowed, true)) {
         header('Access-Control-Allow-Origin: ' . $origin);
         header('Vary: Origin');
-        header('Access-Control-Allow-Headers: Authorization, Content-Type');
+        header('Access-Control-Allow-Headers: Authorization, X-Taniku-Token, Content-Type');
         header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
         header('Access-Control-Max-Age: 86400');
     }
@@ -103,6 +103,11 @@ function db(): PDO
 
 function bearer_token(): ?string
 {
+    // InfinityFree menghapus header Authorization, jadi pakai header custom.
+    $token = $_SERVER['HTTP_X_TANIKU_TOKEN'] ?? null;
+    if (is_string($token) && trim($token) !== '') {
+        return trim($token);
+    }
     $header = $_SERVER['HTTP_AUTHORIZATION']
         ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
         ?? '';

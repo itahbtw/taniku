@@ -1561,6 +1561,8 @@
         if (!API_BASE) throw new Error("Alamat server belum dikonfigurasi");
         const headers = { Accept: "application/json" };
         if (state.auth && state.auth.token) {
+          // InfinityFree membuang header Authorization, pakai header custom.
+          headers["X-Taniku-Token"] = state.auth.token;
           headers.Authorization = "Bearer " + state.auth.token;
         }
         const options = { method: method || (payload ? "POST" : "GET"), headers };
@@ -3320,6 +3322,14 @@
         window.addEventListener("online", function () {
           if (state.auth) syncNow();
         });
+        // Mode fallback APK: saat koneksi kembali, buka versi online agar
+        // sinkronisasi bisa memakai cookie same-origin InfinityFree.
+        const siteParam = new URLSearchParams(location.search).get("site");
+        if (siteParam && /^https:\/\//.test(siteParam)) {
+          window.addEventListener("online", function () {
+            location.href = siteParam;
+          });
+        }
         document.addEventListener("visibilitychange", function () {
           if (!document.hidden && state.auth) syncNow();
         });

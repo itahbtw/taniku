@@ -42,5 +42,5 @@ jobs:
           port: 21
           protocol: ftp
           local-dir: ./deploy/
-          server-dir: /htdocs/
+          server-dir: /taniku.infinityfree.me/htdocs/
           dangerous-clean-same: false

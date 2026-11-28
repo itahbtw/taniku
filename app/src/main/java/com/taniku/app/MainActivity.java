@@ -19,6 +19,7 @@ import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.JsResult;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -37,9 +38,14 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
 
+    // Halaman utama dimuat dari website agar fetch() berjalan same-origin.
+    // InfinityFree memblokir AJAX lintas domain dari aplikasi native.
     private static final String APP_URL =
+            "https://taniku.infinityfree.me/";
+    private static final String LOCAL_URL =
             "https://appassets.androidplatform.net/assets/index.html";
     private static final String APP_HOST = "appassets.androidplatform.net";
+    private static final String REMOTE_HOST = "taniku.infinityfree.me";
     private static final int GREEN_DARK = Color.parseColor("#1b5e20");
     private static final int REQ_EXPORT = 1001;
     private static final int REQ_IMPORT = 1002;
@@ -83,7 +89,7 @@ public class MainActivity extends Activity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setTextZoom(100);
-        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
@@ -101,10 +107,32 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri url = request.getUrl();
+                String host = url.getHost();
                 String path = url.getPath();
-                return !APP_HOST.equals(url.getHost())
-                        || path == null
-                        || !path.startsWith("/assets/");
+                boolean localAsset = APP_HOST.equals(host)
+                        && path != null
+                        && path.startsWith("/assets/");
+                boolean site = REMOTE_HOST.equals(host);
+                return !localAsset && !site;
+            }
+
+            @Override
+            public void onReceivedError(
+                    WebView view, WebResourceRequest request, WebResourceError error) {
+                if (!request.isForMainFrame()) {
+                    return;
+                }
+                String current = view.getUrl();
+                if (current != null && current.startsWith(LOCAL_URL)) {
+                    return;
+                }
+                // Sedang offline saat pertama dibuka: pakai aset lokal.
+                String fallback = Uri.parse(LOCAL_URL)
+                        .buildUpon()
+                        .appendQueryParameter("site", APP_URL)
+                        .build()
+                        .toString();
+                view.loadUrl(fallback);
             }
 
             @Override
@@ -179,16 +207,7 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         root.requestApplyInsets();
-
-        // Kirim alamat API ke halaman WebView. Halaman tetap dibaca dari assets
-        // (offline-first), tetapi sinkronisasi memakai server ini.
-        String apiBase = getString(R.string.api_base_url);
-        String appUrl = Uri.parse(APP_URL)
-                .buildUpon()
-                .appendQueryParameter("api", apiBase)
-                .build()
-                .toString();
-        webView.loadUrl(appUrl);
+        webView.loadUrl(APP_URL);
     }
 
     private static void setHeight(View view, int height) {

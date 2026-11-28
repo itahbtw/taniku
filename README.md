@@ -86,16 +86,19 @@ Folder `server/` berisi backend PHP + MySQL (REST API) yang bisa dipasang di
 shared hosting seperti InfinityFree. Panduan lengkap ada di
 [`server/README.md`](server/README.md). Ringkasnya:
 
+Sudah dipasang di **https://taniku.infinityfree.me/**. Untuk memasang di
+ hosting lain:
+
 1. Buat domain/subdomain + database MySQL di hosting, import `server/schema.sql`.
 2. Salin `server/api/config.example.php` menjadi `server/api/config.php`, isi
    kredensial dan daftar domain yang diizinkan.
-3. Upload `index.html`, `chart.umd.min.js` ke `htdocs/`, dan isi `server/api/`
-   ke `htdocs/api/`.
-4. Ganti `api_base_url` di `app/src/main/res/values/strings.xml` dengan
-   `https://domain-kamu/api`, lalu build ulang APK.
+3. Upload `index.html`, `chart.umd.min.js` ke folder domain, dan isi
+   `server/api/` ke folder `api/` di dalamnya.
 
-Halaman website dan APK memakai `index.html` yang sama. APK membaca aset
-lokal (offline-first) dan mengirim/menerima data lewat API.
+Halaman website dan APK memakai `index.html` yang sama. Karena InfinityFree
+memblokir AJAX lintas domain, APK memuat halaman online agar sinkronisasi
+berjalan same-origin. Saat offline, APK memakai aset lokal dan akan membuka
+versi online lagi saat koneksi kembali.
 
 ## Catatan
 
