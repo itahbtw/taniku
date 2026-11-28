@@ -1,0 +1,137 @@
+# Taniku Server (PHP + MySQL)
+
+Backend untuk akun dan sinkronisasi. Cocok untuk shared hosting seperti
+InfinityFree (PHP 8.x + MySQL/MariaDB, tanpa Node.js / SSH).
+
+## Isi folder
+
+```
+server/
+  schema.sql          -> struktur tabel (jalankan sekali di phpMyAdmin)
+  api/
+    config.example.php -> template kredensial + daftar origin
+    config.php         -> salinan template yang sudah diisi (JANGAN commit)
+    bootstrap.php     -> CORS, koneksi PDO, helper
+    auth.php          -> daftar, masuk, keluar, cek sesi
+    sync.php          -> tarik data + simpan data (merge per catatan)
+    .htaccess         -> blok akses langsung ke config.php / bootstrap.php
+```
+
+## Cara pasang di InfinityFree
+
+### 1. Buat domain / subdomain
+
+- Login ke **client area InfinityFree**, buat **Free Domain** atau tambahkan
+  domain sendiri, lalu tunggu statuses *Active*.
+- Di **cPanel**, aktifkan **SSL Free** supaya API dipanggil lewat `https://`.
+- Struktur URL yang dipakai contoh di sini:
+  - Website: `https://NAMA-DOMAIN/index.html`
+  - API: `https://NAMA-DOMAIN/api/auth.php` dan `.../api/sync.php`
+
+### 2. Buat database
+
+- cPanel → **MySQL Databases** → buat database baru, misalnya `epiz_xxx_taniku`.
+- Buat user baru dengan password kuat, lalu **Add User to Database** dengan
+  hak **All Privileges**.
+- Catat **database hostname** (biasanya `sql###.infinityfree.com`, beda dengan
+  host website) — lihat di halaman detail database.
+
+### 3. Import schema
+
+- cPanel → **phpMyAdmin** → pilih database → tab **SQL** → salin isi
+  `server/schema.sql` → jalankan.
+
+### 4. Isi konfigurasi
+
+Salin `server/api/config.example.php` menjadi `server/api/config.php`, lalu edit file hasil salinan itu:
+
+```php
+'db_host' => 'sql123.infinityfree.com',
+'db_name' => 'epiz_xxx_taniku',
+'db_user' => 'epiz_xxx',
+'db_pass' => 'password-kamu',
+```
+
+Lalu pada `allowed_origins`, ganti placeholder dengan domain aslimu dan
+tambahkan domain lain yang dipakai, misalnya:
+
+```php
+'allowed_origins' => [
+    'https://appassets.androidplatform.net', // WebView Android (wajib)
+    'https://namadomain.infinityfreeapp.com',
+],
+```
+
+> Jangan commit file ini jika berisi password. Ia sudah masuk `.gitignore`.
+
+### 5. Upload
+
+Upload lewat cPanel → **File Manager** (atau FTP):
+
+- `index.html` dan `chart.umd.min.js` dari root repo → `htdocs/`
+- seluruh isi `server/api/` (termasuk `config.php`) → `htdocs/api/`
+
+Setelah itu buka `https://NAMA-DOMAIN/` di browser. Halaman pendaftaran akan
+muncul saat pertama kali dibuka.
+
+### 6. Arahkan APK ke server yang sama
+
+Edit `app/src/main/res/values/strings.xml`:
+
+```xml
+<string name="api_base_url">https://NAMA-DOMAIN/api</string>
+```
+
+Lalu build ulang APK. Versi website dan APK memakai `index.html` yang sama,
+jadi fitur dan tampilannya selalu selaras.
+
+## Cara kerja sinkronisasi
+
+- Setiap catatan (lahan, musim, aktivitas, panen) punya metadata `{u, d}`:
+  `u` = waktu terakhir diubah (ms), `d` = 1 jika dihapus (tombstone).
+- ID baru dibuat dari waktu + angka acak supaya tidak bentrok antar perangkat
+  yang sama-sama offline.
+- Saat sinkron: client menarik data server, menggabungkan per catatan
+  (yang lebih baru menang; penghapusan ikut digabung), lalu mengirim hasilnya
+  dengan nomor versi. Jika ada perangkat lain mengirim bersamaan, server
+  menolak (`409`) dan client mengulang penggabungan otomatis.
+- Token login disimpan ter-hash di database dan berlaku 30 hari.
+
+## Catatan keamanan
+
+- Aktifkan SSL dan selalu pakai `https://`.
+- Registrasi terbuka sesuai permintaan. Jika ingin ditutup, hapus `case
+  'register'` di `auth.php` atau tambahkan kode undangan.
+- Batasi akses phpMyAdmin dan jangan simpan cadangan JSON di folder publik.
+
+## Deploy otomatis dari GitHub (opsional)
+
+Workflow `.github/workflows/deploy.yml` akan meng-upload `index.html`,
+`chart.umd.min.js`, dan folder `api/` setiap kali `main` di-push. Tambahkan
+repository secrets berikut di GitHub → **Settings → Secrets and variables →
+Actions → New repository secret**:
+
+| Secret | Isi contoh |
+| --- | --- |
+| `FTP_SERVER` | `ftpupload.net` |
+| `FTP_USERNAME` | `epiz_xxxxxxx` |
+| `FTP_PASSWORD` | password FTP cPanel |
+| `DB_HOST` | `sql123.infinityfree.com` |
+| `DB_NAME` | `epiz_xxxxxxx_taniku` |
+| `DB_USER` | `epiz_xxxxxxx` |
+| `DB_PASS` | password database |
+| `SITE_DOMAIN` | `namadomain.infinityfreeapp.com` |
+
+Workflow membuat `api/config.php` dari secrets tersebut, jadi file dengan
+password tidak pernah masuk ke repository.
+
+## Uji cepat API
+
+```bash
+curl -X POST https://NAMA-DOMAIN/api/auth.php \
+  -H 'Content-Type: application/json' \
+  -d '{"action":"register","email":"aku@contoh.com","password":"rahasia123"}'
+
+curl https://NAMA-DOMAIN/api/sync.php \
+  -H 'Authorization: Bearer <token-dari-hasil-atas>'
+```

@@ -15,8 +15,12 @@ APK release tersedia di halaman
 - Catatan panen dan penjualan
 - Laporan laba-rugi (bisa dicetak lewat dialog print Android)
 - Ekspor dan impor cadangan data (file JSON) lewat tombol cadangan di pojok
-  kanan atas header
-- Data tersimpan lokal di WebView (`localStorage`), tanpa akun
+  kanan atas header (di browser juga bisa)
+- Data tersimpan lokal di WebView (`localStorage`)
+- **Akun (daftar/masuk)** dan **sinkronisasi otomatis** ke server PHP/MySQL
+- **Merge per catatan**: perubahan dari beberapa perangkat digabungkan, bukan
+  ditimpa seluruhnya; penghapusan ikut tersinkron
+- Tetap bisa dipakai offline tanpa akun
 - Saat pertama dipasang, aplikasi dimulai tanpa data; pengguna menambahkan
   lahan dan musim tanam sendiri
 
@@ -76,13 +80,32 @@ otomatis menyalin `index.html` dan `chart.umd.min.js` ke
 Chart.js dimuat terpisah dan baru diambil saat halaman Laporan dibuka, sehingga
 proses start aplikasi tidak perlu mem-parse seluruh bundle grafik.
 
+## Website + akun + sinkronisasi
+
+Folder `server/` berisi backend PHP + MySQL (REST API) yang bisa dipasang di
+shared hosting seperti InfinityFree. Panduan lengkap ada di
+[`server/README.md`](server/README.md). Ringkasnya:
+
+1. Buat domain/subdomain + database MySQL di hosting, import `server/schema.sql`.
+2. Salin `server/api/config.example.php` menjadi `server/api/config.php`, isi
+   kredensial dan daftar domain yang diizinkan.
+3. Upload `index.html`, `chart.umd.min.js` ke `htdocs/`, dan isi `server/api/`
+   ke `htdocs/api/`.
+4. Ganti `api_base_url` di `app/src/main/res/values/strings.xml` dengan
+   `https://domain-kamu/api`, lalu build ulang APK.
+
+Halaman website dan APK memakai `index.html` yang sama. APK membaca aset
+lokal (offline-first) dan mengirim/menerima data lewat API.
+
 ## Catatan
 
 - `local.properties` berisi lokasi Android SDK dan tidak perlu di-commit.
-- Menghapus data aplikasi akan menghapus seluruh data Taniku di perangkat.
-  Gunakan tombol **Cadangan Data** di pojok kanan atas header secara berkala
-  dan simpan file JSON di tempat aman.
-- Aplikasi sepenuhnya lokal: tidak ada akun, login, atau sinkronisasi server.
-- Build release memakai R8 (minify + resource shrink) dan tanpa izin jaringan.
+- `server/api/config.php` berisi password database dan sengaja tidak
+  di-commit.
+- Menghapus data aplikasi akan menghapus data Taniku di perangkat itu, tetapi
+  data yang sudah tersinkron bisa diambil lagi dengan masuk ke akun yang sama.
+- Tetap disarankan memakai tombol **Cadangan Data** secara berkala.
+- Build release memakai R8 (minify + resource shrink). APK kini memerlukan
+  izin `INTERNET` untuk sinkronisasi.
 - Kunci JavaScript bridge (`TanikuAndroid`) dijaga lewat
   `app/proguard-rules.pro` agar tetap bisa dipanggil setelah minifikasi.

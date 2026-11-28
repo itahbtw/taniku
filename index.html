@@ -179,6 +179,66 @@
         width: 18px;
         height: 18px;
       }
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .header-sync {
+        font-size: 17px;
+        line-height: 1;
+      }
+      .header-sync.pending {
+        color: #fff3cd;
+      }
+      .header-sync.error {
+        color: #ffcdd2;
+      }
+      .header-sync.ok {
+        color: #d9ffd9;
+      }
+      .auth-tabs {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 14px;
+      }
+      .auth-tab {
+        flex: 1;
+        padding: 8px;
+        border-radius: 8px;
+        border: 1.5px solid var(--border);
+        color: var(--text-muted);
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .auth-tab.active {
+        border-color: var(--primary);
+        background: var(--primary-bg);
+        color: var(--primary-dark);
+      }
+      .auth-field {
+        display: block;
+        margin-bottom: 10px;
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+      .auth-field input {
+        display: block;
+        width: 100%;
+        margin-top: 5px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #fff;
+        color: var(--text);
+      }
+      .auth-note {
+        font-size: 12px;
+        color: var(--text-muted);
+        line-height: 1.5;
+        margin-top: 12px;
+        text-align: center;
+      }
       .app-main {
         padding: 16px 16px 20px;
         max-width: 720px;
@@ -906,19 +966,30 @@
           </svg>
           Taniku
         </div>
-        <button
-          type="button"
-          class="header-backup"
-          onclick="openBackupModal()"
-          aria-label="Cadangan Data"
-          title="Cadangan Data"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-            <polyline points="7 10 12 15 17 10" />
-            <line x1="12" y1="3" x2="12" y2="15" />
-          </svg>
-        </button>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="header-backup"
+            onclick="openAccountModal()"
+            aria-label="Akun dan Sinkronisasi"
+            title="Akun dan Sinkronisasi"
+          >
+            <span id="syncIcon" class="header-sync pending">☁</span>
+          </button>
+          <button
+            type="button"
+            class="header-backup"
+            onclick="openBackupModal()"
+            aria-label="Cadangan Data"
+            title="Cadangan Data"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </button>
+        </div>
       </header>
 
       <main class="app-main">
@@ -1057,14 +1128,45 @@
 
     <script>
       // ============ STATE ============
-      const STORAGE_KEY = "taniku_v1";
+      // storage keys follow the active account; see setAccountKeys().
+      let STORAGE_KEY = "taniku_v1";
+      let META_KEY = "taniku_meta_v1";
+      let BASE_KEY = "taniku_sync_base_v1";
+      const LEGACY_STORAGE_KEY = "taniku_v1";
+      const AUTH_KEY = "taniku_auth";
+      const LAST_USER_KEY = "taniku_last_user";
+      const AUTH_SKIP_KEY = "taniku_auth_skip";
       const SEED_VERSION_KEY = "taniku_seed_version";
       const SEED_VERSION = 10;
+      const COLLECTIONS = ["lahan", "musimTanam", "aktivitas", "panen"];
+
+      // Alamat API. Bisa dioverride lewat ?api=... (dipakai WebView Android)
+      // atau window.TANIKU_API_BASE sebelum skrip ini dijalankan.
+      function resolveApiBase() {
+        try {
+          const fromQuery = new URLSearchParams(location.search).get("api");
+          if (fromQuery) return fromQuery.replace(/\/$/, "");
+        } catch (e) {}
+        if (typeof window.TANIKU_API_BASE === "string" && window.TANIKU_API_BASE) {
+          return window.TANIKU_API_BASE.replace(/\/$/, "");
+        }
+        if (/^https?:$/.test(location.protocol)) {
+          return new URL("api", document.baseURI).href.replace(/\/$/, "");
+        }
+        return "";
+      }
+      const API_BASE = resolveApiBase();
+
       const state = {
         currentPage: "home",
         selectedMusimId: null,
         filterLahan: { aktivitas: null, panen: null },
         data: { lahan: [], musimTanam: [], aktivitas: [], panen: [] },
+        meta: {}, // { "lahan:12": { u: <ms>, d: 0|1 } }
+        savedData: null, // snapshot terakhir untuk mendeteksi perubahan
+        base: { version: 0, data: null, meta: {} }, // server state saat pull terakhir
+        auth: null, // { token, email, userId }
+        authMode: "login",
       };
 
       // ============ SEED DATA ============
@@ -1338,8 +1440,467 @@
         localStorage.removeItem("taniku_active_musim");
         return data;
       }
+      function clone(value) {
+        return JSON.parse(JSON.stringify(value));
+      }
+      function emptyData() {
+        return { lahan: [], musimTanam: [], aktivitas: [], panen: [] };
+      }
+      function uidOf(key, id) {
+        return key + ":" + id;
+      }
+      function mapOf(items, key) {
+        const map = new Map();
+        (Array.isArray(items) ? items : []).forEach((row) => {
+          if (row && row.id !== undefined && row.id !== null) {
+            map.set(uidOf(key, row.id), row);
+          }
+        });
+        return map;
+      }
+      function setAccountKeys(userId) {
+        const suffix = userId ? "_" + userId : "";
+        STORAGE_KEY = "taniku_v1" + suffix;
+        META_KEY = "taniku_meta_v1" + suffix;
+        BASE_KEY = "taniku_sync_base_v1" + suffix;
+        if (userId) localStorage.setItem(LAST_USER_KEY, String(userId));
+      }
+      function ensureAccountDataFromLegacy(userId) {
+        const key = "taniku_v1_" + userId;
+        if (localStorage.getItem(key) !== null) return;
+        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacy === null) return;
+        localStorage.setItem(key, legacy);
+        const legacyMeta = localStorage.getItem("taniku_meta_v1");
+        if (legacyMeta) {
+          localStorage.setItem("taniku_meta_v1_" + userId, legacyMeta);
+        }
+        localStorage.removeItem(LEGACY_STORAGE_KEY);
+        localStorage.removeItem("taniku_meta_v1");
+      }
+      function loadAuth() {
+        try {
+          const raw = localStorage.getItem(AUTH_KEY);
+          if (!raw) return null;
+          const auth = JSON.parse(raw);
+          return auth && auth.token && auth.userId ? auth : null;
+        } catch (e) {
+          return null;
+        }
+      }
+      function loadMeta(data) {
+        let meta = {};
+        try {
+          const raw = localStorage.getItem(META_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") meta = parsed;
+          }
+        } catch (e) {}
+        let added = false;
+        COLLECTIONS.forEach((key) => {
+          (data[key] || []).forEach((row) => {
+            const uid = uidOf(key, row.id);
+            if (!meta[uid] || !Number.isFinite(meta[uid].u)) {
+              meta[uid] = { u: Date.now(), d: 0 };
+              added = true;
+            }
+          });
+        });
+        if (added || !localStorage.getItem(META_KEY)) {
+          localStorage.setItem(META_KEY, JSON.stringify(meta));
+        }
+        return meta;
+      }
+      function loadBase() {
+        try {
+          const raw = localStorage.getItem(BASE_KEY);
+          if (raw) {
+            const base = JSON.parse(raw);
+            if (base && typeof base === "object") {
+              return {
+                version: Number(base.version) || 0,
+                data: base.data || emptyData(),
+                meta: base.meta || {},
+              };
+            }
+          }
+        } catch (e) {}
+        return { version: 0, data: emptyData(), meta: {} };
+      }
+      function stampChanges(previous, next) {
+        if (!previous) return;
+        const now = Date.now();
+        COLLECTIONS.forEach((key) => {
+          const before = mapOf(previous[key], key);
+          const after = mapOf(next[key], key);
+          before.forEach((_row, uid) => {
+            if (!after.has(uid)) state.meta[uid] = { u: now, d: 1 };
+          });
+          after.forEach((row, uid) => {
+            const old = before.get(uid);
+            if (!old || JSON.stringify(old) !== JSON.stringify(row)) {
+              state.meta[uid] = { u: now, d: 0 };
+            }
+          });
+        });
+      }
       function saveData() {
+        stampChanges(state.savedData, state.data);
+        state.savedData = clone(state.data);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
+        scheduleSync();
+      }
+
+      // ============ ACCOUNT & SYNC (per-record merge) ============
+      let syncing = false;
+      let syncTimer = null;
+
+      async function apiRequest(path, payload, method) {
+        if (!API_BASE) throw new Error("Alamat server belum dikonfigurasi");
+        const headers = { Accept: "application/json" };
+        if (state.auth && state.auth.token) {
+          headers.Authorization = "Bearer " + state.auth.token;
+        }
+        const options = { method: method || (payload ? "POST" : "GET"), headers };
+        if (payload) {
+          headers["Content-Type"] = "application/json";
+          options.body = JSON.stringify(payload);
+        }
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 15000);
+        let response;
+        try {
+          response = await fetch(API_BASE + path, {
+            ...options,
+            signal: controller.signal,
+          });
+        } catch (e) {
+          clearTimeout(timer);
+          throw new Error("Tidak dapat terhubung ke server");
+        }
+        clearTimeout(timer);
+        let json;
+        try {
+          json = await response.json();
+        } catch (e) {
+          throw new Error("Respons server tidak valid");
+        }
+        if (!response.ok || json.ok === false) {
+          const error = new Error(json.message || "Permintaan gagal (" + response.status + ")");
+          error.code = json.code;
+          throw error;
+        }
+        return json;
+      }
+
+      function updateSyncIndicator(status, message) {
+        const icon = document.getElementById("syncIcon");
+        if (!icon) return;
+        if (message) state.syncMessage = message;
+        icon.className = "header-sync " +
+          (status === "ok" ? "ok" : status === "error" ? "error" : "pending");
+        icon.textContent =
+          status === "ok" ? "✓" :
+          status === "syncing" ? "⟳" :
+          status === "error" ? "!" : "☁";
+        icon.title = state.syncMessage || "Sinkronisasi";
+        const text = document.getElementById("syncStatusText");
+        if (text) text.textContent = state.syncMessage || "Belum disinkronisasi";
+      }
+
+      function scheduleSync() {
+        if (!state.auth || !API_BASE) {
+          updateSyncIndicator("pending", "Data tersimpan lokal");
+          return;
+        }
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          updateSyncIndicator("pending", "Offline — akan disinkronisasi saat online");
+          return;
+        }
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => syncNow(), 1500);
+      }
+
+      function mergeData(base, local, remote) {
+        const result = emptyData();
+        const mergedMeta = {};
+        const baseData = base && base.data ? base.data : emptyData();
+        const baseMeta = (base && base.meta) || {};
+
+        COLLECTIONS.forEach((key) => {
+          const baseMap = mapOf(baseData[key], key);
+          const localMap = mapOf(local[key], key);
+          const remoteMap = mapOf(remote[key], key);
+          const uids = new Set([
+            ...baseMap.keys(),
+            ...localMap.keys(),
+            ...remoteMap.keys(),
+          ]);
+
+          uids.forEach((uid) => {
+            const b = Number((baseMeta[uid] && baseMeta[uid].u) || 0);
+            const l = Number((state.meta[uid] && state.meta[uid].u) || 0);
+            const r = Number(
+              (remote.meta && remote.meta[uid] && remote.meta[uid].u) || 0
+            );
+            const localChanged = l > b;
+            const remoteChanged = r > b;
+
+            let source;
+            if (localChanged && remoteChanged) {
+              if (l === r) source = remoteMap.has(uid) ? "remote" : "local";
+              else source = l > r ? "local" : "remote";
+            } else if (localChanged) {
+              source = "local";
+            } else if (remoteChanged) {
+              source = "remote";
+            } else {
+              source = localMap.has(uid)
+                ? "local"
+                : remoteMap.has(uid)
+                  ? "remote"
+                  : "base";
+            }
+
+            const chosen =
+              source === "local" ? localMap.get(uid) :
+              source === "remote" ? remoteMap.get(uid) :
+              baseMap.get(uid);
+            const deleted =
+              source === "local"
+                ? !!(state.meta[uid] && state.meta[uid].d)
+                : source === "remote"
+                  ? !!(remote.meta && remote.meta[uid] && remote.meta[uid].d)
+                  : false;
+
+            if (chosen && !deleted) result[key].push(clone(chosen));
+            mergedMeta[uid] = { u: Math.max(b, l, r), d: deleted ? 1 : 0 };
+          });
+        });
+        return { data: result, meta: mergedMeta };
+      }
+
+      function applyMerged(merged, version) {
+        state.data = normalizeDataShape(merged.data);
+        state.meta = merged.meta;
+        state.savedData = clone(state.data);
+        state.selectedMusimId = null;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
+        state.base = {
+          version: version,
+          data: clone(state.data),
+          meta: clone(state.meta),
+        };
+        localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
+        localStorage.removeItem("taniku_active_musim");
+        renderCurrentPage();
+      }
+
+      function renderCurrentPage() {
+        try {
+          navigate(state.currentPage || "home");
+        } catch (e) {}
+      }
+
+      async function pushData(baseVersion) {
+        const response = await apiRequest("/sync.php", {
+          baseVersion: baseVersion,
+          payload: { data: state.data, meta: state.meta },
+        }, "POST");
+        state.base = {
+          version: response.version,
+          data: clone(state.data),
+          meta: clone(state.meta),
+        };
+        localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
+      }
+
+      async function syncNow(retries) {
+        if (syncing || !state.auth || !API_BASE) return;
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          updateSyncIndicator("pending", "Offline — menunggu koneksi");
+          return;
+        }
+        const attempt = typeof retries === "number" ? retries : 2;
+        syncing = true;
+        updateSyncIndicator("syncing", "Menyinkronisasi…");
+        try {
+          const remote = await apiRequest("/sync.php", null, "GET");
+          if (!remote.empty) {
+            const merged = mergeData(state.base, state.data, remote);
+            applyMerged(merged, remote.version);
+          }
+          await pushData(remote.empty ? 0 : remote.version);
+          updateSyncIndicator("ok", "Tersinkron " + new Date().toLocaleTimeString("id-ID"));
+        } catch (e) {
+          if (e.code === "VERSION_CONFLICT" && attempt > 0) {
+            syncing = false;
+            await syncNow(attempt - 1);
+            return;
+          }
+          if (e.code === "UNAUTHORIZED") {
+            state.auth = null;
+            localStorage.removeItem(AUTH_KEY);
+            openAuthModal("Sesi berakhir. Silakan masuk lagi.");
+          }
+          updateSyncIndicator("error", e.message || "Sinkronisasi gagal");
+        } finally {
+          syncing = false;
+        }
+      }
+
+      async function activateAccount(token, email, userId) {
+        state.auth = { token: token, email: email, userId: userId };
+        localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth));
+        setAccountKeys(userId);
+        ensureAccountDataFromLegacy(userId);
+        const loaded = loadData();
+        state.data = loaded;
+        state.meta = loadMeta(loaded);
+        state.savedData = clone(loaded);
+        state.base = loadBase();
+        state.selectedMusimId = null;
+        renderCurrentPage();
+        updateSyncIndicator("syncing", "Menyinkronisasi…");
+        await syncNow();
+      }
+
+      async function submitAuth(event) {
+        if (event) event.preventDefault();
+        const emailEl = document.getElementById("authEmail");
+        const passwordEl = document.getElementById("authPassword");
+        const nameEl = document.getElementById("authName");
+        if (!emailEl || !passwordEl) return;
+        const email = emailEl.value.trim();
+        const password = passwordEl.value;
+        const action = state.authMode;
+        const submit = document.getElementById("authSubmit");
+        if (submit) {
+          submit.disabled = true;
+          submit.textContent = "Memproses…";
+        }
+        try {
+          const response = await apiRequest("/auth.php", {
+            action: action,
+            email: email,
+            password: password,
+            name: action === "register" && nameEl ? nameEl.value.trim() : undefined,
+          }, "POST");
+          closeModal();
+          await activateAccount(response.token, response.email, response.userId);
+          showToast(
+            action === "register" ? "Akun berhasil dibuat" : "Berhasil masuk",
+            "success"
+          );
+        } catch (e) {
+          showToast(e.message || "Gagal terhubung ke server", "error");
+          if (submit) {
+            submit.disabled = false;
+            submit.textContent = action === "login" ? "Masuk" : "Buat Akun";
+          }
+        }
+      }
+
+      function setAuthMode(mode) {
+        state.authMode = mode === "register" ? "register" : "login";
+        openAuthModal();
+      }
+
+      function openAuthModal(message) {
+        const register = state.authMode === "register";
+        openModal(
+          "Akun Taniku",
+          `
+    ${message ? `<div class="card-sub" style="margin-bottom:12px;color:var(--danger)">${escapeHtml(message)}</div>` : ""}
+    <div class="card-sub" style="margin-bottom:14px;">
+      Masuk agar data tersinkron otomatis antar perangkat. Aplikasi tetap bisa dipakai tanpa akun.
+    </div>
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab ${register ? "" : "active"}" onclick="setAuthMode('login')">Masuk</button>
+      <button type="button" class="auth-tab ${register ? "active" : ""}" onclick="setAuthMode('register')">Daftar</button>
+    </div>
+    <form id="authForm" onsubmit="submitAuth(event)">
+      <label class="auth-field">Email
+        <input id="authEmail" type="email" autocomplete="email" required placeholder="nama@email.com" />
+      </label>
+      <label class="auth-field" style="${register ? "" : "display:none"}">Nama (opsional)
+        <input id="authName" type="text" autocomplete="name" maxlength="80" placeholder="Nama kamu" />
+      </label>
+      <label class="auth-field">Kata sandi
+        <input id="authPassword" type="password" autocomplete="${register ? "new-password" : "current-password"}" required minlength="8" placeholder="Minimal 8 karakter" />
+      </label>
+      <button id="authSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
+        ${register ? "Buat Akun" : "Masuk"}
+      </button>
+    </form>
+    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="skipAuth()">
+      Lanjut tanpa akun
+    </button>
+    <div class="auth-note">Data kamu hanya dapat diakses dengan akun ini.</div>`
+        );
+      }
+
+      function skipAuth() {
+        localStorage.setItem(AUTH_SKIP_KEY, "1");
+        closeModal();
+      }
+
+      function openWelcomeModal() {
+        openModal(
+          "Selamat datang di Taniku",
+          `
+    <div class="card-sub" style="margin-bottom:14px;">
+      Catat lahan, aktivitas, biaya, dan panen seperti biasa. Masuk dengan akun agar
+      data tersinkron otomatis dan bisa dibuka dari perangkat lain.
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="setAuthMode('login')">Masuk / Daftar</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="skipAuth()">Tanpa akun</button>
+    </div>`
+        );
+      }
+
+      function openAccountModal() {
+        if (!state.auth) {
+          openAuthModal();
+          return;
+        }
+        const status = state.syncMessage || "Belum disinkronisasi";
+        openModal(
+          "Akun & Sinkronisasi",
+          `
+    <div class="card-sub" style="margin-bottom:10px;">
+      Masuk sebagai <b>${escapeHtml(state.auth.email)}</b>
+    </div>
+    <div class="card" style="padding:12px;margin-bottom:14px;">
+      <div style="font-size:13px;color:var(--text-muted);">Status sinkronisasi</div>
+      <div id="syncStatusText" style="font-weight:600;">${escapeHtml(status)}</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="syncNow()">Sinkron Sekarang</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="logoutAccount()">Keluar</button>
+    </div>
+    <div class="auth-note">
+      Setiap catatan digabungkan otomatis berdasarkan waktu perubahan terakhir.
+      Perubahan di perangkat berbeda tidak akan saling menimpa.
+    </div>`
+        );
+      }
+
+      async function logoutAccount() {
+        try {
+          await apiRequest("/auth.php", { action: "logout" }, "POST");
+        } catch (e) {}
+        state.auth = null;
+        localStorage.removeItem(AUTH_KEY);
+        state.base = { version: 0, data: emptyData(), meta: {} };
+        localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
+        closeModal();
+        updateSyncIndicator("pending", "Tersimpan lokal (tanpa akun)");
+        showToast("Telah keluar. Data tetap tersimpan di perangkat.", "success");
       }
 
       // ============ BACKUP / RESTORE ============
@@ -1363,32 +1924,38 @@
       }
 
       function exportBackup() {
+        const json = JSON.stringify(state.data, null, 2);
+        const filename = "taniku-backup-" + today() + ".json";
         if (
-          !window.TanikuAndroid ||
-          typeof TanikuAndroid.exportData !== "function"
+          window.TanikuAndroid &&
+          typeof TanikuAndroid.exportData === "function"
         ) {
-          showToast("Ekspor hanya tersedia di aplikasi Android", "error");
+          try {
+            closeModal();
+            TanikuAndroid.exportData(json, filename);
+          } catch (e) {
+            showToast("Gagal mengekspor data", "error");
+          }
           return;
         }
         try {
+          const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = filename;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
           closeModal();
-          TanikuAndroid.exportData(
-            JSON.stringify(state.data, null, 2),
-            "taniku-backup-" + today() + ".json",
-          );
+          showToast("Cadangan berhasil diunduh", "success");
         } catch (e) {
           showToast("Gagal mengekspor data", "error");
         }
       }
 
       function importBackup() {
-        if (
-          !window.TanikuAndroid ||
-          typeof TanikuAndroid.importData !== "function"
-        ) {
-          showToast("Impor hanya tersedia di aplikasi Android", "error");
-          return;
-        }
         confirmAction({
           title: "Impor Cadangan?",
           message:
@@ -1396,11 +1963,37 @@
           confirmText: "Pilih File",
           danger: false,
           onConfirm() {
-            try {
-              TanikuAndroid.importData();
-            } catch (e) {
-              showToast("Gagal membuka file cadangan", "error");
+            if (
+              window.TanikuAndroid &&
+              typeof TanikuAndroid.importData === "function"
+            ) {
+              try {
+                TanikuAndroid.importData();
+              } catch (e) {
+                showToast("Gagal membuka file cadangan", "error");
+              }
+              return;
             }
+            const input = document.createElement("input");
+            input.type = "file";
+            input.accept = ".json,application/json";
+            input.onchange = function () {
+              const file = input.files && input.files[0];
+              if (!file) return;
+              if (file.size > 5 * 1024 * 1024) {
+                showToast("File cadangan terlalu besar", "error");
+                return;
+              }
+              const reader = new FileReader();
+              reader.onload = function () {
+                tanikuImportData(String(reader.result));
+              };
+              reader.onerror = function () {
+                showToast("Gagal membaca file cadangan", "error");
+              };
+              reader.readAsText(file);
+            };
+            input.click();
           },
         });
       }
@@ -1423,15 +2016,24 @@
         try {
           localStorage.removeItem("taniku_active_musim");
         } catch (e) {}
+        stampChanges(state.savedData, state.data);
+        state.savedData = clone(state.data);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
         localStorage.setItem(SEED_VERSION_KEY, String(SEED_VERSION));
         showToast("Cadangan berhasil diimpor", "success");
         navigate("home");
+        scheduleSync();
       }
 
       function nextId(key) {
         const arr = state.data[key];
-        return arr.length ? Math.max(...arr.map((x) => x.id)) + 1 : 1;
+        const maxExisting = arr.length
+          ? Math.max(...arr.map((x) => Number(x.id) || 0))
+          : 0;
+        // ID berbasis waktu + acak agar tidak bentrok antar perangkat offline.
+        const remoteSafeId = Date.now() * 100 + Math.floor(Math.random() * 100);
+        return Math.max(remoteSafeId, maxExisting + 1);
       }
 
       // ============ HELPERS ============
@@ -2689,13 +3291,38 @@
 
       // ============ INIT ============
       function init() {
-        state.data = loadData();
-        saveData();
-        const savedMusimId = parseInt(
+        state.auth = loadAuth();
+        const userId = state.auth
+          ? state.auth.userId
+          : localStorage.getItem(LAST_USER_KEY);
+        if (userId) {
+          setAccountKeys(userId);
+          ensureAccountDataFromLegacy(userId);
+        }
+        const loaded = loadData();
+        state.data = loaded;
+        state.meta = loadMeta(loaded);
+        state.savedData = clone(loaded);
+        state.base = loadBase();
+        state.selectedMusimId = parseInt(
           localStorage.getItem("taniku_active_musim"),
-        );
-        if (savedMusimId) state.selectedMusimId = savedMusimId;
+        ) || null;
         showApp();
+        updateSyncIndicator(
+          "pending",
+          state.auth ? "Siap disinkronisasi" : "Data tersimpan lokal",
+        );
+        if (state.auth) {
+          syncNow();
+        } else if (!localStorage.getItem(AUTH_SKIP_KEY)) {
+          openWelcomeModal();
+        }
+        window.addEventListener("online", function () {
+          if (state.auth) syncNow();
+        });
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden && state.auth) syncNow();
+        });
       }
       init();
 
@@ -2730,6 +3357,13 @@
       window.exportBackup = exportBackup;
       window.importBackup = importBackup;
       window.tanikuImportData = tanikuImportData;
+      window.openAccountModal = openAccountModal;
+      window.openAuthModal = openAuthModal;
+      window.setAuthMode = setAuthMode;
+      window.submitAuth = submitAuth;
+      window.skipAuth = skipAuth;
+      window.syncNow = syncNow;
+      window.logoutAccount = logoutAccount;
     </script>
   </body>
 </html>

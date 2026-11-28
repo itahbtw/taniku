@@ -1,0 +1,26 @@
+-- Taniku: skema database MySQL / MariaDB
+-- Jalankan via cPanel -> phpMyAdmin -> pilih database -> tab SQL.
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  email VARCHAR(191) NOT NULL,
+  name VARCHAR(80) DEFAULT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  token_hash CHAR(64) DEFAULT NULL,
+  token_expires DATETIME DEFAULT NULL,
+  failed_attempts INT NOT NULL DEFAULT 0,
+  locked_until DATETIME DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uniq_users_email (email),
+  KEY idx_users_token (token_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS taniku_data (
+  user_id INT UNSIGNED NOT NULL,
+  payload LONGTEXT NOT NULL,
+  version INT UNSIGNED NOT NULL DEFAULT 1,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id),
+  CONSTRAINT fk_taniku_data_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

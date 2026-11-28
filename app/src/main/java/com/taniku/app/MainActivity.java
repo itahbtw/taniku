@@ -179,7 +179,16 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         root.requestApplyInsets();
-        webView.loadUrl(APP_URL);
+
+        // Kirim alamat API ke halaman WebView. Halaman tetap dibaca dari assets
+        // (offline-first), tetapi sinkronisasi memakai server ini.
+        String apiBase = getString(R.string.api_base_url);
+        String appUrl = Uri.parse(APP_URL)
+                .buildUpon()
+                .appendQueryParameter("api", apiBase)
+                .build()
+                .toString();
+        webView.loadUrl(appUrl);
     }
 
     private static void setHeight(View view, int height) {

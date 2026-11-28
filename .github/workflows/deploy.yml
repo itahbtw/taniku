@@ -1,0 +1,46 @@
+name: Deploy Taniku ke InfinityFree
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Siapkan file yang di-upload
+        run: |
+          mkdir -p deploy/api
+          cp index.html chart.umd.min.js deploy/
+          cp server/api/*.php server/api/.htaccess deploy/api/
+          cat > deploy/api/config.php <<'PHP'
+          <?php
+          return [
+              'db_host' => '${{ secrets.DB_HOST }}',
+              'db_name' => '${{ secrets.DB_NAME }}',
+              'db_user' => '${{ secrets.DB_USER }}',
+              'db_pass' => '${{ secrets.DB_PASS }}',
+              'allowed_origins' => [
+                  'https://appassets.androidplatform.net',
+                  'https://${{ secrets.SITE_DOMAIN }}',
+              ],
+              'token_ttl' => 60 * 60 * 24 * 30,
+              'max_payload_bytes' => 2 * 1024 * 1024,
+          ];
+          PHP
+
+      - name: Upload lewat FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: 21
+          protocol: ftp
+          local-dir: ./deploy/
+          server-dir: /htdocs/
+          dangerous-clean-same: false
