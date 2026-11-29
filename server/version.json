@@ -1,6 +1,6 @@
 {
   "versionCode": 5,
   "versionName": "1.4",
-  "apkUrl": "https://taniku.infinityfree.me/taniku.apk",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
   "notes": "Akun dengan verifikasi email, sinkronisasi per catatan, dan mode gelap."
 }

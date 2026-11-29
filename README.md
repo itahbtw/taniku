@@ -50,6 +50,22 @@ APK dihasilkan di:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
+## Rilis APK ke GitHub
+
+Tombol unduh di website dan fitur *Cek update* mengarah ke:
+`https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk`.
+
+Untuk publish versi baru:
+
+```bash
+git tag v1.4
+git push origin main --tags
+```
+
+Workflow `.github/workflows/release.yml` akan build APK dengan JDK 27 +
+Android SDK 37 lalu meng-upload `taniku.apk` sebagai aset Release otomatis.
+Nama aset wajib `taniku.apk` agar tautan di atas tetap valid.
+
 ## Build release (bertanda tangan)
 
 Build release memakai keystore lokal yang tidak di-commit:
