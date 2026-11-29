@@ -1,6 +1,6 @@
 {
-  "versionCode": 13,
-  "versionName": "2.0.2",
+  "versionCode": 14,
+  "versionName": "2.0.3",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Menu Tentang kini berisi website, repository, unduhan, lapor masalah, dan pengembang."
+  "notes": "Hilangkan jadwal musim, rapikan ringkasan biaya/panen/laba dan filter, ikon lebih kecil, serta paksa muat versi terbaru."
 }

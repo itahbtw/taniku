@@ -76,8 +76,8 @@
         display: block;
       }
       .tunas-brand {
-        width: 22px;
-        height: 22px;
+        width: 18px;
+        height: 18px;
         display: inline-block;
         vertical-align: middle;
         margin-right: 6px;
@@ -475,6 +475,29 @@
         padding: 12px;
         box-shadow: var(--shadow);
         text-align: center;
+      }
+      .metric-wide {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        text-align: left;
+        padding: 14px 16px;
+      }
+      .metric-wide .metric-label {
+        margin-bottom: 0;
+        font-size: 12px;
+      }
+      .metric-wide .metric-value {
+        font-size: 18px;
+      }
+      .metric-profit {
+        background: var(--primary-bg);
+        color: var(--primary-dark);
+      }
+      .metric-loss {
+        background: rgba(211, 47, 47, 0.1);
+        color: var(--danger);
       }
       .metric-label {
         font-size: 11px;

@@ -1330,21 +1330,6 @@
         if (key === "panen") renderPanen();
       }
 
-      function toggleSearch(key) {
-        const row = document.getElementById(
-          key === "aktivitas" ? "searchRowAktivitas" : "searchRowPanen",
-        );
-        if (!row) return;
-        const willShow = row.classList.contains("hidden");
-        row.classList.toggle("hidden", !willShow);
-        if (willShow) {
-          const input = row.querySelector("input");
-          if (input) input.focus();
-        } else {
-          setSearch(key, "");
-        }
-      }
-
       function showMoreList(key) {
         state.listLimit[key] = (state.listLimit[key] || 50) + 50;
         if (key === "aktivitas") renderAktivitas();
@@ -1444,52 +1429,33 @@
       function openLahanFilter(page) {
         const lahanList = getLahanList();
         const isAktivitas = page === "aktivitas";
-        const aktifId = getFilterLahan(page);
-        const satuan = isAktivitas ? "aktivitas" : "panen";
+        const aktifId = getFilterLahan(page) || 0;
         const dates = state.dateFilter[page];
-        const jumlahFor = (lahanId) =>
-          isAktivitas
-            ? state.data.aktivitas.filter((a) => {
-                const m = getMusimById(a.musimId);
-                return m && m.lahanId === lahanId;
-              }).length
-            : state.data.panen.filter((p) => {
-                const m = getMusimById(p.musimId);
-                return m && m.lahanId === lahanId;
-              }).length;
-        const semua = `<button type="button" class="musim-option ${!aktifId ? "selected" : ""}" onclick="setFilterLahan('${page}', null)">
-      <span class="musim-option-main">
-        <span class="musim-option-name">Semua Lahan</span>
-        <span class="musim-option-sub">Tampilkan seluruh riwayat ${satuan}</span>
-      </span>
-      <span class="musim-option-check">${!aktifId ? "✓" : "›"}</span>
-    </button>`;
-        const rows = lahanList
-          .map((l) => {
-            const isCurrent = aktifId === l.id;
-            return `<button type="button" class="musim-option ${isCurrent ? "selected" : ""}" onclick="setFilterLahan('${page}', ${l.id})">
-      <span class="musim-option-main">
-        <span class="musim-option-name">${escapeHtml(l.nama)}</span>
-        <span class="musim-option-sub">${jumlahFor(l.id)} ${satuan} · ${escapeHtml(l.lokasi)}</span>
-      </span>
-      <span class="musim-option-check">${isCurrent ? "✓" : "›"}</span>
-    </button>`;
-          })
+        const options = lahanList
+          .map(
+            (l) =>
+              `<option value="${l.id}" ${aktifId === l.id ? "selected" : ""}>${escapeHtml(l.nama)}</option>`,
+          )
           .join("");
         openModal(
           "Filter " + (isAktivitas ? "Aktivitas" : "Panen"),
           `
-    ${lahanList.length ? '<div class="form-section-title">Lahan</div><div class="musim-option-list">' + semua + rows + "</div>" : ""}
-    <div class="form-section-title">Rentang tanggal</div>
+    <div class="form-group">
+      <label class="form-label">Lahan</label>
+      <select class="form-select" onchange="setFilterLahan('${page}', this.value)">
+        <option value="0" ${aktifId === 0 ? "selected" : ""}>Semua lahan</option>
+        ${options}
+      </select>
+    </div>
     <div class="form-row">
-      <label class="auth-field">Dari
+      <label class="auth-field">Dari tanggal
         <input class="form-input" type="date" value="${escapeHtml(dates.from)}" onchange="setDateFilter('${page}','from',this.value)">
       </label>
       <label class="auth-field">Sampai
         <input class="form-input" type="date" value="${escapeHtml(dates.to)}" onchange="setDateFilter('${page}','to',this.value)">
       </label>
     </div>
-    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="resetListFilter('${page}')">Reset filter</button>`,
+    <button type="button" class="btn btn-outline" style="width:100%;margin-top:12px;" onclick="resetListFilter('${page}')">Reset filter</button>`
         );
       }
       function resetListFilter(page) {
@@ -1609,41 +1575,18 @@
           : ""
       }`;
 
-          const jadwal = [
-            ["Pemupukan", 7],
-            ["Pengairan", 30],
-            ["Perkiraan panen", 90],
-          ];
-          const jadwalHtml = jadwal
-            .map(([label, days]) => {
-              const tanggal = new Date(musim.tglMulai + "T00:00:00");
-              tanggal.setDate(tanggal.getDate() + days);
-              const iso = new Date(
-                tanggal.getTime() - tanggal.getTimezoneOffset() * 60000,
-              )
-                .toISOString()
-                .slice(0, 10);
-              return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span>${label}</span><b>${formatTanggal(iso)}</b></div>`;
-            })
-            .join("");
-          musimCard.innerHTML += `
-      <div class="card" style="margin-top:12px;">
-        <div class="card-title">📅 Jadwal Musim</div>
-        ${jadwalHtml}
-      </div>`;
-
           metricsGrid.innerHTML = `
       <div class="metric-card">
-        <div class="metric-label">Biaya</div>
+        <div class="metric-label">💸 Biaya</div>
         <div class="metric-value loss">${formatRupiah(biaya)}</div>
       </div>
       <div class="metric-card">
-        <div class="metric-label">Panen</div>
+        <div class="metric-label">🌾 Panen</div>
         <div class="metric-value">${panen.toLocaleString("id-ID")} kg</div>
       </div>
-      <div class="metric-card">
-        <div class="metric-label">Laba</div>
-        <div class="metric-value ${laba >= 0 ? "profit" : "loss"}">${formatRupiah(laba)}</div>
+      <div class="metric-card metric-wide ${laba >= 0 ? "metric-profit" : "metric-loss"}">
+        <div class="metric-label">${laba >= 0 ? "📈 Laba" : "📉 Rugi"}</div>
+        <div class="metric-value">${formatRupiah(Math.abs(laba))}</div>
       </div>`;
         }
 
@@ -3253,7 +3196,6 @@
       browserWindow.setSearch = setSearch;
       browserWindow.setDateFilter = setDateFilter;
       browserWindow.resetListFilter = resetListFilter;
-      browserWindow.toggleSearch = toggleSearch;
       browserWindow.showMoreList = showMoreList;
       browserWindow.runToastAction = runToastAction;
       browserWindow.openMusimSwitcher = openMusimSwitcher;

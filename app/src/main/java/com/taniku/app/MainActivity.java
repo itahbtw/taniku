@@ -80,7 +80,8 @@ public class MainActivity extends ComponentActivity {
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
         settings.setTextZoom(100);
-        settings.setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
+        // Selalu ambil versi terbaru; fallback lokal tetap ada lewat onReceivedError.
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setMediaPlaybackRequiresUserGesture(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
