@@ -7,7 +7,8 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <meta name="theme-color" content="#2e7d32" />
-    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="alternate icon" type="image/png" href="favicon.png" />
     <link rel="apple-touch-icon" href="favicon.png" />
     <title>Taniku · Catatan Usahatani</title>
     <style>
@@ -3423,9 +3424,6 @@
       <button type="button" class="menu-item" onclick="closeModal(); checkForUpdate()">
         <span class="menu-icon">⬆️</span><span>Cek update aplikasi</span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); syncNow()">
-        <span class="menu-icon">🔄</span><span>Sinkron sekarang</span>
-      </button>
       <button type="button" class="menu-item" onclick="closeModal(); openAbout()">
         <span class="menu-icon">ℹ️</span><span>Tentang Taniku</span>
       </button>
@@ -3438,8 +3436,7 @@
         <span class="menu-icon">🔑</span><span>Masuk / Daftar</span>
       </button>`
       }
-    </div>
-    <div class="auth-note">Menu tersedia di aplikasi Android.</div>`
+    </div>`
         );
       }
 
@@ -3543,6 +3540,12 @@
           if (svg) svg.innerHTML = dark ? SUN_ICON : MOON_ICON;
         }
         state.theme = dark ? "dark" : "light";
+        if (
+          window.TanikuAndroid &&
+          typeof TanikuAndroid.setDarkMode === "function"
+        ) {
+          TanikuAndroid.setDarkMode(dark);
+        }
       }
 
       function toggleTheme() {

@@ -42,6 +42,9 @@ public class MainActivity extends ComponentActivity {
     private static final int GREEN_DARK = Color.parseColor("#1b5e20");
 
     private WebView webView;
+    private LinearLayout rootLayout;
+    private View statusSpacer;
+    private View navSpacer;
 
     @SuppressLint("SetJavaScriptEnabled")
     @SuppressWarnings("deprecation") // branch kompatibilitas untuk API < 30
@@ -53,10 +56,11 @@ public class MainActivity extends ComponentActivity {
         setupEdgeToEdge(window);
 
         LinearLayout root = new LinearLayout(this);
+        rootLayout = root;
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.WHITE);
 
-        final View statusSpacer = new View(this);
+        statusSpacer = new View(this);
         statusSpacer.setBackgroundColor(GREEN_DARK);
         root.addView(statusSpacer, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0));
@@ -178,7 +182,7 @@ public class MainActivity extends ComponentActivity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         root.addView(webView, webParams);
 
-        final View navSpacer = new View(this);
+        navSpacer = new View(this);
         navSpacer.setBackgroundColor(
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ? Color.WHITE : GREEN_DARK);
         root.addView(navSpacer, new LinearLayout.LayoutParams(
@@ -277,6 +281,20 @@ public class MainActivity extends ComponentActivity {
                     startActivity(intent);
                 } catch (Exception ignored) {
                     // Tidak ada aplikasi yang bisa membuka tautan.
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void setDarkMode(boolean dark) {
+            runOnUiThread(() -> {
+                int background = dark ? Color.parseColor("#121814") : Color.WHITE;
+                if (rootLayout != null) rootLayout.setBackgroundColor(background);
+                if (webView != null) webView.setBackgroundColor(background);
+                if (navSpacer != null) navSpacer.setBackgroundColor(background);
+                if (statusSpacer != null) {
+                    statusSpacer.setBackgroundColor(
+                            dark ? Color.parseColor("#121814") : GREEN_DARK);
                 }
             });
         }

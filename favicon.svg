@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="80 115 352 352">
+  <defs>
+    <linearGradient id="tunas-left-upper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#08A36C"/><stop offset=".5" stop-color="#1EA764"/><stop offset="1" stop-color="#1B714D"/></linearGradient>
+    <linearGradient id="tunas-left-lower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0D8963"/><stop offset="1" stop-color="#0E5648"/></linearGradient>
+    <linearGradient id="tunas-right-upper" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9BDD4F"/><stop offset=".5" stop-color="#7BC94F"/><stop offset="1" stop-color="#25975C"/></linearGradient>
+    <linearGradient id="tunas-right-lower" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ABE4B"/><stop offset=".5" stop-color="#4FAB4A"/><stop offset="1" stop-color="#117D4C"/></linearGradient>
+    <linearGradient id="tunas-stem-left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9ADA4E"/><stop offset="1" stop-color="#3FAE5C"/></linearGradient>
+    <linearGradient id="tunas-stem-right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#137A49"/><stop offset="1" stop-color="#1FBE62"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="#FFFFFF" stroke="#E6E8EA" stroke-width="3" />
+  <g transform="translate(256 266) scale(1.26) translate(-256 -266)">
+    <rect x="233" y="244" width="23" height="138" fill="url(#tunas-stem-left)" />
+    <rect x="256" y="244" width="23" height="138" fill="url(#tunas-stem-right)" />
+    <path d="M127,158 C205,158 256,190 256,245 L233,252 Z" fill="url(#tunas-left-upper)" />
+    <path d="M127,158 L233,252 C165,252 127,215 127,158 Z" fill="url(#tunas-left-lower)" />
+    <path d="M385,158 C315,158 256,190 256,245 L279,252 Z" fill="url(#tunas-right-upper)" />
+    <path d="M385,158 L279,252 C345,252 385,215 385,158 Z" fill="url(#tunas-right-lower)" />
+  </g>
+</svg>
