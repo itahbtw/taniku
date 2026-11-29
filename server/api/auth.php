@@ -30,6 +30,30 @@ switch ($action) {
         require_post();
         resend_verification();
         break;
+    case 'forgot':
+        require_post();
+        forgot_password();
+        break;
+    case 'reset':
+        require_post();
+        reset_password();
+        break;
+    case 'change_password':
+        require_post();
+        change_password();
+        break;
+    case 'change_email':
+        require_post();
+        change_email();
+        break;
+    case 'delete_account':
+        require_post();
+        delete_account();
+        break;
+    case 'logout_all':
+        require_post();
+        logout_all();
+        break;
     case 'me':
         $user = require_user();
         json_out([
@@ -37,6 +61,7 @@ switch ($action) {
             'userId' => (int) $user['id'],
             'email' => $user['email'],
             'name' => $user['name'],
+            'emailVerified' => !empty($user['email_verified_at']),
         ]);
         break;
     default:
@@ -249,4 +274,161 @@ function resend_verification(): void
     ]);
     send_verification_email($email, $token);
     json_out(['ok' => true, 'message' => 'Email verifikasi sudah dikirim ulang.']);
+}
+
+function forgot_password(): void
+{
+    $body = read_json();
+    $email = clean_email($body['email'] ?? null);
+    $stmt = db()->prepare('SELECT id, email FROM users WHERE email = ?');
+    $stmt->execute([$email]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        json_out(['ok' => true, 'message' => 'Jika email terdaftar, tautan reset akan dikirim.']);
+    }
+    $token = verification_token();
+    $stmt = db()->prepare(
+        'UPDATE users SET reset_token = ?, reset_expires = ? WHERE id = ?'
+    );
+    $stmt->execute([
+        token_hash($token),
+        date('Y-m-d H:i:s', time() + 60 * 60),
+        (int) $user['id'],
+    ]);
+    send_password_reset_email($email, $token);
+    json_out(['ok' => true, 'message' => 'Tautan reset kata sandi sudah dikirim.']);
+}
+
+function reset_password(): void
+{
+    $body = read_json();
+    $token = is_string($body['token'] ?? null) ? trim($body['token']) : '';
+    if ($token === '') {
+        fail('Token tidak valid', 400, 'INVALID_TOKEN');
+    }
+    $password = clean_password($body['password'] ?? null);
+    $confirmation = is_string($body['password_confirmation'] ?? null)
+        ? $body['password_confirmation']
+        : '';
+    if ($password !== $confirmation) {
+        fail('Konfirmasi kata sandi tidak sama', 400, 'PASSWORD_MISMATCH');
+    }
+
+    $stmt = db()->prepare(
+        'SELECT id, email, reset_expires FROM users WHERE reset_token = ?'
+    );
+    $stmt->execute([token_hash($token)]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        fail('Tautan reset tidak valid atau sudah dipakai', 400, 'INVALID_TOKEN');
+    }
+    if (strtotime((string) $user['reset_expires']) < time()) {
+        fail('Tautan reset sudah kedaluwarsa. Minta lagi.', 400, 'TOKEN_EXPIRED');
+    }
+
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $stmt = db()->prepare(
+        'UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL,
+         token_hash = NULL, token_expires = NULL, failed_attempts = 0,
+         locked_until = NULL WHERE id = ?'
+    );
+    $stmt->execute([$hash, (int) $user['id']]);
+    json_out(['ok' => true, 'message' => 'Kata sandi berhasil diganti. Silakan masuk.']);
+}
+
+function change_password(): void
+{
+    $user = require_user();
+    $body = read_json();
+    $current = is_string($body['current_password'] ?? null) ? $body['current_password'] : '';
+    $stmt = db()->prepare('SELECT password_hash FROM users WHERE id = ?');
+    $stmt->execute([(int) $user['id']]);
+    $row = $stmt->fetch();
+    if (!$row || !password_verify($current, (string) $row['password_hash'])) {
+        fail('Kata sandi lama salah', 403, 'BAD_PASSWORD');
+    }
+    $password = clean_password($body['new_password'] ?? null);
+    $confirmation = is_string($body['new_password_confirmation'] ?? null)
+        ? $body['new_password_confirmation']
+        : '';
+    if ($password !== $confirmation) {
+        fail('Konfirmasi kata sandi tidak sama', 400, 'PASSWORD_MISMATCH');
+    }
+    $hash = password_hash($password, PASSWORD_DEFAULT);
+    $stmt = db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
+    $stmt->execute([$hash, (int) $user['id']]);
+    json_out(['ok' => true, 'message' => 'Kata sandi berhasil diperbarui.']);
+}
+
+function change_email(): void
+{
+    $user = require_user();
+    $body = read_json();
+    $email = clean_email($body['new_email'] ?? null);
+    $current = is_string($body['password'] ?? null) ? $body['password'] : '';
+
+    $stmt = db()->prepare('SELECT password_hash FROM users WHERE id = ?');
+    $stmt->execute([(int) $user['id']]);
+    $row = $stmt->fetch();
+    if (!$row || !password_verify($current, (string) $row['password_hash'])) {
+        fail('Kata sandi salah', 403, 'BAD_PASSWORD');
+    }
+    if ($email === strtolower((string) $user['email'])) {
+        fail('Email baru sama dengan email saat ini', 400, 'SAME_EMAIL');
+    }
+    $stmt = db()->prepare('SELECT id FROM users WHERE email = ?');
+    $stmt->execute([$email]);
+    if ($stmt->fetch()) {
+        fail('Email sudah dipakai akun lain', 409, 'EMAIL_TAKEN');
+    }
+
+    $verifyToken = verification_token();
+    $stmt = db()->prepare(
+        'UPDATE users SET email = ?, email_verified_at = NULL, verify_token = ?,
+         verify_expires = ?, verify_sent_at = ? WHERE id = ?'
+    );
+    $stmt->execute([
+        $email,
+        token_hash($verifyToken),
+        date('Y-m-d H:i:s', time() + 24 * 60 * 60),
+        date('Y-m-d H:i:s'),
+        (int) $user['id'],
+    ]);
+    send_verification_email($email, $verifyToken);
+    json_out([
+        'ok' => true,
+        'email' => $email,
+        'needsVerification' => true,
+        'message' => 'Email berhasil diubah. Verifikasi email baru kamu.',
+    ]);
+}
+
+function delete_account(): void
+{
+    $user = require_user();
+    $body = read_json();
+    $current = is_string($body['password'] ?? null) ? $body['password'] : '';
+    $confirm = strtolower(trim(is_string($body['confirm'] ?? null) ? $body['confirm'] : ''));
+    if ($confirm !== 'hapus akun') {
+        fail('Konfirmasi tidak cocok', 400, 'BAD_CONFIRMATION');
+    }
+    $stmt = db()->prepare('SELECT password_hash FROM users WHERE id = ?');
+    $stmt->execute([(int) $user['id']]);
+    $row = $stmt->fetch();
+    if (!$row || !password_verify($current, (string) $row['password_hash'])) {
+        fail('Kata sandi salah', 403, 'BAD_PASSWORD');
+    }
+    $stmt = db()->prepare('DELETE FROM users WHERE id = ?');
+    $stmt->execute([(int) $user['id']]);
+    json_out(['ok' => true, 'message' => 'Akun dan data cloud dihapus.']);
+}
+
+function logout_all(): void
+{
+    $user = require_user();
+    $stmt = db()->prepare(
+        'UPDATE users SET token_hash = NULL, token_expires = NULL WHERE id = ?'
+    );
+    $stmt->execute([(int) $user['id']]);
+    json_out(['ok' => true, 'message' => 'Semua perangkat telah dikeluarkan.']);
 }

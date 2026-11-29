@@ -128,6 +128,21 @@ jam dan bisa diminta kirim ulang (maksimal tiap 60 detik).
 > Semua perhitungan masa berlaku memakai waktu PHP (`date()`), bukan `NOW()`
 > dari MySQL, karena timezone keduanya bisa berbeda di InfinityFree.
 
+## Akun: reset password & pengaturan
+
+Endpoint `api/auth.php` juga menyediakan:
+
+- `forgot` — kirim tautan reset (berlaku 1 jam) lewat SMTP yang sama.
+- `reset` — ganti kata sandi memakai token dari tautan; semua sesi dicabut.
+- `change_password` — butuh kata sandi lama (harus login).
+- `change_email` — butuh kata sandi; email baru harus diverifikasi ulang.
+- `logout_all` — cabut token semua perangkat.
+- `delete_account` — butuh kata sandi dan konfirmasi teks `hapus akun`;
+  data cloud ikut terhapus karena FK `ON DELETE CASCADE`.
+
+Kolom `reset_token` dan `reset_expires` ditambahkan ke tabel `users`
+(migration sudah dijalankan di server yang aktif).
+
 ## Batasan penting InfinityFree
 
 InfinityFree free hosting punya *browser security system* (`__test` / `aes.js`)

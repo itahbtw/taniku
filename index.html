@@ -2002,6 +2002,7 @@
       <label class="auth-field" style="${register ? "" : "display:none"}">Konfirmasi kata sandi
         <input id="authPasswordConfirm" type="password" autocomplete="new-password" ${register ? "required" : ""} minlength="8" placeholder="Ulangi kata sandi" />
       </label>
+      ${register ? "" : `<button type="button" class="link" style="font-size:13px;padding:2px 0;margin-bottom:6px;" onclick="openForgotModal()">Lupa kata sandi?</button>`}
       <button id="authSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
         ${register ? "Buat Akun" : "Masuk"}
       </button>
@@ -2017,6 +2018,90 @@
       function skipAuth() {
         localStorage.setItem(AUTH_SKIP_KEY, "1");
         closeModal();
+      }
+
+      function openForgotModal() {
+        openModal(
+          "Lupa Kata Sandi",
+          `
+    <div class="card-sub" style="margin-bottom:14px;">
+      Masukkan email akun kamu. Kami akan mengirim tautan untuk mengganti kata sandi.
+    </div>
+    <form onsubmit="forgotPassword(event)">
+      <label class="auth-field">Email
+        <input id="forgotEmail" type="email" required autocomplete="email" placeholder="nama@email.com" />
+      </label>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Kirim Tautan Reset</button>
+    </form>
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="setAuthMode('login')">Kembali ke Masuk</button>`
+        );
+      }
+
+      async function forgotPassword(event) {
+        if (event) event.preventDefault();
+        const input = document.getElementById("forgotEmail");
+        if (!input) return;
+        try {
+          const response = await apiRequest("/auth.php", {
+            action: "forgot",
+            email: input.value.trim(),
+          }, "POST");
+          showToast(response.message || "Tautan reset dikirim", "success");
+          closeModal();
+        } catch (e) {
+          showToast(e.message || "Gagal mengirim tautan", "error");
+        }
+      }
+
+      function openResetModal(token) {
+        window.__tanikuResetToken = token;
+        openModal(
+          "Ganti Kata Sandi",
+          `
+    <div class="card-sub" style="margin-bottom:14px;">Masukkan kata sandi baru kamu.</div>
+    <form onsubmit="submitReset(event)">
+      <label class="auth-field">Kata sandi baru
+        <input id="resetPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" />
+      </label>
+      <label class="auth-field">Konfirmasi kata sandi
+        <input id="resetConfirm" type="password" required minlength="8" autocomplete="new-password" placeholder="Ulangi kata sandi" />
+      </label>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Simpan Kata Sandi</button>
+    </form>`
+        );
+      }
+
+      async function submitReset(event) {
+        if (event) event.preventDefault();
+        const password = document.getElementById("resetPassword");
+        const confirm = document.getElementById("resetConfirm");
+        if (!password || !confirm) return;
+        if (password.value !== confirm.value) {
+          showToast("Konfirmasi kata sandi tidak sama", "error");
+          return;
+        }
+        try {
+          const response = await apiRequest("/auth.php", {
+            action: "reset",
+            token: window.__tanikuResetToken,
+            password: password.value,
+            password_confirmation: confirm.value,
+          }, "POST");
+          closeModal();
+          window.__tanikuResetToken = null;
+          history.replaceState(null, "", location.pathname);
+          showToast(response.message || "Kata sandi diganti", "success");
+          state.authMode = "login";
+          openAuthModal();
+        } catch (e) {
+          showToast(e.message || "Gagal mengganti kata sandi", "error");
+        }
+      }
+
+      async function handleResetParam() {
+        const token = new URLSearchParams(location.search).get("reset");
+        if (!token) return;
+        openResetModal(token);
       }
 
       function openVerificationModal(email, message) {
@@ -2112,7 +2197,10 @@
       <div style="font-size:13px;color:var(--text-muted);">Status sinkronisasi</div>
       <div id="syncStatusText" style="font-weight:600;">${escapeHtml(status)}</div>
     </div>
-    <button type="button" class="btn btn-outline" style="width:100%;" onclick="logoutAccount()">Keluar</button>
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="openAccountSettings()">Pengaturan</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="logoutAccount()">Keluar</button>
+    </div>
     <div class="auth-note">
       Sinkronisasi berjalan otomatis setelah setiap perubahan. Setiap catatan
       digabungkan berdasarkan waktu perubahan terakhir, sehingga perubahan di
@@ -2132,6 +2220,129 @@
         closeModal();
         updateSyncIndicator("pending", "Tersimpan lokal (tanpa akun)");
         showToast("Telah keluar. Data tetap tersimpan di perangkat.", "success");
+      }
+
+      function openAccountSettings() {
+        openModal(
+          "Pengaturan Akun",
+          `
+    <div class="form-section-title">Ganti kata sandi</div>
+    <form onsubmit="submitChangePassword(event)" style="margin-bottom:18px;">
+      <label class="auth-field">Kata sandi lama
+        <input type="password" name="current_password" required autocomplete="current-password" />
+      </label>
+      <label class="auth-field">Kata sandi baru
+        <input type="password" name="new_password" required minlength="8" autocomplete="new-password" />
+      </label>
+      <label class="auth-field">Konfirmasi kata sandi baru
+        <input type="password" name="new_password_confirmation" required minlength="8" autocomplete="new-password" />
+      </label>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Kata Sandi</button>
+    </form>
+
+    <div class="form-section-title">Ganti email</div>
+    <form onsubmit="submitChangeEmail(event)" style="margin-bottom:18px;">
+      <label class="auth-field">Email baru
+        <input type="email" name="new_email" required autocomplete="email" placeholder="nama@email.com" />
+      </label>
+      <label class="auth-field">Kata sandi saat ini
+        <input type="password" name="password" required autocomplete="current-password" />
+      </label>
+      <button type="submit" class="btn btn-outline" style="width:100%;">Kirim Verifikasi</button>
+    </form>
+
+    <div class="form-section-title">Sesi &amp; akun</div>
+    <button type="button" class="btn btn-soft" style="width:100%;margin-bottom:8px;" onclick="logoutAllDevices()">Keluar dari semua perangkat</button>
+    <button type="button" class="btn btn-outline" style="width:100%;color:var(--danger);border-color:var(--danger);" onclick="openDeleteAccount()">Hapus akun</button>`
+        );
+      }
+
+      async function submitChangePassword(event) {
+        if (event) event.preventDefault();
+        const fd = new FormData(event.target);
+        try {
+          const response = await apiRequest("/auth.php", {
+            action: "change_password",
+            current_password: fd.get("current_password"),
+            new_password: fd.get("new_password"),
+            new_password_confirmation: fd.get("new_password_confirmation"),
+          }, "POST");
+          event.target.reset();
+          showToast(response.message || "Kata sandi diperbarui", "success");
+        } catch (e) {
+          showToast(e.message || "Gagal memperbarui kata sandi", "error");
+        }
+      }
+
+      async function submitChangeEmail(event) {
+        if (event) event.preventDefault();
+        const fd = new FormData(event.target);
+        try {
+          const response = await apiRequest("/auth.php", {
+            action: "change_email",
+            new_email: String(fd.get("new_email") || "").trim(),
+            password: fd.get("password"),
+          }, "POST");
+          const email = response.email;
+          if (state.auth && email) {
+            state.auth.email = email;
+            localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth));
+          }
+          openVerificationModal(email, "Email berubah. Verifikasi email baru kamu.");
+          showToast(response.message || "Email diperbarui", "success");
+        } catch (e) {
+          showToast(e.message || "Gagal mengubah email", "error");
+        }
+      }
+
+      async function logoutAllDevices() {
+        try {
+          const response = await apiRequest("/auth.php", { action: "logout_all" }, "POST");
+          showToast(response.message || "Semua perangkat dikeluarkan", "success");
+          closeModal();
+          logoutAccount();
+        } catch (e) {
+          showToast(e.message || "Gagal", "error");
+        }
+      }
+
+      function openDeleteAccount() {
+        openModal(
+          "Hapus Akun",
+          `
+    <div class="card-sub" style="margin-bottom:14px;color:var(--danger);">
+      Akun beserta seluruh data di server akan dihapus permanen. Data lokal di perangkat ini tidak ikut terhapus.
+    </div>
+    <form onsubmit="submitDeleteAccount(event)">
+      <label class="auth-field">Kata sandi
+        <input type="password" name="password" required autocomplete="current-password" />
+      </label>
+      <label class="auth-field">Ketik <b>hapus akun</b> untuk konfirmasi
+        <input type="text" name="confirm" required placeholder="hapus akun" />
+      </label>
+      <button type="submit" class="btn btn-danger" style="width:100%;">Hapus Akun Saya</button>
+    </form>
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="openAccountSettings()">Batal</button>`
+        );
+      }
+
+      async function submitDeleteAccount(event) {
+        if (event) event.preventDefault();
+        const fd = new FormData(event.target);
+        try {
+          const response = await apiRequest("/auth.php", {
+            action: "delete_account",
+            password: fd.get("password"),
+            confirm: fd.get("confirm"),
+          }, "POST");
+          state.auth = null;
+          localStorage.removeItem(AUTH_KEY);
+          closeModal();
+          showToast(response.message || "Akun dihapus", "success");
+          location.reload();
+        } catch (e) {
+          showToast(e.message || "Gagal menghapus akun", "error");
+        }
       }
 
       function nextId(key) {
@@ -3709,6 +3920,7 @@
         showApp();
         autoCheckUpdate();
         handleVerifyParam();
+        handleResetParam();
         updateSyncIndicator(
           "pending",
           state.auth ? "Siap disinkronisasi" : "Data tersimpan lokal",
@@ -3775,6 +3987,16 @@
       window.resendVerification = resendVerification;
       window.afterVerify = afterVerify;
       window.openAppMenu = openAppMenu;
+      window.openAccountSettings = openAccountSettings;
+      window.openForgotModal = openForgotModal;
+      window.forgotPassword = forgotPassword;
+      window.openResetModal = openResetModal;
+      window.submitReset = submitReset;
+      window.submitChangePassword = submitChangePassword;
+      window.submitChangeEmail = submitChangeEmail;
+      window.logoutAllDevices = logoutAllDevices;
+      window.openDeleteAccount = openDeleteAccount;
+      window.submitDeleteAccount = submitDeleteAccount;
       window.toggleThemeFromMenu = toggleThemeFromMenu;
       window.openAbout = openAbout;
       window.checkForUpdate = checkForUpdate;

@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS users (
   verify_token CHAR(64) DEFAULT NULL,
   verify_expires DATETIME DEFAULT NULL,
   verify_sent_at DATETIME DEFAULT NULL,
+  reset_token CHAR(64) DEFAULT NULL,
+  reset_expires DATETIME DEFAULT NULL,
   failed_attempts INT NOT NULL DEFAULT 0,
   locked_until DATETIME DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
