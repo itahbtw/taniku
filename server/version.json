@@ -1,6 +1,6 @@
 {
-  "versionCode": 14,
-  "versionName": "2.0.3",
+  "versionCode": 15,
+  "versionName": "2.0.4",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Hilangkan jadwal musim, rapikan ringkasan biaya/panen/laba dan filter, ikon lebih kecil, serta paksa muat versi terbaru."
+  "notes": "Kembalikan ukuran logo header, hilangkan kilat putih saat dark mode, dan aktifkan lagi pencarian."
 }

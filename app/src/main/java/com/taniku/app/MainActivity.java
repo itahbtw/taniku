@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -40,6 +41,9 @@ public class MainActivity extends ComponentActivity {
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String REMOTE_HOST = "taniku.infinityfree.me";
     private static final int GREEN_DARK = Color.parseColor("#1b5e20");
+    private static final int DARK_BG = Color.parseColor("#121814");
+    private static final String PREFS_NAME = "taniku_prefs";
+    private static final String PREF_DARK = "dark_mode";
 
     private WebView webView;
     private LinearLayout rootLayout;
@@ -55,18 +59,26 @@ public class MainActivity extends ComponentActivity {
         Window window = getWindow();
         setupEdgeToEdge(window);
 
+        // Pakai tema tersimpan sebelum halaman selesai dimuat agar tidak
+        // muncul kilat putih saat mode gelap.
+        boolean darkStarting =
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .getBoolean(PREF_DARK, false);
+        int startBackground = darkStarting ? DARK_BG : Color.WHITE;
+        window.setBackgroundDrawable(new ColorDrawable(startBackground));
+
         LinearLayout root = new LinearLayout(this);
         rootLayout = root;
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.WHITE);
+        root.setBackgroundColor(startBackground);
 
         statusSpacer = new View(this);
-        statusSpacer.setBackgroundColor(GREEN_DARK);
+        statusSpacer.setBackgroundColor(darkStarting ? DARK_BG : GREEN_DARK);
         root.addView(statusSpacer, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#f0f4f0"));
+        webView.setBackgroundColor(startBackground);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -290,13 +302,17 @@ public class MainActivity extends ComponentActivity {
         @JavascriptInterface
         public void setDarkMode(boolean dark) {
             runOnUiThread(() -> {
-                int background = dark ? Color.parseColor("#121814") : Color.WHITE;
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putBoolean(PREF_DARK, dark)
+                        .apply();
+                int background = dark ? DARK_BG : Color.WHITE;
+                getWindow().setBackgroundDrawable(new ColorDrawable(background));
                 if (rootLayout != null) rootLayout.setBackgroundColor(background);
                 if (webView != null) webView.setBackgroundColor(background);
                 if (navSpacer != null) navSpacer.setBackgroundColor(background);
                 if (statusSpacer != null) {
-                    statusSpacer.setBackgroundColor(
-                            dark ? Color.parseColor("#121814") : GREEN_DARK);
+                    statusSpacer.setBackgroundColor(dark ? DARK_BG : GREEN_DARK);
                 }
             });
         }

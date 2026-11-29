@@ -1330,6 +1330,21 @@
         if (key === "panen") renderPanen();
       }
 
+      function toggleSearch(key) {
+        const row = document.getElementById(
+          key === "aktivitas" ? "searchRowAktivitas" : "searchRowPanen",
+        );
+        if (!row) return;
+        const willShow = row.classList.contains("hidden");
+        row.classList.toggle("hidden", !willShow);
+        if (willShow) {
+          const input = row.querySelector("input");
+          if (input) input.focus();
+        } else {
+          setSearch(key, "");
+        }
+      }
+
       function showMoreList(key) {
         state.listLimit[key] = (state.listLimit[key] || 50) + 50;
         if (key === "aktivitas") renderAktivitas();
@@ -3196,6 +3211,7 @@
       browserWindow.setSearch = setSearch;
       browserWindow.setDateFilter = setDateFilter;
       browserWindow.resetListFilter = resetListFilter;
+      browserWindow.toggleSearch = toggleSearch;
       browserWindow.showMoreList = showMoreList;
       browserWindow.runToastAction = runToastAction;
       browserWindow.openMusimSwitcher = openMusimSwitcher;
