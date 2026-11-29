@@ -40,6 +40,7 @@ function pull_data(int $userId): void
         'empty' => false,
         'version' => (int) $row['version'],
         'updatedAt' => $row['updated_at'],
+        'deviceId' => (string) ($payload['deviceId'] ?? ''),
         'data' => $payload['data'],
         'meta' => $payload['meta'] ?? new stdClass(),
     ]);
@@ -136,14 +137,19 @@ function validate_payload(array $payload, int $max): array
         if (!is_array($entry)) {
             continue;
         }
-        $cleanMeta[(string) $uid] = [
+        $metaEntry = [
             'u' => (int) ($entry['u'] ?? 0),
             'd' => !empty($entry['d']) ? 1 : 0,
         ];
+        if (!empty($entry['d']) && is_array($entry['rec'] ?? null)) {
+            $metaEntry['rec'] = array_slice($entry['rec'], 0, 60, true);
+        }
+        $cleanMeta[(string) $uid] = $metaEntry;
         if (count($cleanMeta) > 100000) {
             fail('Metadata terlalu banyak', 400, 'TOO_MANY_RECORDS');
         }
     }
 
-    return ['data' => $clean, 'meta' => (object) $cleanMeta];
+    $deviceId = isset($payload['deviceId']) ? substr((string) $payload['deviceId'], 0, 64) : '';
+    return ['data' => $clean, 'meta' => (object) $cleanMeta, 'deviceId' => $deviceId];
 }

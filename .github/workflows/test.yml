@@ -1,0 +1,24 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Pasang PHP CLI
+        run: php -v >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq php-cli)
+
+      - name: Lint PHP
+        run: find server/api -maxdepth 1 -name '*.php' -exec php -l {} \;
+
+      - name: Cek sintaks JavaScript
+        run: node --check app.js
+
+      - name: Unit test sinkronisasi
+        run: node --test tests/sync.test.js

@@ -1,6 +1,6 @@
 {
-  "versionCode": 8,
-  "versionName": "1.7",
+  "versionCode": 9,
+  "versionName": "1.8",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Lupa kata sandi, pengaturan akun, keluar semua perangkat, dan hapus akun."
+  "notes": "Waktu sinkron mengikuti server, tempat sampah, pencarian, ekspor CSV, dan struktur kode modular."
 }

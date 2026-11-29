@@ -17,18 +17,21 @@ APK release tersedia di halaman
 - Data tersimpan lokal di WebView (`localStorage`)
 - **Akun (daftar/masuk)** dengan konfirmasi password, verifikasi email, lupa
   kata sandi, ganti email/password, keluar dari semua perangkat, dan hapus akun
-- Sinkronisasi otomatis ke server PHP/MySQL
+- Sinkronisasi otomatis ke server PHP/MySQL dengan waktu yang diselaraskan
+  server, tie-break antar perangkat, dan tempat sampah untuk pulihkan hapusan
 - **Merge per catatan**: perubahan dari beberapa perangkat digabungkan, bukan
   ditimpa seluruhnya; penghapusan ikut tersinkron
 - Mode gelap (toggle di header website / menu aplikasi, mengikuti preferensi
   sistem pada kunjungan pertama, tersimpan di perangkat)
-- Website punya favicon, logo yang bisa diklik untuk kembali ke beranda, dan
-  tombol unduh APK
+- Website punya favicon, logo yang bisa diklik untuk kembali ke beranda, tombol
+  unduh APK, pencarian catatan, dan ekspor laporan CSV
 - Aplikasi memakai menu hamburger: akun, tema, cek update, tentang, dan
   keluar/masuk
 - Notifikasi otomatis saat ada versi aplikasi baru (sekali per versi, maksimal
   tiap 6 jam pengecekan)
 - Tetap bisa dipakai offline tanpa akun
+- Kode dipisah menjadi `index.html`, `styles.css`, `app.js`, dan `chart.umd.min.js`;
+  ada unit test sinkronisasi (`tests/`) dan workflow CI (`test.yml`)
 - Saat pertama dipasang, aplikasi dimulai tanpa data; pengguna menambahkan
   lahan dan musim tanam sendiri
 
