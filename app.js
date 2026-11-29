@@ -1926,12 +1926,16 @@
         if (typeof cb === "function") cb();
       }
 
-      document.getElementById("modalOverlay").addEventListener("click", (e) => {
-        if (e.target.id === "modalOverlay") closeModal();
-      });
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeModal();
-      });
+      if (typeof document !== "undefined") {
+        document
+          .getElementById("modalOverlay")
+          .addEventListener("click", (e) => {
+            if (e.target.id === "modalOverlay") closeModal();
+          });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeModal();
+        });
+      }
 
       // ============ MODAL: LAHAN ============
       function openLahanModal(editId = null) {
