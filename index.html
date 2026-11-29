@@ -141,6 +141,14 @@
         padding: 8px;
         font-size: 20px;
       }
+      .btn-soft {
+        background: var(--primary-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 10px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+      }
       .btn-block {
         width: 100%;
       }
@@ -2013,7 +2021,7 @@
         ${register ? "Buat Akun" : "Masuk"}
       </button>
     </form>
-    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:8px;display:flex;flex-direction:column;gap:2px;padding:8px;" onclick="skipAuth()">
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;display:flex;flex-direction:column;gap:2px;" onclick="skipAuth()">
       <span style="font-size:15px;font-weight:600;">Lanjutkan tanpa akun</span>
       <span style="font-size:11px;font-weight:400;opacity:0.75;">Data hanya tersimpan di perangkat ini</span>
     </button>
@@ -2041,7 +2049,7 @@
       <button type="button" class="btn btn-outline" style="flex:1;" onclick="resendVerification()">Kirim Ulang</button>
       <button type="button" class="btn btn-primary" style="flex:1;" onclick="afterVerify()">Sudah Verifikasi</button>
     </div>
-    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="closeModal()">Nanti saja</button>
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="closeModal()">Nanti saja</button>
     <div class="auth-note">Akun baru aktif setelah email diverifikasi.</div>`
         );
       }
