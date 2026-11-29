@@ -2870,7 +2870,7 @@
     <form onsubmit="saveLahan(event, ${editId || "null"})">
       <div class="form-group">
         <label class="form-label">Nama Lahan *</label>
-        <input class="form-input" name="nama" required value="${l ? escapeHtml(l.nama) : ""}" placeholder="Contoh: Kebun Cabai Wonorejo">
+        <input class="form-input" name="nama" required maxlength="80" value="${l ? escapeHtml(l.nama) : ""}" placeholder="Contoh: Kebun Cabai Wonorejo">
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -2879,7 +2879,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Lokasi *</label>
-          <input class="form-input" name="lokasi" required value="${l ? escapeHtml(l.lokasi) : ""}" placeholder="Desa, Kec.">
+          <input class="form-input" name="lokasi" required maxlength="120" value="${l ? escapeHtml(l.lokasi) : ""}" placeholder="Desa, Kec.">
         </div>
       </div>
       <div style="display:flex; gap:8px; margin-top:16px;">
@@ -2897,8 +2897,17 @@
           luas: parseFloat(fd.get("luas")),
           lokasi: fd.get("lokasi").trim(),
         };
-        if (!data.nama || !data.luas || data.luas <= 0 || !data.lokasi) {
+        if (!data.nama || !Number.isFinite(data.luas) || data.luas <= 0 || !data.lokasi) {
           showToast("Lengkapi data dengan benar", "error");
+          return;
+        }
+        const duplikat = state.data.lahan.some(
+          (l) =>
+            l.id !== editId &&
+            String(l.nama).toLowerCase() === data.nama.toLowerCase(),
+        );
+        if (duplikat) {
+          showToast("Nama lahan sudah ada", "error");
           return;
         }
         if (editId) {
@@ -3016,6 +3025,10 @@
           showToast("Lengkapi data", "error");
           return;
         }
+        if (tglMulai > today()) {
+          showToast("Tanggal mulai tidak boleh masa depan", "error");
+          return;
+        }
         const aktif = state.data.musimTanam.find(
           (m) => m.lahanId === lahanId && m.status === "aktif",
         );
@@ -3068,7 +3081,12 @@
           if (mEdit) activeMusimList = [mEdit, ...activeMusimList];
         }
         if (activeMusimList.length === 0) {
-          showToast("Buat musim tanam dulu di menu Lahan", "error");
+          showToast(
+            getLahanList().length
+              ? "Buat musim tanam dulu di menu Lahan"
+              : "Tambahkan lahan dan musim tanam dulu di menu Lahan",
+            "error",
+          );
           return;
         }
         const jenisList = [
@@ -3089,12 +3107,24 @@
           "Transportasi",
           "Lainnya",
         ];
-        const selectedJenis = a ? a.jenis : jenisList[0];
-        const selectedKategori = a ? a.kategori : kategoriList[0];
-        if (a && !jenisList.includes(selectedJenis))
-          jenisList.push(selectedJenis);
-        if (a && !kategoriList.includes(selectedKategori))
-          kategoriList.push(selectedKategori);
+        const jenisLainValue =
+          a && a.jenis !== "Lainnya" && !jenisList.includes(a.jenis)
+            ? a.jenis
+            : "";
+        const kategoriLainValue =
+          a && a.kategori !== "Lainnya" && !kategoriList.includes(a.kategori)
+            ? a.kategori
+            : "";
+        const selectedJenis = jenisLainValue
+          ? "Lainnya"
+          : a
+            ? a.jenis
+            : jenisList[0];
+        const selectedKategori = kategoriLainValue
+          ? "Lainnya"
+          : a
+            ? a.kategori
+            : kategoriList[0];
         openModal(
           a ? "Edit Aktivitas" : "Catat Aktivitas",
           `
@@ -3113,9 +3143,12 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Jenis Aktivitas *</label>
-          <select class="form-select" name="jenis" required>
+          <select class="form-select" name="jenis" required onchange="updateAktivitasLain()">
             ${jenisList.map((j) => `<option ${j === selectedJenis ? "selected" : ""}>${escapeHtml(j)}</option>`).join("")}
           </select>
+          <div class="form-group" id="jenisLainWrap" style="display:${selectedJenis === "Lainnya" ? "" : "none"};margin-top:8px;">
+            <input class="form-input" name="jenisLain" maxlength="60" value="${escapeHtml(jenisLainValue)}" placeholder="Tulis jenis aktivitas">
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label">Tanggal *</label>
@@ -3135,13 +3168,19 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Satuan</label>
-          <input class="form-input" name="satuan" value="${a ? escapeHtml(a.satuan) : ""}" placeholder="kg / liter">
+          <input class="form-input" name="satuan" value="${a ? escapeHtml(a.satuan) : ""}" placeholder="kg / liter" list="satuanList">
+          <datalist id="satuanList">
+            <option value="kg"><option value="liter"><option value="hari"><option value="kali"><option value="unit"><option value="ton">
+          </datalist>
         </div>
         <div class="form-group">
           <label class="form-label">Kategori Biaya *</label>
-          <select class="form-select" name="kategori" required>
+          <select class="form-select" name="kategori" required onchange="updateAktivitasLain()">
             ${kategoriList.map((k) => `<option ${k === selectedKategori ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
           </select>
+          <div class="form-group" id="kategoriLainWrap" style="display:${selectedKategori === "Lainnya" ? "" : "none"};margin-top:8px;">
+            <input class="form-input" name="kategoriLain" maxlength="60" value="${escapeHtml(kategoriLainValue)}" placeholder="Tulis kategori biaya">
+          </div>
         </div>
       </div>
       <div class="form-group">
@@ -3158,22 +3197,53 @@
       </div>
     </form>`,
         );
+        updateAktivitasLain();
       }
+
+      function updateAktivitasLain() {
+        const jenis = document.querySelector('#modalContent select[name="jenis"]');
+        const jenisWrap = document.getElementById("jenisLainWrap");
+        if (jenisWrap && jenis) {
+          jenisWrap.style.display = jenis.value === "Lainnya" ? "" : "none";
+        }
+        const kategori = document.querySelector(
+          '#modalContent select[name="kategori"]',
+        );
+        const kategoriWrap = document.getElementById("kategoriLainWrap");
+        if (kategoriWrap && kategori) {
+          kategoriWrap.style.display = kategori.value === "Lainnya" ? "" : "none";
+        }
+      }
+
       function saveAktivitas(e, editId) {
         e.preventDefault();
         const fd = new FormData(e.target);
+        let jenis = String(fd.get("jenis") || "").trim();
+        let kategori = String(fd.get("kategori") || "").trim();
+        if (jenis === "Lainnya") jenis = String(fd.get("jenisLain") || "").trim();
+        if (kategori === "Lainnya") {
+          kategori = String(fd.get("kategoriLain") || "").trim();
+        }
         const data = {
           musimId: parseInt(fd.get("musimId")),
           tanggal: fd.get("tanggal"),
-          jenis: fd.get("jenis"),
-          sarana: fd.get("sarana").trim(),
+          jenis: jenis,
+          sarana: String(fd.get("sarana") || "").trim(),
           jumlah: parseFloat(fd.get("jumlah")) || 0,
-          satuan: fd.get("satuan").trim(),
-          kategori: fd.get("kategori"),
+          satuan: String(fd.get("satuan") || "").trim(),
+          kategori: kategori,
           nominal: parseFloat(fd.get("nominal")),
-          catatan: fd.get("catatan").trim(),
+          catatan: String(fd.get("catatan") || "").trim(),
         };
-        if (!data.nominal || data.nominal <= 0) {
+        if (!data.jenis || !data.kategori) {
+          showToast("Isi jenis dan kategori aktivitas", "error");
+          return;
+        }
+        if (data.jumlah > 0 && !data.satuan) {
+          showToast("Isi satuan untuk jumlah tersebut", "error");
+          return;
+        }
+        if (!Number.isFinite(data.nominal) || data.nominal <= 0) {
           showToast("Biaya harus > 0", "error");
           return;
         }
@@ -3249,7 +3319,12 @@
           if (mEdit) activeMusimList = [mEdit, ...activeMusimList];
         }
         if (activeMusimList.length === 0) {
-          showToast("Buat musim tanam dulu di menu Lahan", "error");
+          showToast(
+            getLahanList().length
+              ? "Buat musim tanam dulu di menu Lahan"
+              : "Tambahkan lahan dan musim tanam dulu di menu Lahan",
+            "error",
+          );
           return;
         }
         const satuanList = ["kg", "ton", "kuintal", "ikat"];
@@ -3347,8 +3422,8 @@
           showToast("Tanggal jual harus ≥ tanggal panen", "error");
           return;
         }
-        if (data.tglPanen > today()) {
-          showToast("Tanggal panen tidak boleh masa depan", "error");
+        if (data.tglPanen > today() || data.tglJual > today()) {
+          showToast("Tanggal tidak boleh masa depan", "error");
           return;
         }
         if (editId) {
