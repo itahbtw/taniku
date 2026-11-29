@@ -1,13 +1,10 @@
 name: Deploy Taniku ke InfinityFree
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 jobs:
   deploy:
-    if: ${{ secrets.FTP_PASSWORD != '' }}
     runs-on: ubuntu-latest
     steps:
       - name: Ambil kode
