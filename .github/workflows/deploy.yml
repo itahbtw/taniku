@@ -15,7 +15,8 @@ jobs:
       - name: Siapkan file yang di-upload
         run: |
           mkdir -p deploy/api
-          cp index.html chart.umd.min.js deploy/
+          cp index.html chart.umd.min.js favicon.png deploy/
+          cp server/version.json deploy/
           cp server/api/*.php server/api/.htaccess deploy/api/
           cat > deploy/api/config.php <<'PHP'
           <?php

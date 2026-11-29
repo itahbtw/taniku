@@ -2,6 +2,7 @@ package com.taniku.app;
 
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -83,6 +84,16 @@ public class MainActivity extends ComponentActivity {
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
 
+        // Kirim penanda dan versi aplikasi ke halaman agar menu bisa
+        // mengecek update dan menyembunyikan tombol unduh APK.
+        final String appUrl = Uri.parse(APP_URL)
+                .buildUpon()
+                .appendQueryParameter("app", "1")
+                .appendQueryParameter("v", String.valueOf(BuildConfig.VERSION_CODE))
+                .appendQueryParameter("vn", BuildConfig.VERSION_NAME)
+                .build()
+                .toString();
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(
@@ -115,7 +126,7 @@ public class MainActivity extends ComponentActivity {
                 // Sedang offline saat pertama dibuka: pakai aset lokal.
                 String fallback = Uri.parse(LOCAL_URL)
                         .buildUpon()
-                        .appendQueryParameter("site", APP_URL)
+                        .appendQueryParameter("site", appUrl)
                         .build()
                         .toString();
                 view.loadUrl(fallback);
@@ -193,7 +204,7 @@ public class MainActivity extends ComponentActivity {
 
         setContentView(root);
         root.requestApplyInsets();
-        webView.loadUrl(APP_URL);
+        webView.loadUrl(appUrl);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
@@ -254,6 +265,18 @@ public class MainActivity extends ComponentActivity {
                 if (manager != null) {
                     String job = getString(R.string.app_name) + " - Laporan";
                     manager.print(job, webView.createPrintDocumentAdapter(job), null);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openUrl(String url) {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    startActivity(intent);
+                } catch (Exception ignored) {
+                    // Tidak ada aplikasi yang bisa membuka tautan.
                 }
             });
         }
