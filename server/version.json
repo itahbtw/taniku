@@ -1,6 +1,6 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5",
+  "versionCode": 7,
+  "versionName": "1.6",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Penyempurnaan form penambahan data, notifikasi update, menu aplikasi, dan tampilan."
+  "notes": "Ikon dan favicon baru yang lebih tajam, penyesuaian tampilan, dan perbaikan form."
 }
