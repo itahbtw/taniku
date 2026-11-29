@@ -128,6 +128,38 @@ jam dan bisa diminta kirim ulang (maksimal tiap 60 detik).
 > Semua perhitungan masa berlaku memakai waktu PHP (`date()`), bukan `NOW()`
 > dari MySQL, karena timezone keduanya bisa berbeda di InfinityFree.
 
+## Format sinkronisasi
+
+Sinkron sekarang **inkremental**: client hanya mengirim `changes` berisi
+catatan yang berubah sejak `baseVersion`.
+
+```json
+{
+  "baseVersion": 3,
+  "deviceId": "abc123",
+  "changes": [
+    {
+      "uid": "lahan:12",
+      "key": "lahan",
+      "id": 12,
+      "d": 0,
+      "rec": { "id": 12, "nama": "Kebun", "luas": 1000 },
+      "f": { "nama": 1700000000000, "luas": 1700000000000 }
+    }
+  ]
+}
+```
+
+Server yang menetapkan `u`/`f` baru memakai `serverTime * 1000`, jadi jam
+perangkat tidak dipakai sebagai wasit. `f` menyimpan versi per field, sehingga
+perubahan di field berbeda dari dua perangkat bisa digabung. `d = 1` adalah
+tombstone beserta salinan `rec` untuk fitur Tempat Sampah.
+
+Token akses bisa diperbarui lewat `action: refresh` dengan `refreshToken`.
+Login/register/forgot/resend dibatasi lewat tabel `rate_limits`.
+Hapus akun bersifat soft-delete (`deleted_at`, `delete_after`) dan dibersihkan
+setelah 30 hari.
+
 ## Akun: reset password & pengaturan
 
 Endpoint `api/auth.php` juga menyediakan:

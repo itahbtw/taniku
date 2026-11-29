@@ -22,6 +22,10 @@ switch ($action) {
         require_post();
         logout_user();
         break;
+    case 'refresh':
+        require_post();
+        refresh_session();
+        break;
     case 'verify':
         require_post();
         verify_email();
@@ -88,6 +92,7 @@ function clean_password(mixed $value): string
 
 function register_user(): void
 {
+    rate_limit('register', 10, 3600);
     $body = read_json();
     $email = clean_email($body['email'] ?? null);
     $password = clean_password($body['password'] ?? null);
@@ -134,9 +139,11 @@ function register_user(): void
     $userId = (int) db()->lastInsertId();
 
     send_verification_email($email, $verifyToken);
+    $refreshToken = issue_refresh_token($userId);
     json_out([
         'ok' => true,
         'needsVerification' => true,
+        'refreshToken' => $refreshToken,
         'userId' => $userId,
         'email' => $email,
         'name' => $name,
@@ -146,6 +153,7 @@ function register_user(): void
 
 function login_user(): void
 {
+    rate_limit('login', 20, 900);
     $body = read_json();
     $email = clean_email($body['email'] ?? null);
     $password = clean_password($body['password'] ?? null);
@@ -153,7 +161,7 @@ function login_user(): void
     $stmt = db()->prepare(
         'SELECT id, email, name, password_hash, email_verified_at,
                 failed_attempts, locked_until
-         FROM users WHERE email = ?'
+         FROM users WHERE email = ? AND deleted_at IS NULL'
     );
     $stmt->execute([$email]);
     $user = $stmt->fetch();
@@ -188,19 +196,38 @@ function login_user(): void
     $stmt->execute([(int) $user['id']]);
 
     $token = issue_token((int) $user['id']);
+    $refreshToken = issue_refresh_token((int) $user['id']);
     json_out([
         'ok' => true,
         'token' => $token,
+        'refreshToken' => $refreshToken,
         'userId' => (int) $user['id'],
         'email' => $user['email'],
         'name' => $user['name'],
     ]);
 }
 
+function refresh_session(): void
+{
+    $body = read_json();
+    $token = is_string($body['refreshToken'] ?? null) ? trim($body['refreshToken']) : '';
+    if ($token === '') {
+        fail('Refresh token tidak ada', 400, 'INVALID_TOKEN');
+    }
+    $session = refresh_access_token($token);
+    if ($session === null) {
+        fail('Sesi berakhir. Silakan masuk lagi.', 401, 'UNAUTHORIZED');
+    }
+    json_out($session);
+}
+
 function logout_user(): void
 {
     $user = require_user();
-    $stmt = db()->prepare('UPDATE users SET token_hash = NULL, token_expires = NULL WHERE id = ?');
+    $stmt = db()->prepare(
+        'UPDATE users SET token_hash = NULL, token_expires = NULL,
+         refresh_hash = NULL, refresh_expires = NULL WHERE id = ?'
+    );
     $stmt->execute([(int) $user['id']]);
     json_out(['ok' => true]);
 }
@@ -239,6 +266,7 @@ function verify_email(): void
 
 function resend_verification(): void
 {
+    rate_limit('resend', 10, 3600);
     $body = read_json();
     $email = clean_email($body['email'] ?? null);
 
@@ -278,6 +306,7 @@ function resend_verification(): void
 
 function forgot_password(): void
 {
+    rate_limit('forgot', 5, 3600);
     $body = read_json();
     $email = clean_email($body['email'] ?? null);
     $stmt = db()->prepare('SELECT id, email FROM users WHERE email = ?');
@@ -329,7 +358,8 @@ function reset_password(): void
     $hash = password_hash($password, PASSWORD_DEFAULT);
     $stmt = db()->prepare(
         'UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL,
-         token_hash = NULL, token_expires = NULL, failed_attempts = 0,
+         token_hash = NULL, token_expires = NULL, refresh_hash = NULL,
+         refresh_expires = NULL, failed_attempts = 0,
          locked_until = NULL WHERE id = ?'
     );
     $stmt->execute([$hash, (int) $user['id']]);
@@ -357,6 +387,11 @@ function change_password(): void
     $hash = password_hash($password, PASSWORD_DEFAULT);
     $stmt = db()->prepare('UPDATE users SET password_hash = ? WHERE id = ?');
     $stmt->execute([$hash, (int) $user['id']]);
+    send_security_email(
+        (string) $user['email'],
+        'Kata sandi Taniku diubah',
+        'Kata sandi akun kamu baru saja diubah.'
+    );
     json_out(['ok' => true, 'message' => 'Kata sandi berhasil diperbarui.']);
 }
 
@@ -394,6 +429,11 @@ function change_email(): void
         date('Y-m-d H:i:s'),
         (int) $user['id'],
     ]);
+    send_security_email(
+        (string) $user['email'],
+        'Email akun Taniku diubah',
+        'Email akun kamu diubah menjadi ' . $email . '.'
+    );
     send_verification_email($email, $verifyToken);
     json_out([
         'ok' => true,
@@ -418,16 +458,21 @@ function delete_account(): void
     if (!$row || !password_verify($current, (string) $row['password_hash'])) {
         fail('Kata sandi salah', 403, 'BAD_PASSWORD');
     }
-    $stmt = db()->prepare('DELETE FROM users WHERE id = ?');
-    $stmt->execute([(int) $user['id']]);
-    json_out(['ok' => true, 'message' => 'Akun dan data cloud dihapus.']);
+    $stmt = db()->prepare(
+        'UPDATE users SET deleted_at = ?, delete_after = DATE_ADD(NOW(), INTERVAL 30 DAY),
+         token_hash = NULL, token_expires = NULL, refresh_hash = NULL, refresh_expires = NULL
+         WHERE id = ?'
+    );
+    $stmt->execute([date('Y-m-d H:i:s'), (int) $user['id']]);
+    json_out(['ok' => true, 'message' => 'Akun dihapus. Data cloud dibersihkan dalam 30 hari.']);
 }
 
 function logout_all(): void
 {
     $user = require_user();
     $stmt = db()->prepare(
-        'UPDATE users SET token_hash = NULL, token_expires = NULL WHERE id = ?'
+        'UPDATE users SET token_hash = NULL, token_expires = NULL,
+         refresh_hash = NULL, refresh_expires = NULL WHERE id = ?'
     );
     $stmt->execute([(int) $user['id']]);
     json_out(['ok' => true, 'message' => 'Semua perangkat telah dikeluarkan.']);

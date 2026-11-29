@@ -819,6 +819,18 @@
       .toast.error {
         background: var(--danger);
       }
+      .toast.show {
+        pointer-events: auto;
+      }
+      .toast-action {
+        margin-left: 12px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+      }
 
       /* Laporan */
       .laporan-section {

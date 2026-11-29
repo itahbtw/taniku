@@ -7,6 +7,19 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: taniku_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
     steps:
       - name: Ambil kode
         uses: actions/checkout@v4
@@ -22,3 +35,11 @@ jobs:
 
       - name: Unit test sinkronisasi
         run: node --test tests/sync.test.js
+
+      - name: Test skema database
+        env:
+          DB_HOST: 127.0.0.1
+          DB_NAME: taniku_test
+          DB_USER: root
+          DB_PASS: root
+        run: php tests/schema.test.php

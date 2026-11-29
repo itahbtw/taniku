@@ -53,6 +53,11 @@
         auth: null, // { token, email, userId }
         authMode: "login",
         search: { aktivitas: "", panen: "" },
+        dateFilter: {
+          aktivitas: { from: "", to: "" },
+          panen: { from: "", to: "" },
+        },
+        listLimit: { aktivitas: 50, panen: 50 },
       };
 
       // ============ SEED DATA ============
@@ -416,6 +421,13 @@
               meta[uid] = { u: serverNow(), d: 0 };
               added = true;
             }
+            if (!meta[uid].d && !meta[uid].f) {
+              meta[uid].f = {};
+              Object.keys(row).forEach((field) => {
+                if (field !== "id") meta[uid].f[field] = meta[uid].u;
+              });
+              added = true;
+            }
           });
         });
         if (added || !localStorage.getItem(META_KEY)) {
@@ -447,13 +459,19 @@
           const after = mapOf(next[key], key);
           before.forEach((row, uid) => {
             if (!after.has(uid)) {
-              state.meta[uid] = { u: now, d: 1, rec: clone(row) };
+              state.meta[uid] = { u: now, d: 1, rec: clone(row), f: {} };
             }
           });
           after.forEach((row, uid) => {
             const old = before.get(uid);
             if (!old || JSON.stringify(old) !== JSON.stringify(row)) {
-              state.meta[uid] = { u: now, d: 0 };
+              const fields = {};
+              Object.keys(row).forEach((field) => {
+                if (!old || JSON.stringify(old[field]) !== JSON.stringify(row[field])) {
+                  fields[field] = now;
+                }
+              });
+              state.meta[uid] = { u: now, d: 0, f: fields };
             }
           });
         });
@@ -470,7 +488,33 @@
       let syncing = false;
       let syncTimer = null;
 
-      async function apiRequest(path, payload, method) {
+      let refreshingToken = null;
+
+      async function refreshSession() {
+        if (!state.auth || !state.auth.refreshToken) return false;
+        if (!refreshingToken) {
+          refreshingToken = apiRequest(
+            "/auth.php",
+            { action: "refresh", refreshToken: state.auth.refreshToken },
+            "POST",
+            true,
+          )
+            .then((response) => {
+              state.auth.token = response.token;
+              state.auth.refreshToken =
+                response.refreshToken || state.auth.refreshToken;
+              localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth));
+              return true;
+            })
+            .catch(() => false)
+            .finally(() => {
+              refreshingToken = null;
+            });
+        }
+        return refreshingToken;
+      }
+
+      async function apiRequest(path, payload, method, skipRefresh) {
         if (!API_BASE) throw new Error("Alamat server belum dikonfigurasi");
         const headers = { Accept: "application/json" };
         if (state.auth && state.auth.token) {
@@ -504,6 +548,12 @@
         }
         if (!response.ok || json.ok === false) {
           applyServerTime(json);
+          if (json.code === "UNAUTHORIZED" && !skipRefresh && state.auth) {
+            const refreshed = await refreshSession();
+            if (refreshed) {
+              return apiRequest(path, payload, method, true);
+            }
+          }
           const error = new Error(json.message || "Permintaan gagal (" + response.status + ")");
           error.code = json.code;
           throw error;
@@ -560,29 +610,75 @@
             const localChanged = l > b;
             const remoteChanged = r > b;
 
-            let source;
-            if (localChanged && remoteChanged) {
-              if (l === r) {
-                const localDevice = deviceId();
-                const remoteDevice = String(remote.deviceId || "");
-                source =
-                  localDevice >= remoteDevice && localMap.has(uid)
-                    ? "local"
-                    : "remote";
-              } else {
-                source = l > r ? "local" : "remote";
+            const localMeta = state.meta[uid] || {};
+            const remoteMeta = (remote.meta && remote.meta[uid]) || {};
+            const localDeleted = !!localMeta.d;
+            const remoteDeleted = !!remoteMeta.d;
+
+            if (localChanged && remoteChanged && (localDeleted || remoteDeleted)) {
+              const winner =
+                l === r
+                  ? deviceId() >= String(remote.deviceId || "") ? "local" : "remote"
+                  : l > r ? "local" : "remote";
+              const winMeta = winner === "local" ? localMeta : remoteMeta;
+              if (winMeta.d && winMeta.rec) {
+                mergedMeta[uid] = {
+                  u: Math.max(b, l, r),
+                  d: 1,
+                  rec: clone(winMeta.rec),
+                  f: {},
+                };
+              } else if (winner === "local" && localMap.has(uid)) {
+                result[key].push(clone(localMap.get(uid)));
+                mergedMeta[uid] = { u: Math.max(b, l, r), d: 0, f: clone(localMeta.f || {}) };
+              } else if (remoteMap.has(uid)) {
+                result[key].push(clone(remoteMap.get(uid)));
+                mergedMeta[uid] = { u: Math.max(b, l, r), d: 0, f: clone(remoteMeta.f || {}) };
               }
-            } else if (localChanged) {
-              source = "local";
-            } else if (remoteChanged) {
-              source = "remote";
-            } else {
-              source = localMap.has(uid)
-                ? "local"
-                : remoteMap.has(uid)
-                  ? "remote"
-                  : "base";
+              return;
             }
+
+            if (localChanged && remoteChanged && !localDeleted && !remoteDeleted) {
+              const localRow = localMap.get(uid) || {};
+              const remoteRow = remoteMap.get(uid) || {};
+              const baseRow = baseMap.get(uid) || {};
+              const localFields = localMeta.f || {};
+              const remoteFields = remoteMeta.f || {};
+              const fields = new Set([
+                ...Object.keys(baseRow),
+                ...Object.keys(localRow),
+                ...Object.keys(remoteRow),
+              ]);
+              const row = { id: Number(String(uid).split(":")[1]) };
+              const mergedFields = {};
+              fields.forEach((field) => {
+                if (field === "id") return;
+                const lf = Number(localFields[field] || 0);
+                const rf = Number(remoteFields[field] || 0);
+                let value;
+                if (lf > rf) value = localRow[field];
+                else if (rf > lf) value = remoteRow[field];
+                else if (Object.prototype.hasOwnProperty.call(localRow, field))
+                  value = localRow[field];
+                else if (Object.prototype.hasOwnProperty.call(remoteRow, field))
+                  value = remoteRow[field];
+                else value = baseRow[field];
+                if (value !== undefined) row[field] = clone(value);
+                mergedFields[field] = Math.max(lf, rf);
+              });
+              result[key].push(row);
+              mergedMeta[uid] = { u: Math.max(b, l, r), d: 0, f: mergedFields };
+              return;
+            }
+
+            let source;
+            if (localChanged) source = "local";
+            else if (remoteChanged) source = "remote";
+            else source = localMap.has(uid)
+              ? "local"
+              : remoteMap.has(uid)
+                ? "remote"
+                : "base";
 
             const chosen =
               source === "local" ? localMap.get(uid) :
@@ -590,13 +686,29 @@
               baseMap.get(uid);
             const deleted =
               source === "local"
-                ? !!(state.meta[uid] && state.meta[uid].d)
+                ? localDeleted
                 : source === "remote"
-                  ? !!(remote.meta && remote.meta[uid] && remote.meta[uid].d)
+                  ? remoteDeleted
                   : false;
 
             if (chosen && !deleted) result[key].push(clone(chosen));
-            mergedMeta[uid] = { u: Math.max(b, l, r), d: deleted ? 1 : 0 };
+            if (deleted) {
+              const winMeta = source === "local" ? localMeta : remoteMeta;
+              mergedMeta[uid] = {
+                u: Math.max(b, l, r),
+                d: 1,
+                rec: clone(winMeta.rec || chosen || {}),
+                f: {},
+              };
+            } else {
+              const winFields =
+                source === "local" ? localMeta.f : source === "remote" ? remoteMeta.f : {};
+              mergedMeta[uid] = {
+                u: Math.max(b, l, r),
+                d: 0,
+                f: clone(winFields || {}),
+              };
+            }
           });
         });
         return { data: result, meta: mergedMeta };
@@ -626,18 +738,61 @@
       }
 
       async function pushData(baseVersion) {
+        const baseMeta = (state.base && state.base.meta) || {};
+        const changes = [];
+        Object.keys(state.meta).forEach((uid) => {
+          const current = state.meta[uid] || {};
+          const previous = baseMeta[uid] || {};
+          const changed =
+            current.u !== previous.u ||
+            !!current.d !== !!previous.d ||
+            JSON.stringify(current.f || {}) !== JSON.stringify(previous.f || {});
+          if (!changed) return;
+          const parts = String(uid).split(":");
+          const key = parts[0];
+          const id = Number(parts[1]);
+          if (!COLLECTIONS.includes(key) || !id) return;
+          const record = current.d
+            ? current.rec
+            : state.data[key].find((row) => row.id === id);
+          if (!record) return;
+          changes.push({
+            uid,
+            key,
+            id,
+            d: current.d ? 1 : 0,
+            rec: clone(record),
+            f: clone(current.f || {}),
+          });
+        });
+
         const response = await apiRequest("/sync.php", {
           baseVersion: baseVersion,
-          payload: {
-            data: state.data,
-            meta: state.meta,
-            deviceId: deviceId(),
-          },
+          changes: changes,
+          deviceId: deviceId(),
         }, "POST");
+        const serverU = response.serverTime
+          ? response.serverTime * 1000
+          : serverNow();
+        const nextMeta = clone(state.meta);
+        changes.forEach((change) => {
+          const entry = nextMeta[change.uid] || {};
+          if (change.d) {
+            nextMeta[change.uid] = { u: serverU, d: 1, rec: change.rec, f: {} };
+          } else {
+            const fields = {};
+            Object.keys(change.rec).forEach((field) => {
+              if (field !== "id") fields[field] = serverU;
+            });
+            nextMeta[change.uid] = { u: serverU, d: 0, f: fields };
+          }
+        });
+        state.meta = nextMeta;
+        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
         state.base = {
           version: response.version,
           data: clone(state.data),
-          meta: clone(state.meta),
+          meta: clone(nextMeta),
         };
         localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
       }
@@ -676,8 +831,13 @@
         }
       }
 
-      async function activateAccount(token, email, userId) {
-        state.auth = { token: token, email: email, userId: userId };
+      async function activateAccount(token, email, userId, refreshToken) {
+        state.auth = {
+          token: token,
+          email: email,
+          userId: userId,
+          refreshToken: refreshToken || "",
+        };
         localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth));
         setAccountKeys(userId);
         ensureAccountDataFromLegacy(userId);
@@ -727,7 +887,12 @@
             showToast("Email verifikasi sudah dikirim", "success");
             return;
           }
-          await activateAccount(response.token, response.email, response.userId);
+          await activateAccount(
+            response.token,
+            response.email,
+            response.userId,
+            response.refreshToken,
+          );
           showToast("Berhasil masuk", "success");
         } catch (e) {
           if (e.code === "EMAIL_NOT_VERIFIED") {
@@ -1152,18 +1317,50 @@
       }
       function setSearch(key, value) {
         state.search[key] = String(value || "").toLowerCase();
+        state.listLimit[key] = 50;
         if (key === "aktivitas") renderAktivitas();
         if (key === "panen") renderPanen();
       }
 
-      function showToast(msg, type = "") {
+      function setDateFilter(key, part, value) {
+        state.dateFilter[key][part] = value || "";
+        state.listLimit[key] = 50;
+        if (key === "aktivitas") renderAktivitas();
+        if (key === "panen") renderPanen();
+      }
+
+      function showMoreList(key) {
+        state.listLimit[key] = (state.listLimit[key] || 50) + 50;
+        if (key === "aktivitas") renderAktivitas();
+        if (key === "panen") renderPanen();
+      }
+
+      function showToast(msg, type = "", action) {
         const t = document.getElementById("toast");
-        t.textContent = msg;
+        t._action = action && typeof action.callback === "function" ? action : null;
+        t.innerHTML =
+          "<span>" +
+          escapeHtml(msg) +
+          "</span>" +
+          (t._action
+            ? `<button type="button" class="toast-action" onclick="runToastAction()">${escapeHtml(t._action.label)}</button>`
+            : "");
         t.className = "toast show " + (type || "");
         clearTimeout(t._timer);
         t._timer = setTimeout(() => {
           t.className = "toast " + (type || "");
-        }, 2500);
+          t._action = null;
+        }, t._action ? 6000 : 2500);
+      }
+
+      function runToastAction() {
+        const t = document.getElementById("toast");
+        if (!t || !t._action) return;
+        const action = t._action;
+        t._action = null;
+        clearTimeout(t._timer);
+        t.className = "toast";
+        action.callback();
       }
 
       // ============ DATA QUERIES ============
@@ -1379,6 +1576,29 @@
           : ""
       }`;
 
+          const jadwal = [
+            ["Pemupukan", 7],
+            ["Pengairan", 30],
+            ["Perkiraan panen", 90],
+          ];
+          const jadwalHtml = jadwal
+            .map(([label, days]) => {
+              const tanggal = new Date(musim.tglMulai + "T00:00:00");
+              tanggal.setDate(tanggal.getDate() + days);
+              const iso = new Date(
+                tanggal.getTime() - tanggal.getTimezoneOffset() * 60000,
+              )
+                .toISOString()
+                .slice(0, 10);
+              return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);"><span>${label}</span><b>${formatTanggal(iso)}</b></div>`;
+            })
+            .join("");
+          musimCard.innerHTML += `
+      <div class="card" style="margin-top:12px;">
+        <div class="card-title">📅 Jadwal Musim</div>
+        ${jadwalHtml}
+      </div>`;
+
           metricsGrid.innerHTML = `
       <div class="metric-card">
         <div class="metric-label">Biaya</div>
@@ -1542,7 +1762,8 @@
             })
           : semua;
         const query = state.search.aktivitas;
-        const filtered = query
+        const dates = state.dateFilter.aktivitas;
+        let filtered = query
           ? list.filter((a) =>
               [a.jenis, a.sarana, a.catatan, formatTanggal(a.tanggal)]
                 .join(" ")
@@ -1550,6 +1771,9 @@
                 .includes(query),
             )
           : list;
+        if (dates.from) filtered = filtered.filter((a) => a.tanggal >= dates.from);
+        if (dates.to) filtered = filtered.filter((a) => a.tanggal <= dates.to);
+        const visible = filtered.slice(0, state.listLimit.aktivitas);
         renderFilterLahanInfo(
           "aktivitas",
           "aktivitasFilterInfo",
@@ -1565,7 +1789,7 @@
             : `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas tercatat.<br>Tap "+ Catat" untuk mulai.</div></div>`;
           return;
         }
-        el.innerHTML = filtered
+        el.innerHTML = visible
           .map((a) => {
             const m = getMusimById(a.musimId);
             const l = m ? getLahanById(m.lahanId) : null;
@@ -1584,7 +1808,10 @@
         </div>
       </div>`;
           })
-          .join("");
+          .join("") +
+          (filtered.length > visible.length
+            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('aktivitas')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
+            : "");
       }
 
       // ============ RENDER: PANEN ============
@@ -1598,7 +1825,8 @@
             })
           : semua;
         const query = state.search.panen;
-        const filtered = query
+        const dates = state.dateFilter.panen;
+        let filtered = query
           ? list.filter((p) =>
               [p.pembeli, p.satuan, formatTanggal(p.tglPanen), formatTanggal(p.tglJual)]
                 .join(" ")
@@ -1606,6 +1834,9 @@
                 .includes(query),
             )
           : list;
+        if (dates.from) filtered = filtered.filter((p) => p.tglPanen >= dates.from);
+        if (dates.to) filtered = filtered.filter((p) => p.tglPanen <= dates.to);
+        const visible = filtered.slice(0, state.listLimit.panen);
         renderFilterLahanInfo(
           "panen",
           "panenFilterInfo",
@@ -1621,7 +1852,7 @@
             : `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen tercatat.<br>Tap "+ Catat" untuk mulai.</div></div>`;
           return;
         }
-        el.innerHTML = filtered
+        el.innerHTML = visible
           .map((p) => {
             const m = getMusimById(p.musimId);
             const l = m ? getLahanById(m.lahanId) : null;
@@ -1641,7 +1872,10 @@
         </div>
       </div>`;
           })
-          .join("");
+          .join("") +
+          (filtered.length > visible.length
+            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('panen')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
+            : "");
       }
 
       // ============ RENDER: LAPORAN ============
@@ -2377,6 +2611,7 @@
           message: pesan,
           confirmText: "Hapus Aktivitas",
           onConfirm() {
+            const backup = clone(a);
             state.data.aktivitas = state.data.aktivitas.filter(
               (x) => x.id !== id,
             );
@@ -2384,7 +2619,19 @@
             renderHome();
             renderAktivitas();
             renderLaporan();
-            showToast("Aktivitas dihapus", "success");
+            showToast("Aktivitas dihapus", "success", {
+              label: "Urungkan",
+              callback() {
+                if (!state.data.aktivitas.some((x) => x.id === backup.id)) {
+                  state.data.aktivitas.push(backup);
+                }
+                saveData();
+                renderHome();
+                renderAktivitas();
+                renderLaporan();
+                showToast("Aktivitas dipulihkan", "success");
+              },
+            });
           },
         });
       }
@@ -2563,12 +2810,25 @@
           message: pesan,
           confirmText: "Hapus Panen",
           onConfirm() {
+            const backup = clone(p);
             state.data.panen = state.data.panen.filter((x) => x.id !== id);
             saveData();
             renderHome();
             renderPanen();
             renderLaporan();
-            showToast("Data panen dihapus", "success");
+            showToast("Data panen dihapus", "success", {
+              label: "Urungkan",
+              callback() {
+                if (!state.data.panen.some((x) => x.id === backup.id)) {
+                  state.data.panen.push(backup);
+                }
+                saveData();
+                renderHome();
+                renderPanen();
+                renderLaporan();
+                showToast("Data panen dipulihkan", "success");
+              },
+            });
           },
         });
       }
@@ -2916,6 +3176,9 @@
       browserWindow.renderLaporan = renderLaporan;
       browserWindow.exportLaporanCSV = exportLaporanCSV;
       browserWindow.setSearch = setSearch;
+      browserWindow.setDateFilter = setDateFilter;
+      browserWindow.showMoreList = showMoreList;
+      browserWindow.runToastAction = runToastAction;
       browserWindow.openMusimSwitcher = openMusimSwitcher;
       browserWindow.pilihMusimAktif = pilihMusimAktif;
       browserWindow.buatMusimDariSwitcher = buatMusimDariSwitcher;

@@ -182,6 +182,10 @@
           <div class="form-group" style="margin-bottom:10px;">
             <input class="form-input" id="searchAktivitas" type="search" placeholder="Cari jenis, sarana, catatan..." oninput="setSearch('aktivitas', this.value)">
           </div>
+          <div class="form-row" style="margin-bottom:10px;">
+            <input class="form-input" type="date" aria-label="Dari tanggal" onchange="setDateFilter('aktivitas','from',this.value)">
+            <input class="form-input" type="date" aria-label="Sampai tanggal" onchange="setDateFilter('aktivitas','to',this.value)">
+          </div>
           <div id="aktivitasList"></div>
         </section>
 
@@ -205,6 +209,10 @@
           <div id="panenFilterInfo"></div>
           <div class="form-group" style="margin-bottom:10px;">
             <input class="form-input" id="searchPanen" type="search" placeholder="Cari pembeli, satuan..." oninput="setSearch('panen', this.value)">
+          </div>
+          <div class="form-row" style="margin-bottom:10px;">
+            <input class="form-input" type="date" aria-label="Dari tanggal" onchange="setDateFilter('panen','from',this.value)">
+            <input class="form-input" type="date" aria-label="Sampai tanggal" onchange="setDateFilter('panen','to',this.value)">
           </div>
           <div id="panenList"></div>
         </section>

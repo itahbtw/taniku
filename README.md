@@ -17,14 +17,17 @@ APK release tersedia di halaman
 - Data tersimpan lokal di WebView (`localStorage`)
 - **Akun (daftar/masuk)** dengan konfirmasi password, verifikasi email, lupa
   kata sandi, ganti email/password, keluar dari semua perangkat, dan hapus akun
-- Sinkronisasi otomatis ke server PHP/MySQL dengan waktu yang diselaraskan
-  server, tie-break antar perangkat, dan tempat sampah untuk pulihkan hapusan
+- Sinkronisasi inkremental ke server PHP/MySQL: hanya catatan yang berubah yang
+  dikirim, merge per field di server, waktu mengikuti server, refresh token,
+  rate-limit, dan soft-delete akun 30 hari
+- Tempat sampah untuk memulihkan catatan yang dihapus
 - **Merge per catatan**: perubahan dari beberapa perangkat digabungkan, bukan
   ditimpa seluruhnya; penghapusan ikut tersinkron
 - Mode gelap (toggle di header website / menu aplikasi, mengikuti preferensi
   sistem pada kunjungan pertama, tersimpan di perangkat)
 - Website punya favicon, logo yang bisa diklik untuk kembali ke beranda, tombol
-  unduh APK, pencarian catatan, dan ekspor laporan CSV
+  unduh APK, pencarian & filter tanggal, aksi massal ringan (tampil lebih
+  banyak), undo hapus, jadwal musim, dan ekspor laporan CSV
 - Aplikasi memakai menu hamburger: akun, tema, cek update, tentang, dan
   keluar/masuk
 - Notifikasi otomatis saat ada versi aplikasi baru (sekali per versi, maksimal

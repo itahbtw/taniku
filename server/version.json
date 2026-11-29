@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "1.8",
+  "versionCode": 10,
+  "versionName": "1.9",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Waktu sinkron mengikuti server, tempat sampah, pencarian, ekspor CSV, dan struktur kode modular."
+  "notes": "Sinkron inkremental dengan merge di server, refresh token, rate-limit, soft-delete, filter tanggal, undo, dan jadwal musim."
 }

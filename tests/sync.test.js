@@ -70,6 +70,40 @@ test("mergeData menggabungkan perubahan dari dua sisi", () => {
   assert.equal(row.luas, 100);
 });
 
+test("field berbeda dari dua perangkat digabung", () => {
+  state.meta = {
+    "lahan:7": { u: 100, d: 0, f: { nama: 100, luas: 0 } },
+  };
+  const base = {
+    data: {
+      lahan: [{ id: 7, nama: "Awal", luas: 100, lokasi: "X" }],
+      musimTanam: [],
+      aktivitas: [],
+      panen: [],
+    },
+    meta: { "lahan:7": { u: 5, d: 0, f: { nama: 5, luas: 5 } } },
+  };
+  const local = {
+    lahan: [{ id: 7, nama: "Dari HP A", luas: 100, lokasi: "X" }],
+    musimTanam: [],
+    aktivitas: [],
+    panen: [],
+  };
+  const remote = {
+    deviceId: "hp-b",
+    meta: {
+      "lahan:7": { u: 200, d: 0, f: { nama: 0, luas: 200 } },
+    },
+    lahan: [{ id: 7, nama: "Awal", luas: 250, lokasi: "X" }],
+    musimTanam: [],
+    aktivitas: [],
+    panen: [],
+  };
+  const merged = mergeData(base, local, remote);
+  assert.equal(merged.data.lahan[0].nama, "Dari HP A");
+  assert.equal(merged.data.lahan[0].luas, 250);
+});
+
 test("tombstone lokal mengalahkan record server", () => {
   state.meta = { "lahan:1": { u: 10, d: 1, rec: { id: 1, nama: "Hapus" } } };
   const base = {

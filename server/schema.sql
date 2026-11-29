@@ -14,12 +14,22 @@ CREATE TABLE IF NOT EXISTS users (
   verify_sent_at DATETIME DEFAULT NULL,
   reset_token CHAR(64) DEFAULT NULL,
   reset_expires DATETIME DEFAULT NULL,
+  refresh_hash CHAR(64) DEFAULT NULL,
+  refresh_expires DATETIME DEFAULT NULL,
+  deleted_at DATETIME DEFAULT NULL,
+  delete_after DATETIME DEFAULT NULL,
   failed_attempts INT NOT NULL DEFAULT 0,
   locked_until DATETIME DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uniq_users_email (email),
   KEY idx_users_token (token_hash)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS rate_limits (
+  k VARCHAR(191) NOT NULL PRIMARY KEY,
+  hits INT NOT NULL DEFAULT 0,
+  window_start INT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS taniku_data (

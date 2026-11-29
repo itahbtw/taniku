@@ -13,7 +13,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     pull_data($userId);
 }
 require_post();
-push_data($userId);
+push_changes($userId);
 
 function pull_data(int $userId): void
 {
@@ -26,6 +26,7 @@ function pull_data(int $userId): void
             'ok' => true,
             'empty' => true,
             'version' => 0,
+            'deviceId' => '',
             'data' => empty_payload()['data'],
             'meta' => new stdClass(),
         ]);
@@ -46,30 +47,82 @@ function pull_data(int $userId): void
     ]);
 }
 
-function push_data(int $userId): void
+function push_changes(int $userId): void
 {
     $length = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
     $max = (int) (config()['max_payload_bytes'] ?? 2097152);
-    if ($length > $max + 4096) {
-        fail('Data terlalu besar untuk disinkronisasi', 413, 'PAYLOAD_TOO_LARGE');
+    if ($length > $max + 8192) {
+        fail('Data terlalu besar', 413, 'PAYLOAD_TOO_LARGE');
     }
 
     $body = read_json();
     $baseVersion = isset($body['baseVersion']) ? (int) $body['baseVersion'] : -1;
-    $payload = $body['payload'] ?? null;
-    if (!is_array($payload)) {
-        fail('Payload tidak valid', 400, 'INVALID_PAYLOAD');
+    $changes = $body['changes'] ?? null;
+    if (!is_array($changes) || count($changes) > 20000) {
+        fail('Daftar perubahan tidak valid', 400, 'INVALID_CHANGES');
     }
-    $validated = validate_payload($payload, $max);
+    $deviceId = isset($body['deviceId'])
+        ? substr((string) $body['deviceId'], 0, 64)
+        : '';
 
     $pdo = db();
     $pdo->beginTransaction();
     try {
-        $stmt = $pdo->prepare('SELECT version FROM taniku_data WHERE user_id = ? FOR UPDATE');
+        $stmt = $pdo->prepare('SELECT payload, version FROM taniku_data WHERE user_id = ? FOR UPDATE');
         $stmt->execute([$userId]);
         $row = $stmt->fetch();
+        $currentVersion = $row ? (int) $row['version'] : 0;
+        $payload = $row
+            ? json_decode((string) $row['payload'], true)
+            : empty_payload();
+        if (!is_array($payload) || !isset($payload['data']) || !is_array($payload['data'])) {
+            $payload = empty_payload();
+        }
+        if (!isset($payload['meta']) || !is_array($payload['meta'])) {
+            $payload['meta'] = [];
+        }
 
-        $encoded = json_encode($validated, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        if ($baseVersion !== $currentVersion) {
+            $pdo->rollBack();
+            fail('Data berubah di perangkat lain. Sinkronisasi ulang.', 409, 'VERSION_CONFLICT');
+        }
+
+        $newVersion = $currentVersion + 1;
+        $newU = time() * 1000;
+        foreach ($changes as $change) {
+            $validated = validate_change($change, $newU);
+            $uid = $validated['uid'];
+            $key = $validated['key'];
+            $id = $validated['id'];
+            $d = $validated['d'];
+
+            $payload['data'][$key] = array_values(array_filter(
+                $payload['data'][$key] ?? [],
+                static fn($item) => !is_array($item) || (int) ($item['id'] ?? -1) !== $id
+            ));
+
+            if ($d === 1) {
+                $payload['meta'][$uid] = [
+                    'u' => $newU,
+                    'd' => 1,
+                    'rec' => $validated['rec'],
+                ];
+            } else {
+                $payload['data'][$key][] = $validated['rec'];
+                $fields = [];
+                foreach (array_keys($validated['rec']) as $field) {
+                    $fields[(string) $field] = $newU;
+                }
+                $payload['meta'][$uid] = [
+                    'u' => $newU,
+                    'd' => 0,
+                    'f' => $fields,
+                ];
+            }
+        }
+
+        $payload['deviceId'] = $deviceId;
+        $encoded = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         if ($encoded === false || strlen($encoded) > $max) {
             throw new RuntimeException('Payload too large');
         }
@@ -77,28 +130,16 @@ function push_data(int $userId): void
         if (!$row) {
             $stmt = $pdo->prepare(
                 'INSERT INTO taniku_data (user_id, payload, version, updated_at)
-                 VALUES (?, ?, 1, NOW())'
+                 VALUES (?, ?, ?, NOW())'
             );
-            $stmt->execute([$userId, $encoded]);
-            $newVersion = 1;
+            $stmt->execute([$userId, $encoded, $newVersion]);
         } else {
-            $currentVersion = (int) $row['version'];
-            if ($baseVersion !== $currentVersion) {
-                $pdo->rollBack();
-                fail(
-                    'Data berubah di perangkat lain. Sinkronisasi ulang akan menggabungkannya.',
-                    409,
-                    'VERSION_CONFLICT'
-                );
-            }
             $stmt = $pdo->prepare(
-                'UPDATE taniku_data SET payload = ?, version = version + 1, updated_at = NOW()
+                'UPDATE taniku_data SET payload = ?, version = ?, updated_at = NOW()
                  WHERE user_id = ?'
             );
-            $stmt->execute([$encoded, $userId]);
-            $newVersion = $currentVersion + 1;
+            $stmt->execute([$encoded, $newVersion, $userId]);
         }
-
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) {
@@ -110,46 +151,40 @@ function push_data(int $userId): void
     json_out(['ok' => true, 'version' => $newVersion]);
 }
 
-function validate_payload(array $payload, int $max): array
+function validate_change(array $change, int $newU): array
 {
-    $data = $payload['data'] ?? null;
-    $meta = $payload['meta'] ?? [];
-    if (!is_array($data) || !is_array($meta)) {
-        fail('Struktur data tidak valid', 400, 'INVALID_PAYLOAD');
+    $key = (string) ($change['key'] ?? '');
+    if (!in_array($key, ['lahan', 'musimTanam', 'aktivitas', 'panen'], true)) {
+        fail('Jenis data tidak valid', 400, 'INVALID_CHANGE');
     }
-
-    $clean = ['lahan' => [], 'musimTanam' => [], 'aktivitas' => [], 'panen' => []];
-    foreach ($clean as $key => $_) {
-        $items = $data[$key] ?? [];
-        if (!is_array($items) || count($items) > 20000) {
-            fail('Jumlah catatan ' . $key . ' melebihi batas', 400, 'TOO_MANY_RECORDS');
-        }
-        foreach ($items as $item) {
-            if (!is_array($item)) {
-                continue;
+    $id = (int) ($change['id'] ?? 0);
+    if ($id <= 0) {
+        fail('ID tidak valid', 400, 'INVALID_CHANGE');
+    }
+    $uid = $key . ':' . $id;
+    if ((string) ($change['uid'] ?? '') !== $uid) {
+        fail('UID tidak cocok', 400, 'INVALID_CHANGE');
+    }
+    $d = !empty($change['d']) ? 1 : 0;
+    $rec = $change['rec'] ?? null;
+    if (!is_array($rec) || (int) ($rec['id'] ?? 0) !== $id) {
+        fail('Isi catatan tidak valid', 400, 'INVALID_CHANGE');
+    }
+    $rec = array_slice($rec, 0, 60, true);
+    foreach ($rec as $field => $value) {
+        $field = (string) $field;
+        if (in_array($field, ['tanggal', 'tglMulai', 'tglSelesai', 'tglPanen', 'tglJual'], true)) {
+            if ($value !== null && $value !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $value)) {
+                fail('Format tanggal tidak valid', 400, 'INVALID_DATE');
             }
-            $clean[$key][] = array_slice($item, 0, 60, true);
+        } elseif (in_array($field, ['luas', 'jumlah', 'nominal', 'kuantitas', 'hargaSatuan'], true)) {
+            if (!is_numeric($value) || (float) $value < 0) {
+                fail('Angka tidak valid', 400, 'INVALID_NUMBER');
+            }
+        } elseif (is_string($value) && strlen($value) > 500) {
+            fail('Teks terlalu panjang', 400, 'TOO_LONG');
         }
     }
 
-    $cleanMeta = [];
-    foreach ($meta as $uid => $entry) {
-        if (!is_array($entry)) {
-            continue;
-        }
-        $metaEntry = [
-            'u' => (int) ($entry['u'] ?? 0),
-            'd' => !empty($entry['d']) ? 1 : 0,
-        ];
-        if (!empty($entry['d']) && is_array($entry['rec'] ?? null)) {
-            $metaEntry['rec'] = array_slice($entry['rec'], 0, 60, true);
-        }
-        $cleanMeta[(string) $uid] = $metaEntry;
-        if (count($cleanMeta) > 100000) {
-            fail('Metadata terlalu banyak', 400, 'TOO_MANY_RECORDS');
-        }
-    }
-
-    $deviceId = isset($payload['deviceId']) ? substr((string) $payload['deviceId'], 0, 64) : '';
-    return ['data' => $clean, 'meta' => (object) $cleanMeta, 'deviceId' => $deviceId];
+    return ['uid' => $uid, 'key' => $key, 'id' => $id, 'd' => $d, 'rec' => $rec];
 }

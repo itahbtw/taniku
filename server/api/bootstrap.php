@@ -102,6 +102,38 @@ function db(): PDO
     return $pdo;
 }
 
+function rate_limit(string $action, int $limit, int $windowSeconds): void
+{
+    $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    $key = substr($action . ':' . $ip, 0, 191);
+    $pdo = db();
+    $pdo->prepare(
+        'INSERT INTO rate_limits (k, hits, window_start) VALUES (?, 1, ?)
+         ON DUPLICATE KEY UPDATE hits = hits + 1'
+    )->execute([$key, time()]);
+    $stmt = $pdo->prepare('SELECT hits, window_start FROM rate_limits WHERE k = ?');
+    $stmt->execute([$key]);
+    $row = $stmt->fetch();
+    if ($row && time() - (int) $row['window_start'] > $windowSeconds) {
+        $pdo->prepare('UPDATE rate_limits SET hits = 1, window_start = ? WHERE k = ?')
+            ->execute([time(), $key]);
+        return;
+    }
+    if ($row && (int) $row['hits'] > $limit) {
+        fail('Terlalu banyak percobaan. Coba lagi nanti.', 429, 'RATE_LIMITED');
+    }
+}
+
+function send_security_email(string $email, string $title, string $body): void
+{
+    $html = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">'
+        . '<h2 style="color:#1b5e20">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h2>'
+        . '<p>' . htmlspecialchars($body, ENT_QUOTES, 'UTF-8') . '</p>'
+        . '<p style="color:#757575;font-size:12px">Jika ini bukan kamu, segera ganti kata sandi.</p>'
+        . '</div>';
+    smtp_send($email, $title, $html);
+}
+
 function bearer_token(): ?string
 {
     // InfinityFree menghapus header Authorization, jadi pakai header custom.
@@ -134,6 +166,38 @@ function issue_token(int $userId): string
     );
     $stmt->execute([token_hash($token), $expires, $userId]);
     return $token;
+}
+
+function issue_refresh_token(int $userId): string
+{
+    $token = bin2hex(random_bytes(32));
+    $expires = date('Y-m-d H:i:s', time() + 60 * 60 * 24 * 90);
+    db()->prepare('UPDATE users SET refresh_hash = ?, refresh_expires = ? WHERE id = ?')
+        ->execute([token_hash($token), $expires, $userId]);
+    return $token;
+}
+
+function refresh_access_token(string $refreshToken): ?array
+{
+    $stmt = db()->prepare(
+        'SELECT id, email, name, token_expires, email_verified_at
+         FROM users WHERE refresh_hash = ? AND refresh_expires > NOW()
+         AND deleted_at IS NULL'
+    );
+    $stmt->execute([token_hash($refreshToken)]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        return null;
+    }
+    $access = issue_token((int) $user['id']);
+    return [
+        'ok' => true,
+        'token' => $access,
+        'refreshToken' => $refreshToken,
+        'userId' => (int) $user['id'],
+        'email' => $user['email'],
+        'name' => $user['name'],
+    ];
 }
 
 function verification_token(): string
@@ -266,9 +330,10 @@ function auth_user(): ?array
     if ($token === null) {
         return null;
     }
+    db()->exec('DELETE FROM users WHERE delete_after IS NOT NULL AND delete_after < NOW()');
     $stmt = db()->prepare(
         'SELECT id, email, name, token_expires, email_verified_at
-         FROM users WHERE token_hash = ?'
+         FROM users WHERE token_hash = ? AND deleted_at IS NULL'
     );
     $stmt->execute([token_hash($token)]);
     $row = $stmt->fetch();
@@ -303,7 +368,7 @@ function empty_payload(): array
             'aktivitas' => [],
             'panen' => [],
         ],
-        'meta' => new stdClass(),
+        'meta' => [],
     ];
 }
 
