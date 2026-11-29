@@ -194,7 +194,6 @@
         opacity: 0.8;
       }
       .header-icon-button {
-        position: relative;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -254,25 +253,6 @@
       .header-account-icon {
         width: 19px;
         height: 19px;
-      }
-      .sync-dot {
-        position: absolute;
-        top: 5px;
-        right: 5px;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: #fff3cd;
-        box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.9);
-      }
-      .sync-dot.ok {
-        background: #b9f6ca;
-      }
-      .sync-dot.pending {
-        background: #fff3cd;
-      }
-      .sync-dot.error {
-        background: #ffcdd2;
       }
       .auth-tabs {
         display: flex;
@@ -1134,7 +1114,6 @@
               <circle cx="12" cy="8" r="3.5" />
               <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
             </svg>
-            <span id="syncDot" class="sync-dot pending"></span>
           </button>
         </div>
         <button
@@ -1150,7 +1129,6 @@
             <line x1="4" y1="12" x2="20" y2="12" />
             <line x1="4" y1="17" x2="20" y2="17" />
           </svg>
-          <span id="appMenuDot" class="sync-dot pending"></span>
         </button>
       </header>
 
@@ -1763,16 +1741,11 @@
       }
 
       function updateSyncIndicator(status, message) {
-        const dot = document.getElementById("syncDot");
-        const button = document.getElementById("accountButton");
-        if (!dot) return;
         if (message) state.syncMessage = message;
-        dot.className =
-          "sync-dot " +
-          (status === "ok" ? "ok" : status === "error" ? "error" : "pending");
-        if (button) button.title = state.syncMessage || "Akun dan Sinkronisasi";
-        const menuDot = document.getElementById("appMenuDot");
-        if (menuDot) menuDot.className = dot.className;
+        const button = document.getElementById("accountButton");
+        if (button) {
+          button.title = state.syncMessage || "Akun dan Sinkronisasi";
+        }
         const text = document.getElementById("syncStatusText");
         if (text) text.textContent = state.syncMessage || "Belum disinkronisasi";
       }
