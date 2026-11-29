@@ -1,6 +1,6 @@
 {
-  "versionCode": 12,
-  "versionName": "2.0.1",
+  "versionCode": 13,
+  "versionName": "2.0.2",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Perbaikan pengecekan update ketika aplikasi memakai halaman aset lokal."
+  "notes": "Menu Tentang kini berisi website, repository, unduhan, lapor masalah, dan pengembang."
 }

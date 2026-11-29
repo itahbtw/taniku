@@ -2977,20 +2977,54 @@
         openTrashModal();
       }
 
+      function openExternal(url) {
+        try {
+          if (
+            browserWindow.TanikuAndroid &&
+            typeof browserWindow.TanikuAndroid.openUrl === "function"
+          ) {
+            browserWindow.TanikuAndroid.openUrl(url);
+          } else {
+            browserWindow.open(url, "_blank", "noopener");
+          }
+        } catch (e) {
+          showToast("Tidak dapat membuka tautan", "error");
+        }
+      }
+
       function openAbout() {
         const params = new URLSearchParams(locationObj.search);
-        const version = params.get("vn") || "1.3";
-        const code = params.get("v") || "4";
+        const version = params.get("vn") || "2.0.1";
+        const code = params.get("v") || "12";
+        const links = [
+          ["🌐", "Website Taniku", SITE_URL],
+          ["💾", "Repository GitHub", "https://github.com/itahbtw/taniku"],
+          ["⬇️", "Unduh APK terbaru", "https://github.com/itahbtw/taniku/releases/latest"],
+          ["🐞", "Lapor masalah", "https://github.com/itahbtw/taniku/issues"],
+          ["👤", "Pengembang", "https://github.com/itahbtw"],
+        ];
         openModal(
           "Tentang Taniku",
           `
-    <div class="card-sub" style="margin-bottom:10px;">
-      Aplikasi pencatatan usahatani cabai. Data tersinkron dengan akun Taniku.
+    <div class="card-sub" style="margin-bottom:12px;">
+      Taniku membantu mencatat lahan, musim tanam, aktivitas, biaya, panen,
+      dan laporan laba-rugi usahatani cabai. Data tersinkron otomatis lewat akun.
     </div>
-    <div class="card" style="padding:12px;">
+    <div class="card" style="padding:12px;margin-bottom:12px;">
       <div style="font-size:13px;color:var(--text-muted);">Versi aplikasi</div>
       <div style="font-weight:700;">${escapeHtml(version)} (${escapeHtml(code)})</div>
-    </div>`
+    </div>
+    <div class="menu-list">
+      ${links
+        .map(
+          ([icon, label, url]) => `
+        <button type="button" class="menu-item" onclick="openExternal('${url}')">
+          <span class="menu-icon">${icon}</span><span>${label}</span>
+        </button>`,
+        )
+        .join("")}
+    </div>
+    <div class="auth-note">Dibuat sebagai aplikasi pencatatan usahatani. Kode sumber tersedia di GitHub.</div>`
         );
       }
 
@@ -3251,6 +3285,7 @@
       browserWindow.submitDeleteAccount = submitDeleteAccount;
       browserWindow.toggleThemeFromMenu = toggleThemeFromMenu;
       browserWindow.openAbout = openAbout;
+      browserWindow.openExternal = openExternal;
       browserWindow.openTrashModal = openTrashModal;
       browserWindow.restoreTrashItem = restoreTrashItem;
       browserWindow.deleteTrashItem = deleteTrashItem;
