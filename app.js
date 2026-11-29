@@ -15,6 +15,7 @@
       const LAST_USER_KEY = "taniku_last_user";
       const AUTH_SKIP_KEY = "taniku_auth_skip";
       const THEME_KEY = "taniku_theme";
+      const SITE_URL = "https://taniku.infinityfree.me/";
       const APK_URL =
         "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk";
       const UPDATE_CHECK_KEY = "taniku_update_check";
@@ -2994,10 +2995,14 @@
       }
 
       async function fetchUpdateInfo(silent) {
-        const manifestUrl = new URL("version.json", locationObj.href).href;
+        const manifestUrl = new URL("version.json", SITE_URL).href;
         const response = await fetch(manifestUrl + "?t=" + Date.now(), {
           cache: "no-store",
         });
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.indexOf("json") === -1) {
+          throw new Error("Server update tidak merespons JSON");
+        }
         const info = await response.json();
         const current = Number(new URLSearchParams(locationObj.search).get("v")) || 0;
         const latest = Number(info.versionCode) || 0;
@@ -3043,7 +3048,11 @@
         try {
           await fetchUpdateInfo(false);
         } catch (e) {
-          showToast("Gagal mengecek update", "error");
+          if (locationObj.hostname === "appassets.androidplatform.net") {
+            showToast("Buka aplikasi dengan internet untuk cek update", "error");
+          } else {
+            showToast(e.message || "Gagal mengecek update", "error");
+          }
         }
       }
 

@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "2.0",
+  "versionCode": 12,
+  "versionName": "2.0.1",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Perbaikan ikon dan warna header, filter tanggal di menu filter, pencarian via ikon kaca pembesar."
+  "notes": "Perbaikan pengecekan update ketika aplikasi memakai halaman aset lokal."
 }
