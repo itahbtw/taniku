@@ -1329,6 +1329,21 @@
         if (key === "panen") renderPanen();
       }
 
+      function toggleSearch(key) {
+        const row = document.getElementById(
+          key === "aktivitas" ? "searchRowAktivitas" : "searchRowPanen",
+        );
+        if (!row) return;
+        const willShow = row.classList.contains("hidden");
+        row.classList.toggle("hidden", !willShow);
+        if (willShow) {
+          const input = row.querySelector("input");
+          if (input) input.focus();
+        } else {
+          setSearch(key, "");
+        }
+      }
+
       function showMoreList(key) {
         state.listLimit[key] = (state.listLimit[key] || 50) + 50;
         if (key === "aktivitas") renderAktivitas();
@@ -1427,12 +1442,10 @@
       }
       function openLahanFilter(page) {
         const lahanList = getLahanList();
-        if (lahanList.length === 0) {
-          showToast("Belum ada lahan", "error");
-          return;
-        }
         const isAktivitas = page === "aktivitas";
         const aktifId = getFilterLahan(page);
+        const satuan = isAktivitas ? "aktivitas" : "panen";
+        const dates = state.dateFilter[page];
         const jumlahFor = (lahanId) =>
           isAktivitas
             ? state.data.aktivitas.filter((a) => {
@@ -1443,7 +1456,6 @@
                 const m = getMusimById(p.musimId);
                 return m && m.lahanId === lahanId;
               }).length;
-        const satuan = isAktivitas ? "aktivitas" : "panen";
         const semua = `<button type="button" class="musim-option ${!aktifId ? "selected" : ""}" onclick="setFilterLahan('${page}', null)">
       <span class="musim-option-main">
         <span class="musim-option-name">Semua Lahan</span>
@@ -1464,11 +1476,31 @@
           })
           .join("");
         openModal(
-          "Filter Lahan · " + (isAktivitas ? "Aktivitas" : "Panen"),
+          "Filter " + (isAktivitas ? "Aktivitas" : "Panen"),
           `
-    <div class="musim-option-list">${semua}${rows}</div>
-    <p class="musim-option-note">Pilih satu lahan untuk menyaring riwayat ${satuan}.</p>`,
+    ${lahanList.length ? '<div class="form-section-title">Lahan</div><div class="musim-option-list">' + semua + rows + "</div>" : ""}
+    <div class="form-section-title">Rentang tanggal</div>
+    <div class="form-row">
+      <label class="auth-field">Dari
+        <input class="form-input" type="date" value="${escapeHtml(dates.from)}" onchange="setDateFilter('${page}','from',this.value)">
+      </label>
+      <label class="auth-field">Sampai
+        <input class="form-input" type="date" value="${escapeHtml(dates.to)}" onchange="setDateFilter('${page}','to',this.value)">
+      </label>
+    </div>
+    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="resetListFilter('${page}')">Reset filter</button>`,
         );
+      }
+      function resetListFilter(page) {
+        setFilterLahan(page, null);
+        state.dateFilter[page] = { from: "", to: "" };
+        state.search[page] = "";
+        state.listLimit[page] = 50;
+        const searchInput = document.getElementById("search" + (page === "aktivitas" ? "Aktivitas" : "Panen"));
+        if (searchInput) searchInput.value = "";
+        if (page === "aktivitas") renderAktivitas();
+        if (page === "panen") renderPanen();
+        closeModal();
       }
       function renderFilterLahanInfo(page, infoId, lahanId, total, shown) {
         const btn = document.getElementById(page + "FilterBtn");
@@ -3177,6 +3209,8 @@
       browserWindow.exportLaporanCSV = exportLaporanCSV;
       browserWindow.setSearch = setSearch;
       browserWindow.setDateFilter = setDateFilter;
+      browserWindow.resetListFilter = resetListFilter;
+      browserWindow.toggleSearch = toggleSearch;
       browserWindow.showMoreList = showMoreList;
       browserWindow.runToastAction = runToastAction;
       browserWindow.openMusimSwitcher = openMusimSwitcher;

@@ -76,8 +76,8 @@
         display: block;
       }
       .tunas-brand {
-        width: 28px;
-        height: 28px;
+        width: 22px;
+        height: 22px;
         display: inline-block;
         vertical-align: middle;
         margin-right: 6px;
@@ -173,7 +173,8 @@
         display: flex;
         align-items: center;
         background: none;
-        color: inherit;
+        color: #ffffff;
+        -webkit-text-fill-color: #ffffff;
         padding: 0;
         cursor: pointer;
       }
