@@ -15,7 +15,8 @@ APK release tersedia di halaman
 - Catatan panen dan penjualan
 - Laporan laba-rugi (bisa dicetak lewat dialog print Android)
 - Data tersimpan lokal di WebView (`localStorage`)
-- **Akun (daftar/masuk)** dan **sinkronisasi otomatis** ke server PHP/MySQL
+- **Akun (daftar/masuk)** dengan konfirmasi password dan **verifikasi email**
+  lewat tautan; sinkronisasi otomatis ke server PHP/MySQL
 - **Merge per catatan**: perubahan dari beberapa perangkat digabungkan, bukan
   ditimpa seluruhnya; penghapusan ikut tersinkron
 - Mode gelap (toggle di header, mengikuti preferensi sistem pada kunjungan

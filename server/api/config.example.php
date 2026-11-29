@@ -26,6 +26,14 @@ return [
         // 'https://domainkamu.com',
     ],
 
+    // SMTP untuk email verifikasi. InfinityFree free memblokir mail(),
+    // jadi pakai layanan SMTP eksternal (mis. Brevo / Gmail app password).
+    'smtp_host' => 'smtp-relay.brevo.com',
+    'smtp_port' => 587,
+    'smtp_user' => 'login-smtp-kamu',
+    'smtp_pass' => 'smtp-key-kamu',
+    'smtp_from' => 'email-yang-sudah-diverifikasi',
+
     // Masa berlaku token login (detik). Default 30 hari.
     'token_ttl' => 60 * 60 * 24 * 30,
 

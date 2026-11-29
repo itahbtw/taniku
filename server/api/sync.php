@@ -4,6 +4,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/bootstrap.php';
 
 $user = require_user();
+if (empty($user['email_verified_at'])) {
+    fail('Email belum diverifikasi', 403, 'EMAIL_NOT_VERIFIED');
+}
 $userId = (int) $user['id'];
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {

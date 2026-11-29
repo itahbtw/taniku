@@ -135,6 +135,112 @@ function issue_token(int $userId): string
     return $token;
 }
 
+function verification_token(): string
+{
+    return bin2hex(random_bytes(32));
+}
+
+function smtp_send(string $to, string $subject, string $html): void
+{
+    $cfg = config();
+    if (empty($cfg['smtp_host']) || empty($cfg['smtp_user']) || empty($cfg['smtp_pass'])) {
+        fail('SMTP belum dikonfigurasi', 500, 'SMTP_NOT_CONFIGURED');
+    }
+    $host = (string) $cfg['smtp_host'];
+    $port = (int) ($cfg['smtp_port'] ?? 587);
+    $user = (string) $cfg['smtp_user'];
+    $from = (string) ($cfg['smtp_from'] ?? $user);
+
+    $socket = @stream_socket_client(
+        'tcp://' . $host . ':' . $port,
+        $errno,
+        $errstr,
+        15
+    );
+    if (!$socket) {
+        fail('Gagal terhubung ke SMTP: ' . $errstr, 500, 'SMTP_CONNECT_ERROR');
+    }
+    stream_set_timeout($socket, 20);
+
+    $read = static function () use ($socket): string {
+        $data = '';
+        while (($line = fgets($socket, 2048)) !== false) {
+            $data .= $line;
+            if (strlen($line) < 4 || $line[3] === ' ') {
+                break;
+            }
+        }
+        return $data;
+    };
+    $send = static function (string $command) use ($socket): void {
+        fwrite($socket, $command . "\r\n");
+    };
+    $expect = static function (string $code, string $label) use ($read, $socket): void {
+        $response = $read();
+        if (strpos($response, $code) !== 0) {
+            fclose($socket);
+            fail('SMTP gagal pada ' . $label . ': ' . trim($response), 500, 'SMTP_ERROR');
+        }
+    };
+
+    $expect('220', 'koneksi');
+    $send('EHLO taniku.infinityfree.me');
+    $expect('250', 'EHLO');
+    $send('STARTTLS');
+    $expect('220', 'STARTTLS');
+    if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
+        fclose($socket);
+        fail('Gagal mengaktifkan TLS SMTP', 500, 'SMTP_TLS_ERROR');
+    }
+    $send('EHLO taniku.infinityfree.me');
+    $expect('250', 'EHLO TLS');
+    $send('AUTH LOGIN');
+    $expect('334', 'AUTH LOGIN');
+    $send(base64_encode($user));
+    $expect('334', 'username');
+    $send(base64_encode((string) $cfg['smtp_pass']));
+    $expect('235', 'autentikasi');
+    $send('MAIL FROM: <' . $from . '>');
+    $expect('250', 'MAIL FROM');
+    $send('RCPT TO: <' . $to . '>');
+    $expect('250', 'RCPT TO');
+    $send('DATA');
+    $expect('354', 'DATA');
+
+    $subjectEncoded = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+    fwrite(
+        $socket,
+        'From: Taniku <' . $from . ">\r\n"
+        . 'To: ' . $to . "\r\n"
+        . 'Subject: ' . $subjectEncoded . "\r\n"
+        . "MIME-Version: 1.0\r\n"
+        . "Content-Type: text/html; charset=UTF-8\r\n"
+        . "\r\n"
+        . str_replace("\n.", "\n..", $html) . "\r\n.\r\n"
+    );
+    $expect('250', 'pengiriman');
+    $send('QUIT');
+    fclose($socket);
+}
+
+function send_verification_email(string $email, string $token): void
+{
+    $link = 'https://taniku.infinityfree.me/?verify=' . urlencode($token);
+    $safeLink = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
+    $html = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">'
+        . '<h2 style="color:#1b5e20">Verifikasi email Taniku</h2>'
+        . '<p>Halo,</p>'
+        . '<p>Silakan klik tombol berikut untuk mengaktifkan akun Taniku kamu:</p>'
+        . '<p><a href="' . $safeLink . '" '
+        . 'style="display:inline-block;padding:12px 20px;background:#2e7d32;color:white;'
+        . 'text-decoration:none;border-radius:8px">Verifikasi Email</a></p>'
+        . '<p>Atau salin tautan ini ke browser:<br>' . $safeLink . '</p>'
+        . '<p style="color:#757575;font-size:12px">Tautan berlaku selama 24 jam. '
+        . 'Jika kamu tidak mendaftar, abaikan email ini.</p>'
+        . '</div>';
+    smtp_send($email, 'Verifikasi email akun Taniku', $html);
+}
+
 function auth_user(): ?array
 {
     $token = bearer_token();
@@ -142,7 +248,8 @@ function auth_user(): ?array
         return null;
     }
     $stmt = db()->prepare(
-        'SELECT id, email, name, token_expires FROM users WHERE token_hash = ?'
+        'SELECT id, email, name, token_expires, email_verified_at
+         FROM users WHERE token_hash = ?'
     );
     $stmt->execute([token_hash($token)]);
     $row = $stmt->fetch();

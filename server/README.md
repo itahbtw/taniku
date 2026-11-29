@@ -102,6 +102,32 @@ jadi fitur dan tampilannya selalu selaras.
   InfinityFree membuang header `Authorization`, token dikirim lewat header
   `X-Taniku-Token` (header `Authorization` tetap dikirim sebagai cadangan).
 
+## Verifikasi email & SMTP
+
+Pendaftaran baru memerlukan konfirmasi password dan verifikasi email. `mail()`
+tidak bisa dipakai di InfinityFree free, jadi kirim email memakai SMTP eksternal
+(contoh: Brevo). Isi di `config.php`:
+
+```php
+'smtp_host' => 'smtp-relay.brevo.com',
+'smtp_port' => 587,
+'smtp_user' => 'login-smtp',
+'smtp_pass' => 'smtp-key',
+'smtp_from' => 'email-yang-sudah-diverifikasi-di-Brevo',
+```
+
+Di Brevo: buat SMTP key, lalu **Settings → Senders, domains, IPs → Add sender**
+dengan alamat email yang bisa kamu terima, dan konfirmasi lewat email. Jangan
+aktifkan *Block unauthorized IP addresses* kecuali IP keluar server sudah
+didaftarkan (IP shared hosting bisa berubah).
+
+Alur: daftar → email berisi tautan `?verify=...` → klik → akun aktif → login.
+Akun belum terverifikasi tidak bisa login atau sinkronisasi. Tautan berlaku 24
+jam dan bisa diminta kirim ulang (maksimal tiap 60 detik).
+
+> Semua perhitungan masa berlaku memakai waktu PHP (`date()`), bukan `NOW()`
+> dari MySQL, karena timezone keduanya bisa berbeda di InfinityFree.
+
 ## Batasan penting InfinityFree
 
 InfinityFree free hosting punya *browser security system* (`__test` / `aes.js`)

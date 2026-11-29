@@ -22,6 +22,14 @@ switch ($action) {
         require_post();
         logout_user();
         break;
+    case 'verify':
+        require_post();
+        verify_email();
+        break;
+    case 'resend':
+        require_post();
+        resend_verification();
+        break;
     case 'me':
         $user = require_user();
         json_out([
@@ -69,24 +77,45 @@ function register_user(): void
         fail('Email ini sudah terdaftar', 409, 'EMAIL_TAKEN');
     }
 
+    $confirmation = is_string($body['password_confirmation'] ?? null)
+        ? $body['password_confirmation']
+        : '';
+    if ($confirmation !== $password) {
+        fail('Konfirmasi kata sandi tidak sama', 400, 'PASSWORD_MISMATCH');
+    }
+
     $hash = password_hash($password, PASSWORD_DEFAULT);
     if ($hash === false) {
         fail('Gagal membuat kata sandi', 500, 'HASH_ERROR');
     }
 
+    $verifyToken = verification_token();
+    $verifyExpires = date('Y-m-d H:i:s', time() + 24 * 60 * 60);
+    $now = date('Y-m-d H:i:s');
     $stmt = db()->prepare(
-        'INSERT INTO users (email, name, password_hash, created_at) VALUES (?, ?, ?, NOW())'
+        'INSERT INTO users
+         (email, name, password_hash, verify_token, verify_expires, verify_sent_at, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)'
     );
-    $stmt->execute([$email, $name, $hash]);
+    $stmt->execute([
+        $email,
+        $name,
+        $hash,
+        token_hash($verifyToken),
+        $verifyExpires,
+        $now,
+        $now,
+    ]);
     $userId = (int) db()->lastInsertId();
 
-    $token = issue_token($userId);
+    send_verification_email($email, $verifyToken);
     json_out([
         'ok' => true,
-        'token' => $token,
+        'needsVerification' => true,
         'userId' => $userId,
         'email' => $email,
         'name' => $name,
+        'message' => 'Email verifikasi sudah dikirim. Silakan cek kotak masuk kamu.',
     ], 201);
 }
 
@@ -97,7 +126,8 @@ function login_user(): void
     $password = clean_password($body['password'] ?? null);
 
     $stmt = db()->prepare(
-        'SELECT id, email, name, password_hash, failed_attempts, locked_until
+        'SELECT id, email, name, password_hash, email_verified_at,
+                failed_attempts, locked_until
          FROM users WHERE email = ?'
     );
     $stmt->execute([$email]);
@@ -116,12 +146,15 @@ function login_user(): void
         $stmt = db()->prepare('UPDATE users SET failed_attempts = ? WHERE id = ?');
         $stmt->execute([$attempts, (int) $user['id']]);
         if ($attempts >= 5) {
-            $stmt = db()->prepare(
-                'UPDATE users SET locked_until = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = ?'
-            );
-            $stmt->execute([(int) $user['id']]);
+            $lockedUntil = date('Y-m-d H:i:s', time() + 15 * 60);
+            $stmt = db()->prepare('UPDATE users SET locked_until = ? WHERE id = ?');
+            $stmt->execute([$lockedUntil, (int) $user['id']]);
         }
         fail('Email atau kata sandi salah', 401, 'BAD_CREDENTIALS');
+    }
+
+    if (empty($user['email_verified_at'])) {
+        fail('Email belum diverifikasi. Cek email kamu.', 403, 'EMAIL_NOT_VERIFIED');
     }
 
     $stmt = db()->prepare(
@@ -145,4 +178,75 @@ function logout_user(): void
     $stmt = db()->prepare('UPDATE users SET token_hash = NULL, token_expires = NULL WHERE id = ?');
     $stmt->execute([(int) $user['id']]);
     json_out(['ok' => true]);
+}
+
+function verify_email(): void
+{
+    $body = read_json();
+    $token = is_string($body['token'] ?? null) ? trim($body['token']) : '';
+    if ($token === '') {
+        fail('Token verifikasi tidak valid', 400, 'INVALID_TOKEN');
+    }
+
+    $stmt = db()->prepare(
+        'SELECT id, email, verify_expires, email_verified_at
+         FROM users WHERE verify_token = ?'
+    );
+    $stmt->execute([token_hash($token)]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        fail('Tautan verifikasi tidak valid atau sudah dipakai', 400, 'INVALID_TOKEN');
+    }
+    if (!empty($user['email_verified_at'])) {
+        json_out(['ok' => true, 'alreadyVerified' => true]);
+    }
+    if (strtotime((string) $user['verify_expires']) < time()) {
+        fail('Tautan verifikasi sudah kedaluwarsa. Minta kirim ulang.', 400, 'TOKEN_EXPIRED');
+    }
+
+    $stmt = db()->prepare(
+        'UPDATE users SET email_verified_at = ?, verify_token = NULL,
+         verify_expires = NULL WHERE id = ?'
+    );
+    $stmt->execute([date('Y-m-d H:i:s'), (int) $user['id']]);
+    json_out(['ok' => true, 'email' => $user['email']]);
+}
+
+function resend_verification(): void
+{
+    $body = read_json();
+    $email = clean_email($body['email'] ?? null);
+
+    $stmt = db()->prepare(
+        'SELECT id, email, email_verified_at, verify_sent_at
+         FROM users WHERE email = ?'
+    );
+    $stmt->execute([$email]);
+    $user = $stmt->fetch();
+    if (!$user) {
+        json_out(['ok' => true, 'message' => 'Jika email terdaftar, tautan akan dikirim.']);
+    }
+    if (!empty($user['email_verified_at'])) {
+        json_out(['ok' => true, 'message' => 'Email ini sudah terverifikasi.']);
+    }
+    if (
+        !empty($user['verify_sent_at']) &&
+        strtotime((string) $user['verify_sent_at']) + 60 > time()
+    ) {
+        fail('Tunggu 1 menit sebelum meminta kirim ulang.', 429, 'TOO_SOON');
+    }
+
+    $token = verification_token();
+    $stmt = db()->prepare(
+        'UPDATE users SET verify_token = ?, verify_expires = ?, verify_sent_at = ?
+         WHERE id = ?'
+    );
+    $stmt->execute([
+        token_hash($token),
+        date('Y-m-d H:i:s', time() + 24 * 60 * 60),
+        date('Y-m-d H:i:s'),
+        (int) $user['id'],
+    ]);
+    send_verification_email($email, $token);
+    json_out(['ok' => true, 'message' => 'Email verifikasi sudah dikirim ulang.']);
 }

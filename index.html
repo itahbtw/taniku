@@ -1852,11 +1852,17 @@
         if (event) event.preventDefault();
         const emailEl = document.getElementById("authEmail");
         const passwordEl = document.getElementById("authPassword");
+        const confirmEl = document.getElementById("authPasswordConfirm");
         const nameEl = document.getElementById("authName");
         if (!emailEl || !passwordEl) return;
         const email = emailEl.value.trim();
         const password = passwordEl.value;
         const action = state.authMode;
+        if (action === "register" && (!confirmEl || password !== confirmEl.value)) {
+          showToast("Konfirmasi kata sandi tidak sama", "error");
+          if (confirmEl) confirmEl.focus();
+          return;
+        }
         const submit = document.getElementById("authSubmit");
         if (submit) {
           submit.disabled = true;
@@ -1868,14 +1874,23 @@
             email: email,
             password: password,
             name: action === "register" && nameEl ? nameEl.value.trim() : undefined,
+            password_confirmation:
+              action === "register" && confirmEl ? confirmEl.value : undefined,
           }, "POST");
           closeModal();
+          if (response.needsVerification) {
+            openVerificationModal(response.email);
+            showToast("Email verifikasi sudah dikirim", "success");
+            return;
+          }
           await activateAccount(response.token, response.email, response.userId);
-          showToast(
-            action === "register" ? "Akun berhasil dibuat" : "Berhasil masuk",
-            "success"
-          );
+          showToast("Berhasil masuk", "success");
         } catch (e) {
+          if (e.code === "EMAIL_NOT_VERIFIED") {
+            closeModal();
+            openVerificationModal(email, e.message);
+            return;
+          }
           showToast(e.message || "Gagal terhubung ke server", "error");
           if (submit) {
             submit.disabled = false;
@@ -1912,6 +1927,9 @@
       <label class="auth-field">Kata sandi
         <input id="authPassword" type="password" autocomplete="${register ? "new-password" : "current-password"}" required minlength="8" placeholder="Minimal 8 karakter" />
       </label>
+      <label class="auth-field" style="${register ? "" : "display:none"}">Konfirmasi kata sandi
+        <input id="authPasswordConfirm" type="password" autocomplete="new-password" ${register ? "required" : ""} minlength="8" placeholder="Ulangi kata sandi" />
+      </label>
       <button id="authSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
         ${register ? "Buat Akun" : "Masuk"}
       </button>
@@ -1927,6 +1945,68 @@
       function skipAuth() {
         localStorage.setItem(AUTH_SKIP_KEY, "1");
         closeModal();
+      }
+
+      function openVerificationModal(email, message) {
+        window.__tanikuVerifyEmail = email;
+        openModal(
+          "Verifikasi Email",
+          `
+    <div class="card-sub" style="margin-bottom:12px;">
+      Tautan verifikasi sudah dikirim ke <b>${escapeHtml(email)}</b>.
+      Buka email tersebut dan klik tombol <b>Verifikasi Email</b>.
+      Cek juga folder Spam/Promosi kalau tidak muncul.
+    </div>
+    ${message ? `<div class="card-sub" style="margin-bottom:12px;color:var(--warning)">${escapeHtml(message)}</div>` : ""}
+    <div style="display:flex; gap:8px;">
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="resendVerification()">Kirim Ulang</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="afterVerify()">Sudah Verifikasi</button>
+    </div>
+    <button type="button" class="btn btn-ghost" style="width:100%;margin-top:8px;" onclick="closeModal()">Nanti saja</button>
+    <div class="auth-note">Akun baru aktif setelah email diverifikasi.</div>`
+        );
+      }
+
+      async function resendVerification() {
+        const email = window.__tanikuVerifyEmail;
+        if (!email) return;
+        try {
+          const response = await apiRequest("/auth.php", {
+            action: "resend",
+            email: email,
+          }, "POST");
+          showToast(response.message || "Email verifikasi dikirim ulang", "success");
+        } catch (e) {
+          showToast(e.message || "Gagal mengirim ulang", "error");
+        }
+      }
+
+      function afterVerify() {
+        closeModal();
+        state.authMode = "login";
+        openAuthModal("Silakan masuk kembali setelah email terverifikasi.");
+      }
+
+      async function handleVerifyParam() {
+        const token = new URLSearchParams(location.search).get("verify");
+        if (!token) return;
+        try {
+          const response = await apiRequest("/auth.php", {
+            action: "verify",
+            token: token,
+          }, "POST");
+          showToast(
+            response.alreadyVerified
+              ? "Email sudah terverifikasi"
+              : "Email berhasil diverifikasi. Silakan masuk.",
+            "success"
+          );
+          history.replaceState(null, "", location.pathname);
+        } catch (e) {
+          showToast(e.message || "Verifikasi gagal", "error");
+        }
+        state.authMode = "login";
+        openAuthModal();
       }
 
       function openWelcomeModal() {
@@ -3336,6 +3416,7 @@
           localStorage.getItem("taniku_active_musim"),
         ) || null;
         showApp();
+        handleVerifyParam();
         updateSyncIndicator(
           "pending",
           state.auth ? "Siap disinkronisasi" : "Data tersimpan lokal",
@@ -3397,6 +3478,9 @@
       window.syncNow = syncNow;
       window.logoutAccount = logoutAccount;
       window.toggleTheme = toggleTheme;
+      window.openVerificationModal = openVerificationModal;
+      window.resendVerification = resendVerification;
+      window.afterVerify = afterVerify;
     </script>
   </body>
 </html>
