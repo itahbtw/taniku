@@ -194,9 +194,10 @@ public class MainActivity extends ComponentActivity {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 Insets bars = insets.getInsets(
                         WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                Insets ime = insets.getInsets(WindowInsets.Type.ime());
+                // Spacer bawah hanya dipakai saat keyboard muncul. Saat normal,
+                // WebView menggambar sampai bawah dan CSS memakai safe-area.
+                bottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
                 top = bars.top;
-                bottom = Math.max(bars.bottom, ime.bottom);
             } else {
                 top = insets.getSystemWindowInsetTop();
                 bottom = insets.getSystemWindowInsetBottom();
