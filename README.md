@@ -23,8 +23,10 @@ APK release tersedia di halaman
   sistem pada kunjungan pertama, tersimpan di perangkat)
 - Website punya favicon, logo yang bisa diklik untuk kembali ke beranda, dan
   tombol unduh APK
-- Aplikasi memakai menu hamburger: akun, tema, cek update, sinkronisasi,
-  tentang, dan keluar/masuk
+- Aplikasi memakai menu hamburger: akun, tema, cek update, tentang, dan
+  keluar/masuk
+- Notifikasi otomatis saat ada versi aplikasi baru (sekali per versi, maksimal
+  tiap 6 jam pengecekan)
 - Tetap bisa dipakai offline tanpa akun
 - Saat pertama dipasang, aplikasi dimulai tanpa data; pengguna menambahkan
   lahan dan musim tanam sendiri

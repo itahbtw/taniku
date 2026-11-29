@@ -1280,6 +1280,8 @@
       const THEME_KEY = "taniku_theme";
       const APK_URL =
         "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk";
+      const UPDATE_CHECK_KEY = "taniku_update_check";
+      const UPDATE_NOTIFIED_KEY = "taniku_update_notified";
       const SEED_VERSION_KEY = "taniku_seed_version";
       const SEED_VERSION = 10;
       const COLLECTIONS = ["lahan", "musimTanam", "aktivitas", "panen"];
@@ -3462,36 +3464,67 @@
         );
       }
 
+      async function fetchUpdateInfo(silent) {
+        const manifestUrl = new URL("version.json", location.href).href;
+        const response = await fetch(manifestUrl + "?t=" + Date.now(), {
+          cache: "no-store",
+        });
+        const info = await response.json();
+        const current = Number(new URLSearchParams(location.search).get("v")) || 0;
+        const latest = Number(info.versionCode) || 0;
+        window.__tanikuApkUrl = info.apkUrl || APK_URL;
+        localStorage.setItem(UPDATE_CHECK_KEY, String(Date.now()));
+
+        if (latest <= current) {
+          if (!silent) showToast("Aplikasi sudah versi terbaru", "success");
+          return false;
+        }
+
+        if (silent) {
+          if (localStorage.getItem(UPDATE_NOTIFIED_KEY) === String(latest)) {
+            return true;
+          }
+          localStorage.setItem(UPDATE_NOTIFIED_KEY, String(latest));
+          showToast(
+            "Update tersedia: versi " +
+              (info.versionName || latest) +
+              " — buka Menu → Cek update",
+            "success",
+          );
+          return true;
+        }
+
+        openModal(
+          "Update Tersedia",
+          `
+    <div class="card-sub">Versi terbaru <b>${escapeHtml(String(info.versionName || ""))}</b> tersedia.</div>
+    <div class="card-sub" style="margin-top:8px;">${escapeHtml(String(info.notes || ""))}</div>
+    <button type="button" class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="downloadUpdate()">
+      Unduh APK
+    </button>`
+        );
+        return true;
+      }
+
       async function checkForUpdate() {
         if (!isApp()) {
           showToast("Cek update hanya tersedia di aplikasi", "error");
           return;
         }
         try {
-          const manifestUrl = new URL("version.json", location.href).href;
-          const response = await fetch(manifestUrl + "?t=" + Date.now(), {
-            cache: "no-store",
-          });
-          const info = await response.json();
-          const current = Number(new URLSearchParams(location.search).get("v")) || 0;
-          const latest = Number(info.versionCode) || 0;
-          window.__tanikuApkUrl = info.apkUrl || APK_URL;
-          if (latest > current) {
-            openModal(
-              "Update Tersedia",
-              `
-    <div class="card-sub">Versi terbaru <b>${escapeHtml(String(info.versionName || ""))}</b> tersedia.</div>
-    <div class="card-sub" style="margin-top:8px;">${escapeHtml(String(info.notes || ""))}</div>
-    <button type="button" class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="downloadUpdate()">
-      Unduh APK
-    </button>`
-            );
-          } else {
-            showToast("Aplikasi sudah versi terbaru", "success");
-          }
+          await fetchUpdateInfo(false);
         } catch (e) {
           showToast("Gagal mengecek update", "error");
         }
+      }
+
+      async function autoCheckUpdate() {
+        if (!isApp()) return;
+        const last = Number(localStorage.getItem(UPDATE_CHECK_KEY) || 0);
+        if (Date.now() - last < 6 * 60 * 60 * 1000) return;
+        try {
+          await fetchUpdateInfo(true);
+        } catch (e) {}
       }
 
       function downloadUpdate() {
@@ -3590,6 +3623,7 @@
           localStorage.getItem("taniku_active_musim"),
         ) || null;
         showApp();
+        autoCheckUpdate();
         handleVerifyParam();
         updateSyncIndicator(
           "pending",
@@ -3602,6 +3636,7 @@
         }
         window.addEventListener("online", function () {
           if (state.auth) syncNow();
+          autoCheckUpdate();
         });
         // Mode fallback APK: saat koneksi kembali, buka versi online agar
         // sinkronisasi bisa memakai cookie same-origin InfinityFree.
@@ -3659,6 +3694,7 @@
       window.toggleThemeFromMenu = toggleThemeFromMenu;
       window.openAbout = openAbout;
       window.checkForUpdate = checkForUpdate;
+      window.autoCheckUpdate = autoCheckUpdate;
       window.downloadUpdate = downloadUpdate;
     </script>
   </body>
