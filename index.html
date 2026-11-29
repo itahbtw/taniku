@@ -2119,13 +2119,11 @@
       <div style="font-size:13px;color:var(--text-muted);">Status sinkronisasi</div>
       <div id="syncStatusText" style="font-weight:600;">${escapeHtml(status)}</div>
     </div>
-    <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="syncNow()">Sinkron Sekarang</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="logoutAccount()">Keluar</button>
-    </div>
+    <button type="button" class="btn btn-outline" style="width:100%;" onclick="logoutAccount()">Keluar</button>
     <div class="auth-note">
-      Setiap catatan digabungkan otomatis berdasarkan waktu perubahan terakhir.
-      Perubahan di perangkat berbeda tidak akan saling menimpa.
+      Sinkronisasi berjalan otomatis setelah setiap perubahan. Setiap catatan
+      digabungkan berdasarkan waktu perubahan terakhir, sehingga perubahan di
+      perangkat berbeda tidak saling menimpa.
     </div>`
         );
       }
