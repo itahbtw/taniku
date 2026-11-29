@@ -58,13 +58,20 @@ Tombol unduh di website dan fitur *Cek update* mengarah ke:
 Untuk publish versi baru:
 
 ```bash
-git tag v1.4
-git push origin main --tags
+# build APK lokal, lalu salin ke folder apk/
+./gradlew assembleDebug
+cp app/build/outputs/apk/debug/app-debug.apk apk/taniku.apk
+
+git add apk/taniku.apk && git commit -m "Update APK"
+git push origin main
+git tag v1.4.2
+git push origin v1.4.2
 ```
 
-Workflow `.github/workflows/release.yml` akan build APK dengan JDK 27 +
-Android SDK 37 lalu meng-upload `taniku.apk` sebagai aset Release otomatis.
-Nama aset wajib `taniku.apk` agar tautan di atas tetap valid.
+Workflow `.github/workflows/release.yml` akan meng-upload `apk/taniku.apk`
+sebagai aset Release. Nama aset wajib `taniku.apk` agar tautan `latest`
+tetap valid. (Build tidak dilakukan di Actions karena instalasi SDK di sana
+tidak stabil; APK sudah disiapkan lokal.)
 
 ## Build release (bertanda tangan)
 
