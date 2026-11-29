@@ -7,9 +7,10 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <meta name="theme-color" content="#2e7d32" />
-    <link rel="icon" type="image/png" href="favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="alternate icon" type="image/png" href="favicon-64.png" />
     <link rel="apple-touch-icon" href="favicon.png" />
-    <title>Taniku · Sistem Manajemen Usahatani</title>
+    <title>Taniku · Catatan Usahatani</title>
     <style>
       * {
         margin: 0;
@@ -1088,6 +1089,20 @@
           Taniku
         </button>
         <div class="header-actions web-only">
+          <a
+            class="header-icon-button"
+            id="downloadApkButton"
+            href="taniku.apk"
+            download
+            aria-label="Unduh APK Taniku"
+            title="Unduh APK Taniku"
+          >
+            <svg class="header-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3v12" />
+              <polyline points="7 10 12 15 17 10" />
+              <path d="M5 21h14" />
+            </svg>
+          </a>
           <button
             type="button"
             class="header-icon-button"
@@ -1114,19 +1129,6 @@
             </svg>
             <span id="syncDot" class="sync-dot pending"></span>
           </button>
-          <a
-            class="header-icon-button"
-            href="taniku.apk"
-            download
-            aria-label="Unduh APK Taniku"
-            title="Unduh APK Taniku"
-          >
-            <svg class="header-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 3v12" />
-              <polyline points="7 10 12 15 17 10" />
-              <path d="M5 21h14" />
-            </svg>
-          </a>
         </div>
         <button
           type="button"
@@ -3576,6 +3578,8 @@
 
       // ============ INIT ============
       function init() {
+        const downloadButton = document.getElementById("downloadApkButton");
+        if (downloadButton) downloadButton.href = APK_URL;
         document.body.classList.toggle("in-app", isApp());
         applyTheme(preferredTheme());
         if (window.matchMedia && !localStorage.getItem(THEME_KEY)) {
