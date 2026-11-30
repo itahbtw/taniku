@@ -1455,21 +1455,22 @@
         openModal(
           "Filter " + (isAktivitas ? "Aktivitas" : "Panen"),
           `
-    <div class="form-row" style="align-items:flex-end;">
-      <label class="auth-field" style="flex:1.3;">Lahan
-        <select class="form-select" onchange="setFilterLahan('${page}', this.value)">
-          <option value="0" ${aktifId === 0 ? "selected" : ""}>Semua lahan</option>
-          ${options}
-        </select>
-      </label>
-      <label class="auth-field">Dari
+    <div class="form-group">
+      <label class="form-label">Lahan</label>
+      <select class="form-select" onchange="setFilterLahan('${page}', this.value)">
+        <option value="0" ${aktifId === 0 ? "selected" : ""}>Semua lahan</option>
+        ${options}
+      </select>
+    </div>
+    <div class="form-row">
+      <label class="auth-field">Dari tanggal
         <input class="form-input" type="date" value="${escapeHtml(dates.from)}" onchange="setDateFilter('${page}','from',this.value)">
       </label>
-      <label class="auth-field">Sampai
+      <label class="auth-field">Sampai tanggal
         <input class="form-input" type="date" value="${escapeHtml(dates.to)}" onchange="setDateFilter('${page}','to',this.value)">
       </label>
     </div>
-    <button type="button" class="btn btn-outline" style="width:100%;margin-top:12px;" onclick="resetListFilter('${page}')">Reset filter</button>`
+    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="resetListFilter('${page}')">Reset filter</button>`
         );
       }
       function resetListFilter(page) {
@@ -1487,9 +1488,13 @@
         const btn = document.getElementById(page + "FilterBtn");
         const lahan = lahanId ? getLahanById(lahanId) : null;
         if (btn) {
-          btn.textContent = lahan ? "Filter: " + lahan.nama : "Filter";
+          btn.textContent = "Filter";
           btn.classList.toggle("btn-primary", !!lahan);
           btn.classList.toggle("btn-outline", !lahan);
+          btn.setAttribute(
+            "aria-label",
+            lahan ? "Filter aktif: " + lahan.nama : "Filter",
+          );
         }
         const info = document.getElementById(infoId);
         if (!info) return;

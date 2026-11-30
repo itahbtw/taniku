@@ -1,6 +1,6 @@
 {
-  "versionCode": 18,
-  "versionName": "2.0.7",
+  "versionCode": 19,
+  "versionName": "2.0.8",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Hapus CSV, rapikan ringkasan Home, perbaiki cetak dark mode, filter satu baris, dan home tidak terpotong."
+  "notes": "Hilangkan judul halaman, tombol filter tetap satu baris, modal filter rapi, dan spacing dipangkas global."
 }
