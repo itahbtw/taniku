@@ -1,27 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-156 -120 312 240" width="624" height="480">
   <defs>
     <linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B5E86A"/><stop offset=".55" stop-color="#3DB65A"/><stop offset="1" stop-color="#0E8A52"/></linearGradient>
     <linearGradient id="gr" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9F27C"/><stop offset=".55" stop-color="#4CC15E"/><stop offset="1" stop-color="#14925A"/></linearGradient>
     <linearGradient id="gl2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8EDB62"/><stop offset="1" stop-color="#1C9B55"/></linearGradient>
     <linearGradient id="gr2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A5E56A"/><stop offset="1" stop-color="#25A65A"/></linearGradient>
     <linearGradient id="gs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#48B85A"/><stop offset="1" stop-color="#0B7A47"/></linearGradient>
-    <linearGradient id="gsoil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B58B6B"/><stop offset="1" stop-color="#7A5444"/></linearGradient>
     <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#2E7D32" flood-opacity=".18"/></filter>
     <filter id="sm" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#0B5A30" flood-opacity=".22"/></filter>
   </defs>
-  <rect x="4" y="4" width="352" height="352" rx="84" fill="#fff" stroke="#E3E6E8" stroke-width="2" filter="url(#sh)"/>
-  <g transform="translate(180 178) scale(1.02)">
-    <g transform="translate(-256 -285)">
-      <rect x="247" y="244" width="18" height="146" rx="9" fill="url(#gs)"/>
-      <path d="M252 264 A72 72 0 0 1 196 176 A72 72 0 0 1 252 264 Z" fill="url(#gl2)" stroke="url(#gl2)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)"/>
-      <path d="M252 264 L206.1 191.8" stroke="#fff" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M260 264 A72 72 0 0 0 316 176 A72 72 0 0 0 260 264 Z" fill="url(#gr2)" stroke="url(#gr2)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)"/>
-      <path d="M260 264 L305.9 191.8" stroke="#fff" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M248 322 A104 104 0 0 1 114 240 A104 104 0 0 1 248 322 Z" fill="url(#gl)" stroke="url(#gl)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)"/>
-      <path d="M248 322 L138.1 254.8" stroke="#fff" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M264 322 A104 104 0 0 0 398 240 A104 104 0 0 0 264 322 Z" fill="url(#gr)" stroke="url(#gr)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)"/>
-      <path d="M264 322 L373.9 254.8" stroke="#fff" stroke-opacity=".55" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M150 410 A106 46 0 0 1 362 410 Z" fill="url(#gsoil)" filter="url(#sm)"/>
-    </g>
+  <g transform="translate(-256 -279)">
+    <rect x="247" y="244" width="18" height="146" rx="9" fill="url(#gs)"/>
+    <path d="M252 264 A72 72 0 0 1 196 176 A72 72 0 0 1 252 264 Z" fill="url(#gl2)" stroke="url(#gl2)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)"/>
+    <path d="M252 264 L212.8 202.4" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M260 264 A72 72 0 0 0 316 176 A72 72 0 0 0 260 264 Z" fill="url(#gr2)" stroke="url(#gr2)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)"/>
+    <path d="M260 264 L299.2 202.4" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M248 322 A104 104 0 0 1 114 240 A104 104 0 0 1 248 322 Z" fill="url(#gl)" stroke="url(#gl)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)"/>
+    <path d="M248 322 L154.2 264.6" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M264 322 A104 104 0 0 0 398 240 A104 104 0 0 0 264 322 Z" fill="url(#gr)" stroke="url(#gr)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)"/>
+    <path d="M264 322 L357.8 264.6" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round"/>
   </g>
 </svg>

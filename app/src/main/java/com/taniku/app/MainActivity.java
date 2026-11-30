@@ -54,16 +54,17 @@ public class MainActivity extends ComponentActivity {
     @SuppressWarnings("deprecation") // branch kompatibilitas untuk API < 30
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Tema harus dipilih sebelum super.onCreate agar jendela awal tidak
+        // sempat putih saat mode gelap.
+        boolean darkStarting =
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .getBoolean(PREF_DARK, false);
+        setTheme(darkStarting ? R.style.AppTheme_Dark : R.style.AppTheme);
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
         setupEdgeToEdge(window);
 
-        // Pakai tema tersimpan sebelum halaman selesai dimuat agar tidak
-        // muncul kilat putih saat mode gelap.
-        boolean darkStarting =
-                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-                        .getBoolean(PREF_DARK, false);
         int startBackground = darkStarting ? DARK_BG : Color.WHITE;
         window.setBackgroundDrawable(new ColorDrawable(startBackground));
 

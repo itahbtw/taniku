@@ -1,6 +1,6 @@
 {
-  "versionCode": 16,
-  "versionName": "2.0.5",
+  "versionCode": 17,
+  "versionName": "2.0.6",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Ukuran logo header dikembalikan seperti semula, kilat putih dark mode hilang, pencarian aktif lagi."
+  "notes": "Logo baru tanpa soil, ikon aplikasi lebih kecil, dan kilat putih saat buka aplikasi dihilangkan."
 }
