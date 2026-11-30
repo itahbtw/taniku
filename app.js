@@ -576,11 +576,19 @@
           throw new Error("Tidak dapat terhubung ke server");
         }
         clearTimeout(timer);
+        const contentType = response.headers.get("content-type") || "";
+        if (contentType.indexOf("json") === -1) {
+          const error = new Error("Sesi server berakhir, memuat ulang…");
+          error.code = "INVALID_RESPONSE";
+          throw error;
+        }
         let json;
         try {
           json = await response.json();
         } catch (e) {
-          throw new Error("Respons server tidak valid");
+          const error = new Error("Respons server tidak valid");
+          error.code = "INVALID_RESPONSE";
+          throw error;
         }
         if (!response.ok || json.ok === false) {
           applyServerTime(json);
@@ -867,6 +875,11 @@
             state.auth = null;
             localStorage.removeItem(AUTH_KEY);
             openAuthModal("Sesi berakhir. Silakan masuk lagi.");
+          }
+          if (e.code === "INVALID_RESPONSE" && !browserWindow.sessionStorage.getItem("taniku_reloaded")) {
+            browserWindow.sessionStorage.setItem("taniku_reloaded", "1");
+            locationObj.reload();
+            return;
           }
           updateSyncIndicator("error", e.message || "Sinkronisasi gagal");
         } finally {
@@ -1180,11 +1193,6 @@
     <div style="display:flex; gap:8px;">
       <button type="button" class="btn btn-outline" style="flex:1;" onclick="openAccountSettings()">Pengaturan</button>
       <button type="button" class="btn btn-outline" style="flex:1;" onclick="logoutAccount()">Keluar</button>
-    </div>
-    <div class="auth-note">
-      Sinkronisasi berjalan otomatis setelah setiap perubahan. Setiap catatan
-      digabungkan berdasarkan waktu perubahan terakhir, sehingga perubahan di
-      perangkat berbeda tidak saling menimpa.
     </div>`
         );
       }

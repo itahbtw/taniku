@@ -7,7 +7,8 @@ import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.Insets;
 import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -52,15 +53,18 @@ public class MainActivity extends ComponentActivity {
     private View statusSpacer;
     private View navSpacer;
 
-    @SuppressWarnings("deprecation")
     private boolean hasNetwork() {
         ConnectivityManager manager =
                 (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
         if (manager == null) {
             return false;
         }
-        NetworkInfo info = manager.getActiveNetworkInfo();
-        return info != null && info.isConnected();
+        Network network = manager.getActiveNetwork();
+        if (network == null) {
+            return false;
+        }
+        NetworkCapabilities caps = manager.getNetworkCapabilities(network);
+        return caps != null && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
     @SuppressLint("SetJavaScriptEnabled")

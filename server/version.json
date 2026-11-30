@@ -1,6 +1,6 @@
 {
-  "versionCode": 27,
-  "versionName": "2.1.7",
+  "versionCode": 28,
+  "versionName": "2.1.8",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Perbaikan mode offline: cek jaringan sebelum memuat dan snapshot data lokal."
+  "notes": "Perbaikan force close (izin jaringan), sinkron website, dan cache aset."
 }
