@@ -1331,19 +1331,6 @@
         if (key === "panen") renderPanen();
       }
 
-      function toggleInlineSearch(key) {
-        const input = document.getElementById("search" + key.charAt(0).toUpperCase() + key.slice(1));
-        if (!input) return;
-        const willShow = input.classList.contains("hidden");
-        input.classList.toggle("hidden", !willShow);
-        if (willShow) {
-          input.focus();
-        } else {
-          input.value = "";
-          setSearch(key, "");
-        }
-      }
-
       function openLahanListFilter() {
         const f = state.lahanFilter;
         openModal(
@@ -3217,7 +3204,6 @@
       browserWindow.setDateFilter = setDateFilter;
       browserWindow.resetListFilter = resetListFilter;
       browserWindow.showMoreList = showMoreList;
-      browserWindow.toggleInlineSearch = toggleInlineSearch;
       browserWindow.openLahanListFilter = openLahanListFilter;
       browserWindow.setLahanFilter = setLahanFilter;
       browserWindow.resetLahanFilter = resetLahanFilter;

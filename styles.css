@@ -203,11 +203,17 @@
         height: 18px;
       }
       .header-search {
-        width: 110px;
-        flex: 0 0 110px;
-        padding: 6px 10px;
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        height: 32px;
+        padding: 0 10px;
         font-size: 13px;
         border-radius: 8px;
+      }
+      .page-header .btn-sm {
+        height: 32px;
+        flex: 0 0 auto;
       }
       .header-actions {
         display: flex;
