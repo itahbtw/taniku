@@ -434,7 +434,8 @@
           const raw = localStorage.getItem(AUTH_KEY);
           if (!raw) return null;
           const auth = JSON.parse(raw);
-          return auth && auth.token && auth.userId ? auth : null;
+          if (!auth || !auth.token || !auth.userId) return null;
+          return { ...auth, refreshToken: auth.refreshToken || "" };
         } catch (e) {
           return null;
         }
@@ -872,9 +873,8 @@
             return;
           }
           if (e.code === "UNAUTHORIZED") {
-            state.auth = null;
-            localStorage.removeItem(AUTH_KEY);
-            openAuthModal("Sesi berakhir. Silakan masuk lagi.");
+            updateSyncIndicator("error", "Sesi perlu diperbarui. Silakan masuk lagi.");
+            openAuthModal("Sesi perlu diperbarui. Silakan masuk lagi.");
           }
           if (e.code === "INVALID_RESPONSE" && !browserWindow.sessionStorage.getItem("taniku_reloaded")) {
             browserWindow.sessionStorage.setItem("taniku_reloaded", "1");
@@ -1638,11 +1638,6 @@
           );
           const hariBerjalan =
             Number.isFinite(selisihHari) && selisihHari > 0 ? selisihHari : 1;
-          const progress = Math.min(
-            100,
-            Math.floor((hariBerjalan / 120) * 100),
-          );
-
           musimCard.innerHTML = `
       <div class="musim-card musim-card-click" role="button" tabindex="0"
            aria-label="Ganti lahan dan musim aktif"
@@ -1655,7 +1650,6 @@
           </div>
           <span class="musim-card-switch" aria-hidden="true">⇄</span>
         </div>
-        <div class="musim-progress"><div class="musim-progress-bar" style="width:${progress}%"></div></div>
       </div>${
         lahan && lahan.contoh
           ? '<div class="sample-note">Data contoh untuk uji tampilan, bukan data hasil penelitian lapangan.</div>'
@@ -3187,12 +3181,12 @@
           }
         }
         const snapshot = isOfflineFallback() ? loadOfflineSnapshot() : null;
-        if (snapshot) {
-          state.auth = snapshot.auth || null;
-          state.data = snapshot.data || emptyData();
-          state.meta = snapshot.meta || {};
+        if (snapshot || isOfflineFallback()) {
+          state.auth = (snapshot && snapshot.auth) || loadAuth();
+          state.data = (snapshot && snapshot.data) || loadData();
+          state.meta = (snapshot && snapshot.meta) || loadMeta(state.data);
           state.savedData = clone(state.data);
-          state.base = snapshot.base || {
+          state.base = (snapshot && snapshot.base) || {
             version: 0,
             data: emptyData(),
             meta: {},

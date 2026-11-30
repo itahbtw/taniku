@@ -147,8 +147,8 @@
 
       /* ===== App Layout ===== */
       .app {
-        max-width: 480px;
-        margin: 0 auto;
+        max-width: none;
+        margin: 0;
         background: var(--bg);
         min-height: 100vh;
         padding-bottom: calc(88px + env(safe-area-inset-bottom));
@@ -975,24 +975,6 @@
       }
       html[data-theme="dark"] .laba-box.rugi {
         background: linear-gradient(135deg, #b71c1c 0%, #c62828 100%);
-      }
-
-      @media (min-width: 600px) {
-        body {
-          background: #dfe7e0;
-        }
-        html[data-theme="dark"] body {
-          background: #0a0d0b;
-        }
-        .app {
-          box-shadow: 0 0 32px rgba(0, 0, 0, 0.14);
-        }
-        .bottom-nav {
-          left: 50%;
-          right: auto;
-          max-width: 480px;
-          transform: translateX(-50%);
-        }
       }
 
       @media print {

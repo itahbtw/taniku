@@ -1,6 +1,6 @@
 {
-  "versionCode": 28,
-  "versionName": "2.1.8",
+  "versionCode": 29,
+  "versionName": "2.1.9",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Perbaikan force close (izin jaringan), sinkron website, dan cache aset."
+  "notes": "Website penuh di laptop, hapus progress bar, sesi tidak logout saat refresh/offline."
 }
