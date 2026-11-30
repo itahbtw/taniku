@@ -1455,15 +1455,14 @@
         openModal(
           "Filter " + (isAktivitas ? "Aktivitas" : "Panen"),
           `
-    <div class="form-group">
-      <label class="form-label">Lahan</label>
-      <select class="form-select" onchange="setFilterLahan('${page}', this.value)">
-        <option value="0" ${aktifId === 0 ? "selected" : ""}>Semua lahan</option>
-        ${options}
-      </select>
-    </div>
-    <div class="form-row">
-      <label class="auth-field">Dari tanggal
+    <div class="form-row" style="align-items:flex-end;">
+      <label class="auth-field" style="flex:1.3;">Lahan
+        <select class="form-select" onchange="setFilterLahan('${page}', this.value)">
+          <option value="0" ${aktifId === 0 ? "selected" : ""}>Semua lahan</option>
+          ${options}
+        </select>
+      </label>
+      <label class="auth-field">Dari
         <input class="form-input" type="date" value="${escapeHtml(dates.from)}" onchange="setDateFilter('${page}','from',this.value)">
       </label>
       <label class="auth-field">Sampai
@@ -1576,14 +1575,12 @@
            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusimSwitcher(); }">
         <div class="musim-card-top">
           <div>
-            <div class="musim-card-label">Musim Aktif</div>
             <div class="musim-card-name">${escapeHtml(musim.komoditas)} · ${lahan ? escapeHtml(lahan.nama) : "?"}</div>
             <div class="musim-card-meta">Mulai ${formatTanggal(musim.tglMulai)} · Hari ke-${hariBerjalan}</div>
           </div>
           <span class="musim-card-switch" aria-hidden="true">⇄</span>
         </div>
         <div class="musim-progress"><div class="musim-progress-bar" style="width:${progress}%"></div></div>
-        <div class="musim-card-hint">Tap untuk ganti lahan</div>
       </div>${
         lahan && lahan.contoh
           ? '<div class="sample-note">Data contoh untuk uji tampilan, bukan data hasil penelitian lapangan.</div>'
@@ -1591,11 +1588,11 @@
       }`;
 
           metricsGrid.innerHTML = `
-      <div class="metric-card">
+      <div class="metric-card metric-wide metric-cost">
         <div class="metric-label">💸 Biaya</div>
-        <div class="metric-value loss">${formatRupiah(biaya)}</div>
+        <div class="metric-value">${formatRupiah(biaya)}</div>
       </div>
-      <div class="metric-card">
+      <div class="metric-card metric-wide metric-harvest">
         <div class="metric-label">🌾 Panen</div>
         <div class="metric-value">${panen.toLocaleString("id-ID")} kg</div>
       </div>
@@ -1967,62 +1964,6 @@
       }
 
       let chartLoadCallbacks = [];
-      function csvCell(value) {
-        const text = String(value == null ? "" : value);
-        return /[",\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
-      }
-
-      function exportLaporanCSV() {
-        const rows = [
-          ["Kategori", "Tanggal", "Musim", "Keterangan", "Biaya", "Pendapatan"],
-        ];
-        state.data.aktivitas.forEach((a) => {
-          const m = getMusimById(a.musimId);
-          const l = m ? getLahanById(m.lahanId) : null;
-          rows.push([
-            "Aktivitas",
-            a.tanggal,
-            m ? `${m.komoditas} · ${l ? l.nama : "-"}` : "-",
-            [a.jenis, a.sarana, a.catatan].filter(Boolean).join(" / "),
-            a.nominal,
-            0,
-          ]);
-        });
-        state.data.panen.forEach((p) => {
-          const m = getMusimById(p.musimId);
-          const l = m ? getLahanById(m.lahanId) : null;
-          rows.push([
-            "Panen",
-            p.tglPanen,
-            m ? `${m.komoditas} · ${l ? l.nama : "-"}` : "-",
-            [
-              `${p.kuantitas} ${p.satuan}`,
-              p.pembeli,
-              `harga ${p.hargaSatuan}`,
-            ]
-              .filter(Boolean)
-              .join(" / "),
-            0,
-            p.kuantitas * p.hargaSatuan,
-          ]);
-        });
-        const csv = "\uFEFF" + rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
-        try {
-          const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-          const url = URL.createObjectURL(blob);
-          const link = document.createElement("a");
-          link.href = url;
-          link.download = "taniku-laporan-" + today() + ".csv";
-          document.body.appendChild(link);
-          link.click();
-          link.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast("Laporan CSV diunduh", "success");
-        } catch (e) {
-          showToast("Gagal mengunduh CSV", "error");
-        }
-      }
-
       function ensureChart(callback) {
         if (typeof Chart !== "undefined") {
           callback();
@@ -3207,7 +3148,6 @@
       browserWindow.confirmAction = confirmAction;
       browserWindow.jalankanKonfirmasi = jalankanKonfirmasi;
       browserWindow.renderLaporan = renderLaporan;
-      browserWindow.exportLaporanCSV = exportLaporanCSV;
       browserWindow.setSearch = setSearch;
       browserWindow.setDateFilter = setDateFilter;
       browserWindow.resetListFilter = resetListFilter;

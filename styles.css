@@ -148,7 +148,7 @@
       /* ===== App Layout ===== */
       .app {
         min-height: 100vh;
-        padding-bottom: 80px;
+        padding-bottom: calc(110px + env(safe-area-inset-bottom));
       }
       .app-header {
         position: sticky;
@@ -498,6 +498,12 @@
       .metric-loss {
         background: rgba(211, 47, 47, 0.1);
         color: var(--danger);
+      }
+      .metric-cost {
+        background: rgba(211, 47, 47, 0.06);
+      }
+      .metric-harvest {
+        background: var(--primary-bg);
       }
       .metric-label {
         font-size: 11px;
@@ -983,6 +989,18 @@
         html[data-theme="dark"] .list-item {
           background: white !important;
           color: #212121 !important;
+        }
+        #laporanPrintArea,
+        #laporanPrintArea * {
+          color: #212121 !important;
+          -webkit-text-fill-color: #212121 !important;
+          text-shadow: none !important;
+        }
+        #laporanPrintArea .laba-box,
+        #laporanPrintArea .laba-box * {
+          color: #212121 !important;
+          -webkit-text-fill-color: #212121 !important;
+          background: #e8f5e9 !important;
         }
       }
 
