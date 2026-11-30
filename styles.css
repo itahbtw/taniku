@@ -202,6 +202,13 @@
         width: 18px;
         height: 18px;
       }
+      .header-search {
+        width: 100%;
+        min-width: 90px;
+        padding: 6px 10px;
+        font-size: 13px;
+        border-radius: 8px;
+      }
       .header-actions {
         display: flex;
         align-items: center;

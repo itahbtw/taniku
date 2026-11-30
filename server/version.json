@@ -1,6 +1,6 @@
 {
-  "versionCode": 19,
-  "versionName": "2.0.8",
+  "versionCode": 20,
+  "versionName": "2.1",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Hilangkan judul halaman, tombol filter tetap satu baris, modal filter rapi, dan spacing dipangkas global."
+  "notes": "Bar pencarian selalu tampil di samping Filter, serta pencarian dan filter pada menu Lahan."
 }

@@ -53,7 +53,8 @@
         base: { version: 0, data: null, meta: {} }, // server state saat pull terakhir
         auth: null, // { token, email, userId }
         authMode: "login",
-        search: { aktivitas: "", panen: "" },
+        search: { lahan: "", aktivitas: "", panen: "" },
+        lahanFilter: { lokasi: "", luasMin: "", luasMax: "" },
         dateFilter: {
           aktivitas: { from: "", to: "" },
           panen: { from: "", to: "" },
@@ -1318,7 +1319,7 @@
       }
       function setSearch(key, value) {
         state.search[key] = String(value || "").toLowerCase();
-        state.listLimit[key] = 50;
+        if (key === "lahan") renderLahan();
         if (key === "aktivitas") renderAktivitas();
         if (key === "panen") renderPanen();
       }
@@ -1330,19 +1331,39 @@
         if (key === "panen") renderPanen();
       }
 
-      function toggleSearch(key) {
-        const row = document.getElementById(
-          key === "aktivitas" ? "searchRowAktivitas" : "searchRowPanen",
+      function openLahanListFilter() {
+        const f = state.lahanFilter;
+        openModal(
+          "Filter Lahan",
+          `
+    <div class="form-group">
+      <label class="form-label">Lokasi</label>
+      <input class="form-input" id="lahanFilterLokasi" value="${escapeHtml(f.lokasi)}" placeholder="Contoh: Wonorejo" oninput="setLahanFilter('lokasi', this.value)">
+    </div>
+    <div class="form-row">
+      <label class="auth-field">Luas minimal (m²)
+        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMin)}" placeholder="0" oninput="setLahanFilter('luasMin', this.value)">
+      </label>
+      <label class="auth-field">Luas maksimal (m²)
+        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMax)}" placeholder="∞" oninput="setLahanFilter('luasMax', this.value)">
+      </label>
+    </div>
+    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="resetLahanFilter()">Reset filter</button>`
         );
-        if (!row) return;
-        const willShow = row.classList.contains("hidden");
-        row.classList.toggle("hidden", !willShow);
-        if (willShow) {
-          const input = row.querySelector("input");
-          if (input) input.focus();
-        } else {
-          setSearch(key, "");
-        }
+      }
+
+      function setLahanFilter(part, value) {
+        state.lahanFilter[part] = value || "";
+        renderLahan();
+      }
+
+      function resetLahanFilter() {
+        state.lahanFilter = { lokasi: "", luasMin: "", luasMax: "" };
+        const search = document.getElementById("searchLahan");
+        state.search.lahan = "";
+        if (search) search.value = "";
+        closeModal();
+        renderLahan();
       }
 
       function showMoreList(key) {
@@ -1703,10 +1724,36 @@
 
       // ============ RENDER: LAHAN ============
       function renderLahan() {
-        const lahanList = getLahanList();
+        let lahanList = getLahanList();
+        const query = state.search.lahan;
+        if (query) {
+          lahanList = lahanList.filter((l) =>
+            [l.nama, l.lokasi, l.luas]
+              .join(" ")
+              .toLowerCase()
+              .includes(query),
+          );
+        }
+        const f = state.lahanFilter;
+        if (f.lokasi) {
+          lahanList = lahanList.filter((l) =>
+            String(l.lokasi || "")
+              .toLowerCase()
+              .includes(f.lokasi.toLowerCase()),
+          );
+        }
+        if (f.luasMin !== "") {
+          lahanList = lahanList.filter((l) => Number(l.luas) >= Number(f.luasMin));
+        }
+        if (f.luasMax !== "") {
+          lahanList = lahanList.filter((l) => Number(l.luas) <= Number(f.luasMax));
+        }
         const el = document.getElementById("lahanList");
         if (lahanList.length === 0) {
-          el.innerHTML = `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Belum ada lahan.<br>Tap "+ Lahan" untuk menambahkan.</div></div>`;
+          const filtered = query || f.lokasi || f.luasMin !== "" || f.luasMax !== "";
+          el.innerHTML = filtered
+            ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Tidak ada lahan yang cocok.<br>Coba ubah pencarian atau filter.</div></div>`
+            : `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Belum ada lahan.<br>Tap "+ Lahan" untuk menambahkan.</div></div>`;
           return;
         }
         el.innerHTML = lahanList
@@ -3156,8 +3203,10 @@
       browserWindow.setSearch = setSearch;
       browserWindow.setDateFilter = setDateFilter;
       browserWindow.resetListFilter = resetListFilter;
-      browserWindow.toggleSearch = toggleSearch;
       browserWindow.showMoreList = showMoreList;
+      browserWindow.openLahanListFilter = openLahanListFilter;
+      browserWindow.setLahanFilter = setLahanFilter;
+      browserWindow.resetLahanFilter = resetLahanFilter;
       browserWindow.runToastAction = runToastAction;
       browserWindow.openMusimSwitcher = openMusimSwitcher;
       browserWindow.pilihMusimAktif = pilihMusimAktif;

@@ -145,6 +145,10 @@
         <!-- Lahan -->
         <section id="page-lahan" class="page hidden">
           <div class="page-header">
+            <div style="display:flex; gap:6px; flex:1;">
+              <input class="form-input header-search" id="searchLahan" type="search" placeholder="Cari lahan..." oninput="setSearch('lahan', this.value)">
+              <button class="btn btn-outline btn-sm" onclick="openLahanListFilter()">Filter</button>
+            </div>
             <button class="btn btn-primary btn-sm" onclick="openLahanModal()">
               + Lahan
             </button>
@@ -155,8 +159,8 @@
         <!-- Aktivitas -->
         <section id="page-aktivitas" class="page hidden">
           <div class="page-header">
-            <div style="display: flex; gap: 6px">
-              <button class="btn btn-outline btn-sm" onclick="toggleSearch('aktivitas')" aria-label="Cari" title="Cari">🔍</button>
+            <div style="display: flex; gap: 6px; flex:1;">
+              <input class="form-input header-search" id="searchAktivitas" type="search" placeholder="Cari..." oninput="setSearch('aktivitas', this.value)">
               <button
                 id="aktivitasFilterBtn"
                 class="btn btn-outline btn-sm"
@@ -173,17 +177,14 @@
             </div>
           </div>
           <div id="aktivitasFilterInfo"></div>
-          <div class="form-group hidden" id="searchRowAktivitas" style="margin-bottom:10px;">
-            <input class="form-input" id="searchAktivitas" type="search" placeholder="Cari jenis, sarana, catatan..." oninput="setSearch('aktivitas', this.value)">
-          </div>
           <div id="aktivitasList"></div>
         </section>
 
         <!-- Panen -->
         <section id="page-panen" class="page hidden">
           <div class="page-header">
-            <div style="display: flex; gap: 6px">
-              <button class="btn btn-outline btn-sm" onclick="toggleSearch('panen')" aria-label="Cari" title="Cari">🔍</button>
+            <div style="display: flex; gap: 6px; flex:1;">
+              <input class="form-input header-search" id="searchPanen" type="search" placeholder="Cari..." oninput="setSearch('panen', this.value)">
               <button
                 id="panenFilterBtn"
                 class="btn btn-outline btn-sm"
@@ -197,9 +198,6 @@
             </div>
           </div>
           <div id="panenFilterInfo"></div>
-          <div class="form-group hidden" id="searchRowPanen" style="margin-bottom:10px;">
-            <input class="form-input" id="searchPanen" type="search" placeholder="Cari pembeli, satuan..." oninput="setSearch('panen', this.value)">
-          </div>
           <div id="panenList"></div>
         </section>
 
