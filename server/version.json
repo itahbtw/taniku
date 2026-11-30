@@ -1,6 +1,6 @@
 {
-  "versionCode": 20,
-  "versionName": "2.1",
+  "versionCode": 21,
+  "versionName": "2.1.1",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Bar pencarian selalu tampil di samping Filter, serta pencarian dan filter pada menu Lahan."
+  "notes": "Ikon pencarian kecil di satu baris, mengembang menjadi input pendek saat dibuka."
 }

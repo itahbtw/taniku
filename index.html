@@ -146,7 +146,8 @@
         <section id="page-lahan" class="page hidden">
           <div class="page-header">
             <div style="display:flex; gap:6px; flex:1;">
-              <input class="form-input header-search" id="searchLahan" type="search" placeholder="Cari lahan..." oninput="setSearch('lahan', this.value)">
+              <button class="btn btn-outline btn-sm" onclick="toggleInlineSearch('lahan')" aria-label="Cari lahan" title="Cari">🔍</button>
+              <input class="form-input header-search hidden" id="searchLahan" type="search" placeholder="Cari..." oninput="setSearch('lahan', this.value)">
               <button class="btn btn-outline btn-sm" onclick="openLahanListFilter()">Filter</button>
             </div>
             <button class="btn btn-primary btn-sm" onclick="openLahanModal()">
@@ -160,7 +161,8 @@
         <section id="page-aktivitas" class="page hidden">
           <div class="page-header">
             <div style="display: flex; gap: 6px; flex:1;">
-              <input class="form-input header-search" id="searchAktivitas" type="search" placeholder="Cari..." oninput="setSearch('aktivitas', this.value)">
+              <button class="btn btn-outline btn-sm" onclick="toggleInlineSearch('aktivitas')" aria-label="Cari aktivitas" title="Cari">🔍</button>
+              <input class="form-input header-search hidden" id="searchAktivitas" type="search" placeholder="Cari..." oninput="setSearch('aktivitas', this.value)">
               <button
                 id="aktivitasFilterBtn"
                 class="btn btn-outline btn-sm"
@@ -184,7 +186,8 @@
         <section id="page-panen" class="page hidden">
           <div class="page-header">
             <div style="display: flex; gap: 6px; flex:1;">
-              <input class="form-input header-search" id="searchPanen" type="search" placeholder="Cari..." oninput="setSearch('panen', this.value)">
+              <button class="btn btn-outline btn-sm" onclick="toggleInlineSearch('panen')" aria-label="Cari panen" title="Cari">🔍</button>
+              <input class="form-input header-search hidden" id="searchPanen" type="search" placeholder="Cari..." oninput="setSearch('panen', this.value)">
               <button
                 id="panenFilterBtn"
                 class="btn btn-outline btn-sm"

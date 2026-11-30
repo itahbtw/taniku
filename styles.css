@@ -203,8 +203,8 @@
         height: 18px;
       }
       .header-search {
-        width: 100%;
-        min-width: 90px;
+        width: 110px;
+        flex: 0 0 110px;
         padding: 6px 10px;
         font-size: 13px;
         border-radius: 8px;
