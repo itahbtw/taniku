@@ -22,6 +22,7 @@
       const UPDATE_NOTIFIED_KEY = "taniku_update_notified";
       const TIME_OFFSET_KEY = "taniku_time_offset";
       const DEVICE_ID_KEY = "taniku_device_id";
+      const OFFLINE_SNAPSHOT_KEY = "taniku_offline_snapshot";
       const SEED_VERSION_KEY = "taniku_seed_version";
       const SEED_VERSION = 10;
       const COLLECTIONS = ["lahan", "musimTanam", "aktivitas", "panen"];
@@ -367,6 +368,38 @@
       function uidOf(key, id) {
         return key + ":" + id;
       }
+      function isOfflineFallback() {
+        return (
+          locationObj.hostname === "appassets.androidplatform.net" ||
+          new URLSearchParams(locationObj.search).has("site")
+        );
+      }
+
+      function saveOfflineSnapshot() {
+        if (isOfflineFallback()) return;
+        try {
+          localStorage.setItem(
+            OFFLINE_SNAPSHOT_KEY,
+            JSON.stringify({
+              data: state.data,
+              meta: state.meta,
+              auth: state.auth,
+              base: state.base,
+              savedAt: Date.now(),
+            }),
+          );
+        } catch (e) {}
+      }
+
+      function loadOfflineSnapshot() {
+        try {
+          const raw = localStorage.getItem(OFFLINE_SNAPSHOT_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
       function mapOf(items, key) {
         const map = new Map();
         (Array.isArray(items) ? items : []).forEach((row) => {
@@ -483,6 +516,7 @@
         state.savedData = clone(state.data);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
         localStorage.setItem(META_KEY, JSON.stringify(state.meta));
+        saveOfflineSnapshot();
         scheduleSync();
       }
 
@@ -575,6 +609,10 @@
       }
 
       function scheduleSync() {
+        if (isOfflineFallback()) {
+          updateSyncIndicator("pending", "Offline — data tersimpan di perangkat");
+          return;
+        }
         if (!state.auth || !API_BASE) {
           updateSyncIndicator("pending", "Data tersimpan lokal");
           return;
@@ -730,6 +768,7 @@
         };
         localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
         localStorage.removeItem("taniku_active_musim");
+        saveOfflineSnapshot();
         renderCurrentPage();
       }
 
@@ -797,9 +836,11 @@
           meta: clone(nextMeta),
         };
         localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
+        saveOfflineSnapshot();
       }
 
       async function syncNow(retries) {
+        if (isOfflineFallback()) return;
         if (syncing || !state.auth || !API_BASE) return;
         if (typeof navigator !== "undefined" && navigator.onLine === false) {
           updateSyncIndicator("pending", "Offline — menunggu koneksi");
@@ -3050,7 +3091,7 @@
       }
 
       async function autoCheckUpdate() {
-        if (!isApp()) return;
+        if (!isApp() || isOfflineFallback()) return;
         const last = Number(localStorage.getItem(UPDATE_CHECK_KEY) || 0);
         if (Date.now() - last < 6 * 60 * 60 * 1000) return;
         try {
@@ -3137,22 +3178,37 @@
             });
           }
         }
-        state.auth = loadAuth();
-        const userId = state.auth
-          ? state.auth.userId
-          : localStorage.getItem(LAST_USER_KEY);
-        if (userId) {
-          setAccountKeys(userId);
-          ensureAccountDataFromLegacy(userId);
+        const snapshot = isOfflineFallback() ? loadOfflineSnapshot() : null;
+        if (snapshot) {
+          state.auth = snapshot.auth || null;
+          state.data = snapshot.data || emptyData();
+          state.meta = snapshot.meta || {};
+          state.savedData = clone(state.data);
+          state.base = snapshot.base || {
+            version: 0,
+            data: emptyData(),
+            meta: {},
+          };
+          state.selectedMusimId = null;
+          updateSyncIndicator("pending", "Offline — data tersimpan di perangkat");
+        } else {
+          state.auth = loadAuth();
+          const userId = state.auth
+            ? state.auth.userId
+            : localStorage.getItem(LAST_USER_KEY);
+          if (userId) {
+            setAccountKeys(userId);
+            ensureAccountDataFromLegacy(userId);
+          }
+          const loaded = loadData();
+          state.data = loaded;
+          state.meta = loadMeta(loaded);
+          state.savedData = clone(loaded);
+          state.base = loadBase();
+          state.selectedMusimId = parseInt(
+            localStorage.getItem("taniku_active_musim"),
+          ) || null;
         }
-        const loaded = loadData();
-        state.data = loaded;
-        state.meta = loadMeta(loaded);
-        state.savedData = clone(loaded);
-        state.base = loadBase();
-        state.selectedMusimId = parseInt(
-          localStorage.getItem("taniku_active_musim"),
-        ) || null;
         showApp();
         autoCheckUpdate();
         handleVerifyParam();

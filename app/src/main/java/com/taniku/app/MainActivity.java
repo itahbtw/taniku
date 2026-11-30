@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.Insets;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -49,6 +51,17 @@ public class MainActivity extends ComponentActivity {
     private LinearLayout rootLayout;
     private View statusSpacer;
     private View navSpacer;
+
+    @SuppressWarnings("deprecation")
+    private boolean hasNetwork() {
+        ConnectivityManager manager =
+                (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+        if (manager == null) {
+            return false;
+        }
+        NetworkInfo info = manager.getActiveNetworkInfo();
+        return info != null && info.isConnected();
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @SuppressWarnings("deprecation") // branch kompatibilitas untuk API < 30
@@ -111,6 +124,11 @@ public class MainActivity extends ComponentActivity {
                 .appendQueryParameter("vn", BuildConfig.VERSION_NAME)
                 .build()
                 .toString();
+        final String localFallback = Uri.parse(LOCAL_URL)
+                .buildUpon()
+                .appendQueryParameter("site", appUrl)
+                .build()
+                .toString();
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -142,12 +160,7 @@ public class MainActivity extends ComponentActivity {
                     return;
                 }
                 // Sedang offline saat pertama dibuka: pakai aset lokal.
-                String fallback = Uri.parse(LOCAL_URL)
-                        .buildUpon()
-                        .appendQueryParameter("site", appUrl)
-                        .build()
-                        .toString();
-                view.loadUrl(fallback);
+                view.loadUrl(localFallback);
             }
 
             @Override
@@ -223,7 +236,7 @@ public class MainActivity extends ComponentActivity {
 
         setContentView(root);
         root.requestApplyInsets();
-        webView.loadUrl(appUrl);
+        webView.loadUrl(hasNetwork() ? appUrl : localFallback);
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override

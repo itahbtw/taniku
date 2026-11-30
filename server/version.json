@@ -1,6 +1,6 @@
 {
-  "versionCode": 26,
-  "versionName": "2.1.6",
+  "versionCode": 27,
+  "versionName": "2.1.7",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Kartu lahan, aktivitas, dan panen menampilkan ringkasan informasi lebih lengkap."
+  "notes": "Perbaikan mode offline: cek jaringan sebelum memuat dan snapshot data lokal."
 }
