@@ -1,6 +1,6 @@
 {
-  "versionCode": 31,
-  "versionName": "2.2.1",
+  "versionCode": 32,
+  "versionName": "2.2.2",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Perbaikan sinkronisasi: perubahan lokal tidak lagi hilang saat pull server."
+  "notes": "Perbaikan logout ganda saat keluar dari semua perangkat."
 }

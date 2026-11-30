@@ -1286,9 +1286,13 @@
       async function logoutAllDevices() {
         try {
           const response = await apiRequest("/auth.php", { action: "logout_all" }, "POST");
-          showToast(response.message || "Semua perangkat dikeluarkan", "success");
+          state.auth = null;
+          localStorage.removeItem(AUTH_KEY);
+          state.base = { version: 0, data: emptyData(), meta: {} };
+          localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
           closeModal();
-          logoutAccount();
+          updateSyncIndicator("pending", "Tersimpan lokal (tanpa akun)");
+          showToast(response.message || "Semua perangkat dikeluarkan", "success");
         } catch (e) {
           showToast(e.message || "Gagal", "error");
         }
