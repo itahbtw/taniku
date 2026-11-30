@@ -3211,6 +3211,7 @@
             localStorage.getItem("taniku_active_musim"),
           ) || null;
         }
+        saveOfflineSnapshot();
         showApp();
         autoCheckUpdate();
         handleVerifyParam();

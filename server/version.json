@@ -1,6 +1,6 @@
 {
-  "versionCode": 29,
-  "versionName": "2.1.9",
+  "versionCode": 30,
+  "versionName": "2.2.0",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Website penuh di laptop, hapus progress bar, sesi tidak logout saat refresh/offline."
+  "notes": "Snapshot offline dibuat lebih awal agar data tidak hilang saat aplikasi dibuka tanpa koneksi."
 }
