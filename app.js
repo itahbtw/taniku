@@ -1640,8 +1640,8 @@
               return `
         <div class="list-item">
           <div class="list-item-main">
-            <div class="list-item-title">${escapeHtml(a.jenis)}</div>
-            <div class="list-item-sub">${formatTanggal(a.tanggal)} · ${l ? escapeHtml(l.nama) : "-"}${a.sarana ? " · " + escapeHtml(a.sarana) + (a.jumlah ? " " + a.jumlah + " " + escapeHtml(a.satuan) : "") : ""}</div>
+            <div class="list-item-title">${escapeHtml(a.jenis)}${a.kategori ? ` <span class="chip">${escapeHtml(a.kategori)}</span>` : ""}</div>
+            <div class="list-item-sub">${formatTanggal(a.tanggal)} · ${l ? escapeHtml(l.nama) : "-"}${a.sarana ? " · " + escapeHtml(a.sarana) : ""}${a.jumlah ? " · " + a.jumlah + " " + escapeHtml(a.satuan) : ""}</div>
           </div>
           <div class="list-item-amount expense">${formatRupiah(a.nominal)}</div>
         </div>`;
@@ -1760,12 +1760,20 @@
           .map((l) => {
             const musim = getLahanMusim(l.id);
             const aktif = musim.find((m) => m.status === "aktif");
+            const musimIds = musim.map((m) => m.id);
+            const aktivitasCount = state.data.aktivitas.filter((a) =>
+              musimIds.includes(a.musimId),
+            ).length;
+            const panenCount = state.data.panen.filter((p) =>
+              musimIds.includes(p.musimId),
+            ).length;
             return `
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
           <div>
             <div class="card-title">${escapeHtml(l.nama)}${l.contoh ? ' <span class="chip chip-contoh">Data contoh</span>' : ""}</div>
             <div class="card-sub">${Math.round(l.luas / 14.06)} cengkal (±${l.luas.toLocaleString("id-ID")} m²) · ${escapeHtml(l.lokasi)}</div>
+            <div class="card-sub" style="margin-top:4px;">${musim.length} musim · ${aktivitasCount} aktivitas · ${panenCount} panen</div>
           </div>
           <div style="display:flex; gap:4px;">
             <button class="btn-ghost btn-sm" onclick="editLahan(${l.id})" title="Edit" aria-label="Edit">✏️</button>
@@ -1836,8 +1844,8 @@
             return `
       <div class="list-item">
         <div class="list-item-main">
-          <div class="list-item-title">${escapeHtml(a.jenis)}</div>
-          <div class="list-item-sub">${formatTanggal(a.tanggal)} · ${l ? escapeHtml(l.nama) : "-"}${a.sarana ? " · " + escapeHtml(a.sarana) + (a.jumlah ? " " + a.jumlah + " " + escapeHtml(a.satuan) : "") : ""}${a.catatan ? " · " + escapeHtml(a.catatan) : ""}</div>
+          <div class="list-item-title">${escapeHtml(a.jenis)}${a.kategori ? ` <span class="chip">${escapeHtml(a.kategori)}</span>` : ""}</div>
+          <div class="list-item-sub">${formatTanggal(a.tanggal)} · ${l ? escapeHtml(l.nama) : "-"}${a.sarana ? " · " + escapeHtml(a.sarana) : ""}${a.jumlah ? " · " + a.jumlah + " " + escapeHtml(a.satuan) : ""}${a.catatan ? " · " + escapeHtml(a.catatan) : ""}</div>
         </div>
         <div class="list-item-side">
           <div class="list-item-amount expense">${formatRupiah(a.nominal)}</div>
@@ -1901,7 +1909,7 @@
       <div class="list-item">
         <div class="list-item-main">
           <div class="list-item-title">${escapeHtml(p.pembeli)}</div>
-          <div class="list-item-sub">${formatTanggal(p.tglPanen)} · ${l ? escapeHtml(l.nama) : "-"} · ${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)} × ${formatRupiah(p.hargaSatuan)}</div>
+          <div class="list-item-sub">Panen ${formatTanggal(p.tglPanen)} · Jual ${formatTanggal(p.tglJual)} · ${l ? escapeHtml(l.nama) : "-"} · ${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)} × ${formatRupiah(p.hargaSatuan)}</div>
         </div>
         <div class="list-item-side">
           <div class="list-item-amount income">${formatRupiah(total)}</div>

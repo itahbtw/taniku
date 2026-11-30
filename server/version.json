@@ -1,6 +1,6 @@
 {
-  "versionCode": 25,
-  "versionName": "2.1.5",
+  "versionCode": 26,
+  "versionName": "2.1.6",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Tampilan website diselaraskan dengan APK dan README diperbarui."
+  "notes": "Kartu lahan, aktivitas, dan panen menampilkan ringkasan informasi lebih lengkap."
 }
