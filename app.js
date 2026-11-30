@@ -601,6 +601,7 @@
           }
           const error = new Error(json.message || "Permintaan gagal (" + response.status + ")");
           error.code = json.code;
+          error.status = response.status;
           throw error;
         }
         applyServerTime(json);
@@ -867,7 +868,10 @@
           await pushData(remote.empty ? 0 : remote.version, pendingChanges);
           updateSyncIndicator("ok", "Tersinkron " + new Date().toLocaleTimeString("id-ID"));
         } catch (e) {
-          if (e.code === "VERSION_CONFLICT" && attempt > 0) {
+          if (
+            (e.code === "VERSION_CONFLICT" || (e.status && e.status >= 500)) &&
+            attempt > 0
+          ) {
             syncing = false;
             await syncNow(attempt - 1);
             return;

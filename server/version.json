@@ -1,6 +1,6 @@
 {
-  "versionCode": 33,
-  "versionName": "2.2.3",
+  "versionCode": 34,
+  "versionName": "2.2.4",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Tambah kirim ulang semua data untuk menyamakan data antar perangkat."
+  "notes": "Kompatibel dengan APK lama dan retry otomatis saat server 502."
 }

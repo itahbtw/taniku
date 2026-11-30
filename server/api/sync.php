@@ -58,6 +58,30 @@ function push_changes(int $userId): void
     $body = read_json();
     $baseVersion = isset($body['baseVersion']) ? (int) $body['baseVersion'] : -1;
     $changes = $body['changes'] ?? null;
+
+    // Kompatibel dengan APK lama yang masih mengirim payload lengkap.
+    if (!is_array($changes) && isset($body['payload']) && is_array($body['payload'])) {
+        $old = $body['payload'];
+        $changes = [];
+        foreach (['lahan', 'musimTanam', 'aktivitas', 'panen'] as $key) {
+            foreach (($old['data'][$key] ?? []) as $rec) {
+                if (!is_array($rec) || !isset($rec['id'])) {
+                    continue;
+                }
+                $uid = $key . ':' . (int) $rec['id'];
+                $meta = $old['meta'][$uid] ?? [];
+                $changes[] = [
+                    'uid' => $uid,
+                    'key' => $key,
+                    'id' => (int) $rec['id'],
+                    'd' => !empty($meta['d']) ? 1 : 0,
+                    'rec' => $rec,
+                    'f' => $meta['f'] ?? [],
+                ];
+            }
+        }
+    }
+
     if (!is_array($changes) || count($changes) > 20000) {
         fail('Daftar perubahan tidak valid', 400, 'INVALID_CHANGES');
     }
