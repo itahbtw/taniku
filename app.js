@@ -640,11 +640,12 @@
         const mergedMeta = {};
         const baseData = base && base.data ? base.data : emptyData();
         const baseMeta = (base && base.meta) || {};
+        const remoteData = (remote && remote.data) ? remote.data : remote || {};
 
         COLLECTIONS.forEach((key) => {
           const baseMap = mapOf(baseData[key], key);
           const localMap = mapOf(local[key], key);
-          const remoteMap = mapOf(remote[key], key);
+          const remoteMap = mapOf(remoteData[key], key);
           const uids = new Set([
             ...baseMap.keys(),
             ...localMap.keys(),

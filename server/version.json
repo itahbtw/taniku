@@ -1,6 +1,6 @@
 {
-  "versionCode": 35,
-  "versionName": "2.2.5",
+  "versionCode": 36,
+  "versionName": "2.2.6",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Perbaikan kirim ulang data lama yang tidak punya metadata sinkron."
+  "notes": "Perbaikan sinkronisasi website yang sebelumnya tidak memuat data server."
 }
