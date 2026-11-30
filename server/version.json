@@ -1,6 +1,6 @@
 {
-  "versionCode": 24,
-  "versionName": "2.1.4",
+  "versionCode": 25,
+  "versionName": "2.1.5",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Berikan jarak antara tombol Filter dan + Lahan."
+  "notes": "Tampilan website diselaraskan dengan APK dan README diperbarui."
 }
