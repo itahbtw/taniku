@@ -8,7 +8,7 @@ global.localStorage = {
   removeItem: (key) => store.delete(key),
 };
 
-const { state, mergeData, stampChanges, deviceId, uidOf } = require("../app.js");
+const { state, mergeData, computeChanges, stampChanges, deviceId, uidOf } = require("../app.js");
 
 test("deviceId stabil dan unik per perangkat", () => {
   const a = deviceId();
@@ -68,6 +68,24 @@ test("mergeData menggabungkan perubahan dari dua sisi", () => {
   const row = merged.data.lahan[0];
   assert.equal(row.nama, "Dari HP");
   assert.equal(row.luas, 100);
+});
+
+test("computeChanges mendeteksi perubahan lokal sebelum base diperbarui", () => {
+  state.base = {
+    version: 1,
+    data: { lahan: [{ id: 1, nama: "Lama" }], musimTanam: [], aktivitas: [], panen: [] },
+    meta: { "lahan:1": { u: 5, d: 0, f: { nama: 5 } } },
+  };
+  state.data = {
+    lahan: [{ id: 1, nama: "Baru" }],
+    musimTanam: [],
+    aktivitas: [],
+    panen: [],
+  };
+  state.meta = { "lahan:1": { u: 10, d: 0, f: { nama: 10 } } };
+  const changes = computeChanges();
+  assert.equal(changes.length, 1);
+  assert.equal(changes[0].rec.nama, "Baru");
 });
 
 test("field berbeda dari dua perangkat digabung", () => {

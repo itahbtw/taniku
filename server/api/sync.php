@@ -64,7 +64,6 @@ function push_changes(int $userId): void
     $deviceId = isset($body['deviceId'])
         ? substr((string) $body['deviceId'], 0, 64)
         : '';
-
     $pdo = db();
     $pdo->beginTransaction();
     try {

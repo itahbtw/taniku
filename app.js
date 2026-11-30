@@ -770,12 +770,6 @@
         state.selectedMusimId = null;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
         localStorage.setItem(META_KEY, JSON.stringify(state.meta));
-        state.base = {
-          version: version,
-          data: clone(state.data),
-          meta: clone(state.meta),
-        };
-        localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
         localStorage.removeItem("taniku_active_musim");
         saveOfflineSnapshot();
         renderCurrentPage();
@@ -787,7 +781,7 @@
         } catch (e) {}
       }
 
-      async function pushData(baseVersion) {
+      function computeChanges() {
         const baseMeta = (state.base && state.base.meta) || {};
         const changes = [];
         Object.keys(state.meta).forEach((uid) => {
@@ -815,6 +809,11 @@
             f: clone(current.f || {}),
           });
         });
+        return changes;
+      }
+
+      async function pushData(baseVersion, providedChanges) {
+        const changes = providedChanges || computeChanges();
 
         const response = await apiRequest("/sync.php", {
           baseVersion: baseVersion,
@@ -859,12 +858,13 @@
         syncing = true;
         updateSyncIndicator("syncing", "Menyinkronisasi…");
         try {
+          const pendingChanges = computeChanges();
           const remote = await apiRequest("/sync.php", null, "GET");
           if (!remote.empty) {
             const merged = mergeData(state.base, state.data, remote);
             applyMerged(merged, remote.version);
           }
-          await pushData(remote.empty ? 0 : remote.version);
+          await pushData(remote.empty ? 0 : remote.version, pendingChanges);
           updateSyncIndicator("ok", "Tersinkron " + new Date().toLocaleTimeString("id-ID"));
         } catch (e) {
           if (e.code === "VERSION_CONFLICT" && attempt > 0) {
@@ -3316,6 +3316,7 @@
         module.exports = {
           state,
           mergeData,
+          computeChanges,
           stampChanges,
           deviceId,
           serverNow,
