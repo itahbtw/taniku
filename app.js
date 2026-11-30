@@ -785,6 +785,22 @@
       function computeChanges() {
         const baseMeta = (state.base && state.base.meta) || {};
         const changes = [];
+
+        // Pastikan setiap catatan lokal punya metadata, termasuk data yang
+        // dibuat oleh versi aplikasi lama.
+        COLLECTIONS.forEach((key) => {
+          (state.data[key] || []).forEach((row) => {
+            const uid = uidOf(key, row.id);
+            if (state.meta[uid] && !state.meta[uid].d) return;
+            const now = serverNow();
+            const fields = {};
+            Object.keys(row).forEach((field) => {
+              if (field !== "id") fields[field] = now;
+            });
+            state.meta[uid] = { u: now, d: 0, f: fields };
+          });
+        });
+
         Object.keys(state.meta).forEach((uid) => {
           const current = state.meta[uid] || {};
           const previous = baseMeta[uid] || {};
@@ -1293,6 +1309,18 @@
           showToast("Masuk dengan akun dulu", "error");
           return;
         }
+        state.meta = {};
+        const now = serverNow();
+        COLLECTIONS.forEach((key) => {
+          (state.data[key] || []).forEach((row) => {
+            const fields = {};
+            Object.keys(row).forEach((field) => {
+              if (field !== "id") fields[field] = now;
+            });
+            state.meta[uidOf(key, row.id)] = { u: now, d: 0, f: fields };
+          });
+        });
+        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
         state.base = {
           version: (state.base && state.base.version) || 0,
           data: clone(state.data),
