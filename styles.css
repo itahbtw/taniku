@@ -1144,7 +1144,7 @@
   bottom: 72px;
   z-index: 45;
   background: var(--bg);
-  padding: 8px 0;
+  padding: 8px 12px;
   margin: 8px 0 0;
   box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
 }
@@ -1152,7 +1152,7 @@ body.in-app .quick-actions.floating-actions { bottom: 72px; }
 
 /* Scrollable history list */
 .history-scroll {
-  max-height: calc(100vh - 380px);
+  max-height: calc(100vh - 460px);
   min-height: 120px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
@@ -1160,3 +1160,5 @@ body.in-app .quick-actions.floating-actions { bottom: 72px; }
   overscroll-behavior: contain;
 }
 .history-scroll .list-item { margin-bottom: 8px; }
+
+#page-home { padding-bottom: 96px; }
