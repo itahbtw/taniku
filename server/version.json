@@ -1,6 +1,6 @@
 {
-  "versionCode": 38,
-  "versionName": "2.2.8",
+  "versionCode": 39,
+  "versionName": "2.2.9",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Tambah tombol sinkron manual di menu aplikasi."
+  "notes": "Sinkron tidak lagi mengganggu saat pengguna sedang login atau mengisi form."
 }

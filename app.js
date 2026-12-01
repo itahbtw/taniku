@@ -54,6 +54,7 @@
         base: { version: 0, data: null, meta: {} }, // server state saat pull terakhir
         auth: null, // { token, email, userId }
         authMode: "login",
+        authBusy: false,
         search: { lahan: "", aktivitas: "", panen: "" },
         lahanFilter: { lokasi: "", luasMin: "", luasMax: "" },
         dateFilter: {
@@ -866,7 +867,7 @@
       }
 
       async function syncNow(retries) {
-        if (isOfflineFallback()) return;
+        if (isOfflineFallback() || state.authBusy) return;
         if (syncing || !state.auth || !API_BASE) return;
         if (typeof navigator !== "undefined" && navigator.onLine === false) {
           updateSyncIndicator("pending", "Offline — menunggu koneksi");
@@ -897,7 +898,11 @@
             updateSyncIndicator("error", "Sesi perlu diperbarui. Silakan masuk lagi.");
             openAuthModal("Sesi perlu diperbarui. Silakan masuk lagi.");
           }
-          if (e.code === "INVALID_RESPONSE" && !browserWindow.sessionStorage.getItem("taniku_reloaded")) {
+          if (
+            e.code === "INVALID_RESPONSE" &&
+            !state.authBusy &&
+            !browserWindow.sessionStorage.getItem("taniku_reloaded")
+          ) {
             browserWindow.sessionStorage.setItem("taniku_reloaded", "1");
             locationObj.reload();
             return;
@@ -991,6 +996,7 @@
       }
 
       function openAuthModal(message) {
+        state.authBusy = true;
         const register = state.authMode === "register";
         openModal(
           "Akun Taniku",
@@ -2226,6 +2232,7 @@
         document.body.style.overflow = "hidden";
       }
       function closeModal() {
+        state.authBusy = false;
         document.getElementById("modalOverlay").classList.add("hidden");
         document.body.style.overflow = "";
         browserWindow.__confirmCallback = null;
@@ -3150,7 +3157,7 @@
       }
 
       async function autoCheckUpdate() {
-        if (!isApp() || isOfflineFallback()) return;
+        if (!isApp() || isOfflineFallback() || state.authBusy) return;
         const last = Number(localStorage.getItem(UPDATE_CHECK_KEY) || 0);
         if (Date.now() - last < 6 * 60 * 60 * 1000) return;
         try {
@@ -3289,7 +3296,7 @@
         // Sinkron otomatis berkala agar perubahan dari perangkat lain
         // terambil tanpa perlu refresh manual.
         setInterval(function () {
-          if (state.auth && !isOfflineFallback()) syncNow();
+          if (state.auth && !isOfflineFallback() && !state.authBusy) syncNow();
         }, 30000);
         // Mode fallback APK: saat koneksi kembali, buka versi online agar
         // sinkronisasi bisa memakai cookie same-origin InfinityFree.
