@@ -1168,3 +1168,8 @@ body.in-app .quick-actions.floating-actions { bottom: calc(58px + env(safe-area-
 .history-scroll .list-item { margin-bottom: 8px; }
 
 #page-home { padding-bottom: 150px; }
+
+/* Halaman home tidak bisa di scroll (riwayat scroll internal) */
+#page-home { overflow: hidden; }
+body:has(#page-home:not(.hidden)) { overflow: hidden; height: 100%; }
+body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
