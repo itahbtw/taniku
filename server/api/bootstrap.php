@@ -158,47 +158,56 @@ function token_hash(string $token): string
     return hash('sha256', $token);
 }
 
-function issue_token(int $userId): string
+function issue_token(int $userId, ?string $deviceId = null): string
 {
     $token = bin2hex(random_bytes(32));
     $ttl = (int) (config()['token_ttl'] ?? 2592000);
     $expires = date('Y-m-d H:i:s', time() + $ttl);
     $stmt = db()->prepare(
-        'UPDATE users SET token_hash = ?, token_expires = ? WHERE id = ?'
+        'INSERT INTO sessions (user_id, token_hash, token_expires, device_id) VALUES (?, ?, ?, ?)'
     );
-    $stmt->execute([token_hash($token), $expires, $userId]);
+    $stmt->execute([$userId, token_hash($token), $expires, $deviceId]);
     return $token;
 }
 
-function issue_refresh_token(int $userId): string
+function issue_refresh_token(int $userId, string $accessToken): string
 {
     $token = bin2hex(random_bytes(32));
     $expires = date('Y-m-d H:i:s', time() + 60 * 60 * 24 * 90);
-    db()->prepare('UPDATE users SET refresh_hash = ?, refresh_expires = ? WHERE id = ?')
-        ->execute([token_hash($token), $expires, $userId]);
+    $stmt = db()->prepare(
+        'UPDATE sessions SET refresh_hash = ?, refresh_expires = ? WHERE token_hash = ?'
+    );
+    $stmt->execute([token_hash($token), $expires, token_hash($accessToken)]);
     return $token;
 }
 
 function refresh_access_token(string $refreshToken): ?array
 {
     $stmt = db()->prepare(
-        'SELECT id, email, name, token_expires, email_verified_at
-         FROM users WHERE refresh_hash = ? AND refresh_expires > NOW()
-         AND deleted_at IS NULL'
+        'SELECT s.id AS session_id, s.user_id, u.email, u.name, u.email_verified_at
+         FROM sessions s JOIN users u ON u.id = s.user_id
+         WHERE s.refresh_hash = ? AND s.refresh_expires > NOW()
+         AND u.deleted_at IS NULL'
     );
     $stmt->execute([token_hash($refreshToken)]);
-    $user = $stmt->fetch();
-    if (!$user) {
+    $row = $stmt->fetch();
+    if (!$row) {
         return null;
     }
-    $access = issue_token((int) $user['id']);
+    $access = issue_token((int) $row['user_id']);
+    // Link refresh token to new session
+    db()->prepare('UPDATE sessions SET refresh_hash = ?, refresh_expires = ? WHERE token_hash = ?')
+        ->execute([token_hash($refreshToken), date('Y-m-d H:i:s', time() + 60 * 60 * 24 * 90), token_hash($access)]);
+    // Remove refresh from old session
+    db()->prepare('UPDATE sessions SET refresh_hash = NULL, refresh_expires = NULL WHERE id = ?')
+        ->execute([(int) $row['session_id']]);
     return [
         'ok' => true,
         'token' => $access,
         'refreshToken' => $refreshToken,
-        'userId' => (int) $user['id'],
-        'email' => $user['email'],
-        'name' => $user['name'],
+        'userId' => (int) $row['user_id'],
+        'email' => $row['email'],
+        'name' => $row['name'],
     ];
 }
 
@@ -334,15 +343,25 @@ function auth_user(): ?array
     }
     db()->exec('DELETE FROM users WHERE delete_after IS NOT NULL AND delete_after < NOW()');
     $stmt = db()->prepare(
-        'SELECT id, email, name, token_expires, email_verified_at
-         FROM users WHERE token_hash = ? AND deleted_at IS NULL'
+        'SELECT s.id AS session_id, s.user_id, u.email, u.name, s.token_expires, u.email_verified_at
+         FROM sessions s JOIN users u ON u.id = s.user_id
+         WHERE s.token_hash = ? AND u.deleted_at IS NULL'
     );
     $stmt->execute([token_hash($token)]);
     $row = $stmt->fetch();
     if (!$row || strtotime((string) $row['token_expires']) < time()) {
         return null;
     }
-    return $row;
+    // Update last_used_at
+    db()->prepare('UPDATE sessions SET last_used_at = NOW() WHERE id = ?')
+        ->execute([(int) $row['session_id']]);
+    return [
+        'id' => (int) $row['user_id'],
+        'email' => $row['email'],
+        'name' => $row['name'],
+        'token_expires' => $row['token_expires'],
+        'email_verified_at' => $row['email_verified_at'],
+    ];
 }
 
 function require_user(): array

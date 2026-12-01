@@ -196,7 +196,7 @@ function login_user(): void
     $stmt->execute([(int) $user['id']]);
 
     $token = issue_token((int) $user['id']);
-    $refreshToken = issue_refresh_token((int) $user['id']);
+    $refreshToken = issue_refresh_token((int) $user['id'], $token);
     json_out([
         'ok' => true,
         'token' => $token,
@@ -223,12 +223,11 @@ function refresh_session(): void
 
 function logout_user(): void
 {
-    $user = require_user();
-    $stmt = db()->prepare(
-        'UPDATE users SET token_hash = NULL, token_expires = NULL,
-         refresh_hash = NULL, refresh_expires = NULL WHERE id = ?'
-    );
-    $stmt->execute([(int) $user['id']]);
+    $token = bearer_token();
+    if ($token !== null) {
+        db()->prepare('DELETE FROM sessions WHERE token_hash = ?')
+            ->execute([token_hash($token)]);
+    }
     json_out(['ok' => true]);
 }
 
@@ -358,11 +357,11 @@ function reset_password(): void
     $hash = password_hash($password, PASSWORD_DEFAULT);
     $stmt = db()->prepare(
         'UPDATE users SET password_hash = ?, reset_token = NULL, reset_expires = NULL,
-         token_hash = NULL, token_expires = NULL, refresh_hash = NULL,
-         refresh_expires = NULL, failed_attempts = 0,
-         locked_until = NULL WHERE id = ?'
+         failed_attempts = 0, locked_until = NULL WHERE id = ?'
     );
     $stmt->execute([$hash, (int) $user['id']]);
+    db()->prepare('DELETE FROM sessions WHERE user_id = ?')
+        ->execute([(int) $user['id']]);
     json_out(['ok' => true, 'message' => 'Kata sandi berhasil diganti. Silakan masuk.']);
 }
 
@@ -459,21 +458,19 @@ function delete_account(): void
         fail('Kata sandi salah', 403, 'BAD_PASSWORD');
     }
     $stmt = db()->prepare(
-        'UPDATE users SET deleted_at = ?, delete_after = DATE_ADD(NOW(), INTERVAL 30 DAY),
-         token_hash = NULL, token_expires = NULL, refresh_hash = NULL, refresh_expires = NULL
+        'UPDATE users SET deleted_at = ?, delete_after = DATE_ADD(NOW(), INTERVAL 30 DAY)
          WHERE id = ?'
     );
     $stmt->execute([date('Y-m-d H:i:s'), (int) $user['id']]);
+    db()->prepare('DELETE FROM sessions WHERE user_id = ?')
+        ->execute([(int) $user['id']]);
     json_out(['ok' => true, 'message' => 'Akun dihapus. Data cloud dibersihkan dalam 30 hari.']);
 }
 
 function logout_all(): void
 {
     $user = require_user();
-    $stmt = db()->prepare(
-        'UPDATE users SET token_hash = NULL, token_expires = NULL,
-         refresh_hash = NULL, refresh_expires = NULL WHERE id = ?'
-    );
-    $stmt->execute([(int) $user['id']]);
+    db()->prepare('DELETE FROM sessions WHERE user_id = ?')
+        ->execute([(int) $user['id']]);
     json_out(['ok' => true, 'message' => 'Semua perangkat telah dikeluarkan.']);
 }
