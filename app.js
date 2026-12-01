@@ -1727,26 +1727,109 @@
       </div>`;
         }
 
-        const recent = getAktivitasAll().slice(0, 3);
+        const history = buildCombinedHistory();
         const recentEl = document.getElementById("recentAktivitas");
-        if (recent.length === 0) {
-          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas tercatat</div></div>`;
+        if (history.length === 0) {
+          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada riwayat tercatat</div></div>`;
         } else {
-          recentEl.innerHTML = recent
-            .map((a) => {
-              const m = getMusimById(a.musimId);
-              const l = m ? getLahanById(m.lahanId) : null;
-              return `
+          recentEl.innerHTML = history.map(renderHistoryItem).join("");
+        }
+      }
+
+      function renderHistoryItem(item) {
+        const badge =
+          item.type === "aktivitas" ? "" :
+          item.type === "panen" ? ' <span class="chip">Panen</span>' :
+          item.type === "jual" ? ' <span class="chip">Jual</span>' :
+          ' <span class="chip">Lahan</span>';
+        const amountClass = item.type === "jual" ? "income" : "expense";
+        const amount =
+          item.amount != null
+            ? `<div class="list-item-amount ${amountClass}">${formatRupiah(item.amount)}</div>`
+            : `<div class="list-item-amount expense">-</div>`;
+        return `
         <div class="list-item">
           <div class="list-item-main">
-            <div class="list-item-title">${escapeHtml(a.jenis)}${a.kategori ? ` <span class="chip">${escapeHtml(a.kategori)}</span>` : ""}</div>
-            <div class="list-item-sub">${formatTanggal(a.tanggal)} · ${l ? escapeHtml(l.nama) : "-"}${a.sarana ? " · " + escapeHtml(a.sarana) : ""}${a.jumlah ? " · " + a.jumlah + " " + escapeHtml(a.satuan) : ""}</div>
+            <div class="list-item-title">${escapeHtml(item.title)}${badge}</div>
+            <div class="list-item-sub">${formatTanggal(item.tanggal)} · ${escapeHtml(item.subtitle || "-")}</div>
           </div>
-          <div class="list-item-amount expense">${formatRupiah(a.nominal)}</div>
+          ${amount}
         </div>`;
-            })
-            .join("");
-        }
+      }
+
+      function buildCombinedHistory() {
+        const items = [];
+
+        // Aktivitas
+        getAktivitasAll().forEach((a) => {
+          const m = getMusimById(a.musimId);
+          const l = m ? getLahanById(m.lahanId) : null;
+          items.push({
+            type: "aktivitas",
+            tanggal: a.tanggal,
+            title: a.jenis + (a.kategori ? " · " + a.kategori : ""),
+            subtitle: (l ? l.nama : "-") + (a.sarana ? " · " + a.sarana : "") + (a.jumlah ? " · " + a.jumlah + " " + a.satuan : ""),
+            amount: a.nominal || 0,
+          });
+        });
+
+        // Panen
+        state.data.panen.forEach((p) => {
+          const m = getMusimById(p.musimId);
+          const l = m ? getLahanById(m.lahanId) : null;
+          items.push({
+            type: "panen",
+            tanggal: p.tglPanen,
+            title: "Panen " + (m ? m.komoditas : ""),
+            subtitle: (l ? l.nama : "-") + " · " + p.kuantitas + " " + p.satuan,
+            amount: null,
+          });
+          // Penjualan (kalau sudah dijual)
+          if (p.hargaSatuan > 0 && p.tglJual) {
+            items.push({
+              type: "jual",
+              tanggal: p.tglJual,
+              title: "Jual " + (m ? m.komoditas : ""),
+              subtitle: (p.pembeli || "-") + " · " + p.kuantitas + " " + p.satuan + " × Rp " + formatRupiah(p.hargaSatuan),
+              amount: p.kuantitas * p.hargaSatuan,
+            });
+          }
+        });
+
+        // Lahan events (create / close / start)
+        state.data.lahan.forEach((l) => {
+          // created
+          items.push({
+            type: "lahan",
+            tanggal: (l.createdAt || today()).substring(0, 10),
+            title: "Lahan dibuat",
+            subtitle: l.nama + (l.luas ? " · " + l.luas + " m²" : ""),
+            amount: null,
+          });
+        });
+        state.data.musimTanam.forEach((m) => {
+          const l = getLahanById(m.lahanId);
+          items.push({
+            type: "lahan",
+            tanggal: m.tglMulai,
+            title: "Musim mulai",
+            subtitle: (m.komoditas || "-") + (l ? " · " + l.nama : ""),
+            amount: null,
+          });
+          if (m.tglSelesai) {
+            items.push({
+              type: "lahan",
+              tanggal: m.tglSelesai,
+              title: "Musim selesai",
+              subtitle: (m.komoditas || "-") + (l ? " · " + l.nama : ""),
+              amount: null,
+            });
+          }
+        });
+
+        // Sort desc by tanggal
+        items.sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+        return items;
       }
 
       // ============ MUSIM SWITCHER ============
@@ -2004,15 +2087,21 @@
             const m = getMusimById(p.musimId);
             const l = m ? getLahanById(m.lahanId) : null;
             const total = p.kuantitas * p.hargaSatuan;
+            const sold = p.hargaSatuan > 0 && p.tglJual;
+            const title = sold ? escapeHtml(p.pembeli || "Jual") : "Belum dijual";
+            const subSale = sold
+              ? `Jual ${formatTanggal(p.tglJual)} · ${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)} × ${formatRupiah(p.hargaSatuan)}`
+              : `Belum dijual · ${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}`;
             return `
       <div class="list-item">
         <div class="list-item-main">
-          <div class="list-item-title">${escapeHtml(p.pembeli)}</div>
-          <div class="list-item-sub">Panen ${formatTanggal(p.tglPanen)} · Jual ${formatTanggal(p.tglJual)} · ${l ? escapeHtml(l.nama) : "-"} · ${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)} × ${formatRupiah(p.hargaSatuan)}</div>
+          <div class="list-item-title">${title}${!sold ? ' <span class="chip">Belum jual</span>' : ""}</div>
+          <div class="list-item-sub">Panen ${formatTanggal(p.tglPanen)} · ${l ? escapeHtml(l.nama) : "-"} · ${subSale}</div>
         </div>
         <div class="list-item-side">
           <div class="list-item-amount income">${formatRupiah(total)}</div>
           <div class="list-item-actions">
+            ${!sold ? `<button class="btn-ghost btn-sm" onclick="openJualPanenModal(${p.id})" title="Jual" aria-label="Jual">💰</button>` : ""}
             <button class="btn-ghost btn-sm" onclick="editPanen(${p.id})" title="Edit" aria-label="Edit">✏️</button>
             <button class="btn-ghost btn-sm" onclick="deletePanen(${p.id})" title="Hapus" aria-label="Hapus">🗑️</button>
           </div>
@@ -2324,7 +2413,7 @@
           Object.assign(getLahanById(editId), data);
           showToast("Lahan diperbarui", "success");
         } else {
-          state.data.lahan.push({ id: nextId("lahan"), ...data });
+          state.data.lahan.push({ id: nextId("lahan"), ...data, createdAt: today() });
           showToast("Lahan ditambahkan", "success");
         }
         saveData();
@@ -2799,19 +2888,27 @@
         </select>
       </div>
       <div class="form-section-title">Data Penjualan</div>
-      <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">Tanggal Jual *</label>
-          <input class="form-input" name="tglJual" type="date" required value="${p ? p.tglJual : today()}" max="${today()}">
-        </div>
-        <div class="form-group">
-          <label class="form-label">Pembeli *</label>
-          <input class="form-input" name="pembeli" required value="${p ? escapeHtml(p.pembeli) : ""}" placeholder="Pengepul / Tengkulak">
-        </div>
-      </div>
       <div class="form-group">
-        <label class="form-label">Harga per Satuan (Rp) *</label>
-        <input class="form-input" name="hargaSatuan" type="number" inputmode="numeric" min="1" step="1" required value="${p ? p.hargaSatuan : ""}" placeholder="5500" id="panenHarga" oninput="updatePanenTotal()">
+        <label class="form-label" style="display:flex; align-items:center; gap:8px;">
+          <input type="checkbox" name="belumDijual" id="belumDijual" onchange="toggleSaleFields()" ${p && p.hargaSatuan > 0 ? "" : "checked"}>
+          <span>Hasil panen belum dijual / dijual kemudian</span>
+        </label>
+      </div>
+      <div id="saleFields" class="${p && p.hargaSatuan > 0 ? "" : "hidden"}">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tanggal Jual</label>
+            <input class="form-input" name="tglJual" type="date" value="${p && p.tglJual ? p.tglJual : today()}" max="${today()}">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Pembeli</label>
+            <input class="form-input" name="pembeli" value="${p && p.pembeli ? escapeHtml(p.pembeli) : ""}" placeholder="Pengepul / Tengkulak">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga per Satuan (Rp)</label>
+          <input class="form-input" name="hargaSatuan" type="number" inputmode="numeric" min="1" step="1" value="${p && p.hargaSatuan ? p.hargaSatuan : ""}" placeholder="5500" id="panenHarga" oninput="updatePanenTotal()">
+        </div>
       </div>
       <div id="panenTotalPreview" style="background:var(--primary-bg); border-radius:8px; padding:12px; margin-bottom:12px; text-align:center;">
         <div style="font-size:12px; color:var(--primary-dark);">Total Penjualan</div>
@@ -2824,6 +2921,11 @@
     </form>`,
         );
       }
+      function toggleSaleFields() {
+        const checked = document.getElementById("belumDijual").checked;
+        const sf = document.getElementById("saleFields");
+        if (sf) sf.classList.toggle("hidden", checked);
+      }
       function updatePanenTotal() {
         const qty = parseFloat(document.getElementById("panenQty").value) || 0;
         const harga =
@@ -2835,28 +2937,31 @@
       function savePanen(e, editId) {
         e.preventDefault();
         const fd = new FormData(e.target);
+        const belumDijual = fd.get("belumDijual") === "on";
+        const pembeliRaw = fd.get("pembeli");
+        const hargaRaw = fd.get("hargaSatuan");
         const data = {
           musimId: parseInt(fd.get("musimId")),
           tglPanen: fd.get("tglPanen"),
           kuantitas: parseFloat(fd.get("kuantitas")),
           satuan: fd.get("satuan"),
-          tglJual: fd.get("tglJual"),
-          pembeli: fd.get("pembeli").trim(),
-          hargaSatuan: parseFloat(fd.get("hargaSatuan")),
+          tglJual: belumDijual ? "" : (fd.get("tglJual") || ""),
+          pembeli: belumDijual ? "" : (pembeliRaw ? pembeliRaw.trim() : ""),
+          hargaSatuan: belumDijual ? 0 : (parseFloat(hargaRaw) || 0),
         };
         if (data.kuantitas <= 0) {
           showToast("Kuantitas harus > 0", "error");
           return;
         }
-        if (data.hargaSatuan <= 0) {
+        if (!belumDijual && data.hargaSatuan <= 0) {
           showToast("Harga harus > 0", "error");
           return;
         }
-        if (data.tglJual < data.tglPanen) {
+        if (!belumDijual && data.tglJual && data.tglJual < data.tglPanen) {
           showToast("Tanggal jual harus ≥ tanggal panen", "error");
           return;
         }
-        if (data.tglPanen > today() || data.tglJual > today()) {
+        if (data.tglPanen > today() || (data.tglJual && data.tglJual > today())) {
           showToast("Tanggal tidak boleh masa depan", "error");
           return;
         }
@@ -2893,6 +2998,72 @@
       }
       function editPanen(id) {
         openPanenModal(id);
+      }
+      function openJualPanenModal(panenId) {
+        const p = state.data.panen.find((x) => x.id === panenId);
+        if (!p) { showToast("Data panen tidak ditemukan", "error"); return; }
+        const m = getMusimById(p.musimId);
+        const l = m ? getLahanById(m.lahanId) : null;
+        openModal(
+          "Jual Hasil Panen",
+          `
+    <form onsubmit="saveJualPanen(event, ${panenId})">
+      <div class="card-sub" style="margin-bottom:12px;">
+        <b>${escapeHtml(m ? m.komoditas : "-")}</b> · ${l ? escapeHtml(l.nama) : "-"}<br>
+        Panen ${formatTanggal(p.tglPanen)} · <b>${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}</b>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Tanggal Jual *</label>
+          <input class="form-input" name="tglJual" type="date" required value="${today()}" max="${today()}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pembeli *</label>
+          <input class="form-input" name="pembeli" required value="${p.pembeli ? escapeHtml(p.pembeli) : ""}" placeholder="Pengepul / Tengkulak">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kuantitas Dijual</label>
+        <input class="form-input" name="kuantitasJual" type="number" inputmode="decimal" min="0.1" step="0.1" value="${p.kuantitas}" max="${p.kuantitas}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Harga per Satuan (Rp) *</label>
+        <input class="form-input" name="hargaSatuan" type="number" inputmode="numeric" min="1" step="1" required value="${p.hargaSatuan > 0 ? p.hargaSatuan : ""}" placeholder="5500" id="jualHarga" oninput="updateJualTotal(${p.kuantitas})">
+      </div>
+      <div style="background:var(--primary-bg); border-radius:8px; padding:12px; margin-bottom:12px; text-align:center;">
+        <div style="font-size:12px; color:var(--primary-dark);">Total Penjualan</div>
+        <div style="font-size:20px; font-weight:700; color:var(--primary-dark);" id="jualTotalValue">Rp 0</div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">Jual</button>
+      </div>
+    </form>`,
+        );
+      }
+      function updateJualTotal(maxQty) {
+        const qty = parseFloat(document.querySelector('[name="kuantitasJual"]').value) || maxQty;
+        const harga = parseFloat(document.getElementById("jualHarga").value) || 0;
+        document.getElementById("jualTotalValue").textContent = formatRupiah(qty * harga);
+      }
+      function saveJualPanen(e, panenId) {
+        e.preventDefault();
+        const p = state.data.panen.find((x) => x.id === panenId);
+        if (!p) { showToast("Data panen tidak ditemukan", "error"); return; }
+        const fd = new FormData(e.target);
+        p.tglJual = fd.get("tglJual");
+        p.pembeli = (fd.get("pembeli") || "").trim();
+        p.hargaSatuan = parseFloat(fd.get("hargaSatuan")) || 0;
+        // kuantitas tetap (atau sesuai kuantitas dijual)
+        const kuantitasJual = parseFloat(fd.get("kuantitasJual"));
+        if (kuantitasJual > 0) p.kuantitas = kuantitasJual;
+        if (p.tglJual < p.tglPanen) { showToast("Tanggal jual harus ≥ tanggal panen", "error"); return; }
+        saveData();
+        closeModal();
+        renderHome();
+        renderPanen();
+        renderLaporan();
+        showToast("Hasil panen terjual", "success");
       }
       function deletePanen(id) {
         const p = state.data.panen.find((x) => x.id === id);

@@ -121,19 +121,10 @@
           <div id="activeMusimCard"></div>
           <div class="metrics-grid" id="metricsGrid"></div>
           <div class="section-header">
-            <h2>Riwayat Aktivitas</h2>
-            <a
-              href="#"
-              class="link"
-              onclick="
-                navigate('aktivitas');
-                return false;
-              "
-              >Lihat semua →</a
-            >
+            <h2>Riwayat</h2>
           </div>
-          <div id="recentAktivitas"></div>
-          <div class="quick-actions">
+          <div id="recentAktivitas" class="history-scroll"></div>
+          <div class="quick-actions floating-actions">
             <button class="btn btn-primary" onclick="openAktivitasModal()">
               + Catat Aktivitas
             </button>
