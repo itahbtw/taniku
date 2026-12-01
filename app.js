@@ -340,7 +340,11 @@
       }
       function stableStringify(value) {
         if (value === null || typeof value !== "object") return JSON.stringify(value);
-        if (Array.isArray(value)) return "[" + value.map(stableStringify).join(",") + "]";
+        if (Array.isArray(value)) {
+          // Sort array elements to ignore ordering differences
+          const items = value.map(stableStringify).sort();
+          return "[" + items.join(",") + "]";
+        }
         return "{" + Object.keys(value).sort().map(k => JSON.stringify(k) + ":" + stableStringify(value[k])).join(",") + "}";
       }
       function deviceId() {
