@@ -1,6 +1,6 @@
 {
-  "versionCode": 42,
-  "versionName": "2.2.12",
+  "versionCode": 43,
+  "versionName": "2.2.13",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Perbaiki auto-sync yang menyebabkan scroll reset dan chart bergerak."
+  "notes": "Tambah konfirmasi pada tombol kirim ulang semua data."
 }

@@ -1328,6 +1328,15 @@
           showToast("Masuk dengan akun dulu", "error");
           return;
         }
+        if (
+          !confirm(
+            "Kirim ulang semua data ke server?\\n\\n" +
+              "Gunakan hanya jika data tidak tersinkron. " +
+              "Data di server akan ditimpa dengan data lokal.",
+          )
+        ) {
+          return;
+        }
         state.meta = {};
         const now = serverNow();
         COLLECTIONS.forEach((key) => {
