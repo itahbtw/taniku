@@ -1135,7 +1135,8 @@
 }
 
 /* Bold metric labels */
-.metric-label { font-weight: 700; }
+.metric-label { font-weight: 700 !important; color: var(--text) !important; }
+.metric-wide .metric-label { font-weight: 700 !important; color: var(--text) !important; }
 
 /* Floating +Catat above bottom nav */
 .quick-actions.floating-actions {
@@ -1156,5 +1157,6 @@ body.in-app .quick-actions.floating-actions { bottom: 72px; }
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding-right: 4px;
+  overscroll-behavior: contain;
 }
 .history-scroll .list-item { margin-bottom: 8px; }
