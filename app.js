@@ -792,10 +792,11 @@
           // Simpan scroll position sebelum re-render
           const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
           renderCurrentPage();
-          // Pulihkan scroll position setelah re-render
-          requestAnimationFrame(() => {
-            window.scrollTo(0, scrollY);
-          });
+          // Pulihkan scroll position setelah re-render (double rAF + fallback)
+          const restoreScroll = () => { try { window.scrollTo(0, scrollY); } catch (e) {} };
+          requestAnimationFrame(() => requestAnimationFrame(restoreScroll));
+          setTimeout(restoreScroll, 50);
+          setTimeout(restoreScroll, 150);
         }
       }
 
@@ -2225,6 +2226,8 @@
                 plugins: { legend: { position: "bottom" } },
                 cutout: "60%",
                 animation: false,
+                maintainAspectRatio: false,
+                responsive: true,
               },
             });
           }
@@ -2248,6 +2251,8 @@
                 plugins: { legend: { display: false } },
                 scales: { y: { beginAtZero: true } },
                 animation: false,
+                maintainAspectRatio: false,
+                responsive: true,
               },
             });
           }
