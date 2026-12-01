@@ -2940,6 +2940,9 @@
       <button type="button" class="menu-item" onclick="closeModal(); openAccountModal()">
         <span class="menu-icon">👤</span><span>Akun &amp; Sinkronisasi</span>
       </button>
+      <button type="button" class="menu-item" onclick="closeModal(); syncNow()">
+        <span class="menu-icon">🔄</span><span>Sinkron sekarang</span>
+      </button>
       <button type="button" class="menu-item" onclick="closeModal(); openTrashModal()">
         <span class="menu-icon">🗑️</span><span>Tempat Sampah</span>
       </button>

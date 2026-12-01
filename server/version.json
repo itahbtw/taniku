@@ -1,6 +1,6 @@
 {
-  "versionCode": 37,
-  "versionName": "2.2.7",
+  "versionCode": 38,
+  "versionName": "2.2.8",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Sinkron otomatis berkala setiap 30 detik antar perangkat."
+  "notes": "Tambah tombol sinkron manual di menu aplikasi."
 }
