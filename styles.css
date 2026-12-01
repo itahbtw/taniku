@@ -1157,6 +1157,7 @@ body.in-app .quick-actions.floating-actions { bottom: 72px; }
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding-right: 4px;
+  padding-bottom: 72px;
   overscroll-behavior: contain;
 }
 .history-scroll .list-item { margin-bottom: 8px; }
