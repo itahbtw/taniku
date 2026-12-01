@@ -1686,10 +1686,6 @@
           if (active) n.setAttribute("aria-current", "page");
           else n.removeAttribute("aria-current");
         });
-        // Update sidebar nav items (desktop)
-        document.querySelectorAll(".sidebar-nav-item").forEach((n) => {
-          n.classList.toggle("active", n.dataset.page === page);
-        });
         browserWindow.scrollTo({ top: 0, behavior: "smooth" });
         if (page === "home") renderHome();
         if (page === "lahan") renderLahan();

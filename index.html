@@ -45,40 +45,6 @@
 
     <!-- ===== APP ===== -->
     <div id="app" class="app">
-      <!-- Sidebar (desktop only) -->
-      <aside class="sidebar" aria-label="Navigasi utama">
-        <div class="sidebar-brand" onclick="navigate('home')">
-          <svg class="tunas-svg" style="width:28px;height:28px;" viewBox="0 0 512 512">
-            <use href="#tunas-icon" />
-          </svg>
-          Taniku
-        </div>
-        <nav class="sidebar-nav">
-          <button class="sidebar-nav-item active" data-page="home" onclick="navigate('home')">
-            <span class="nav-icon">🏠</span> Home
-          </button>
-          <button class="sidebar-nav-item" data-page="lahan" onclick="navigate('lahan')">
-            <span class="nav-icon">🌱</span> Lahan
-          </button>
-          <button class="sidebar-nav-item" data-page="aktivitas" onclick="navigate('aktivitas')">
-            <span class="nav-icon">📝</span> Aktivitas
-          </button>
-          <button class="sidebar-nav-item" data-page="panen" onclick="navigate('panen')">
-            <span class="nav-icon">🌾</span> Panen
-          </button>
-          <button class="sidebar-nav-item" data-page="laporan" onclick="navigate('laporan')">
-            <span class="nav-icon">📊</span> Laporan
-          </button>
-        </nav>
-        <div class="sidebar-footer">
-          <button onclick="openAccountModal()" title="Akun & Sinkronisasi">
-            <span class="nav-icon">👤</span> Akun & Sinkron
-          </button>
-          <button onclick="toggleTheme()" title="Ganti tema">
-            <span class="nav-icon">🌙</span> Mode Gelap
-          </button>
-        </div>
-      </aside>
       <header class="app-header">
         <button
           type="button"
