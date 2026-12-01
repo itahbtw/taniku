@@ -1,6 +1,6 @@
 {
-  "versionCode": 48,
-  "versionName": "2.2.18",
+  "versionCode": 49,
+  "versionName": "2.2.19",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
   "notes": "Perbaiki scroll reset, chart bergerak, grafik berdampingan. Sama di app dan web."
 }

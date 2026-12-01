@@ -1289,7 +1289,7 @@
     </form>
 
     <div class="form-section-title">Sesi &amp; akun</div>
-    <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="forceResync()">Kirim ulang semua data</button>
+    <!-- Kirim ulang semua data dihapus -->
     <button type="button" class="btn btn-soft" style="width:100%;margin-bottom:8px;" onclick="logoutAllDevices()">Keluar dari semua perangkat</button>
     <button type="button" class="btn btn-outline" style="width:100%;color:var(--danger);border-color:var(--danger);" onclick="openDeleteAccount()">Hapus akun</button>`
         );
@@ -1331,43 +1331,6 @@
         } catch (e) {
           showToast(e.message || "Gagal mengubah email", "error");
         }
-      }
-
-      async function forceResync() {
-        if (!state.auth) {
-          showToast("Masuk dengan akun dulu", "error");
-          return;
-        }
-        if (
-          !confirm(
-            "Kirim ulang semua data ke server?\\n\\n" +
-              "Gunakan hanya jika data tidak tersinkron. " +
-              "Data di server akan ditimpa dengan data lokal.",
-          )
-        ) {
-          return;
-        }
-        state.meta = {};
-        const now = serverNow();
-        COLLECTIONS.forEach((key) => {
-          (state.data[key] || []).forEach((row) => {
-            const fields = {};
-            Object.keys(row).forEach((field) => {
-              if (field !== "id") fields[field] = now;
-            });
-            state.meta[uidOf(key, row.id)] = { u: now, d: 0, f: fields };
-          });
-        });
-        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
-        state.base = {
-          version: (state.base && state.base.version) || 0,
-          data: clone(state.data),
-          meta: {},
-        };
-        localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
-        closeModal();
-        showToast("Mengirim ulang semua data…", "success");
-        await syncNow();
       }
 
       async function logoutAllDevices() {
@@ -3430,7 +3393,6 @@
       browserWindow.afterVerify = afterVerify;
       browserWindow.openAppMenu = openAppMenu;
       browserWindow.openAccountSettings = openAccountSettings;
-      browserWindow.forceResync = forceResync;
       browserWindow.openForgotModal = openForgotModal;
       browserWindow.forgotPassword = forgotPassword;
       browserWindow.openResetModal = openResetModal;
