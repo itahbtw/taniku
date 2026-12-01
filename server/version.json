@@ -1,6 +1,6 @@
 {
-  "versionCode": 43,
-  "versionName": "2.2.13",
+  "versionCode": 44,
+  "versionName": "2.2.14",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Tambah konfirmasi pada tombol kirim ulang semua data."
+  "notes": "Layout desktop: sidebar navigation, grid metrics, lebih memanfaatkan layar PC."
 }

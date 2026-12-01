@@ -1040,6 +1040,154 @@
           font-size: 17px;
         }
       }
+
+      /* ===== DESKTOP LAYOUT (>= 900px) ===== */
+      @media (min-width: 900px) {
+        .app {
+          display: flex;
+          flex-direction: row;
+        }
+        .app-header {
+          display: none;
+        }
+        .sidebar {
+          display: flex;
+          flex-direction: column;
+          width: 220px;
+          min-width: 220px;
+          background: var(--primary-dark);
+          color: white;
+          padding: 20px 12px;
+          position: sticky;
+          top: 0;
+          height: 100vh;
+          overflow-y: auto;
+          z-index: 40;
+        }
+        .sidebar-brand {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          font-size: 20px;
+          font-weight: 700;
+          padding: 8px 12px 20px;
+          color: white;
+          cursor: pointer;
+          border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+          margin-bottom: 12px;
+        }
+        .sidebar-brand svg {
+          width: 28px;
+          height: 28px;
+        }
+        .sidebar-nav {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          flex: 1;
+        }
+        .sidebar-nav-item {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 10px 12px;
+          border-radius: 10px;
+          color: rgba(255, 255, 255, 0.8);
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: background 0.15s, color 0.15s;
+          border: none;
+          background: none;
+          text-align: left;
+          width: 100%;
+        }
+        .sidebar-nav-item:hover {
+          background: rgba(255, 255, 255, 0.1);
+          color: white;
+        }
+        .sidebar-nav-item.active {
+          background: rgba(255, 255, 255, 0.2);
+          color: white;
+          font-weight: 600;
+        }
+        .sidebar-nav-item .nav-icon {
+          font-size: 18px;
+          width: 24px;
+          text-align: center;
+        }
+        .sidebar-footer {
+          display: flex;
+          flex-direction: column;
+          gap: 4px;
+          padding-top: 12px;
+          border-top: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        .sidebar-footer button {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 8px 12px;
+          border-radius: 10px;
+          color: rgba(255, 255, 255, 0.7);
+          font-size: 13px;
+          cursor: pointer;
+          border: none;
+          background: none;
+          text-align: left;
+          width: 100%;
+        }
+        .sidebar-footer button:hover {
+          background: rgba(255, 255, 255, 0.1);
+          color: white;
+        }
+        .bottom-nav {
+          display: none;
+        }
+        .app-main {
+          flex: 1;
+          padding: 20px 24px;
+          max-width: none;
+          margin: 0;
+          overflow-y: auto;
+        }
+        .page-header {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 16px;
+        }
+        .metrics-grid {
+          grid-template-columns: repeat(4, 1fr);
+          gap: 12px;
+          margin-bottom: 16px;
+        }
+        .metric-card {
+          padding: 16px;
+        }
+        .metric-value {
+          font-size: 22px;
+        }
+        .list-item {
+          padding: 12px 16px;
+        }
+        .quick-actions {
+          display: flex;
+          gap: 12px;
+        }
+        .quick-actions .btn {
+          flex: 0 0 auto;
+          min-width: 160px;
+        }
+        /* Wider modals on desktop */
+        .modal {
+          max-width: 600px;
+        }
+        /* Show download APK button on desktop (already visible) */
+        .web-only {
+          display: flex;
+        }
+      }
       @media (max-width: 380px) {
         .metric-value {
           font-size: 13px;
