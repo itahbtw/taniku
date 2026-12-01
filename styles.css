@@ -1140,15 +1140,20 @@
 
 /* Floating +Catat above bottom nav */
 .quick-actions.floating-actions {
-  position: sticky;
-  bottom: 72px;
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(58px + env(safe-area-inset-bottom));
   z-index: 45;
   background: var(--bg);
   padding: 8px 12px;
-  margin: 8px 0 0;
-  box-shadow: 0 -4px 12px rgba(0,0,0,0.06);
+  border-radius: 10px;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.10);
+  display: flex;
+  gap: 8px;
 }
-body.in-app .quick-actions.floating-actions { bottom: 72px; }
+.quick-actions.floating-actions .btn { flex: 1; }
+body.in-app .quick-actions.floating-actions { bottom: calc(58px + env(safe-area-inset-bottom)); }
 
 /* Scrollable history list */
 .history-scroll {
@@ -1162,4 +1167,4 @@ body.in-app .quick-actions.floating-actions { bottom: 72px; }
 }
 .history-scroll .list-item { margin-bottom: 8px; }
 
-#page-home { padding-bottom: 96px; }
+#page-home { padding-bottom: 150px; }

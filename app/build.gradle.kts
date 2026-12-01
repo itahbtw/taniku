@@ -23,8 +23,8 @@ android {
         applicationId = "com.taniku.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 53
-        versionName = "2.2.23"
+        versionCode = 54
+        versionName = "2.2.24"
     }
 
     signingConfigs {
