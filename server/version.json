@@ -1,6 +1,6 @@
 {
-  "versionCode": 43,
-  "versionName": "2.2.13",
+  "versionCode": 45,
+  "versionName": "2.2.15",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Tambah konfirmasi pada tombol kirim ulang semua data."
+  "notes": "Grafik biaya dan pendapatan dijadikan berdampingan horizontal."
 }

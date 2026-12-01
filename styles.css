@@ -1099,3 +1099,33 @@
         display: flex;
         gap: 8px;
       }
+
+/* Chart grid - jejerin kiri kanan */
+.chart-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+.chart-card {
+  flex: 1 1 300px;
+  min-width: 280px;
+}
+.chart-wrap {
+  position: relative;
+  height: 240px;
+  width: 100%;
+}
+.chart-wrap canvas {
+  max-width: 100%;
+  max-height: 100%;
+}
+@media (max-width: 600px) {
+  .chart-card {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .chart-wrap {
+    height: 200px;
+  }
+}

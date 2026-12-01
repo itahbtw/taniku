@@ -2131,13 +2131,15 @@
         <div class="laba-value">${formatRupiah(laba)}</div>
       </div>
 
-      <div class="card no-print" style="margin-top:16px;">
-        <div class="card-title">Grafik Biaya per Kategori</div>
-        <canvas id="biayaChart" height="220"></canvas>
-      </div>
-      <div class="card no-print" style="margin-top:12px;">
-        <div class="card-title">Perbandingan Pendapatan vs Biaya</div>
-        <canvas id="pendapatanChart" height="180"></canvas>
+      <div class="chart-grid no-print">
+        <div class="card chart-card">
+          <div class="card-title">Grafik Biaya per Kategori</div>
+          <div class="chart-wrap"><canvas id="biayaChart"></canvas></div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-title">Perbandingan Pendapatan vs Biaya</div>
+          <div class="chart-wrap"><canvas id="pendapatanChart"></canvas></div>
+        </div>
       </div>
 
       <div style="text-align:center; font-size:11px; color:var(--text-muted); margin-top:16px; padding-top:12px; border-top:1px dashed var(--border);">
