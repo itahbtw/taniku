@@ -338,6 +338,11 @@
       function clone(value) {
         return JSON.parse(JSON.stringify(value));
       }
+      function stableStringify(value) {
+        if (value === null || typeof value !== "object") return JSON.stringify(value);
+        if (Array.isArray(value)) return "[" + value.map(stableStringify).join(",") + "]";
+        return "{" + Object.keys(value).sort().map(k => JSON.stringify(k) + ":" + stableStringify(value[k])).join(",") + "}";
+      }
       function deviceId() {
         let id = localStorage.getItem(DEVICE_ID_KEY);
         if (!id) {
@@ -770,7 +775,7 @@
         const newData = normalizeDataShape(merged.data);
         // Cek apakah data benar-benar berubah; jika tidak, skip re-render
         // agar scroll position dan chart tidak terganggu.
-        const changed = JSON.stringify(state.data) !== JSON.stringify(newData);
+        const changed = stableStringify(state.data) !== stableStringify(newData);
         state.data = newData;
         state.meta = merged.meta;
         state.savedData = clone(state.data);
@@ -792,7 +797,7 @@
 
       function renderCurrentPage() {
         try {
-          navigate(state.currentPage || "home");
+          navigate(state.currentPage || "home", true);
         } catch (e) {}
       }
 
@@ -1674,7 +1679,7 @@
       }
 
       // ============ NAVIGATION ============
-      function navigate(page) {
+      function navigate(page, skipScroll) {
         state.currentPage = page;
         document
           .querySelectorAll(".page")
@@ -1686,7 +1691,9 @@
           if (active) n.setAttribute("aria-current", "page");
           else n.removeAttribute("aria-current");
         });
-        browserWindow.scrollTo({ top: 0, behavior: "smooth" });
+        if (!skipScroll) {
+          browserWindow.scrollTo({ top: 0, behavior: "smooth" });
+        }
         if (page === "home") renderHome();
         if (page === "lahan") renderLahan();
         if (page === "aktivitas") renderAktivitas();
@@ -2213,6 +2220,7 @@
               options: {
                 plugins: { legend: { position: "bottom" } },
                 cutout: "60%",
+                animation: false,
               },
             });
           }
@@ -2235,6 +2243,7 @@
               options: {
                 plugins: { legend: { display: false } },
                 scales: { y: { beginAtZero: true } },
+                animation: false,
               },
             });
           }

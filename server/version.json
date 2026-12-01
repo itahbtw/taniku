@@ -1,6 +1,6 @@
 {
-  "versionCode": 45,
-  "versionName": "2.2.15",
+  "versionCode": 46,
+  "versionName": "2.2.16",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Grafik biaya dan pendapatan dijadikan berdampingan horizontal."
+  "notes": "Perbaiki scroll reset, chart bergerak, grafik berdampingan. Sama di app dan web."
 }
