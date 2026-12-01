@@ -385,25 +385,39 @@
         );
       }
 
-      function saveOfflineSnapshot() {
-        if (isOfflineFallback()) return;
+      function nativeSave(key, value) {
         try {
-          localStorage.setItem(
-            OFFLINE_SNAPSHOT_KEY,
-            JSON.stringify({
-              data: state.data,
-              meta: state.meta,
-              auth: state.auth,
-              base: state.base,
-              savedAt: Date.now(),
-            }),
-          );
+          if (isApp() && typeof browserWindow.TanikuAndroid !== "undefined" && browserWindow.TanikuAndroid.saveState) {
+            browserWindow.TanikuAndroid.saveState(key, value);
+          }
+        } catch (e) {}
+      }
+      function nativeLoad(key) {
+        try {
+          if (isApp() && typeof browserWindow.TanikuAndroid !== "undefined" && browserWindow.TanikuAndroid.loadState) {
+            return browserWindow.TanikuAndroid.loadState(key);
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function saveOfflineSnapshot() {
+        try {
+          const json = JSON.stringify({
+            data: state.data,
+            meta: state.meta,
+            auth: state.auth,
+            base: state.base,
+            savedAt: Date.now(),
+          });
+          localStorage.setItem(OFFLINE_SNAPSHOT_KEY, json);
+          nativeSave(OFFLINE_SNAPSHOT_KEY, json);
         } catch (e) {}
       }
 
       function loadOfflineSnapshot() {
         try {
-          const raw = localStorage.getItem(OFFLINE_SNAPSHOT_KEY);
+          const raw = localStorage.getItem(OFFLINE_SNAPSHOT_KEY) || nativeLoad(OFFLINE_SNAPSHOT_KEY);
           return raw ? JSON.parse(raw) : null;
         } catch (e) {
           return null;
@@ -441,7 +455,7 @@
       }
       function loadAuth() {
         try {
-          const raw = localStorage.getItem(AUTH_KEY);
+          const raw = localStorage.getItem(AUTH_KEY) || nativeLoad(AUTH_KEY);
           if (!raw) return null;
           const auth = JSON.parse(raw);
           if (!auth || !auth.token || !auth.userId) return null;
@@ -943,6 +957,7 @@
           refreshToken: refreshToken || "",
         };
         localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth));
+        nativeSave(AUTH_KEY, JSON.stringify(state.auth));
         setAccountKeys(userId);
         ensureAccountDataFromLegacy(userId);
         const loaded = loadData();

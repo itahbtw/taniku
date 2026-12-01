@@ -1173,3 +1173,16 @@ body.in-app .quick-actions.floating-actions { bottom: calc(58px + env(safe-area-
 #page-home { overflow: hidden; }
 body:has(#page-home:not(.hidden)) { overflow: hidden; height: 100%; }
 body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
+
+.quick-actions.floating-actions { animation: none !important; transition: none !important; }
+
+#page-lahan .page-header,
+#page-aktivitas .page-header,
+#page-panen .page-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  padding-top: 8px;
+  padding-bottom: 8px;
+}

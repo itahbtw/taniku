@@ -310,6 +310,24 @@ public class MainActivity extends ComponentActivity {
 
     public class PrintBridge {
         @JavascriptInterface
+        public void saveState(String key, String value) {
+            try {
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .edit().putString("web_" + key, value).apply();
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public String loadState(String key) {
+            try {
+                return getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .getString("web_" + key, null);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        @JavascriptInterface
         public void printPage() {
             runOnUiThread(() -> {
                 if (webView == null) {
