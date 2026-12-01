@@ -8,6 +8,7 @@ if (empty($user['email_verified_at'])) {
     fail('Email belum diverifikasi', 403, 'EMAIL_NOT_VERIFIED');
 }
 $userId = (int) $user['id'];
+rate_limit('sync:' . $userId, 60, 60);
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET') {
     pull_data($userId);

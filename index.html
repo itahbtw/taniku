@@ -10,6 +10,7 @@
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="alternate icon" type="image/png" href="favicon.png" />
     <link rel="apple-touch-icon" href="favicon.png" />
+    <link rel="manifest" href="manifest.json" />
     <title>Taniku · Catatan Usahatani</title>
     <link rel="stylesheet" href="styles.css?v=28" />
   </head>
@@ -251,5 +252,10 @@
     <div id="toast" class="toast"></div>
 
     <script src="app.js?v=35"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+      }
+    </script>
   </body>
 </html>

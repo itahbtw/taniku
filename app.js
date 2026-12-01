@@ -3327,9 +3327,14 @@
         // sinkronisasi bisa memakai cookie same-origin InfinityFree.
         const siteParam = new URLSearchParams(locationObj.search).get("site");
         if (siteParam && /^https:\/\//.test(siteParam)) {
-          browserWindow.addEventListener("online", function () {
-            locationObj.href = siteParam;
-          });
+          const tryGoOnline = function () {
+            if (typeof navigator !== "undefined" && navigator.onLine) {
+              locationObj.href = siteParam;
+            }
+          };
+          browserWindow.addEventListener("online", tryGoOnline);
+          // Fallback: cek berkala jika event 'online' tidak terpicu.
+          setInterval(tryGoOnline, 10000);
         }
       }
       if (typeof document !== "undefined" && document.getElementById("app")) {
@@ -3416,5 +3421,7 @@
           clone,
           mapOf,
           uidOf,
+          normalizeDataShape,
+          isOfflineFallback,
         };
       }
