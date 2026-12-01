@@ -3311,10 +3311,18 @@
           autoCheckUpdate();
         });
         // Sinkron otomatis berkala agar perubahan dari perangkat lain
-        // terambil tanpa perlu refresh manual.
-        setInterval(function () {
+        // terambil tanpa perlu refresh manual. Gunakan setTimeout chain
+        // agar lebih tahan terhadap throttling browser pada tab background.
+        (function scheduleAutoSync() {
+          setTimeout(function () {
+            if (state.auth && !isOfflineFallback() && !state.authBusy) syncNow();
+            scheduleAutoSync();
+          }, 15000);
+        })();
+        // Sinkron saat tab kembali aktif / window mendapat fokus.
+        browserWindow.addEventListener("focus", function () {
           if (state.auth && !isOfflineFallback() && !state.authBusy) syncNow();
-        }, 30000);
+        });
         // Mode fallback APK: saat koneksi kembali, buka versi online agar
         // sinkronisasi bisa memakai cookie same-origin InfinityFree.
         const siteParam = new URLSearchParams(locationObj.search).get("site");
@@ -3323,9 +3331,6 @@
             locationObj.href = siteParam;
           });
         }
-        document.addEventListener("visibilitychange", function () {
-          if (!document.hidden && state.auth) syncNow();
-        });
       }
       if (typeof document !== "undefined" && document.getElementById("app")) {
         init();
