@@ -1,6 +1,6 @@
 {
-  "versionCode": 39,
-  "versionName": "2.2.9",
+  "versionCode": 40,
+  "versionName": "2.2.10",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk",
-  "notes": "Sinkron tidak lagi mengganggu saat pengguna sedang login atau mengisi form."
+  "notes": "Data yang diedit saat offline kini tersimpan dan tersinkron saat kembali online."
 }

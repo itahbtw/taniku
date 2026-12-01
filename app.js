@@ -3247,10 +3247,27 @@
         const snapshot = isOfflineFallback() ? loadOfflineSnapshot() : null;
         if (snapshot || isOfflineFallback()) {
           state.auth = (snapshot && snapshot.auth) || loadAuth();
-          state.data = (snapshot && snapshot.data) || loadData();
-          state.meta = (snapshot && snapshot.meta) || loadMeta(state.data);
+          // Pastikan key storage per-akun dipakai juga saat offline, agar
+          // data yang diedit offline tersimpan dengan key yang sama dan tidak
+          // hilang saat kembali online.
+          if (state.auth && state.auth.userId) {
+            setAccountKeys(state.auth.userId);
+            ensureAccountDataFromLegacy(state.auth.userId);
+          }
+          // Utamakan data di localStorage (memuat perubahan offline) daripada
+          // snapshot (yang hanya state terakhir saat online). Snapshot tetap
+          // dipakai untuk auth/base bila localStorage belum ada.
+          const hasStoredKey = localStorage.getItem(STORAGE_KEY) !== null;
+          if (hasStoredKey) {
+            state.data = loadData();
+          } else if (snapshot && snapshot.data) {
+            state.data = snapshot.data;
+          } else {
+            state.data = loadData();
+          }
+          state.meta = loadMeta(state.data);
           state.savedData = clone(state.data);
-          state.base = (snapshot && snapshot.base) || {
+          state.base = (snapshot && snapshot.base) || loadBase() || {
             version: 0,
             data: emptyData(),
             meta: {},
