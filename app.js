@@ -3283,6 +3283,11 @@
           if (state.auth) syncNow();
           autoCheckUpdate();
         });
+        // Sinkron otomatis berkala agar perubahan dari perangkat lain
+        // terambil tanpa perlu refresh manual.
+        setInterval(function () {
+          if (state.auth && !isOfflineFallback()) syncNow();
+        }, 30000);
         // Mode fallback APK: saat koneksi kembali, buka versi online agar
         // sinkronisasi bisa memakai cookie same-origin InfinityFree.
         const siteParam = new URLSearchParams(locationObj.search).get("site");

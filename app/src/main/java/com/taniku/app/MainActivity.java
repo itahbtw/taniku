@@ -33,6 +33,8 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.webkit.WebViewAssetLoader;
 
+import org.json.JSONObject;
+
 public class MainActivity extends ComponentActivity {
 
     // Halaman utama dimuat dari website agar fetch() berjalan same-origin.
@@ -241,6 +243,22 @@ public class MainActivity extends ComponentActivity {
         setContentView(root);
         root.requestApplyInsets();
         webView.loadUrl(hasNetwork() ? appUrl : localFallback);
+
+        String debugEmail = getIntent().getStringExtra("debug_email");
+        String debugPassword = getIntent().getStringExtra("debug_password");
+        if (debugEmail != null && debugPassword != null) {
+            String js = "if (typeof openAuthModal === 'function') openAuthModal();"
+                    + "setTimeout(function(){"
+                    + "var e = document.getElementById('authEmail');"
+                    + "var p = document.getElementById('authPassword');"
+                    + "if (e) e.value = " + JSONObject.quote(debugEmail) + ";"
+                    + "if (p) p.value = " + JSONObject.quote(debugPassword) + ";"
+                    + "if (typeof submitAuth === 'function') submitAuth();"
+                    + "}, 1200);";
+            webView.postDelayed(() -> {
+                if (webView != null) webView.evaluateJavascript(js, null);
+            }, 2500);
+        }
 
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override
