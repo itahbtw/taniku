@@ -767,7 +767,11 @@
       }
 
       function applyMerged(merged, version) {
-        state.data = normalizeDataShape(merged.data);
+        const newData = normalizeDataShape(merged.data);
+        // Cek apakah data benar-benar berubah; jika tidak, skip re-render
+        // agar scroll position dan chart tidak terganggu.
+        const changed = JSON.stringify(state.data) !== JSON.stringify(newData);
+        state.data = newData;
         state.meta = merged.meta;
         state.savedData = clone(state.data);
         state.selectedMusimId = null;
@@ -775,7 +779,15 @@
         localStorage.setItem(META_KEY, JSON.stringify(state.meta));
         localStorage.removeItem("taniku_active_musim");
         saveOfflineSnapshot();
-        renderCurrentPage();
+        if (changed) {
+          // Simpan scroll position sebelum re-render
+          const scrollY = window.scrollY || document.documentElement.scrollTop || 0;
+          renderCurrentPage();
+          // Pulihkan scroll position setelah re-render
+          requestAnimationFrame(() => {
+            window.scrollTo(0, scrollY);
+          });
+        }
       }
 
       function renderCurrentPage() {
@@ -3317,7 +3329,7 @@
           setTimeout(function () {
             if (state.auth && !isOfflineFallback() && !state.authBusy) syncNow();
             scheduleAutoSync();
-          }, 15000);
+          }, 30000);
         })();
         // Sinkron saat tab kembali aktif / window mendapat fokus.
         browserWindow.addEventListener("focus", function () {
