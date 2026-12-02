@@ -9,6 +9,7 @@ import android.graphics.Insets;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -49,6 +50,7 @@ public class MainActivity extends ComponentActivity {
     private static final int DARK_BG = Color.parseColor("#121814");
     private static final String PREFS_NAME = "taniku_prefs";
     private static final String PREF_DARK = "dark_mode";
+    private static final String PREF_VERSION_CODE = "version_code";
 
     private WebView webView;
     private LinearLayout rootLayout;
@@ -242,6 +244,18 @@ public class MainActivity extends ComponentActivity {
 
         setContentView(root);
         root.requestApplyInsets();
+
+        // Hapus cache WebView saat versi aplikasi berubah agar tidak
+        // menampilkan versi lama setelah update APK.
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        int savedVersion = prefs.getInt(PREF_VERSION_CODE, 0);
+        int currentVersion = BuildConfig.VERSION_CODE;
+        if (savedVersion != currentVersion) {
+            webView.clearCache(true);
+            webView.clearFormData();
+            prefs.edit().putInt(PREF_VERSION_CODE, currentVersion).apply();
+        }
+
         webView.loadUrl(hasNetwork() ? appUrl : localFallback);
 
         String debugEmail = getIntent().getStringExtra("debug_email");

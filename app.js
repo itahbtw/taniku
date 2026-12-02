@@ -3141,9 +3141,6 @@
       <button type="button" class="menu-item" onclick="closeModal(); syncNow()">
         <span class="menu-icon">🔄</span><span>Sinkron sekarang</span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); openTrashModal()">
-        <span class="menu-icon">🗑️</span><span>Tempat Sampah</span>
-      </button>
       <button type="button" class="menu-item" onclick="toggleThemeFromMenu()">
         <span class="menu-icon">🎨</span><span>${dark ? "Tema terang" : "Tema gelap"}</span>
       </button>
@@ -3171,68 +3168,6 @@
         openAppMenu();
       }
 
-      function openTrashModal() {
-        const labels = {
-          lahan: "Lahan",
-          musimTanam: "Musim tanam",
-          aktivitas: "Aktivitas",
-          panen: "Panen",
-        };
-        const items = Object.keys(state.meta)
-          .filter((uid) => state.meta[uid] && state.meta[uid].d && state.meta[uid].rec)
-          .map((uid) => {
-            const entry = state.meta[uid];
-            const key = String(uid).split(":")[0];
-            const rec = entry.rec || {};
-            const name =
-              rec.nama || rec.komoditas || rec.jenis || rec.pembeli || "Tanpa nama";
-            return `
-      <div class="list-item" style="align-items:center;">
-        <div>
-          <div style="font-weight:600;">${escapeHtml(String(name))}</div>
-          <div class="card-sub">${escapeHtml(labels[key] || key)} · dihapus ${formatTanggal(new Date(entry.u).toISOString().slice(0, 10))}</div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="restoreTrashItem(${JSON.stringify(uid)})">Pulihkan</button>
-          <button type="button" class="btn btn-outline btn-sm" onclick="deleteTrashItem(${JSON.stringify(uid)})">Hapus permanen</button>
-        </div>
-      </div>`;
-          })
-          .join("");
-        openModal(
-          "Tempat Sampah",
-          `
-    <div class="card-sub" style="margin-bottom:12px;">
-      Catatan yang dihapus bisa dipulihkan. Bersihkan sendiri setelah tidak diperlukan.
-    </div>
-    ${items || '<div class="empty-text">Tidak ada catatan di tempat sampah.</div>'}`
-        );
-      }
-
-      function restoreTrashItem(uid) {
-        const entry = state.meta[uid];
-        if (!entry || !entry.rec) return;
-        const key = String(uid).split(":")[0];
-        if (!COLLECTIONS.includes(key)) return;
-        const record = clone(entry.rec);
-        if (!state.data[key].some((x) => x.id === record.id)) {
-          state.data[key].push(record);
-        }
-        state.meta[uid] = { u: serverNow(), d: 0 };
-        saveData();
-        closeModal();
-        renderCurrentPage();
-        showToast("Data dipulihkan", "success");
-        openTrashModal();
-      }
-
-      function deleteTrashItem(uid) {
-        if (!state.meta[uid]) return;
-        state.meta[uid] = { u: serverNow(), d: 1 };
-        saveData();
-        closeModal();
-        openTrashModal();
-      }
 
       function openExternal(url) {
         try {
@@ -3592,9 +3527,6 @@
       browserWindow.toggleThemeFromMenu = toggleThemeFromMenu;
       browserWindow.openAbout = openAbout;
       browserWindow.openExternal = openExternal;
-      browserWindow.openTrashModal = openTrashModal;
-      browserWindow.restoreTrashItem = restoreTrashItem;
-      browserWindow.deleteTrashItem = deleteTrashItem;
       browserWindow.checkForUpdate = checkForUpdate;
       browserWindow.autoCheckUpdate = autoCheckUpdate;
       browserWindow.downloadUpdate = downloadUpdate;
