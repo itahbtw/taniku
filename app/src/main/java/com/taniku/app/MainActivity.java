@@ -130,6 +130,8 @@ public class MainActivity extends ComponentActivity {
                 .appendQueryParameter("app", "1")
                 .appendQueryParameter("v", String.valueOf(BuildConfig.VERSION_CODE))
                 .appendQueryParameter("vn", BuildConfig.VERSION_NAME)
+                // cache-busting tiap kali dibuka agar konten terbaru selalu dimuat
+                .appendQueryParameter("_t", String.valueOf(System.currentTimeMillis()))
                 .build()
                 .toString();
         final String localFallback = Uri.parse(LOCAL_URL)
@@ -265,6 +267,17 @@ public class MainActivity extends ComponentActivity {
                             + "}catch(e){}})();",
                     null);
         }
+
+        // Selalu bersihkan cache + lepaskan service worker agar konten terbaru.
+        webView.clearCache(true);
+        webView.evaluateJavascript(
+                "(async()=>{try{if('serviceWorker' in navigator){"
+                        + "const regs=await navigator.serviceWorker.getRegistrations();"
+                        + "await Promise.all(regs.map(r=>r.unregister()));}"
+                        + "if('caches' in window){const ks=await caches.keys();"
+                        + "await Promise.all(ks.map(k=>caches.delete(k)));}"
+                        + "}catch(e){}})();",
+                null);
 
         webView.loadUrl(hasNetwork() ? appUrl : localFallback);
 
