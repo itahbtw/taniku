@@ -1183,10 +1183,14 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 #page-lahan .page-header,
 #page-aktivitas .page-header,
 #page-panen .page-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: var(--bg);
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 38 !important;
+  background: var(--bg) !important;
   padding-top: 8px;
   padding-bottom: 8px;
+  margin-bottom: 8px;
+  isolation: isolate;
 }
+/* Pastikan halaman ini scrollable di app-main, bukan clipped */
+#page-lahan, #page-aktivitas, #page-panen { overflow: visible; }
