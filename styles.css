@@ -1220,3 +1220,28 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 }
 /* beri ruang di bawah agar konten tidak tertutup toolbar bawah */
 #page-lahan, #page-aktivitas, #page-panen { padding-bottom: 150px; }
+
+/* +Catat home: selaraskan posisi & ukuran dengan toolbar Cari/Filter/+Catat */
+.quick-actions.floating-actions {
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(58px + env(safe-area-inset-bottom)) !important;
+  z-index: 45 !important;
+  padding: 8px 12px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.10) !important;
+  background: var(--bg) !important;
+  display: flex !important;
+  gap: 8px !important;
+  animation: none !important;
+  transition: none !important;
+}
+.quick-actions.floating-actions .btn {
+  flex: 1 !important;
+  height: 32px !important;
+  font-size: 12px !important;
+  padding: 0 10px !important;
+  border-radius: 8px !important;
+  min-width: 0 !important;
+  white-space: nowrap !important;
+}
