@@ -1177,19 +1177,46 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 #page-lahan .page-header,
 #page-aktivitas .page-header,
 #page-panen .page-header {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 38 !important;
+  position: fixed !important;
+  left: 12px !important;
+  right: 12px !important;
+  bottom: calc(58px + env(safe-area-inset-bottom)) !important;
+  top: auto !important;
+  z-index: 45 !important;
   background: var(--bg) !important;
-  padding-top: 8px;
-  padding-bottom: 8px;
-  margin-bottom: 8px;
+  padding: 8px 12px !important;
+  border-radius: 10px;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.10);
+  margin: 0 !important;
   isolation: isolate;
+  animation: none !important;
+  transition: none !important;
 }
-/* Pastikan halaman ini scrollable di app-main, bukan clipped */
-#page-lahan, #page-aktivitas, #page-panen { overflow: visible; }
+#page-lahan .page-header { display: flex; gap: 6px; }
+#page-lahan .page-header > div { flex: 1; display: flex; gap: 6px; }
+/* Ruang bawah agar konten tidak tertutup toolbar + bottom nav */
+#page-lahan, #page-aktivitas, #page-panen { overflow: visible; padding-bottom: 140px; }
 
 /* Scroll container khusus agar sticky toolbar pasti bekerja */
 @media screen {
   body { overflow-y: scroll; }
 }
+
+#page-lahan .page-header,
+#page-aktivitas .page-header,
+#page-panen .page-header {
+  position: fixed !important;
+  bottom: calc(58px + env(safe-area-inset-bottom)) !important;
+  left: 12px !important;
+  right: 12px !important;
+  top: auto !important;
+  z-index: 45 !important;
+  background: var(--bg) !important;
+  padding: 8px 12px;
+  margin-bottom: 0;
+  border-radius: 10px;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.10);
+  isolation: isolate;
+}
+/* beri ruang di bawah agar konten tidak tertutup toolbar bawah */
+#page-lahan, #page-aktivitas, #page-panen { padding-bottom: 150px; }
