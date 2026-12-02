@@ -1,5 +1,6 @@
 // Service Worker for Taniku PWA
-const CACHE_NAME = "taniku-v1";
+// network-first agar update selalu kepakai; cache hanya fallback offline.
+const CACHE_NAME = "taniku-v3";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -11,65 +12,48 @@ const STATIC_ASSETS = [
   "/manifest.json",
 ];
 
-// Install: cache static assets
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS).catch(() => {
-        // Ignore errors for missing files
-      });
-    })
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS).catch(() => {}))
   );
   self.skipWaiting();
 });
 
-// Activate: clean old caches
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      );
-    })
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
   );
   self.clients.claim();
 });
 
-// Fetch: network-first for API, cache-first for static
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  if (event.request.method !== "GET") return;
 
-  // API calls: network-first
+  // API: network-first, tidak cache
   if (url.pathname.startsWith("/api/")) {
     event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          return response;
+      fetch(event.request).catch(() =>
+        new Response(JSON.stringify({ ok: false, message: "Offline" }), {
+          headers: { "Content-Type": "application/json" },
         })
-        .catch(() => {
-          return new Response(JSON.stringify({ ok: false, message: "Offline" }), {
-            headers: { "Content-Type": "application/json" },
-          });
-        })
+      )
     );
     return;
   }
 
-  // Static assets: cache-first
+  // App shell + assets: NETWORK-FIRST agar update langsung kepakai
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (response.ok) {
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.ok) {
           const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(event.request, clone);
-          });
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
         return response;
-      });
-    })
+      })
+      .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/")))
   );
 });

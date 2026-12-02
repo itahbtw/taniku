@@ -317,14 +317,8 @@
         animation: fadeIn 0.2s ease;
       }
       @keyframes fadeIn {
-        from {
-          opacity: 0;
-          transform: translateY(4px);
-        }
-        to {
-          opacity: 1;
-          transform: none;
-        }
+        from { opacity: 0; }
+        to { opacity: 1; }
       }
 
       /* ===== Cards ===== */
@@ -1194,3 +1188,8 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 }
 /* Pastikan halaman ini scrollable di app-main, bukan clipped */
 #page-lahan, #page-aktivitas, #page-panen { overflow: visible; }
+
+/* Scroll container khusus agar sticky toolbar pasti bekerja */
+@media screen {
+  body { overflow-y: scroll; }
+}

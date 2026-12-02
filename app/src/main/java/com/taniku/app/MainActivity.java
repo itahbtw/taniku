@@ -254,6 +254,16 @@ public class MainActivity extends ComponentActivity {
             webView.clearCache(true);
             webView.clearFormData();
             prefs.edit().putInt(PREF_VERSION_CODE, currentVersion).apply();
+            // Lepaskan service worker + hapus caches agar versi lama tidak tersaji.
+            webView.evaluateJavascript(
+                    "(async()=>{try{"
+                            + "if('serviceWorker' in navigator){"
+                            + "const regs=await navigator.serviceWorker.getRegistrations();"
+                            + "await Promise.all(regs.map(r=>r.unregister()));}"
+                            + "if('caches' in window){const ks=await caches.keys();"
+                            + "await Promise.all(ks.map(k=>caches.delete(k)));}"
+                            + "}catch(e){}})();",
+                    null);
         }
 
         webView.loadUrl(hasNetwork() ? appUrl : localFallback);

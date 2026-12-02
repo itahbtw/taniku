@@ -1486,12 +1486,30 @@
 
       function openLahanListFilter() {
         const f = state.lahanFilter;
+        const lahanList = getLahanList();
+        // Lokasi unik yang sudah ada (tanpa perlu mengetik)
+        const lokasiList = Array.from(
+          new Set(
+            lahanList
+              .map((l) => String(l.lokasi || "").trim())
+              .filter((v) => v !== ""),
+          ),
+        ).sort((a, b) => a.localeCompare(b));
+        const lokasiOptions = lokasiList
+          .map(
+            (loc) =>
+              `<option value="${escapeHtml(loc)}" ${f.lokasi === loc ? "selected" : ""}>${escapeHtml(loc)}</option>`,
+          )
+          .join("");
         openModal(
           "Filter Lahan",
           `
     <div class="form-group">
       <label class="form-label">Lokasi</label>
-      <input class="form-input" id="lahanFilterLokasi" value="${escapeHtml(f.lokasi)}" placeholder="Contoh: Wonorejo" oninput="setLahanFilter('lokasi', this.value)">
+      <select class="form-select" onchange="setLahanFilter('lokasi', this.value)">
+        <option value="" ${f.lokasi === "" ? "selected" : ""}>Semua lokasi</option>
+        ${lokasiOptions}
+      </select>
     </div>
     <div class="form-row">
       <label class="auth-field">Luas minimal (m²)
