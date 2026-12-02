@@ -969,6 +969,7 @@
         renderCurrentPage();
         updateSyncIndicator("syncing", "Menyinkronisasi…");
         await syncNow();
+        saveOfflineSnapshot();
       }
 
       async function submitAuth(event) {
