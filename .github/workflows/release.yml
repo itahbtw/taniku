@@ -5,6 +5,7 @@ on:
   push:
     tags:
       - 'v*'
+      - '1.*'
 
 permissions:
   contents: write
@@ -16,10 +17,17 @@ jobs:
       - name: Ambil kode
         uses: actions/checkout@v4
 
+      - name: Salin APK dengan nama versi
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          cp apk/taniku.apk "apk/taniku-${VERSION}.apk" || true
+
       - name: Publikasikan Release
         uses: softprops/action-gh-release@v2
         with:
-          files: apk/taniku.apk
+          files: |
+            apk/taniku.apk
+            apk/taniku-*.apk
           generate_release_notes: true
           draft: false
           prerelease: false
