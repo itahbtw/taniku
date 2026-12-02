@@ -2312,19 +2312,43 @@
           const data = Object.values(biayaByKat);
           const dark = document.documentElement.getAttribute("data-theme") === "dark";
           if (dark) Chart.defaults.color = "#a8b8ad";
+          // 1 warna = 1 shade (tidak banyak shade mirip). Distinct + variatif.
           const colors = dark
             ? [
-                "#81c784","#66bb6a","#4caf50","#388e3c","#26a69a","#4db6ac","#80cbc4",
-                "#ffb74d","#ffa726","#ff8a65","#ffd54f","#fff176","#a1887f","#90a4ae",
-                "#ef5350","#e57373","#f06292","#ba68c8","#9575cd","#7986cb","#64b5f6",
-                "#4fc3f7","#4dd0e1","#4db6ac","#aed581","#dce775","#ffd54f","#ffb300",
+                "#66bb6a", // green
+                "#ffa726", // orange
+                "#ef5350", // red
+                "#42a5f5", // blue
+                "#ba68c8", // purple
+                "#26c6da", // cyan
+                "#ffee58", // yellow
+                "#8d6e63", // brown
+                "#ec407a", // pink
+                "#5c6bc0", // indigo
+                "#26a69a", // teal
+                "#9ccc65", // lime
+                "#78909c", // slate
+                "#ff7043", // deep orange
+                "#ab47bc", // magenta
+                "#29b6f6", // light blue
               ]
             : [
-                "#2e7d32","#66bb6a","#388e3c","#1b5e20","#00796b","#00897b","#4db6ac",
-                "#f57c00","#ef6c00","#d84315","#c2185b","#ad1457","#fbc02d","#f9a825",
-                "#d32f2f","#e53935","#8e24aa","#7b1fa2","#5e35b1","#3949ab","#1976d2",
-                "#0288d1","#0097a7","#00695c","#558b2f","#9e9d24","#f57f17","#ff6f00",
-                "#5d4037","#616161","#455a64",
+                "#2e7d32", // green
+                "#f57c00", // orange
+                "#d32f2f", // red
+                "#1976d2", // blue
+                "#8e24aa", // purple
+                "#0097a7", // cyan
+                "#fbc02d", // yellow
+                "#5d4037", // brown
+                "#c2185b", // pink
+                "#3949ab", // indigo
+                "#00897b", // teal
+                "#558b2f", // lime
+                "#616161", // grey/slate
+                "#e64a19", // deep orange
+                "#ad1457", // magenta
+                "#0288d1", // light blue
               ];
           const c1 = document.getElementById("biayaChart");
           if (c1) {
