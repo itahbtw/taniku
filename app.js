@@ -155,8 +155,8 @@
           if (musimKosong) {
             if (!sudahDipakai) {
               data.musimTanam = data.musimTanam.filter((m) => m.id !== 2);
-              if (localStorage.getItem("taniku_active_musim") === "2") {
-                localStorage.removeItem("taniku_active_musim");
+              if (kvGet("taniku_active_musim") === "2") {
+                kvRemove("taniku_active_musim");
               }
             } else {
               musimKosong.status = "selesai";
@@ -218,7 +218,7 @@
             data.lahan.some((l) => l && l.nama === "Sawah Wonorejo");
           if (dataLama) {
             data = seedData();
-            localStorage.removeItem("taniku_active_musim");
+            kvRemove("taniku_active_musim");
           }
         }
 
@@ -306,9 +306,9 @@
               (a) => !hapusMusim.has(a.musimId),
             );
             data.panen = data.panen.filter((p) => !hapusMusim.has(p.musimId));
-            const simpan = localStorage.getItem("taniku_active_musim");
+            const simpan = kvGet("taniku_active_musim");
             if (simpan && hapusMusim.has(parseInt(simpan, 10))) {
-              localStorage.removeItem("taniku_active_musim");
+              kvRemove("taniku_active_musim");
             }
           }
         }
@@ -316,23 +316,23 @@
         return data;
       }
       function loadData() {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const version = localStorage.getItem(SEED_VERSION_KEY);
+        const raw = kvGet(STORAGE_KEY);
+        const version = kvGet(SEED_VERSION_KEY);
         if (raw) {
           try {
             let data = normalizeDataShape(JSON.parse(raw));
             if (version !== String(SEED_VERSION)) {
               data = migrateSeedData(data, version);
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-              localStorage.setItem(SEED_VERSION_KEY, String(SEED_VERSION));
+              kvSet(STORAGE_KEY, JSON.stringify(data));
+              kvSet(SEED_VERSION_KEY, String(SEED_VERSION));
             }
             return data;
           } catch (e) {}
         }
         const data = seedData();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        localStorage.setItem(SEED_VERSION_KEY, String(SEED_VERSION));
-        localStorage.removeItem("taniku_active_musim");
+        kvSet(STORAGE_KEY, JSON.stringify(data));
+        kvSet(SEED_VERSION_KEY, String(SEED_VERSION));
+        kvRemove("taniku_active_musim");
         return data;
       }
       function clone(value) {
@@ -348,18 +348,18 @@
         return "{" + Object.keys(value).sort().map(k => JSON.stringify(k) + ":" + stableStringify(value[k])).join(",") + "}";
       }
       function deviceId() {
-        let id = localStorage.getItem(DEVICE_ID_KEY);
+        let id = kvGet(DEVICE_ID_KEY);
         if (!id) {
           id =
             Date.now().toString(36) +
             "-" +
             Math.random().toString(36).slice(2, 10);
-          localStorage.setItem(DEVICE_ID_KEY, id);
+          kvSet(DEVICE_ID_KEY, id);
         }
         return id;
       }
       function timeOffset() {
-        const raw = Number(localStorage.getItem(TIME_OFFSET_KEY) || 0);
+        const raw = Number(kvGet(TIME_OFFSET_KEY) || 0);
         return Number.isFinite(raw) ? raw : 0;
       }
       function serverNow() {
@@ -369,7 +369,7 @@
         if (!response || typeof response.serverTime !== "number") return;
         const offset = response.serverTime * 1000 - Date.now();
         if (Number.isFinite(offset)) {
-          localStorage.setItem(TIME_OFFSET_KEY, String(offset));
+          kvSet(TIME_OFFSET_KEY, String(offset));
         }
       }
       function emptyData() {
@@ -401,6 +401,39 @@
         return null;
       }
 
+      // ---- Unified key-value storage (native SharedPreferences + localStorage fallback) ----
+      const _ls = (typeof localStorage !== "undefined")
+        ? localStorage
+        : { getItem() { return null; }, setItem() {}, removeItem() {} };
+      function kvGet(key) {
+        // Prefer native (single source of truth across origins), fall back to localStorage
+        try {
+          if (isApp() && typeof browserWindow.TanikuAndroid !== "undefined" && browserWindow.TanikuAndroid.loadState) {
+            const v = browserWindow.TanikuAndroid.loadState(key);
+            if (v !== null && v !== undefined && v !== "") return v;
+          }
+        } catch (e) {}
+        try { return _ls.getItem(key); } catch (e) { return null; }
+      }
+      function kvSet(key, value) {
+        try { _ls.setItem(key, value); } catch (e) {}
+        try {
+          if (isApp() && typeof browserWindow.TanikuAndroid !== "undefined" && browserWindow.TanikuAndroid.saveState) {
+            browserWindow.TanikuAndroid.saveState(key, value);
+          }
+        } catch (e) {}
+      }
+      function kvRemove(key) {
+        try { _ls.removeItem(key); } catch (e) {}
+        try {
+          if (isApp() && typeof browserWindow.TanikuAndroid !== "undefined" && browserWindow.TanikuAndroid.removeState) {
+            browserWindow.TanikuAndroid.removeState(key);
+          } else if (isApp() && typeof browserWindow.TanikuAndroid !== "undefined" && browserWindow.TanikuAndroid.saveState) {
+            browserWindow.TanikuAndroid.saveState(key, "");
+          }
+        } catch (e) {}
+      }
+
       function saveOfflineSnapshot() {
         try {
           const json = JSON.stringify({
@@ -410,14 +443,14 @@
             base: state.base,
             savedAt: Date.now(),
           });
-          localStorage.setItem(OFFLINE_SNAPSHOT_KEY, json);
+          kvSet(OFFLINE_SNAPSHOT_KEY, json);
           nativeSave(OFFLINE_SNAPSHOT_KEY, json);
         } catch (e) {}
       }
 
       function loadOfflineSnapshot() {
         try {
-          const raw = localStorage.getItem(OFFLINE_SNAPSHOT_KEY) || nativeLoad(OFFLINE_SNAPSHOT_KEY);
+          const raw = kvGet(OFFLINE_SNAPSHOT_KEY) || nativeLoad(OFFLINE_SNAPSHOT_KEY);
           return raw ? JSON.parse(raw) : null;
         } catch (e) {
           return null;
@@ -434,29 +467,29 @@
         return map;
       }
       function setAccountKeys(userId) {
-        const effectiveUserId = userId || localStorage.getItem(LAST_USER_KEY);
+        const effectiveUserId = userId || kvGet(LAST_USER_KEY);
         const suffix = effectiveUserId ? "_" + effectiveUserId : "";
         STORAGE_KEY = "taniku_v1" + suffix;
         META_KEY = "taniku_meta_v1" + suffix;
         BASE_KEY = "taniku_sync_base_v1" + suffix;
-        if (effectiveUserId) localStorage.setItem(LAST_USER_KEY, String(effectiveUserId));
+        if (effectiveUserId) kvSet(LAST_USER_KEY, String(effectiveUserId));
       }
       function ensureAccountDataFromLegacy(userId) {
         const key = "taniku_v1_" + userId;
-        if (localStorage.getItem(key) !== null) return;
-        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (kvGet(key) !== null) return;
+        const legacy = kvGet(LEGACY_STORAGE_KEY);
         if (legacy === null) return;
-        localStorage.setItem(key, legacy);
-        const legacyMeta = localStorage.getItem("taniku_meta_v1");
+        kvSet(key, legacy);
+        const legacyMeta = kvGet("taniku_meta_v1");
         if (legacyMeta) {
-          localStorage.setItem("taniku_meta_v1_" + userId, legacyMeta);
+          kvSet("taniku_meta_v1_" + userId, legacyMeta);
         }
-        localStorage.removeItem(LEGACY_STORAGE_KEY);
-        localStorage.removeItem("taniku_meta_v1");
+        kvRemove(LEGACY_STORAGE_KEY);
+        kvRemove("taniku_meta_v1");
       }
       function loadAuth() {
         try {
-          const raw = localStorage.getItem(AUTH_KEY) || nativeLoad(AUTH_KEY);
+          const raw = kvGet(AUTH_KEY) || nativeLoad(AUTH_KEY);
           if (!raw) return null;
           const auth = JSON.parse(raw);
           if (!auth || !auth.token || !auth.userId) return null;
@@ -468,7 +501,7 @@
       function loadMeta(data) {
         let meta = {};
         try {
-          const raw = localStorage.getItem(META_KEY);
+          const raw = kvGet(META_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") meta = parsed;
@@ -491,14 +524,14 @@
             }
           });
         });
-        if (added || !localStorage.getItem(META_KEY)) {
-          localStorage.setItem(META_KEY, JSON.stringify(meta));
+        if (added || !kvGet(META_KEY)) {
+          kvSet(META_KEY, JSON.stringify(meta));
         }
         return meta;
       }
       function loadBase() {
         try {
-          const raw = localStorage.getItem(BASE_KEY);
+          const raw = kvGet(BASE_KEY);
           if (raw) {
             const base = JSON.parse(raw);
             if (base && typeof base === "object") {
@@ -540,8 +573,8 @@
       function saveData() {
         stampChanges(state.savedData, state.data);
         state.savedData = clone(state.data);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
-        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
+        kvSet(STORAGE_KEY, JSON.stringify(state.data));
+        kvSet(META_KEY, JSON.stringify(state.meta));
         saveOfflineSnapshot();
         scheduleSync();
       }
@@ -565,7 +598,7 @@
               state.auth.token = response.token;
               state.auth.refreshToken =
                 response.refreshToken || state.auth.refreshToken;
-              localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth));
+              kvSet(AUTH_KEY, JSON.stringify(state.auth));
               return true;
             })
             .catch(() => false)
@@ -799,9 +832,9 @@
         state.meta = merged.meta;
         state.savedData = clone(state.data);
         state.selectedMusimId = null;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
-        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
-        localStorage.removeItem("taniku_active_musim");
+        kvSet(STORAGE_KEY, JSON.stringify(state.data));
+        kvSet(META_KEY, JSON.stringify(state.meta));
+        kvRemove("taniku_active_musim");
         saveOfflineSnapshot();
         if (changed) {
           // Simpan scroll position sebelum re-render
@@ -893,13 +926,13 @@
           }
         });
         state.meta = nextMeta;
-        localStorage.setItem(META_KEY, JSON.stringify(state.meta));
+        kvSet(META_KEY, JSON.stringify(state.meta));
         state.base = {
           version: response.version,
           data: clone(state.data),
           meta: clone(nextMeta),
         };
-        localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
+        kvSet(BASE_KEY, JSON.stringify(state.base));
         saveOfflineSnapshot();
       }
 
@@ -957,7 +990,7 @@
           userId: userId,
           refreshToken: refreshToken || "",
         };
-        localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth));
+        kvSet(AUTH_KEY, JSON.stringify(state.auth));
         nativeSave(AUTH_KEY, JSON.stringify(state.auth));
         setAccountKeys(userId);
         ensureAccountDataFromLegacy(userId);
@@ -1075,7 +1108,7 @@
       }
 
       function skipAuth() {
-        localStorage.setItem(AUTH_SKIP_KEY, "1");
+        kvSet(AUTH_SKIP_KEY, "1");
         closeModal();
       }
 
@@ -1268,9 +1301,9 @@
           await apiRequest("/auth.php", { action: "logout" }, "POST");
         } catch (e) {}
         state.auth = null;
-        localStorage.removeItem(AUTH_KEY);
+        kvRemove(AUTH_KEY);
         state.base = { version: 0, data: emptyData(), meta: {} };
-        localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
+        kvSet(BASE_KEY, JSON.stringify(state.base));
         closeModal();
         updateSyncIndicator("pending", "Tersimpan lokal (tanpa akun)");
         showToast("Telah keluar. Data tetap tersimpan di perangkat.", "success");
@@ -1341,7 +1374,7 @@
           const email = response.email;
           if (state.auth && email) {
             state.auth.email = email;
-            localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth));
+            kvSet(AUTH_KEY, JSON.stringify(state.auth));
           }
           openVerificationModal(email, "Email berubah. Verifikasi email baru kamu.");
           showToast(response.message || "Email diperbarui", "success");
@@ -1354,9 +1387,9 @@
         try {
           const response = await apiRequest("/auth.php", { action: "logout_all" }, "POST");
           state.auth = null;
-          localStorage.removeItem(AUTH_KEY);
+          kvRemove(AUTH_KEY);
           state.base = { version: 0, data: emptyData(), meta: {} };
-          localStorage.setItem(BASE_KEY, JSON.stringify(state.base));
+          kvSet(BASE_KEY, JSON.stringify(state.base));
           closeModal();
           updateSyncIndicator("pending", "Tersimpan lokal (tanpa akun)");
           showToast(response.message || "Semua perangkat dikeluarkan", "success");
@@ -1395,7 +1428,7 @@
             confirm: fd.get("confirm"),
           }, "POST");
           state.auth = null;
-          localStorage.removeItem(AUTH_KEY);
+          kvRemove(AUTH_KEY);
           closeModal();
           showToast(response.message || "Akun dihapus", "success");
           locationObj.reload();
@@ -1896,7 +1929,7 @@
         if (!m) return;
         state.selectedMusimId = musimId;
         try {
-          localStorage.setItem("taniku_active_musim", String(musimId));
+          kvSet("taniku_active_musim", String(musimId));
         } catch (e) {}
         closeModal();
         renderHome();
@@ -1916,7 +1949,7 @@
         if (musimIds.includes(state.selectedMusimId)) {
           state.selectedMusimId = null;
           try {
-            localStorage.removeItem("taniku_active_musim");
+            kvRemove("taniku_active_musim");
           } catch (e) {}
         }
       }
@@ -3234,7 +3267,7 @@
         const current = Number(new URLSearchParams(locationObj.search).get("v")) || 0;
         const latest = Number(info.versionCode) || 0;
         browserWindow.__tanikuApkUrl = info.apkUrl || APK_URL;
-        localStorage.setItem(UPDATE_CHECK_KEY, String(Date.now()));
+        kvSet(UPDATE_CHECK_KEY, String(Date.now()));
 
         if (latest <= current) {
           if (!silent) showToast("Aplikasi sudah versi terbaru", "success");
@@ -3242,10 +3275,10 @@
         }
 
         if (silent) {
-          if (localStorage.getItem(UPDATE_NOTIFIED_KEY) === String(latest)) {
+          if (kvGet(UPDATE_NOTIFIED_KEY) === String(latest)) {
             return true;
           }
-          localStorage.setItem(UPDATE_NOTIFIED_KEY, String(latest));
+          kvSet(UPDATE_NOTIFIED_KEY, String(latest));
           showToast(
             "Update tersedia: versi " +
               (info.versionName || latest) +
@@ -3285,7 +3318,7 @@
 
       async function autoCheckUpdate() {
         if (!isApp() || isOfflineFallback() || state.authBusy) return;
-        const last = Number(localStorage.getItem(UPDATE_CHECK_KEY) || 0);
+        const last = Number(kvGet(UPDATE_CHECK_KEY) || 0);
         if (Date.now() - last < 6 * 60 * 60 * 1000) return;
         try {
           await fetchUpdateInfo(true);
@@ -3313,7 +3346,7 @@
         'M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />';
 
       function preferredTheme() {
-        const saved = localStorage.getItem(THEME_KEY);
+        const saved = kvGet(THEME_KEY);
         if (saved === "dark" || saved === "light") return saved;
         if (
           browserWindow.matchMedia &&
@@ -3351,7 +3384,7 @@
           document.documentElement.getAttribute("data-theme") === "dark"
             ? "light"
             : "dark";
-        localStorage.setItem(THEME_KEY, next);
+        kvSet(THEME_KEY, next);
         applyTheme(next);
         renderCurrentPage();
       }
@@ -3362,7 +3395,7 @@
         if (downloadButton) downloadButton.href = APK_URL;
         document.body.classList.toggle("in-app", isApp());
         applyTheme(preferredTheme());
-        if (browserWindow.matchMedia && !localStorage.getItem(THEME_KEY)) {
+        if (browserWindow.matchMedia && !kvGet(THEME_KEY)) {
           const query = browserWindow.matchMedia("(prefers-color-scheme: dark)");
           if (typeof query.addEventListener === "function") {
             query.addEventListener("change", function (event) {
@@ -3380,7 +3413,7 @@
           // sementara null (misal restart sambil offline).
           const offlineUserId = (state.auth && state.auth.userId)
             ? state.auth.userId
-            : localStorage.getItem(LAST_USER_KEY);
+            : kvGet(LAST_USER_KEY);
           if (offlineUserId) {
             setAccountKeys(offlineUserId);
             ensureAccountDataFromLegacy(offlineUserId);
@@ -3388,7 +3421,7 @@
           // Utamakan data di localStorage (memuat perubahan offline) daripada
           // snapshot (yang hanya state terakhir saat online). Snapshot tetap
           // dipakai untuk auth/base bila localStorage belum ada.
-          const hasStoredKey = localStorage.getItem(STORAGE_KEY) !== null;
+          const hasStoredKey = kvGet(STORAGE_KEY) !== null;
           if (hasStoredKey) {
             state.data = loadData();
           } else if (snapshot && snapshot.data) {
@@ -3409,7 +3442,7 @@
           state.auth = loadAuth();
           const userId = state.auth
             ? state.auth.userId
-            : localStorage.getItem(LAST_USER_KEY);
+            : kvGet(LAST_USER_KEY);
           if (userId) {
             setAccountKeys(userId);
             ensureAccountDataFromLegacy(userId);
@@ -3420,7 +3453,7 @@
           state.savedData = clone(loaded);
           state.base = loadBase();
           state.selectedMusimId = parseInt(
-            localStorage.getItem("taniku_active_musim"),
+            kvGet("taniku_active_musim"),
           ) || null;
         }
         saveOfflineSnapshot();
@@ -3434,7 +3467,7 @@
         );
         if (state.auth) {
           syncNow();
-        } else if (!localStorage.getItem(AUTH_SKIP_KEY)) {
+        } else if (!kvGet(AUTH_SKIP_KEY)) {
           openWelcomeModal();
         }
         browserWindow.addEventListener("online", function () {

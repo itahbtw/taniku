@@ -342,6 +342,14 @@ public class MainActivity extends ComponentActivity {
         }
 
         @JavascriptInterface
+        public void removeState(String key) {
+            try {
+                getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .edit().remove("web_" + key).apply();
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
         public void printPage() {
             runOnUiThread(() -> {
                 if (webView == null) {
