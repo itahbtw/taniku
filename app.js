@@ -434,11 +434,12 @@
         return map;
       }
       function setAccountKeys(userId) {
-        const suffix = userId ? "_" + userId : "";
+        const effectiveUserId = userId || localStorage.getItem(LAST_USER_KEY);
+        const suffix = effectiveUserId ? "_" + effectiveUserId : "";
         STORAGE_KEY = "taniku_v1" + suffix;
         META_KEY = "taniku_meta_v1" + suffix;
         BASE_KEY = "taniku_sync_base_v1" + suffix;
-        if (userId) localStorage.setItem(LAST_USER_KEY, String(userId));
+        if (effectiveUserId) localStorage.setItem(LAST_USER_KEY, String(effectiveUserId));
       }
       function ensureAccountDataFromLegacy(userId) {
         const key = "taniku_v1_" + userId;
@@ -3375,10 +3376,14 @@
           state.auth = (snapshot && snapshot.auth) || loadAuth();
           // Pastikan key storage per-akun dipakai juga saat offline, agar
           // data yang diedit offline tersimpan dengan key yang sama dan tidak
-          // hilang saat kembali online.
-          if (state.auth && state.auth.userId) {
-            setAccountKeys(state.auth.userId);
-            ensureAccountDataFromLegacy(state.auth.userId);
+          // hilang saat kembali online. Gunakan LAST_USER_KEY walau auth
+          // sementara null (misal restart sambil offline).
+          const offlineUserId = (state.auth && state.auth.userId)
+            ? state.auth.userId
+            : localStorage.getItem(LAST_USER_KEY);
+          if (offlineUserId) {
+            setAccountKeys(offlineUserId);
+            ensureAccountDataFromLegacy(offlineUserId);
           }
           // Utamakan data di localStorage (memuat perubahan offline) daripada
           // snapshot (yang hanya state terakhir saat online). Snapshot tetap

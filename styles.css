@@ -1154,6 +1154,10 @@
 }
 .quick-actions.floating-actions .btn { flex: 1; }
 body.in-app .quick-actions.floating-actions { bottom: calc(58px + env(safe-area-inset-bottom)); }
+.quick-actions.floating-actions {
+  animation: none !important;
+  transition: none !important;
+}
 
 /* Scrollable history list */
 .history-scroll {
