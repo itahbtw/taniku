@@ -1225,7 +1225,7 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 .quick-actions.floating-actions {
   left: 12px !important;
   right: 12px !important;
-  bottom: calc(58px + env(safe-area-inset-bottom)) !important;
+  bottom: calc(50px + env(safe-area-inset-bottom)) !important;
   z-index: 45 !important;
   padding: 8px 12px !important;
   border-radius: 10px !important;
@@ -1238,10 +1238,28 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 }
 .quick-actions.floating-actions .btn {
   flex: 1 !important;
-  height: 32px !important;
-  font-size: 12px !important;
-  padding: 0 10px !important;
-  border-radius: 8px !important;
   min-width: 0 !important;
   white-space: nowrap !important;
+}
+
+/* Cari/Filter/+Catat: perbesar mirip +Catat home */
+#page-lahan .page-header .btn-sm,
+#page-aktivitas .page-header .btn-sm,
+#page-panen .page-header .btn-sm,
+#page-lahan .page-header .btn,
+#page-aktivitas .page-header .btn,
+#page-panen .page-header .btn {
+  height: 38px !important;
+  font-size: 14px !important;
+  padding: 0 12px !important;
+  border-radius: 8px !important;
+}
+#page-lahan .page-header .form-input,
+#page-aktivitas .page-header .form-input,
+#page-panen .page-header .form-input,
+#page-lahan .page-header .header-search,
+#page-aktivitas .page-header .header-search,
+#page-panen .page-header .header-search {
+  height: 38px !important;
+  font-size: 14px !important;
 }
