@@ -3543,10 +3543,12 @@
             "Semua catatan pembeli untuk panen ini akan dihapus dan hasil panen dianggap belum dijual.",
           confirmText: "Batalkan Penjualan",
           onConfirm() {
-            delete p.penjualan;
-            p.tglJual = "";
-            p.pembeli = "";
-            p.hargaSatuan = 0;
+            const current = state.data.panen.find((x) => x.id === panenId);
+            if (!current) return;
+            delete current.penjualan;
+            current.tglJual = "";
+            current.pembeli = "";
+            current.hargaSatuan = 0;
             saveData();
             closeModal();
             renderHome();
@@ -3560,6 +3562,7 @@
         const p = state.data.panen.find((x) => x.id === panenId);
         if (!p || !Array.isArray(p.penjualan) || !p.penjualan[index]) return;
         const sale = p.penjualan[index];
+        const saleId = sale.id;
         confirmAction({
           title: "Hapus Penjualan?",
           message:
@@ -3572,9 +3575,15 @@
             "? Sisa panen akan bertambah.",
           confirmText: "Hapus Penjualan",
           onConfirm() {
-            const backup = p.penjualan.slice();
-            p.penjualan.splice(index, 1);
-            if (p.penjualan.length === 0) delete p.penjualan;
+            // Ambil ulang dari state: sinkronisasi bisa mengganti objek
+            // selama dialog konfirmasi terbuka.
+            const current = state.data.panen.find((x) => x.id === panenId);
+            if (!current || !Array.isArray(current.penjualan)) return;
+            const pos = current.penjualan.findIndex((s) => s.id === saleId);
+            if (pos < 0) return;
+            const backup = current.penjualan.slice();
+            current.penjualan.splice(pos, 1);
+            if (current.penjualan.length === 0) delete current.penjualan;
             saveData();
             renderHome();
             renderPanen();
@@ -3583,7 +3592,9 @@
             showToast("Penjualan dihapus", "success", {
               label: "Urungkan",
               callback() {
-                p.penjualan = backup;
+                const target = state.data.panen.find((x) => x.id === panenId);
+                if (!target) return;
+                target.penjualan = backup;
                 saveData();
                 renderHome();
                 renderPanen();
