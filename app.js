@@ -3367,10 +3367,10 @@
              </div>`
           : `<div class="form-group">
                <label class="form-label" style="display:flex; align-items:center; gap:8px;">
-                 <input type="checkbox" name="belumDijual" id="belumDijual" onchange="toggleSaleFields()" checked>
-                 <span>Belum dijual / dijual kemudian</span>
+                 <input type="checkbox" name="sudahDijual" id="sudahDijual" onchange="toggleSaleFields()">
+                 <span>Jual sekarang / sudah dijual</span>
                </label>
-               <div class="card-sub" style="margin-top:4px;">Hilangkan centang untuk mencatat penjualan ke satu atau beberapa pembeli.</div>
+               <div class="card-sub" style="margin-top:4px;">Centang untuk mencatat penjualan ke satu atau beberapa pembeli.</div>
              </div>
              <div id="saleFields" class="hidden">
                <div id="jualRows"></div>
@@ -3444,11 +3444,11 @@
       }
 
       function toggleSaleFields() {
-        const cb = document.getElementById("belumDijual");
+        const cb = document.getElementById("sudahDijual");
         const sf = document.getElementById("saleFields");
         if (!cb || !sf) return;
-        sf.classList.toggle("hidden", cb.checked);
-        if (!cb.checked) {
+        sf.classList.toggle("hidden", !cb.checked);
+        if (cb.checked) {
           const container = document.getElementById("jualRows");
           if (container && !container.querySelector(".jual-row")) {
             tambahJualRow();
@@ -3503,7 +3503,10 @@
           showToast("Data panen tidak ditemukan", "error");
           return;
         }
-        const belumDijual = fd.get("belumDijual") === "on";
+        const saleToggle = form.querySelector('[name="sudahDijual"]');
+        // Bila form edit sudah punya penjualan, checkbox tidak dirender dan
+        // baris penjualan dianggap aktif.
+        const sudahDijual = saleToggle ? saleToggle.checked : true;
         const data = {
           musimId: parseInt(fd.get("musimId")),
           tglPanen: fd.get("tglPanen"),
@@ -3527,7 +3530,7 @@
         }
 
         const rows = [];
-        if (!belumDijual) {
+        if (sudahDijual) {
           const pembeliEls = Array.prototype.slice.call(
             form.querySelectorAll('[name="pembeli[]"]'),
           );
@@ -3560,7 +3563,7 @@
             showToast(
               hadSales
                 ? "Gunakan 'Batalkan semua penjualan' untuk menghapus semua penjualan"
-                : "Tambahkan minimal satu pembeli atau centang 'Belum dijual'",
+                : "Tambahkan minimal satu pembeli atau hilangkan centang 'Jual sekarang'",
               "error",
             );
             return;
@@ -3615,7 +3618,7 @@
         } else {
           Object.assign(target, data);
         }
-        if (belumDijual) {
+        if (!sudahDijual) {
           delete target.penjualan;
           target.tglJual = "";
           target.pembeli = "";
@@ -3637,7 +3640,7 @@
             2600,
           );
         }
-        const jumlahPembeli = belumDijual ? 0 : rows.length;
+        const jumlahPembeli = sudahDijual ? rows.length : 0;
         showToast(
           jumlahPembeli > 0
             ? editId
@@ -3666,14 +3669,14 @@
           const qtyPanenEl = form.querySelector('[name="kuantitas"]');
           const totalPanen =
             parseFloat(qtyPanenEl ? qtyPanenEl.value : "") || 0;
-          let sudahDijual = 0;
+          let totalDijual = 0;
           Array.prototype.forEach.call(
             form.querySelectorAll('[name="kuantitasJual[]"]'),
             (el) => {
-              sudahDijual += parseFloat(el.value) || 0;
+              totalDijual += parseFloat(el.value) || 0;
             },
           );
-          const sisa = totalPanen - sudahDijual;
+          const sisa = totalPanen - totalDijual;
           if (sisa > 0) d.kuantitasJual = sisa;
         }
         const row = document.createElement("div");

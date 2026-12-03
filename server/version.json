@@ -1,6 +1,6 @@
 {
-  "versionCode": 10202,
-  "versionName": "1.2.2",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.2.2/taniku-1.2.2.apk",
-  "notes": "Jual hasil panen ke banyak pembeli langsung dari form + Catat/Edit. Kartu panen kini menampilkan status, progres terjual, dan sisa panen. Ikon dan badge Offline dirapikan."
+  "versionCode": 10203,
+  "versionName": "1.2.3",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.2.3/taniku-1.2.3.apk",
+  "notes": "Menu penjualan kini muncul saat mencentang \"Jual sekarang / sudah dijual\" di form Catat/Edit Panen, jadi lebih jelas dan tidak terbalik."
 }
