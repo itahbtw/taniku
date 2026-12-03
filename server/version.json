@@ -1,6 +1,6 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.0",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.0.0/taniku-1.0.0.apk",
-  "notes": "Versi 1.0.0 pertama, versi minim bug."
+  "versionCode": 10100,
+  "versionName": "1.1.0",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.1.0/taniku-1.1.0.apk",
+  "notes": "Perbaikan registrasi, penjualan multi-pembeli, keamanan, dan navigasi. Jika sebelumnya memasang APK debug, uninstall dulu karena tanda tangannya berbeda."
 }

@@ -1,0 +1,152 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+
+const store = new Map();
+global.localStorage = {
+  getItem: (key) => (store.has(key) ? store.get(key) : null),
+  setItem: (key, value) => store.set(key, String(value)),
+  removeItem: (key) => store.delete(key),
+};
+
+const {
+  normalizeDataShape,
+  salesOf,
+  terjualOf,
+  sisaOf,
+  pendapatanOf,
+  tambahPenjualan,
+  nextId,
+} = require("../app.js");
+
+function panenBaru(overrides = {}) {
+  return {
+    id: 1000,
+    musimId: 1,
+    tglPanen: "2026-01-10",
+    kuantitas: 100,
+    satuan: "kg",
+    tglJual: "",
+    pembeli: "",
+    hargaSatuan: 0,
+    ...overrides,
+  };
+}
+
+test("nextId tidak crash untuk collection yang belum ada", () => {
+  const id = nextId("penjualan");
+  assert.equal(typeof id, "number");
+  assert.ok(Number.isFinite(id) && id > 0);
+});
+
+test("nextId menghasilkan ID berbeda untuk dua penjualan berurutan", () => {
+  const a = nextId("penjualan");
+  const b = nextId("penjualan");
+  assert.notEqual(a, b);
+});
+
+test("tambahPenjualan mengisi penjualan[] dan mengosongkan data legacy", () => {
+  const p = panenBaru({ pembeli: "Pembeli Lama", hargaSatuan: 5000, tglJual: "2026-01-11" });
+  const sale = tambahPenjualan(p, {
+    tglJual: "2026-01-12",
+    pembeli: "Pengepul A",
+    kuantitasJual: 40,
+    hargaSatuan: 6000,
+  });
+
+  assert.equal(sale.pembeli, "Pengepul A");
+  assert.equal(sale.panenId, p.id);
+  assert.equal(p.penjualan.length, 1);
+  // Penjualan legacy ikut dibersihkan agar tidak dihitung dua kali.
+  assert.equal(p.pembeli, "");
+  assert.equal(p.tglJual, "");
+  assert.equal(p.hargaSatuan, 0);
+});
+
+test("dua pembeli dihitung terpisah dan sisa berkurang", () => {
+  const p = panenBaru();
+  tambahPenjualan(p, {
+    tglJual: "2026-01-12",
+    pembeli: "Pengepul A",
+    kuantitasJual: 40,
+    hargaSatuan: 6000,
+  });
+  tambahPenjualan(p, {
+    tglJual: "2026-01-20",
+    pembeli: "Pengepul B",
+    kuantitasJual: 60,
+    hargaSatuan: 5500,
+  });
+
+  assert.equal(salesOf(p).length, 2);
+  assert.equal(terjualOf(p), 100);
+  assert.equal(sisaOf(p), 0);
+  assert.equal(pendapatanOf(p), 40 * 6000 + 60 * 5500);
+});
+
+test("penjualan sebagian menyisakan kuantitas untuk pembeli berikutnya", () => {
+  const p = panenBaru();
+  tambahPenjualan(p, {
+    tglJual: "2026-01-12",
+    pembeli: "Pengepul A",
+    kuantitasJual: 25,
+    hargaSatuan: 7000,
+  });
+
+  assert.equal(terjualOf(p), 25);
+  assert.equal(sisaOf(p), 75);
+  assert.equal(pendapatanOf(p), 25 * 7000);
+});
+
+test("salesOf tetap membaca data legacy satu pembeli", () => {
+  const p = panenBaru({ pembeli: "Pasar", tglJual: "2026-01-15", hargaSatuan: 9000 });
+  const sales = salesOf(p);
+  assert.equal(sales.length, 1);
+  assert.equal(sales[0].pembeli, "Pasar");
+  assert.equal(sales[0].kuantitasJual, 100);
+  assert.equal(pendapatanOf(p), 100 * 9000);
+});
+
+test("salesOf mengembalikan array kosong untuk panen yang belum dijual", () => {
+  const p = panenBaru();
+  assert.deepEqual(salesOf(p), []);
+  assert.equal(terjualOf(p), 0);
+  assert.equal(sisaOf(p), 100);
+  assert.equal(pendapatanOf(p), 0);
+});
+
+test("normalizeDataShape membersihkan penjualan bersarang dari server", () => {
+  const result = normalizeDataShape({
+    panen: [
+      {
+        id: "7",
+        musimId: "2",
+        kuantitas: "100",
+        penjualan: [
+          {
+            id: "11",
+            pembeli: 123,
+            kuantitasJual: "40",
+            hargaSatuan: "6000",
+            tglJual: "2026-01-12",
+            fieldAsing: "abaikan",
+          },
+          null,
+        ],
+      },
+    ],
+  });
+
+  const p = result.panen[0];
+  assert.equal(salesOf(p).length, 1);
+  assert.equal(p.penjualan[0].id, 11);
+  assert.equal(p.penjualan[0].pembeli, "123");
+  assert.equal(p.penjualan[0].kuantitasJual, 40);
+  assert.equal(p.penjualan[0].hargaSatuan, 6000);
+  assert.equal(p.penjualan[0].fieldAsing, undefined);
+  assert.equal(pendapatanOf(p), 240000);
+});
+
+test("normalizeDataShape membuang penjualan kosong", () => {
+  const result = normalizeDataShape({ panen: [{ id: 1, penjualan: [] }] });
+  assert.equal(result.panen[0].penjualan, undefined);
+});

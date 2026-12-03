@@ -11,6 +11,17 @@ val keystoreProperties = Properties().apply {
     }
 }
 
+// Nilai ini bisa dioverride saat CI: -PtanikuVersionCode=2 -PtanikuVersionName=1.1.0
+// atau lewat environment TANIKU_VERSION_CODE / TANIKU_VERSION_NAME.
+val appVersionCode = (
+    System.getenv("TANIKU_VERSION_CODE")
+        ?: findProperty("tanikuVersionCode")?.toString()
+        ?: "10100"
+    ).toInt()
+val appVersionName = System.getenv("TANIKU_VERSION_NAME")
+    ?: findProperty("tanikuVersionName")?.toString()
+    ?: "1.1.0"
+
 android {
     namespace = "com.taniku.app"
     compileSdk = 37
@@ -23,8 +34,8 @@ android {
         applicationId = "com.taniku.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
     }
 
     signingConfigs {
@@ -46,7 +57,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            signingConfig = signingConfigs.getByName("release")
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

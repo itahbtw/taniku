@@ -107,13 +107,14 @@ public class MainActivity extends ComponentActivity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        settings.setSupportZoom(false);
-        settings.setBuiltInZoomControls(false);
+        // Izinkan pinch-to-zoom agar pengguna yang butuh teks lebih besar
+        // tetap bisa membaca; kontrol zoom bawaan disembunyikan.
+        settings.setSupportZoom(true);
+        settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
         settings.setSupportMultipleWindows(false);
         settings.setLoadWithOverviewMode(true);
         settings.setUseWideViewPort(true);
-        settings.setTextZoom(100);
         // Selalu ambil versi terbaru; fallback lokal tetap ada lewat onReceivedError.
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setMediaPlaybackRequiresUserGesture(true);
@@ -281,9 +282,9 @@ public class MainActivity extends ComponentActivity {
 
         webView.loadUrl(hasNetwork() ? appUrl : localFallback);
 
-        String debugEmail = getIntent().getStringExtra("debug_email");
-        String debugPassword = getIntent().getStringExtra("debug_password");
-        if (debugEmail != null && debugPassword != null) {
+        String debugEmail = BuildConfig.DEBUG ? getIntent().getStringExtra("debug_email") : null;
+        String debugPassword = BuildConfig.DEBUG ? getIntent().getStringExtra("debug_password") : null;
+        if (BuildConfig.DEBUG && debugEmail != null && debugPassword != null) {
             String js = "if (typeof openAuthModal === 'function') openAuthModal();"
                     + "setTimeout(function(){"
                     + "var e = document.getElementById('authEmail');"
@@ -390,7 +391,11 @@ public class MainActivity extends ComponentActivity {
         public void openUrl(String url) {
             runOnUiThread(() -> {
                 try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                    Uri u = Uri.parse(url);
+                    String scheme = u.getScheme() == null ? "" : u.getScheme().toLowerCase();
+                    // Hanya izinkan http/https agar tidak buka intent berbahaya.
+                    if (!scheme.equals("http") && !scheme.equals("https")) return;
+                    Intent intent = new Intent(Intent.ACTION_VIEW, u);
                     startActivity(intent);
                 } catch (Exception ignored) {
                     // Tidak ada aplikasi yang bisa membuka tautan.

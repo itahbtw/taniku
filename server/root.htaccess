@@ -1,0 +1,13 @@
+# Service worker dan manifest tidak boleh di-cache lama agar update cepat.
+<IfModule mod_headers.c>
+    <FilesMatch "^(sw\.js|manifest\.json|index\.html)$">
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+        Header set Pragma "no-cache"
+    </FilesMatch>
+    <FilesMatch "\.(css|js|png|svg)$">
+        Header set Cache-Control "public, max-age=3600"
+    </FilesMatch>
+</IfModule>
+
+# Jangan tampilkan isi direktori.
+Options -Indexes

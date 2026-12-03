@@ -169,10 +169,39 @@ function push_changes(int $userId): void
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        fail('Gagal menyimpan data: ' . $e->getMessage(), 500, 'SAVE_ERROR');
+        // Jangan bocorkan detail database ke client.
+        error_log('taniku sync save failed: ' . $e->getMessage());
+        fail('Gagal menyimpan data', 500, 'SAVE_ERROR');
     }
 
     json_out(['ok' => true, 'version' => $newVersion]);
+}
+
+function validate_penjualan($value): void
+{
+    if (!is_array($value)) {
+        fail('Data penjualan tidak valid', 400, 'INVALID_CHANGE');
+    }
+    if (count($value) > 500) {
+        fail('Data penjualan terlalu banyak', 400, 'INVALID_CHANGE');
+    }
+    foreach ($value as $sale) {
+        if (!is_array($sale)) {
+            fail('Data penjualan tidak valid', 400, 'INVALID_CHANGE');
+        }
+        $tgl = $sale['tglJual'] ?? '';
+        if ($tgl !== '' && $tgl !== null && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $tgl)) {
+            fail('Format tanggal tidak valid', 400, 'INVALID_DATE');
+        }
+        foreach (['kuantitasJual', 'hargaSatuan'] as $num) {
+            if (isset($sale[$num]) && (!is_numeric($sale[$num]) || (float) $sale[$num] < 0)) {
+                fail('Angka tidak valid', 400, 'INVALID_NUMBER');
+            }
+        }
+        if (isset($sale['pembeli']) && is_string($sale['pembeli']) && strlen($sale['pembeli']) > 200) {
+            fail('Teks terlalu panjang', 400, 'TOO_LONG');
+        }
+    }
 }
 
 function validate_change(array $change, int $newU): array
@@ -205,6 +234,8 @@ function validate_change(array $change, int $newU): array
             if (!is_numeric($value) || (float) $value < 0) {
                 fail('Angka tidak valid', 400, 'INVALID_NUMBER');
             }
+        } elseif ($field === 'penjualan') {
+            validate_penjualan($value);
         } elseif (is_string($value) && strlen($value) > 500) {
             fail('Teks terlalu panjang', 400, 'TOO_LONG');
         }

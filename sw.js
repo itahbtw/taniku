@@ -1,6 +1,6 @@
 // Service Worker for Taniku PWA
 // network-first agar update selalu kepakai; cache hanya fallback offline.
-const CACHE_NAME = "taniku-v3";
+const CACHE_NAME = "taniku-v4";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -9,6 +9,8 @@ const STATIC_ASSETS = [
   "/chart.umd.min.js",
   "/favicon.svg",
   "/favicon.png",
+  "/icon-192.png",
+  "/icon-512.png",
   "/manifest.json",
 ];
 

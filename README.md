@@ -11,20 +11,23 @@ APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
 
 - Home: musim aktif, ringkasan biaya, panen, laba/rugi, dan aktivitas terbaru
 - Lahan & musim tanam; aktivitas, biaya produksi, panen, dan penjualan
+  (satu panen bisa dijual ke beberapa pembeli; sisa panen tetap bisa dijual lagi)
 - Laporan laba-rugi (cetak lewat dialog print; teks tetap hitam di dark mode)
 - Akun: daftar/masuk dengan konfirmasi password, verifikasi email, lupa kata
   sandi, ganti email/password, keluar dari semua perangkat, dan hapus akun
   (soft-delete 30 hari)
 - Sinkronisasi inkremental ke server PHP/MySQL: hanya catatan yang berubah yang
-  dikirim, merge per field di server, waktu mengikuti server, refresh token,
+  dikirim, merge per field di perangkat, waktu mengikuti server, refresh token,
   rate-limit, dan percobaan ulang saat versi bentrok
-- Tempat sampah untuk memulihkan catatan yang dihapus
+- Undo 6 detik untuk aktivitas/panen yang baru dihapus
 - Mode gelap (tersimpan di perangkat, mengikuti preferensi sistem awal)
 - Pencarian selalu tampil di samping tombol Filter; filter lahan, rentang
   tanggal (Aktivitas/Panen), serta lokasi/luas (Lahan)
 - Unduh APK, notifikasi update otomatis (maksimal tiap 6 jam, sekali per versi)
 - Tetap bisa dipakai tanpa akun dengan data lokal; fallback aset lokal saat
   offline
+- PWA: `manifest.json` + `sw.js` disertakan saat deploy (dukungan service
+  worker tetap tergantung hosting)
 - Favicon/logo vektor, menu hamburger di APK, dan tombol web tetap tersedia di
   website
 
@@ -51,33 +54,77 @@ Tombol unduh website dan *Cek update* memakai:
 https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk
 ```
 
-Untuk rilis versi baru:
+Rilis dibuat oleh CI. APK di `apk/taniku.apk` hanya cadangan lokal; aset rilis
+yang dipakai tombol unduh selalu berasal dari GitHub Releases. Untuk merilis
+versi baru:
 
 ```bash
-./gradlew assembleDebug
-cp app/build/outputs/apk/debug/app-debug.apk apk/taniku.apk
-git add apk/taniku.apk && git commit -m "Update APK"
-git push origin main
-git tag v2.1.5
-git push origin v2.1.5
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
-Workflow `.github/workflows/release.yml` meng-upload `apk/taniku.apk` sebagai
-aset Release. Nama aset wajib `taniku.apk`.
+Workflow `.github/workflows/release.yml` akan:
 
-## Build release bertanda tangan
+1. menghitung `versionCode` dari tag,
+2. membangun `assembleRelease`,
+3. menolak APK yang masih memakai debug key,
+4. meng-upload `taniku.apk` dan `taniku-<versi>.apk`.
+
+Setelah release jadi, perbarui `server/version.json` agar fitur cek update
+menunjuk ke versi tersebut, lalu jalankan workflow **Deploy Taniku ke
+InfinityFree**.
+
+### Secret yang dibutuhkan
+
+Tambahkan di **Settings → Secrets and variables → Actions**:
+
+- `ANDROID_KEYSTORE_BASE64` — isi file `.jks` yang di-encode base64
+- `ANDROID_KEYSTORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+## Build release bertanda tangan (lokal)
 
 Butuh `keystore/taniku-release.jks` dan `keystore.properties` (keduanya tidak
-di-commit). Jalankan `./gradlew assembleRelease`.
+di-commit). Buat sekali, lalu **backup keduanya** — tanpa file ini kamu tidak
+bisa merilis update dengan signature yang sama.
+
+```bash
+mkdir -p keystore
+keytool -genkeypair -v \
+  -keystore keystore/taniku-release.jks \
+  -alias taniku \
+  -keyalg RSA -keysize 4096 -validity 10000 \
+  -dname "CN=Taniku, O=Taniku, C=ID"
+
+cat > keystore.properties <<'EOF'
+storeFile=keystore/taniku-release.jks
+storePassword=GANTI_PASSWORD
+keyAlias=taniku
+keyPassword=GANTI_PASSWORD
+EOF
+
+./gradlew assembleRelease
+```
+
+Hasil: `app/build/outputs/apk/release/app-release.apk`.
+
+Untuk mengisi secret CI:
+
+```bash
+base64 -w0 keystore/taniku-release.jks
+```
 
 ## Struktur & pengembangan
 
 - `index.html` — markup
 - `styles.css` — seluruh gaya, termasuk dark mode dan layout mobile
 - `app.js` — logika aplikasi, sinkronisasi, dan UI
+- `manifest.json`, `sw.js`, `icon-*.png` — dukungan PWA
 - `server/api/` — REST API PHP (auth + sync)
 - `server/schema.sql` — skema MySQL
-- `tests/` — unit test sinkronisasi dan test skema
+- `scripts/write-config.php` — membuat `config.php` saat deploy dari secrets
+- `tests/` — unit test sinkronisasi, merge, offline fallback, penjualan multi-pembeli, dan test skema
 - `.github/workflows/test.yml` — PHP lint, cek JS, unit test, test MySQL
 - `.github/workflows/release.yml` — publish APK
 - `.github/workflows/deploy.yml` — deploy manual ke InfinityFree
@@ -93,7 +140,9 @@ Backend PHP/MySQL dipasang di InfinityFree. Panduan lengkap ada di
 
 ## Catatan
 
-- Karena InfinityFree memblokir AJAX lintas domain dan PWA/service worker, APK
-  memuat halaman online agar sinkronisasi berjalan same-origin.
+- `manifest.json`, `sw.js`, dan ikon PWA ikut di-deploy. Jika hosting memblokir
+  service worker, aplikasi tetap berjalan normal sebagai website biasa.
+- Logout menyembunyikan data akun dari tampilan. Data lokal tetap tersimpan
+  dengan key akun dan dimuat lagi saat akun yang sama masuk kembali.
 - `local.properties` berisi lokasi Android SDK dan tidak perlu di-commit.
 - Password/token tidak pernah disimpan di repository.

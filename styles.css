@@ -604,6 +604,11 @@
         font-size: 12px;
         color: var(--text-muted);
       }
+      .sale-line {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
       .list-item-amount {
         font-weight: 700;
         color: var(--text);

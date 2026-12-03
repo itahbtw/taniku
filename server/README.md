@@ -63,7 +63,10 @@ tambahkan domain lain yang dipakai, misalnya:
     'https://appassets.androidplatform.net', // WebView Android (wajib)
     'https://namadomain.infinityfreeapp.com',
 ],
+'site_url' => 'https://namadomain.infinityfreeapp.com/',
 ```
+
+`site_url` dipakai untuk tautan verifikasi dan reset kata sandi di email.
 
 > Jangan commit file ini jika berisi password. Ia sudah masuk `.gitignore`.
 
@@ -71,7 +74,11 @@ tambahkan domain lain yang dipakai, misalnya:
 
 Upload lewat cPanel → **File Manager** (atau FTP):
 
-- `index.html` dan `chart.umd.min.js` dari root repo → `htdocs/`
+- `index.html`, `styles.css`, `app.js`, `chart.umd.min.js`, `manifest.json`,
+  `sw.js`, `favicon.svg`, `favicon.png`, `icon-192.png`, `icon-512.png` dari
+  root repo → `htdocs/`
+- `server/version.json` → `htdocs/version.json`
+- `server/root.htaccess` → `htdocs/.htaccess`
 - seluruh isi `server/api/` (termasuk `config.php`) → `htdocs/api/`
 
 Setelah itu buka `https://NAMA-DOMAIN/` di browser. Halaman pendaftaran akan
@@ -200,10 +207,11 @@ hosting yang tidak memakai challenge ini (atau hosting premium / VPS).
 
 ## Deploy otomatis dari GitHub (opsional)
 
-Workflow `.github/workflows/deploy.yml` akan meng-upload `index.html`,
-`chart.umd.min.js`, dan folder `api/` setiap kali `main` di-push. Tambahkan
-repository secrets berikut di GitHub → **Settings → Secrets and variables →
-Actions → New repository secret**:
+Workflow `.github/workflows/deploy.yml` (manual, lewat **Actions → Deploy
+Taniku ke InfinityFree → Run workflow**) akan meng-upload `index.html`,
+`styles.css`, `app.js`, `manifest.json`, `sw.js`, ikon, dan folder `api/`.
+Tambahkan repository secrets berikut di GitHub → **Settings → Secrets and
+variables → Actions → New repository secret**:
 
 | Secret | Isi contoh |
 | --- | --- |
@@ -215,9 +223,15 @@ Actions → New repository secret**:
 | `DB_USER` | `epiz_xxxxxxx` |
 | `DB_PASS` | password database |
 | `SITE_DOMAIN` | `namadomain.infinityfreeapp.com` |
+| `SMTP_HOST` | `smtp-relay.brevo.com` |
+| `SMTP_PORT` | `587` |
+| `SMTP_USER` | login SMTP |
+| `SMTP_PASS` | SMTP key |
+| `SMTP_FROM` | email pengirim yang sudah diverifikasi |
 
-Workflow membuat `api/config.php` dari secrets tersebut, jadi file dengan
-password tidak pernah masuk ke repository.
+Workflow membuat `api/config.php` dari secrets tersebut lewat
+`scripts/write-config.php`, jadi file dengan password tidak pernah masuk ke
+repository.
 
 ## Uji cepat API
 

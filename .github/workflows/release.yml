@@ -2,10 +2,15 @@ name: Publish APK Release
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Versi rilis (mis. 1.1.0). Kosongkan untuk memakai nama tag."
+        required: false
+        default: "1.1.0"
   push:
     tags:
       - 'v*'
-      - '1.*'
+      - '[0-9]*'
 
 permissions:
   contents: write
@@ -17,17 +22,81 @@ jobs:
       - name: Ambil kode
         uses: actions/checkout@v4
 
-      - name: Salin APK dengan nama versi
+      - name: Hitung versi
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          cp apk/taniku.apk "apk/taniku-${VERSION}.apk" || true
+          VERSION="${{ inputs.version }}"
+          if [ -z "$VERSION" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            MAJOR="${BASH_REMATCH[1]}"
+            MINOR="${BASH_REMATCH[2]}"
+            PATCH="${BASH_REMATCH[3]}"
+            CODE=$((10#$MAJOR * 10000 + 10#$MINOR * 100 + 10#$PATCH))
+          else
+            CODE="${GITHUB_RUN_NUMBER}"
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "Rilis versi $VERSION (versionCode $CODE)"
+
+      - name: Siapkan JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Siapkan Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Pasang platform Android
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "platform-tools" >/dev/null
+
+      - name: Siapkan keystore release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Secret ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD / ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD belum diatur."
+            exit 1
+          fi
+          mkdir -p keystore
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > keystore/taniku-release.jks
+          cat > keystore.properties <<EOF
+          storeFile=keystore/taniku-release.jks
+          storePassword=$KEYSTORE_PASSWORD
+          keyAlias=$KEY_ALIAS
+          keyPassword=$KEY_PASSWORD
+          EOF
+
+      - name: Build APK release
+        run: ./gradlew :app:assembleRelease --no-daemon -PtanikuVersionCode="$VERSION_CODE" -PtanikuVersionName="$VERSION"
+
+      - name: Verifikasi tanda tangan
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          test -f "$APK"
+          APKSIGNER="$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner | sort -V | tail -n1)"
+          "$APKSIGNER" verify --print-certs "$APK" | tee /tmp/certs.txt
+          if grep -q "CN=Android Debug" /tmp/certs.txt; then
+            echo "::error::APK masih ditandatangani debug key. Periksa konfigurasi signing."
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$APK" "dist/taniku.apk"
+          cp "$APK" "dist/taniku-${VERSION}.apk"
 
       - name: Publikasikan Release
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            apk/taniku.apk
-            apk/taniku-*.apk
+            dist/taniku.apk
+            dist/taniku-*.apk
           generate_release_notes: true
           draft: false
           prerelease: false

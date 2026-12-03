@@ -125,6 +125,22 @@
           p.tglJual = toText(p.tglJual);
           p.pembeli = toText(p.pembeli);
           p.hargaSatuan = toNumber(p.hargaSatuan);
+          // Penjualan multi-pembeli ikut dinormalisasi agar data dari server
+          // (angka/teks bisa berupa string) tetap aman saat dihitung.
+          if (Array.isArray(p.penjualan)) {
+            p.penjualan = p.penjualan.filter(isObject).map((s) => ({
+              id: toNumber(s.id),
+              penjualanId: toNumber(s.penjualanId),
+              panenId: toNumber(s.panenId) || p.id,
+              tglJual: toText(s.tglJual),
+              pembeli: toText(s.pembeli),
+              kuantitasJual: toNumber(s.kuantitasJual),
+              hargaSatuan: toNumber(s.hargaSatuan),
+            }));
+            if (p.penjualan.length === 0) delete p.penjualan;
+          } else {
+            delete p.penjualan;
+          }
         });
         return data;
       }
@@ -378,10 +394,11 @@
       function uidOf(key, id) {
         return key + ":" + id;
       }
-      function isOfflineFallback() {
+      function isOfflineFallback(loc) {
+        const current = loc || locationObj;
         return (
-          locationObj.hostname === "appassets.androidplatform.net" ||
-          new URLSearchParams(locationObj.search).has("site")
+          current.hostname === "appassets.androidplatform.net" ||
+          new URLSearchParams(current.search).has("site")
         );
       }
 
@@ -823,7 +840,7 @@
         return { data: result, meta: mergedMeta };
       }
 
-      function applyMerged(merged, version) {
+      function applyMerged(merged, version, remote) {
         const newData = normalizeDataShape(merged.data);
         // Cek apakah data benar-benar berubah; jika tidak, skip re-render
         // agar scroll position dan chart tidak terganggu.
@@ -835,6 +852,18 @@
         kvSet(STORAGE_KEY, JSON.stringify(state.data));
         kvSet(META_KEY, JSON.stringify(state.meta));
         kvRemove("taniku_active_musim");
+        // Simpan snapshot server terakhir sebagai base. Dengan begitu
+        // perubahan lokal yang belum terkirim tetap terdeteksi (dan dicoba
+        // lagi), sedangkan data yang hanya datang dari server tidak dianggap
+        // sebagai perubahan lokal.
+        if (remote) {
+          state.base = {
+            version: version,
+            data: normalizeDataShape(clone(remote.data || emptyData())),
+            meta: clone(remote.meta || {}),
+          };
+          kvSet(BASE_KEY, JSON.stringify(state.base));
+        }
         saveOfflineSnapshot();
         if (changed) {
           // Simpan scroll position sebelum re-render
@@ -947,13 +976,18 @@
         syncing = true;
         updateSyncIndicator("syncing", "Menyinkronisasi…");
         try {
-          const pendingChanges = computeChanges();
           const remote = await apiRequest("/sync.php", null, "GET");
           if (!remote.empty) {
             const merged = mergeData(state.base, state.data, remote);
-            applyMerged(merged, remote.version);
+            applyMerged(merged, remote.version, remote);
           }
-          await pushData(remote.empty ? 0 : remote.version, pendingChanges);
+          // Hitung perubahan SETELAH merge. Dengan base = snapshot server
+          // terbaru, hanya field yang benar-benar masih berbeda yang dikirim,
+          // sehingga perubahan perangkat lain tidak tertimpa nilai lama.
+          const pendingChanges = computeChanges();
+          if (pendingChanges.length > 0) {
+            await pushData(remote.empty ? 0 : remote.version, pendingChanges);
+          }
           updateSyncIndicator("ok", "Tersinkron " + new Date().toLocaleTimeString("id-ID"));
         } catch (e) {
           if (
@@ -1296,17 +1330,47 @@
         );
       }
 
+      function clearLocalSession(options) {
+        const opts = options || {};
+        const userId = state.auth && state.auth.userId;
+        state.auth = null;
+        kvRemove(AUTH_KEY);
+        kvRemove(LAST_USER_KEY);
+        kvRemove(AUTH_SKIP_KEY);
+        if (opts.wipe && userId) {
+          // Akun dihapus: hapus salinan lokal milik akun tersebut.
+          kvRemove("taniku_v1_" + userId);
+          kvRemove("taniku_meta_v1_" + userId);
+          kvRemove("taniku_sync_base_v1_" + userId);
+        }
+        // Kembali ke key "tamu" agar data akun lama tidak termuat lagi.
+        setAccountKeys();
+        state.data = emptyData();
+        state.meta = {};
+        state.savedData = clone(state.data);
+        state.base = { version: 0, data: emptyData(), meta: {} };
+        state.selectedMusimId = null;
+        state.search = { lahan: "", aktivitas: "", panen: "" };
+        state.filterLahan = { aktivitas: null, panen: null };
+        state.dateFilter = {
+          aktivitas: { from: "", to: "" },
+          panen: { from: "", to: "" },
+        };
+        kvRemove(OFFLINE_SNAPSHOT_KEY);
+        closeModal();
+        navigate("home", true);
+        updateSyncIndicator("pending", "Data akun disembunyikan");
+      }
+
       async function logoutAccount() {
         try {
           await apiRequest("/auth.php", { action: "logout" }, "POST");
         } catch (e) {}
-        state.auth = null;
-        kvRemove(AUTH_KEY);
-        state.base = { version: 0, data: emptyData(), meta: {} };
-        kvSet(BASE_KEY, JSON.stringify(state.base));
-        closeModal();
-        updateSyncIndicator("pending", "Tersimpan lokal (tanpa akun)");
-        showToast("Telah keluar. Data tetap tersimpan di perangkat.", "success");
+        clearLocalSession({ wipe: false });
+        showToast(
+          "Telah keluar. Data akun disembunyikan dari perangkat ini.",
+          "success",
+        );
       }
 
       function openAccountSettings() {
@@ -1386,12 +1450,7 @@
       async function logoutAllDevices() {
         try {
           const response = await apiRequest("/auth.php", { action: "logout_all" }, "POST");
-          state.auth = null;
-          kvRemove(AUTH_KEY);
-          state.base = { version: 0, data: emptyData(), meta: {} };
-          kvSet(BASE_KEY, JSON.stringify(state.base));
-          closeModal();
-          updateSyncIndicator("pending", "Tersimpan lokal (tanpa akun)");
+          clearLocalSession({ wipe: false });
           showToast(response.message || "Semua perangkat dikeluarkan", "success");
         } catch (e) {
           showToast(e.message || "Gagal", "error");
@@ -1403,7 +1462,7 @@
           "Hapus Akun",
           `
     <div class="card-sub" style="margin-bottom:14px;color:var(--danger);">
-      Akun beserta seluruh data di server akan dihapus permanen. Data lokal di perangkat ini tidak ikut terhapus.
+      Akun beserta seluruh data di server akan dihapus permanen. Salinan data akun ini di perangkat juga dibersihkan. Tindakan ini tidak bisa dibatalkan.
     </div>
     <form onsubmit="submitDeleteAccount(event)">
       <label class="auth-field">Kata sandi
@@ -1427,9 +1486,7 @@
             password: fd.get("password"),
             confirm: fd.get("confirm"),
           }, "POST");
-          state.auth = null;
-          kvRemove(AUTH_KEY);
-          closeModal();
+          clearLocalSession({ wipe: true });
           showToast(response.message || "Akun dihapus", "success");
           locationObj.reload();
         } catch (e) {
@@ -1437,13 +1494,17 @@
         }
       }
 
+      // Urutan kecil agar dua ID yang dibuat pada milidetik yang sama tidak
+      // bertabrakan (mis. id penjualan dan penjualanId).
+      let idSequence = Math.floor(Math.random() * 1000);
       function nextId(key) {
-        const arr = state.data[key];
+        const arr = Array.isArray(state.data[key]) ? state.data[key] : [];
         const maxExisting = arr.length
           ? Math.max(...arr.map((x) => Number(x.id) || 0))
           : 0;
-        // ID berbasis waktu + acak agar tidak bentrok antar perangkat offline.
-        const remoteSafeId = Date.now() * 100 + Math.floor(Math.random() * 100);
+        // ID berbasis waktu + urutan agar tidak bentrok antar perangkat offline.
+        idSequence = (idSequence + 1) % 1000;
+        const remoteSafeId = Date.now() * 1000 + idSequence;
         return Math.max(remoteSafeId, maxExisting + 1);
       }
 
@@ -1694,13 +1755,55 @@
           ? `<div class="filter-info">Menampilkan <span class="chip">${escapeHtml(lahan.nama)}</span> ${shown} dari ${total} <button type="button" onclick="setFilterLahan('${page}', null)">Hapus filter</button></div>`
           : "";
       }
+      // penjualan array dalam panen (multi-buyer). Kompatibel dengan legacy.
+      function salesOf(p) {
+        if (Array.isArray(p.penjualan) && p.penjualan.length > 0) {
+          return p.penjualan;
+        }
+        if ((Number(p.hargaSatuan) || 0) > 0 || p.tglJual) {
+          return [{
+            kuantitasJual: Number(p.kuantitas) || 0,
+            hargaSatuan: Number(p.hargaSatuan) || 0,
+            pembeli: p.pembeli || "",
+            tglJual: p.tglJual || "",
+          }];
+        }
+        return [];
+      }
+      function terjualOf(p) {
+        return salesOf(p).reduce((s, x) => s + (Number(x.kuantitasJual) || 0), 0);
+      }
+      function sisaOf(p) {
+        return Math.max(0, (Number(p.kuantitas) || 0) - terjualOf(p));
+      }
+      function pendapatanOf(p) {
+        return salesOf(p).reduce((s, x) => s + (Number(x.kuantitasJual) || 0) * (Number(x.hargaSatuan) || 0), 0);
+      }
+      function tambahPenjualan(p, data) {
+        if (!Array.isArray(p.penjualan)) p.penjualan = [];
+        const sale = {
+          id: nextId("penjualan"),
+          penjualanId: nextId("penjualan"),
+          panenId: p.id,
+          tglJual: data.tglJual || "",
+          pembeli: String(data.pembeli || "").trim(),
+          kuantitasJual: Number(data.kuantitasJual) || 0,
+          hargaSatuan: Number(data.hargaSatuan) || 0,
+        };
+        p.penjualan.push(sale);
+        // Hapus penjualan legacy agar tidak dihitung dua kali.
+        p.tglJual = "";
+        p.pembeli = "";
+        p.hargaSatuan = 0;
+        return sale;
+      }
       function hitungLabaRugi(musimId) {
         const biaya = state.data.aktivitas
           .filter((a) => a.musimId === musimId)
           .reduce((s, a) => s + a.nominal, 0);
         const pendapatan = state.data.panen
           .filter((p) => p.musimId === musimId)
-          .reduce((s, p) => s + p.kuantitas * p.hargaSatuan, 0);
+          .reduce((s, p) => s + pendapatanOf(p), 0);
         return { biaya, pendapatan, laba: pendapatan - biaya };
       }
       function totalPanenForMusim(musimId) {
@@ -1709,13 +1812,27 @@
           .reduce((s, p) => s + p.kuantitas, 0);
       }
 
+      function pageFromLocation() {
+        const hash = String(locationObj.hash || "").replace(/^#/, "");
+        return ["home", "lahan", "aktivitas", "panen", "laporan"].includes(hash)
+          ? hash
+          : "home";
+      }
+
       function showApp() {
         document.getElementById("app").classList.remove("hidden");
-        navigate("home");
+        const initial = pageFromLocation();
+        state.currentPage = initial;
+        navigate(initial, true, true);
+        try {
+          historyObj.replaceState({ page: initial }, "", "#" + initial);
+        } catch (e) {}
       }
 
       // ============ NAVIGATION ============
-      function navigate(page, skipScroll) {
+      function navigate(page, skipScroll, fromHistory) {
+        if (!document.getElementById("page-" + page)) return;
+        const changed = state.currentPage !== page;
         state.currentPage = page;
         document
           .querySelectorAll(".page")
@@ -1727,6 +1844,13 @@
           if (active) n.setAttribute("aria-current", "page");
           else n.removeAttribute("aria-current");
         });
+        if (changed && !fromHistory) {
+          // Simpan riwayat agar tombol back Android/browser kembali ke
+          // halaman sebelumnya, bukan langsung keluar aplikasi.
+          try {
+            historyObj.pushState({ page }, "", "#" + page);
+          } catch (e) {}
+        }
         if (!skipScroll) {
           browserWindow.scrollTo({ top: 0, behavior: "smooth" });
         }
@@ -1852,16 +1976,17 @@
             subtitle: (l ? l.nama : "-") + " · " + p.kuantitas + " " + p.satuan,
             amount: null,
           });
-          // Penjualan (kalau sudah dijual)
-          if (p.hargaSatuan > 0 && p.tglJual) {
+          // Penjualan: multi-buyer penjualan[] + legacy
+          salesOf(p).forEach((s) => {
+            if ((Number(s.hargaSatuan) || 0) <= 0 && !s.tglJual) return;
             items.push({
               type: "jual",
-              tanggal: p.tglJual,
+              tanggal: s.tglJual || p.tglJual || p.tglPanen,
               title: "Jual " + (m ? m.komoditas : ""),
-              subtitle: (p.pembeli || "-") + " · " + p.kuantitas + " " + p.satuan + " × Rp " + formatRupiah(p.hargaSatuan),
-              amount: p.kuantitas * p.hargaSatuan,
+              subtitle: (s.pembeli || "-") + " · " + (s.kuantitasJual || 0) + " " + p.satuan + " × Rp " + formatRupiah(s.hargaSatuan || 0),
+              amount: (Number(s.kuantitasJual) || 0) * (Number(s.hargaSatuan) || 0),
             });
-          }
+          });
         });
 
         // Lahan events (create / close / start)
@@ -2125,12 +2250,13 @@
         const query = state.search.panen;
         const dates = state.dateFilter.panen;
         let filtered = query
-          ? list.filter((p) =>
-              [p.pembeli, p.satuan, formatTanggal(p.tglPanen), formatTanggal(p.tglJual)]
-                .join(" ")
-                .toLowerCase()
-                .includes(query),
-            )
+          ? list.filter((p) => {
+              const haystack = [p.satuan, formatTanggal(p.tglPanen)];
+              salesOf(p).forEach((s) => {
+                haystack.push(s.pembeli, formatTanggal(s.tglJual));
+              });
+              return haystack.join(" ").toLowerCase().includes(query);
+            })
           : list;
         if (dates.from) filtered = filtered.filter((p) => p.tglPanen >= dates.from);
         if (dates.to) filtered = filtered.filter((p) => p.tglPanen <= dates.to);
@@ -2154,22 +2280,44 @@
           .map((p) => {
             const m = getMusimById(p.musimId);
             const l = m ? getLahanById(m.lahanId) : null;
-            const total = p.kuantitas * p.hargaSatuan;
-            const sold = p.hargaSatuan > 0 && p.tglJual;
-            const title = sold ? escapeHtml(p.pembeli || "Jual") : "Belum dijual";
-            const subSale = sold
-              ? `Jual ${formatTanggal(p.tglJual)} · ${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)} × ${formatRupiah(p.hargaSatuan)}`
-              : `Belum dijual · ${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}`;
+            const sales = salesOf(p);
+            const terjual = terjualOf(p);
+            const sisa = sisaOf(p);
+            const total = pendapatanOf(p);
+            const adaPenjualan = sales.length > 0;
+            const title = adaPenjualan
+              ? escapeHtml(sales[0].pembeli || "Jual") +
+                (sales.length > 1
+                  ? ` <span class="chip">+${sales.length - 1} pembeli</span>`
+                  : "")
+              : "Belum dijual";
+            const saleLines = adaPenjualan
+              ? sales
+                  .map((s) => {
+                    const qty = Number(s.kuantitasJual) || 0;
+                    return `<div class="sale-line">Jual ${formatTanggal(s.tglJual)} · ${qty.toLocaleString("id-ID")} ${escapeHtml(p.satuan)} × ${formatRupiah(s.hargaSatuan)}${s.pembeli ? " · " + escapeHtml(s.pembeli) : ""}</div>`;
+                  })
+                  .join("")
+              : `<div class="sale-line">Belum dijual · ${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}</div>`;
+            const sisaLine =
+              adaPenjualan && sisa > 0
+                ? `<div class="sale-line">Sisa ${sisa.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}</div>`
+                : "";
+            const jualButton =
+              sisa > 0
+                ? `<button class="btn-ghost btn-sm" onclick="openJualPanenModal(${p.id})" title="${adaPenjualan ? "Jual lagi" : "Jual"}" aria-label="${adaPenjualan ? "Jual lagi" : "Jual"}">💰</button>`
+                : "";
             return `
       <div class="list-item">
         <div class="list-item-main">
-          <div class="list-item-title">${title}${!sold ? ' <span class="chip">Belum jual</span>' : ""}</div>
-          <div class="list-item-sub">Panen ${formatTanggal(p.tglPanen)} · ${l ? escapeHtml(l.nama) : "-"} · ${subSale}</div>
+          <div class="list-item-title">${title}${!adaPenjualan ? ' <span class="chip">Belum jual</span>' : ""}</div>
+          <div class="list-item-sub">Panen ${formatTanggal(p.tglPanen)} · ${l ? escapeHtml(l.nama) : "-"}${terjual > 0 ? ` · Terjual ${terjual.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}` : ""}</div>
+          <div class="list-item-sub">${saleLines}${sisaLine}</div>
         </div>
         <div class="list-item-side">
           <div class="list-item-amount income">${formatRupiah(total)}</div>
           <div class="list-item-actions">
-            ${!sold ? `<button class="btn-ghost btn-sm" onclick="openJualPanenModal(${p.id})" title="Jual" aria-label="Jual">💰</button>` : ""}
+            ${jualButton}
             <button class="btn-ghost btn-sm" onclick="editPanen(${p.id})" title="Edit" aria-label="Edit">✏️</button>
             <button class="btn-ghost btn-sm" onclick="deletePanen(${p.id})" title="Hapus" aria-label="Hapus">🗑️</button>
           </div>
@@ -2198,6 +2346,24 @@
         const { biaya, pendapatan, laba } = hitungLabaRugi(musim.id);
         const aktivitas = getAktivitasForMusim(musim.id);
         const panen = getPanenForMusim(musim.id);
+
+        const barisPenjualan = [];
+        panen.forEach((p) => {
+          const sales = salesOf(p);
+          if (sales.length === 0) {
+            barisPenjualan.push(
+              `<div class="laporan-row"><span class="label" style="color:var(--text-muted);">Belum dijual · ${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}</span><span class="value">Rp 0</span></div>`,
+            );
+            return;
+          }
+          sales.forEach((s) => {
+            const qty = Number(s.kuantitasJual) || 0;
+            const nilai = qty * (Number(s.hargaSatuan) || 0);
+            barisPenjualan.push(
+              `<div class="laporan-row"><span class="label">${escapeHtml(s.pembeli || "Pembeli")} (${qty.toLocaleString("id-ID")} ${escapeHtml(p.satuan)})</span><span class="value">${formatRupiah(nilai)}</span></div>`,
+            );
+          });
+        });
 
         const biayaByKat = {};
         aktivitas.forEach((a) => {
@@ -2231,14 +2397,9 @@
       <div class="laporan-section">
         <div style="font-weight:700; font-size:13px; text-transform:uppercase; color:var(--primary); margin-bottom:8px;">Pendapatan</div>
         ${
-          panen.length === 0
-            ? `<div class="laporan-row"><span class="label" style="color:var(--text-muted);">Belum ada penjualan</span><span class="value">Rp 0</span></div>`
-            : panen
-                .map(
-                  (p) =>
-                    `<div class="laporan-row"><span class="label">${escapeHtml(p.pembeli)} (${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)})</span><span class="value">${formatRupiah(p.kuantitas * p.hargaSatuan)}</span></div>`,
-                )
-                .join("")
+          barisPenjualan.length
+            ? barisPenjualan.join("")
+            : `<div class="laporan-row"><span class="label" style="color:var(--text-muted);">Belum ada penjualan</span><span class="value">Rp 0</span></div>`
         }
         <div class="laporan-row total"><span class="label">Total Pendapatan</span><span class="value" style="color:var(--success);">${formatRupiah(pendapatan)}</span></div>
       </div>
@@ -2404,23 +2565,49 @@
       }
 
       // ============ MODAL SYSTEM ============
+      let modalLastFocus = null;
       function openModal(title, contentHTML) {
         const overlay = document.getElementById("modalOverlay");
         const modal = document.getElementById("modalContent");
+        modalLastFocus = document.activeElement;
         modal.innerHTML = `
     <div class="modal-header">
-      <div class="modal-title">${title}</div>
-      <button class="modal-close" onclick="closeModal()">×</button>
+      <div class="modal-title" id="modalTitle">${title}</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Tutup">×</button>
     </div>
     ${contentHTML}`;
         overlay.classList.remove("hidden");
+        overlay.setAttribute("aria-hidden", "false");
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("aria-labelledby", "modalTitle");
         document.body.style.overflow = "hidden";
+        const first = modal.querySelector(
+          "input:not([type=hidden]), select, textarea, button, [href]",
+        );
+        if (first) {
+          setTimeout(() => {
+            try {
+              first.focus();
+            } catch (e) {}
+          }, 0);
+        }
       }
       function closeModal() {
         state.authBusy = false;
-        document.getElementById("modalOverlay").classList.add("hidden");
+        const overlay = document.getElementById("modalOverlay");
+        if (overlay) {
+          overlay.classList.add("hidden");
+          overlay.setAttribute("aria-hidden", "true");
+        }
         document.body.style.overflow = "";
         browserWindow.__confirmCallback = null;
+        if (modalLastFocus && typeof modalLastFocus.focus === "function") {
+          try {
+            modalLastFocus.focus();
+          } catch (e) {}
+        }
+        modalLastFocus = null;
       }
       function confirmAction(opts) {
         browserWindow.__confirmCallback = opts.onConfirm;
@@ -2449,7 +2636,37 @@
           });
         document.addEventListener("keydown", (e) => {
           if (e.key === "Escape") closeModal();
+          if (e.key !== "Tab") return;
+          const overlay = document.getElementById("modalOverlay");
+          if (!overlay || overlay.classList.contains("hidden")) return;
+          const modal = document.getElementById("modalContent");
+          const focusables = Array.prototype.slice
+            .call(
+              modal.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+              ),
+            )
+            .filter((el) => el.offsetParent !== null);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
         });
+      }
+      if (typeof browserWindow.addEventListener === "function") {
+        const syncPageFromHistory = function (event) {
+          const page =
+            (event && event.state && event.state.page) || pageFromLocation();
+          if (page !== state.currentPage) navigate(page, true, true);
+        };
+        browserWindow.addEventListener("popstate", syncPageFromHistory);
+        browserWindow.addEventListener("hashchange", syncPageFromHistory);
       }
 
       // ============ MODAL: LAHAN ============
@@ -2946,7 +3163,9 @@
         const selectedSatuan = p ? p.satuan : satuanList[0];
         if (p && !satuanList.includes(selectedSatuan))
           satuanList.push(selectedSatuan);
-        const totalPreview = p ? p.kuantitas * p.hargaSatuan : 0;
+        const hasPenjualanArray =
+          !!(p && Array.isArray(p.penjualan) && p.penjualan.length > 0);
+        const totalPreview = p ? pendapatanOf(p) : 0;
         openModal(
           p ? "Edit Panen & Penjualan" : "Catat Panen & Penjualan",
           `
@@ -2980,7 +3199,19 @@
         </select>
       </div>
       <div class="form-section-title">Data Penjualan</div>
-      <div class="form-group">
+      ${
+        hasPenjualanArray
+          ? `<div class="card-sub" style="margin-bottom:12px;">
+               Sudah ada ${p.penjualan.length} penjualan dengan total ${formatRupiah(pendapatanOf(p))}.
+               Tambah pembeli lewat tombol Jual di daftar Panen. Kuantitas panen tidak boleh
+               kurang dari jumlah yang sudah terjual (${terjualOf(p).toLocaleString("id-ID")} ${escapeHtml(p.satuan)}).
+             </div>
+             <div class="form-group">
+               <button type="button" class="btn btn-outline" style="width:100%;" onclick="resetPenjualan(${p.id})">
+                 Batalkan semua penjualan
+               </button>
+             </div>`
+          : `<div class="form-group">
         <label class="form-label" style="display:flex; align-items:center; gap:8px;">
           <input type="checkbox" name="belumDijual" id="belumDijual" onchange="toggleSaleFields()" ${p && p.hargaSatuan > 0 ? "" : "checked"}>
           <span>Hasil panen belum dijual / dijual kemudian</span>
@@ -3001,7 +3232,8 @@
           <label class="form-label">Harga per Satuan (Rp)</label>
           <input class="form-input" name="hargaSatuan" type="number" inputmode="numeric" min="1" step="1" value="${p && p.hargaSatuan ? p.hargaSatuan : ""}" placeholder="5500" id="panenHarga" oninput="updatePanenTotal()">
         </div>
-      </div>
+      </div>`
+      }
       <div id="panenTotalPreview" style="background:var(--primary-bg); border-radius:8px; padding:12px; margin-bottom:12px; text-align:center;">
         <div style="font-size:12px; color:var(--primary-dark);">Total Penjualan</div>
         <div style="font-size:20px; font-weight:700; color:var(--primary-dark);" id="panenTotalValue">${formatRupiah(totalPreview)}</div>
@@ -3019,12 +3251,16 @@
         if (sf) sf.classList.toggle("hidden", checked);
       }
       function updatePanenTotal() {
-        const qty = parseFloat(document.getElementById("panenQty").value) || 0;
-        const harga =
-          parseFloat(document.getElementById("panenHarga").value) || 0;
-        document.getElementById("panenTotalValue").textContent = formatRupiah(
-          qty * harga,
-        );
+        const qtyEl = document.getElementById("panenQty");
+        const hargaEl = document.getElementById("panenHarga");
+        const totalEl = document.getElementById("panenTotalValue");
+        if (!qtyEl || !totalEl) return;
+        // Saat mengedit panen dengan beberapa pembeli, harga legacy tidak ada.
+        // Biarkan total penjualan tercatat tetap tampil.
+        if (!hargaEl) return;
+        const qty = parseFloat(qtyEl.value) || 0;
+        const harga = parseFloat(hargaEl.value) || 0;
+        totalEl.textContent = formatRupiah(qty * harga);
       }
       function savePanen(e, editId) {
         e.preventDefault();
@@ -3032,24 +3268,50 @@
         const belumDijual = fd.get("belumDijual") === "on";
         const pembeliRaw = fd.get("pembeli");
         const hargaRaw = fd.get("hargaSatuan");
+        const existing = editId
+          ? state.data.panen.find((x) => x.id === editId)
+          : null;
+        if (editId && !existing) {
+          showToast("Data panen tidak ditemukan", "error");
+          return;
+        }
+        const editMulti =
+          !!(existing && Array.isArray(existing.penjualan) && existing.penjualan.length > 0);
         const data = {
           musimId: parseInt(fd.get("musimId")),
           tglPanen: fd.get("tglPanen"),
           kuantitas: parseFloat(fd.get("kuantitas")),
           satuan: fd.get("satuan"),
-          tglJual: belumDijual ? "" : (fd.get("tglJual") || ""),
-          pembeli: belumDijual ? "" : (pembeliRaw ? pembeliRaw.trim() : ""),
-          hargaSatuan: belumDijual ? 0 : (parseFloat(hargaRaw) || 0),
+          // Untuk panen dengan beberapa pembeli, data penjualan legacy tidak
+          // boleh ditimpa dari form. Penjualan dikelola lewat tombol Jual.
+          tglJual: editMulti ? "" : belumDijual ? "" : (fd.get("tglJual") || ""),
+          pembeli: editMulti ? "" : belumDijual ? "" : (pembeliRaw ? pembeliRaw.trim() : ""),
+          hargaSatuan: editMulti ? 0 : belumDijual ? 0 : (parseFloat(hargaRaw) || 0),
         };
         if (data.kuantitas <= 0) {
           showToast("Kuantitas harus > 0", "error");
           return;
         }
-        if (!belumDijual && data.hargaSatuan <= 0) {
+        if (existing) {
+          // Hanya penjualan multi-pembeli yang punya kuantitas terjual tetap.
+          // Pada data legacy, penjualan mengikuti kuantitas panen sehingga
+          // koreksi kuantitas panen tetap boleh dilakukan.
+          const terjual = terjualOf(existing);
+          if (editMulti && data.kuantitas + 1e-9 < terjual) {
+            showToast(
+              "Kuantitas tidak boleh kurang dari jumlah terjual (" +
+                terjual.toLocaleString("id-ID") +
+                ")",
+              "error",
+            );
+            return;
+          }
+        }
+        if (!editMulti && !belumDijual && data.hargaSatuan <= 0) {
           showToast("Harga harus > 0", "error");
           return;
         }
-        if (!belumDijual && data.tglJual && data.tglJual < data.tglPanen) {
+        if (!editMulti && !belumDijual && data.tglJual && data.tglJual < data.tglPanen) {
           showToast("Tanggal jual harus ≥ tanggal panen", "error");
           return;
         }
@@ -3057,13 +3319,8 @@
           showToast("Tanggal tidak boleh masa depan", "error");
           return;
         }
-        if (editId) {
-          const p = state.data.panen.find((x) => x.id === editId);
-          if (!p) {
-            showToast("Data panen tidak ditemukan", "error");
-            return;
-          }
-          Object.assign(p, data);
+        if (existing) {
+          Object.assign(existing, data);
         } else {
           state.data.panen.push({ id: nextId("panen"), ...data });
         }
@@ -3094,6 +3351,11 @@
       function openJualPanenModal(panenId) {
         const p = state.data.panen.find((x) => x.id === panenId);
         if (!p) { showToast("Data panen tidak ditemukan", "error"); return; }
+        const sisa = sisaOf(p);
+        if (sisa <= 0) {
+          showToast("Tidak ada sisa panen untuk dijual", "error");
+          return;
+        }
         const m = getMusimById(p.musimId);
         const l = m ? getLahanById(m.lahanId) : null;
         openModal(
@@ -3102,7 +3364,8 @@
     <form onsubmit="saveJualPanen(event, ${panenId})">
       <div class="card-sub" style="margin-bottom:12px;">
         <b>${escapeHtml(m ? m.komoditas : "-")}</b> · ${l ? escapeHtml(l.nama) : "-"}<br>
-        Panen ${formatTanggal(p.tglPanen)} · <b>${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}</b>
+        Panen ${formatTanggal(p.tglPanen)} · <b>${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}</b><br>
+        Sudah terjual ${terjualOf(p).toLocaleString("id-ID")} ${escapeHtml(p.satuan)} · sisa <b>${sisa.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}</b>
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -3116,11 +3379,11 @@
       </div>
       <div class="form-group">
         <label class="form-label">Kuantitas Dijual</label>
-        <input class="form-input" name="kuantitasJual" type="number" inputmode="decimal" min="0.1" step="0.1" value="${p.kuantitas}" max="${p.kuantitas}">
+        <input class="form-input" name="kuantitasJual" type="number" inputmode="decimal" min="0.1" step="0.1" value="${sisa}" max="${sisa}">
       </div>
       <div class="form-group">
         <label class="form-label">Harga per Satuan (Rp) *</label>
-        <input class="form-input" name="hargaSatuan" type="number" inputmode="numeric" min="1" step="1" required value="${p.hargaSatuan > 0 ? p.hargaSatuan : ""}" placeholder="5500" id="jualHarga" oninput="updateJualTotal(${p.kuantitas})">
+        <input class="form-input" name="hargaSatuan" type="number" inputmode="numeric" min="1" step="1" required value="${p.hargaSatuan > 0 ? p.hargaSatuan : ""}" placeholder="5500" id="jualHarga" oninput="updateJualTotal(${sisa})">
       </div>
       <div style="background:var(--primary-bg); border-radius:8px; padding:12px; margin-bottom:12px; text-align:center;">
         <div style="font-size:12px; color:var(--primary-dark);">Total Penjualan</div>
@@ -3143,19 +3406,55 @@
         const p = state.data.panen.find((x) => x.id === panenId);
         if (!p) { showToast("Data panen tidak ditemukan", "error"); return; }
         const fd = new FormData(e.target);
-        p.tglJual = fd.get("tglJual");
-        p.pembeli = (fd.get("pembeli") || "").trim();
-        p.hargaSatuan = parseFloat(fd.get("hargaSatuan")) || 0;
-        // kuantitas tetap (atau sesuai kuantitas dijual)
-        const kuantitasJual = parseFloat(fd.get("kuantitasJual"));
-        if (kuantitasJual > 0) p.kuantitas = kuantitasJual;
-        if (p.tglJual < p.tglPanen) { showToast("Tanggal jual harus ≥ tanggal panen", "error"); return; }
+        const tglJual = String(fd.get("tglJual") || "");
+        const pembeli = String(fd.get("pembeli") || "").trim();
+        const hargaSatuan = parseFloat(fd.get("hargaSatuan")) || 0;
+        const kuantitasJual = parseFloat(fd.get("kuantitasJual")) || 0;
+        if (!tglJual) { showToast("Tanggal jual wajib diisi", "error"); return; }
+        if (!pembeli) { showToast("Nama pembeli wajib diisi", "error"); return; }
+        if (kuantitasJual <= 0) { showToast("Kuantitas dijual harus > 0", "error"); return; }
+        if (hargaSatuan <= 0) { showToast("Harga harus > 0", "error"); return; }
+        const sisa = sisaOf(p);
+        if (kuantitasJual > sisa + 1e-9) { showToast("Kuantitas dijual melebihi sisa (" + sisa + ")", "error"); return; }
+        if (tglJual < p.tglPanen) { showToast("Tanggal jual harus ≥ tanggal panen", "error"); return; }
+        if (tglJual > today()) { showToast("Tanggal jual tidak boleh masa depan", "error"); return; }
+        tambahPenjualan(p, {
+          tglJual: tglJual,
+          pembeli: pembeli,
+          kuantitasJual: kuantitasJual,
+          hargaSatuan: hargaSatuan,
+        });
         saveData();
         closeModal();
         renderHome();
         renderPanen();
         renderLaporan();
-        showToast("Hasil panen terjual", "success");
+        showToast("Hasil panen terjual ke " + (pembeli || "pembeli"), "success");
+      }
+      function resetPenjualan(panenId) {
+        const p = state.data.panen.find((x) => x.id === panenId);
+        if (!p) {
+          showToast("Data panen tidak ditemukan", "error");
+          return;
+        }
+        confirmAction({
+          title: "Batalkan Semua Penjualan?",
+          message:
+            "Semua catatan pembeli untuk panen ini akan dihapus dan hasil panen dianggap belum dijual.",
+          confirmText: "Batalkan Penjualan",
+          onConfirm() {
+            delete p.penjualan;
+            p.tglJual = "";
+            p.pembeli = "";
+            p.hargaSatuan = 0;
+            saveData();
+            closeModal();
+            renderHome();
+            renderPanen();
+            renderLaporan();
+            showToast("Penjualan dibatalkan", "success");
+          },
+        });
       }
       function deletePanen(id) {
         const p = state.data.panen.find((x) => x.id === id);
@@ -3163,9 +3462,10 @@
         const m = getMusimById(p.musimId);
         const l = m ? getLahanById(m.lahanId) : null;
         const pesan =
-          'Hapus data panen "' +
-          p.pembeli +
-          '"' +
+          "Hapus data panen " +
+          (m ? m.komoditas : "") +
+          " tanggal " +
+          formatTanggal(p.tglPanen) +
           (l ? " di " + l.nama : "") +
           "? Tindakan ini tidak bisa dibatalkan.";
         confirmAction({
@@ -3563,6 +3863,7 @@
       browserWindow.openPanenModal = openPanenModal;
       browserWindow.savePanen = savePanen;
       browserWindow.editPanen = editPanen;
+      browserWindow.resetPenjualan = resetPenjualan;
       browserWindow.deletePanen = deletePanen;
       browserWindow.updatePanenTotal = updatePanenTotal;
       browserWindow.closeModal = closeModal;
@@ -3625,5 +3926,11 @@
           uidOf,
           normalizeDataShape,
           isOfflineFallback,
+          salesOf,
+          terjualOf,
+          sisaOf,
+          pendapatanOf,
+          tambahPenjualan,
+          nextId,
         };
       }

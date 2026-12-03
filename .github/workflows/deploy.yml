@@ -10,27 +10,30 @@ jobs:
       - name: Ambil kode
         uses: actions/checkout@v4
 
+      - name: Pasang PHP CLI
+        run: php -v >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq php-cli)
+
       - name: Siapkan file yang di-upload
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
+          SITE_DOMAIN: ${{ secrets.SITE_DOMAIN }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: |
           mkdir -p deploy/api
-          cp index.html styles.css app.js chart.umd.min.js favicon.svg favicon.png deploy/
+          cp index.html styles.css app.js chart.umd.min.js \
+             favicon.svg favicon.png icon-192.png icon-512.png \
+             manifest.json sw.js deploy/
           cp server/version.json deploy/
           cp server/api/*.php server/api/.htaccess deploy/api/
-          cat > deploy/api/config.php <<'PHP'
-          <?php
-          return [
-              'db_host' => '${{ secrets.DB_HOST }}',
-              'db_name' => '${{ secrets.DB_NAME }}',
-              'db_user' => '${{ secrets.DB_USER }}',
-              'db_pass' => '${{ secrets.DB_PASS }}',
-              'allowed_origins' => [
-                  'https://appassets.androidplatform.net',
-                  'https://${{ secrets.SITE_DOMAIN }}',
-              ],
-              'token_ttl' => 60 * 60 * 24 * 30,
-              'max_payload_bytes' => 2 * 1024 * 1024,
-          ];
-          PHP
+          cp server/root.htaccess deploy/.htaccess
+          php scripts/write-config.php
 
       - name: Upload lewat FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5

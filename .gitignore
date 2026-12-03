@@ -20,3 +20,6 @@ app/src/main/assets/chart.umd.min.js
 
 # Kredensial server (jangan di-commit).
 server/api/config.php
+CREDENTIALS.local.md
+ACCOUNTS.md
+ACCOUNTS.mod

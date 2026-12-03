@@ -1,13 +1,14 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-// Test the isOfflineFallback logic independently
-function isOfflineFallback(locationObj) {
-  return (
-    locationObj.hostname === "appassets.androidplatform.net" ||
-    new URLSearchParams(locationObj.search).has("site")
-  );
-}
+const store = new Map();
+global.localStorage = {
+  getItem: (key) => (store.has(key) ? store.get(key) : null),
+  setItem: (key, value) => store.set(key, String(value)),
+  removeItem: (key) => store.delete(key),
+};
+
+const { isOfflineFallback, emptyData } = require("../app.js");
 
 test("isOfflineFallback returns true for appassets hostname", () => {
   assert.equal(isOfflineFallback({ hostname: "appassets.androidplatform.net", search: "" }), true);
@@ -22,6 +23,5 @@ test("isOfflineFallback returns false for normal web", () => {
 });
 
 test("emptyData returns correct structure", () => {
-  const emptyData = () => ({ lahan: [], musimTanam: [], aktivitas: [], panen: [] });
   assert.deepEqual(emptyData(), { lahan: [], musimTanam: [], aktivitas: [], panen: [] });
 });

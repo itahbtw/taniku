@@ -33,6 +33,18 @@ function config(): array
     return $tanikuConfig;
 }
 
+function site_url(): string
+{
+    $url = trim((string) (config()['site_url'] ?? 'https://taniku.infinityfree.me/'));
+    if ($url === '') {
+        $url = 'https://taniku.infinityfree.me/';
+    }
+    if (!preg_match('#^https?://#i', $url)) {
+        $url = 'https://' . $url;
+    }
+    return rtrim($url, '/') . '/';
+}
+
 function send_cors(): void
 {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
@@ -57,6 +69,8 @@ function json_out(array $data, int $status = 200)
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
     $data['serverTime'] = time();
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
@@ -124,6 +138,10 @@ function rate_limit(string $action, int $limit, int $windowSeconds): void
     if ($row && (int) $row['hits'] > $limit) {
         fail('Terlalu banyak percobaan. Coba lagi nanti.', 429, 'RATE_LIMITED');
     }
+    // Bersihkan rate_limits lama secara berkala.
+    try {
+        $pdo->exec('DELETE FROM rate_limits WHERE window_start < ' . (time() - 7 * 86400));
+    } catch (Throwable $e) {}
 }
 
 function send_security_email(string $email, string $title, string $body): void
@@ -301,7 +319,7 @@ function smtp_send(string $to, string $subject, string $html): void
 
 function send_password_reset_email(string $email, string $token): void
 {
-    $link = 'https://taniku.infinityfree.me/?reset=' . urlencode($token);
+    $link = site_url() . '?reset=' . urlencode($token);
     $safeLink = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
     $html = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">'
         . '<h2 style="color:#1b5e20">Reset kata sandi Taniku</h2>'
@@ -319,7 +337,7 @@ function send_password_reset_email(string $email, string $token): void
 
 function send_verification_email(string $email, string $token): void
 {
-    $link = 'https://taniku.infinityfree.me/?verify=' . urlencode($token);
+    $link = site_url() . '?verify=' . urlencode($token);
     $safeLink = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
     $html = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">'
         . '<h2 style="color:#1b5e20">Verifikasi email Taniku</h2>'

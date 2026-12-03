@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1.0"
     />
     <meta name="theme-color" content="#2e7d32" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="alternate icon" type="image/png" href="favicon.png" />
-    <link rel="apple-touch-icon" href="favicon.png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="manifest" href="manifest.json" />
     <title>Taniku · Catatan Usahatani</title>
-    <link rel="stylesheet" href="styles.css?v=29" />
+    <link rel="stylesheet" href="styles.css?v=30" />
   </head>
   <body>
     <!-- ===== SVG TUNAS (reusable, hidden template) ===== -->
@@ -62,7 +62,7 @@
           <a
             class="header-icon-button"
             id="downloadApkButton"
-            href="taniku.apk"
+            href="https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk"
             download
             aria-label="Unduh APK Taniku"
             title="Unduh APK Taniku"
@@ -237,14 +237,18 @@
     </div>
 
     <!-- Modals & Toast -->
-    <div id="modalOverlay" class="modal-overlay hidden">
+    <div id="modalOverlay" class="modal-overlay hidden" aria-hidden="true">
       <div class="modal" id="modalContent"></div>
     </div>
     <div id="toast" class="toast"></div>
 
-    <script src="app.js?v=36"></script>
+    <script src="app.js?v=39"></script>
     <script>
-      if ("serviceWorker" in navigator) {
+      if (
+        "serviceWorker" in navigator &&
+        location.protocol === "https:" &&
+        location.hostname !== "appassets.androidplatform.net"
+      ) {
         navigator.serviceWorker.register("/sw.js").catch(() => {});
       }
     </script>

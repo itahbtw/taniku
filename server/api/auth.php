@@ -122,6 +122,10 @@ function register_user(): void
     $verifyToken = verification_token();
     $verifyExpires = date('Y-m-d H:i:s', time() + 24 * 60 * 60);
     $now = date('Y-m-d H:i:s');
+    // Kirim email sebelum INSERT. smtp_send() menghentikan request jika SMTP
+    // gagal, sehingga akun tidak terlanjur dibuat dalam keadaan tidak bisa
+    // diverifikasi (user bisa mencoba daftar lagi dengan email yang sama).
+    send_verification_email($email, $verifyToken);
     $stmt = db()->prepare(
         'INSERT INTO users
          (email, name, password_hash, verify_token, verify_expires, verify_sent_at, created_at)
@@ -138,12 +142,11 @@ function register_user(): void
     ]);
     $userId = (int) db()->lastInsertId();
 
-    send_verification_email($email, $verifyToken);
-    $refreshToken = issue_refresh_token($userId);
+    // Registrasi belum punya access token, jadi refresh token belum bisa
+    // dibuat. Refresh token baru diterbitkan saat login setelah verifikasi.
     json_out([
         'ok' => true,
         'needsVerification' => true,
-        'refreshToken' => $refreshToken,
         'userId' => $userId,
         'email' => $email,
         'name' => $name,
@@ -417,6 +420,14 @@ function change_email(): void
     }
 
     $verifyToken = verification_token();
+    // Kirim email SEBELUM mengubah database: kalau SMTP gagal, alamat email
+    // akun tetap seperti semula (tidak setengah berubah).
+    send_verification_email($email, $verifyToken);
+    send_security_email(
+        (string) $user['email'],
+        'Email akun Taniku diubah',
+        'Email akun kamu diubah menjadi ' . $email . '.'
+    );
     $stmt = db()->prepare(
         'UPDATE users SET email = ?, email_verified_at = NULL, verify_token = ?,
          verify_expires = ?, verify_sent_at = ? WHERE id = ?'
@@ -428,12 +439,6 @@ function change_email(): void
         date('Y-m-d H:i:s'),
         (int) $user['id'],
     ]);
-    send_security_email(
-        (string) $user['email'],
-        'Email akun Taniku diubah',
-        'Email akun kamu diubah menjadi ' . $email . '.'
-    );
-    send_verification_email($email, $verifyToken);
     json_out([
         'ok' => true,
         'email' => $email,

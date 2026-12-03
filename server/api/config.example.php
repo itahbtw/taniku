@@ -26,6 +26,9 @@ return [
         // 'https://domainkamu.com',
     ],
 
+    // URL publik website, dipakai untuk tautan verifikasi/reset di email.
+    'site_url' => 'https://taniku.infinityfree.me/',
+
     // SMTP untuk email verifikasi. InfinityFree free memblokir mail(),
     // jadi pakai layanan SMTP eksternal (mis. Brevo / Gmail app password).
     'smtp_host' => 'smtp-relay.brevo.com',
