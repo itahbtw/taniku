@@ -609,6 +609,75 @@
         color: var(--text-muted);
         margin-top: 2px;
       }
+      .jual-row {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px;
+        margin-bottom: 12px;
+        background: var(--card);
+      }
+      .jual-row-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+      }
+      .jual-row-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--primary-dark);
+      }
+      .jual-row .form-group:last-child {
+        margin-bottom: 0;
+      }
+      .jual-summary {
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        background: var(--primary-bg);
+      }
+      .jual-summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 13px;
+        color: var(--text-muted);
+        padding: 2px 0;
+      }
+      .jual-summary-row b {
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .jual-warning {
+        margin-top: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--danger);
+      }
+      .sale-edit-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .sale-edit-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 8px 10px;
+      }
+      .sale-edit-name {
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .sale-edit-meta {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
       .list-item-amount {
         font-weight: 700;
         color: var(--text);
