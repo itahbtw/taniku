@@ -94,6 +94,8 @@ jobs:
       - name: Publikasikan Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.VERSION }}
+          name: Taniku ${{ env.VERSION }}
           files: |
             dist/taniku.apk
             dist/taniku-*.apk
