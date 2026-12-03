@@ -44,7 +44,7 @@ test("nextId menghasilkan ID berbeda untuk dua penjualan berurutan", () => {
   assert.notEqual(a, b);
 });
 
-test("tambahPenjualan mengisi penjualan[] dan mengosongkan data legacy", () => {
+test("tambahPenjualan memigrasikan penjualan legacy lalu menambah pembeli", () => {
   const p = panenBaru({ pembeli: "Pembeli Lama", hargaSatuan: 5000, tglJual: "2026-01-11" });
   const sale = tambahPenjualan(p, {
     tglJual: "2026-01-12",
@@ -55,8 +55,11 @@ test("tambahPenjualan mengisi penjualan[] dan mengosongkan data legacy", () => {
 
   assert.equal(sale.pembeli, "Pengepul A");
   assert.equal(sale.panenId, p.id);
-  assert.equal(p.penjualan.length, 1);
-  // Penjualan legacy ikut dibersihkan agar tidak dihitung dua kali.
+  assert.equal(p.penjualan.length, 2);
+  // Penjualan legacy tidak hilang, tetapi data legacy dibersihkan agar
+  // tidak dihitung dua kali.
+  assert.equal(p.penjualan[0].pembeli, "Pembeli Lama");
+  assert.equal(p.penjualan[0].kuantitasJual, 100);
   assert.equal(p.pembeli, "");
   assert.equal(p.tglJual, "");
   assert.equal(p.hargaSatuan, 0);

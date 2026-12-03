@@ -1781,6 +1781,22 @@
       }
       function tambahPenjualan(p, data) {
         if (!Array.isArray(p.penjualan)) p.penjualan = [];
+        // Migrasikan penjualan legacy (satu pembeli) agar tidak hilang saat
+        // pembeli berikutnya ditambahkan.
+        if (
+          p.penjualan.length === 0 &&
+          ((Number(p.hargaSatuan) || 0) > 0 || p.tglJual)
+        ) {
+          p.penjualan.push({
+            id: nextId("penjualan"),
+            penjualanId: nextId("penjualan"),
+            panenId: p.id,
+            tglJual: p.tglJual || "",
+            pembeli: p.pembeli || "",
+            kuantitasJual: Number(p.kuantitas) || 0,
+            hargaSatuan: Number(p.hargaSatuan) || 0,
+          });
+        }
         const sale = {
           id: nextId("penjualan"),
           penjualanId: nextId("penjualan"),
@@ -2303,10 +2319,7 @@
               adaPenjualan && sisa > 0
                 ? `<div class="sale-line">Sisa ${sisa.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}</div>`
                 : "";
-            const jualButton =
-              sisa > 0
-                ? `<button class="btn-ghost btn-sm" onclick="openJualPanenModal(${p.id})" title="${adaPenjualan ? "Jual lagi" : "Jual"}" aria-label="${adaPenjualan ? "Jual lagi" : "Jual"}">💰</button>`
-                : "";
+            const jualButton = `<button class="btn-ghost btn-sm" onclick="openJualPanenModal(${p.id})" title="${adaPenjualan ? "Kelola penjualan" : "Jual"}" aria-label="Jual">💰</button>`;
             return `
       <div class="list-item">
         <div class="list-item-main">
@@ -3364,15 +3377,12 @@
       function openJualPanenModal(panenId) {
         const p = state.data.panen.find((x) => x.id === panenId);
         if (!p) { showToast("Data panen tidak ditemukan", "error"); return; }
+        const sales = salesOf(p);
         const sisa = sisaOf(p);
-        if (sisa <= 0) {
-          showToast("Tidak ada sisa panen untuk dijual", "error");
-          return;
-        }
         const m = getMusimById(p.musimId);
         const l = m ? getLahanById(m.lahanId) : null;
         openModal(
-          "Jual Hasil Panen",
+          sales.length > 0 ? "Kelola Penjualan Panen" : "Jual Hasil Panen",
           `
     <form onsubmit="saveJualPanen(event, ${panenId})" id="jualForm">
       <div class="card-sub" style="margin-bottom:12px;">
@@ -3386,7 +3396,7 @@
         <div class="jual-summary-row"><span>Total kuantitas</span><b id="jualTotalQty">0 ${escapeHtml(p.satuan)}</b></div>
         <div class="jual-summary-row"><span>Total penjualan</span><b id="jualTotalValue">Rp 0</b></div>
         <div class="jual-summary-row"><span>Sisa setelah dijual</span><b id="jualSisa">${sisa.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}</b></div>
-        <div id="jualWarning" class="jual-warning hidden">Total kuantitas melebihi sisa panen.</div>
+        <div id="jualWarning" class="jual-warning hidden">Total kuantitas melebihi total panen (${p.kuantitas.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}).</div>
       </div>
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
@@ -3394,7 +3404,11 @@
       </div>
     </form>`,
         );
-        tambahJualRow(panenId, { kuantitasJual: sisa });
+        if (sales.length > 0) {
+          sales.forEach((sale) => tambahJualRow(panenId, sale));
+        } else {
+          tambahJualRow(panenId, { kuantitasJual: sisa });
+        }
         updateJualSummary(panenId);
       }
 
@@ -3405,6 +3419,7 @@
         const d = data || {};
         const row = document.createElement("div");
         row.className = "jual-row";
+        row.dataset.saleId = d.id != null ? String(d.id) : "";
         row.innerHTML = `
       <div class="jual-row-head">
         <span class="jual-row-title"></span>
@@ -3475,7 +3490,7 @@
           totalQty += qty;
           totalRupiah += qty * harga;
         });
-        const sisaAwal = sisaOf(p);
+        const sisaAwal = p.kuantitas;
         const sisa = sisaAwal - totalQty;
         const qtyEl = document.getElementById("jualTotalQty");
         const totalEl = document.getElementById("jualTotalValue");
@@ -3492,16 +3507,21 @@
         const p = state.data.panen.find((x) => x.id === panenId);
         if (!p) { showToast("Data panen tidak ditemukan", "error"); return; }
         const form = e.target;
+        const sebelum = salesOf(p).length;
         const pembeliEls = Array.prototype.slice.call(form.querySelectorAll('[name="pembeli[]"]'));
         const tglEls = Array.prototype.slice.call(form.querySelectorAll('[name="tglJual[]"]'));
         const qtyEls = Array.prototype.slice.call(form.querySelectorAll('[name="kuantitasJual[]"]'));
         const hargaEls = Array.prototype.slice.call(form.querySelectorAll('[name="hargaSatuan[]"]'));
-        const rows = pembeliEls.map((el, i) => ({
-          pembeli: String(el.value || "").trim(),
-          tglJual: tglEls[i] ? String(tglEls[i].value || "") : "",
-          kuantitasJual: parseFloat(qtyEls[i] ? qtyEls[i].value : "") || 0,
-          hargaSatuan: parseFloat(hargaEls[i] ? hargaEls[i].value : "") || 0,
-        }));
+        const rows = pembeliEls.map((el, i) => {
+          const rowEl = el.closest(".jual-row");
+          return {
+            id: rowEl && rowEl.dataset.saleId ? Number(rowEl.dataset.saleId) : null,
+            pembeli: String(el.value || "").trim(),
+            tglJual: tglEls[i] ? String(tglEls[i].value || "") : "",
+            kuantitasJual: parseFloat(qtyEls[i] ? qtyEls[i].value : "") || 0,
+            hargaSatuan: parseFloat(hargaEls[i] ? hargaEls[i].value : "") || 0,
+          };
+        });
         if (rows.length === 0) { showToast("Tambahkan minimal satu pembeli", "error"); return; }
         for (const row of rows) {
           if (!row.pembeli) { showToast("Nama pembeli wajib diisi", "error"); return; }
@@ -3512,21 +3532,41 @@
           if (row.tglJual > today()) { showToast("Tanggal jual tidak boleh masa depan", "error"); return; }
         }
         const totalQty = rows.reduce((sum, row) => sum + row.kuantitasJual, 0);
-        const sisa = sisaOf(p);
-        if (totalQty > sisa + 1e-9) {
-          showToast("Total kuantitas melebihi sisa (" + sisa.toLocaleString("id-ID") + " " + p.satuan + ")", "error");
+        const totalPanen = Number(p.kuantitas) || 0;
+        if (totalQty > totalPanen + 1e-9) {
+          showToast("Total kuantitas melebihi total panen (" + totalPanen.toLocaleString("id-ID") + " " + p.satuan + ")", "error");
           return;
         }
-        rows.forEach((row) => tambahPenjualan(p, row));
+        const existingById = new Map(
+          (Array.isArray(p.penjualan) ? p.penjualan : []).map((s) => [String(s.id), s]),
+        );
+        p.penjualan = rows.map((row) => {
+          const old = row.id != null ? existingById.get(String(row.id)) : null;
+          return {
+            id: old ? old.id : nextId("penjualan"),
+            penjualanId: old ? old.penjualanId : nextId("penjualan"),
+            panenId: p.id,
+            tglJual: row.tglJual,
+            pembeli: row.pembeli,
+            kuantitasJual: row.kuantitasJual,
+            hargaSatuan: row.hargaSatuan,
+          };
+        });
+        // Penjualan legacy tidak dipakai lagi setelah disimpan sebagai array.
+        p.tglJual = "";
+        p.pembeli = "";
+        p.hargaSatuan = 0;
         saveData();
         closeModal();
         renderHome();
         renderPanen();
         renderLaporan();
         showToast(
-          rows.length > 1
-            ? "Penjualan ke " + rows.length + " pembeli dicatat"
-            : "Hasil panen terjual ke " + rows[0].pembeli,
+          sebelum > 0
+            ? "Penjualan diperbarui (" + rows.length + " pembeli)"
+            : rows.length > 1
+              ? "Penjualan ke " + rows.length + " pembeli dicatat"
+              : "Hasil panen terjual ke " + rows[0].pembeli,
           "success",
         );
       }
