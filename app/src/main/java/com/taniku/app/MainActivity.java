@@ -166,11 +166,28 @@ public class MainActivity extends ComponentActivity {
                 if (!request.isForMainFrame()) {
                     return;
                 }
+                loadLocalFallbackIfNeeded(view);
+            }
+
+            @Override
+            public void onReceivedHttpError(
+                    WebView view, WebResourceRequest request,
+                    WebResourceResponse errorResponse) {
+                if (!request.isForMainFrame()) {
+                    return;
+                }
+                // Server sedang bermasalah (mis. 502 dari hosting gratis):
+                // tetap tampilkan aplikasi dari aset lokal agar bisa dipakai.
+                if (errorResponse.getStatusCode() >= 500) {
+                    loadLocalFallbackIfNeeded(view);
+                }
+            }
+
+            private void loadLocalFallbackIfNeeded(WebView view) {
                 String current = view.getUrl();
                 if (current != null && current.startsWith(LOCAL_URL)) {
                     return;
                 }
-                // Sedang offline saat pertama dibuka: pakai aset lokal.
                 view.loadUrl(localFallback);
             }
 

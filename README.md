@@ -25,7 +25,8 @@ APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
   tanggal (Aktivitas/Panen), serta lokasi/luas (Lahan)
 - Unduh APK, notifikasi update otomatis (maksimal tiap 6 jam, sekali per versi)
 - Tetap bisa dipakai tanpa akun dengan data lokal; fallback aset lokal saat
-  offline
+  offline, dan perubahan yang dibuat saat offline otomatis dipulihkan serta
+  disinkronkan begitu koneksi kembali
 - PWA: `manifest.json` + `sw.js` disertakan saat deploy (dukungan service
   worker tetap tergantung hosting)
 - Favicon/logo vektor, menu hamburger di APK, dan tombol web tetap tersedia di

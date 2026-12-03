@@ -23,6 +23,7 @@
       const TIME_OFFSET_KEY = "taniku_time_offset";
       const DEVICE_ID_KEY = "taniku_device_id";
       const OFFLINE_SNAPSHOT_KEY = "taniku_offline_snapshot";
+      const DATA_SAVED_AT_KEY = "taniku_data_saved_at";
       const SEED_VERSION_KEY = "taniku_seed_version";
       const SEED_VERSION = 10;
       const COLLECTIONS = ["lahan", "musimTanam", "aktivitas", "panen"];
@@ -465,13 +466,37 @@
         } catch (e) {}
       }
 
-      function loadOfflineSnapshot() {
+      function parseSnapshot(raw) {
         try {
-          const raw = kvGet(OFFLINE_SNAPSHOT_KEY) || nativeLoad(OFFLINE_SNAPSHOT_KEY);
-          return raw ? JSON.parse(raw) : null;
+          const snap = raw ? JSON.parse(raw) : null;
+          return snap && typeof snap === "object" ? snap : null;
         } catch (e) {
           return null;
         }
+      }
+
+      function loadNativeSnapshot() {
+        try {
+          return parseSnapshot(nativeLoad(OFFLINE_SNAPSHOT_KEY));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function loadOfflineSnapshot() {
+        // Snapshot bisa tersimpan di localStorage halaman yang sedang aktif
+        // dan/atau di SharedPreferences lewat jembatan native. Saat aplikasi
+        // berpindah antara halaman online dan fallback offline, keduanya
+        // berasal dari origin berbeda, jadi pilih yang paling baru.
+        const candidates = [
+          parseSnapshot(kvGet(OFFLINE_SNAPSHOT_KEY)),
+          loadNativeSnapshot(),
+        ].filter(Boolean);
+        if (candidates.length === 0) return null;
+        candidates.sort(
+          (a, b) => (Number(b.savedAt) || 0) - (Number(a.savedAt) || 0),
+        );
+        return candidates[0];
       }
 
       function mapOf(items, key) {
@@ -592,6 +617,7 @@
         state.savedData = clone(state.data);
         kvSet(STORAGE_KEY, JSON.stringify(state.data));
         kvSet(META_KEY, JSON.stringify(state.meta));
+        kvSet(DATA_SAVED_AT_KEY, String(Date.now()));
         saveOfflineSnapshot();
         scheduleSync();
       }
@@ -851,6 +877,7 @@
         state.selectedMusimId = null;
         kvSet(STORAGE_KEY, JSON.stringify(state.data));
         kvSet(META_KEY, JSON.stringify(state.meta));
+        kvSet(DATA_SAVED_AT_KEY, String(Date.now()));
         kvRemove("taniku_active_musim");
         // Simpan snapshot server terakhir sebagai base. Dengan begitu
         // perubahan lokal yang belum terkirim tetap terdeteksi (dan dicoba
@@ -883,27 +910,29 @@
         } catch (e) {}
       }
 
-      function computeChanges() {
-        const baseMeta = (state.base && state.base.meta) || {};
+      function computeChangesFor(data, meta, base) {
+        const baseMeta = (base && base.meta) || {};
         const changes = [];
+        const records = data || emptyData();
+        const metadata = meta || {};
 
         // Pastikan setiap catatan lokal punya metadata, termasuk data yang
         // dibuat oleh versi aplikasi lama.
         COLLECTIONS.forEach((key) => {
-          (state.data[key] || []).forEach((row) => {
+          (records[key] || []).forEach((row) => {
             const uid = uidOf(key, row.id);
-            if (state.meta[uid] && !state.meta[uid].d) return;
+            if (metadata[uid] && !metadata[uid].d) return;
             const now = serverNow();
             const fields = {};
             Object.keys(row).forEach((field) => {
               if (field !== "id") fields[field] = now;
             });
-            state.meta[uid] = { u: now, d: 0, f: fields };
+            metadata[uid] = { u: now, d: 0, f: fields };
           });
         });
 
-        Object.keys(state.meta).forEach((uid) => {
-          const current = state.meta[uid] || {};
+        Object.keys(metadata).forEach((uid) => {
+          const current = metadata[uid] || {};
           const previous = baseMeta[uid] || {};
           const changed =
             current.u !== previous.u ||
@@ -916,7 +945,7 @@
           if (!COLLECTIONS.includes(key) || !id) return;
           const record = current.d
             ? current.rec
-            : state.data[key].find((row) => row.id === id);
+            : (records[key] || []).find((row) => row.id === id);
           if (!record) return;
           changes.push({
             uid,
@@ -928,6 +957,83 @@
           });
         });
         return changes;
+      }
+
+      function computeChanges() {
+        return computeChangesFor(state.data, state.meta, state.base);
+      }
+
+      // Terapkan perubahan yang dibuat saat offline (di halaman fallback)
+      // ke state halaman online. Tanpa ini, hasil edit offline tetap
+      // tersimpan di perangkat tetapi tidak pernah terkirim ke server karena
+      // halaman online dan fallback memakai origin yang berbeda.
+      function adoptOfflineChanges(snapshot) {
+        if (!snapshot || !snapshot.data || !snapshot.base) return 0;
+        const snapshotUserId =
+          snapshot.auth && snapshot.auth.userId
+            ? String(snapshot.auth.userId)
+            : "";
+        const stateUserId =
+          state.auth && state.auth.userId ? String(state.auth.userId) : "";
+        // Jangan mencampur data tamu dengan data akun (atau akun berbeda).
+        if (snapshotUserId !== stateUserId) return 0;
+        const snapshotMeta =
+          snapshot.meta && typeof snapshot.meta === "object"
+            ? clone(snapshot.meta)
+            : {};
+        const changes = computeChangesFor(
+          snapshot.data,
+          snapshotMeta,
+          snapshot.base,
+        );
+        let applied = 0;
+        changes.forEach((change) => {
+          const snapshotEntry = snapshotMeta[change.uid] || {};
+          const currentEntry = state.meta[change.uid] || {};
+          const snapshotU = Number(snapshotEntry.u) || 0;
+          const currentU = Number(currentEntry.u) || 0;
+          // Jangan timpa perubahan yang lebih baru di halaman online.
+          if (snapshotU < currentU) return;
+          if (change.d) {
+            state.data[change.key] = (state.data[change.key] || []).filter(
+              (row) => row.id !== change.id,
+            );
+          } else {
+            const list = state.data[change.key] || (state.data[change.key] = []);
+            const index = list.findIndex((row) => row.id === change.id);
+            if (index >= 0) list[index] = clone(change.rec);
+            else list.push(clone(change.rec));
+          }
+          state.meta[change.uid] = clone(snapshotEntry);
+          applied++;
+        });
+        if (applied === 0) return 0;
+
+        state.data = normalizeDataShape(state.data);
+        state.savedData = clone(state.data);
+        const currentVersion = Number(state.base && state.base.version) || 0;
+        const snapshotVersion = Number(snapshot.base.version) || 0;
+        // Base offline adalah keadaan server sebelum edit offline. Pakai bila
+        // lebih baru agar perubahan tadi terdeteksi sebagai perubahan lokal.
+        if (
+          snapshot.base.data &&
+          (snapshotVersion > currentVersion || currentVersion === 0)
+        ) {
+          state.base = {
+            version: snapshotVersion,
+            data: normalizeDataShape(clone(snapshot.base.data)),
+            meta: clone(snapshot.base.meta || {}),
+          };
+        }
+        kvSet(STORAGE_KEY, JSON.stringify(state.data));
+        kvSet(META_KEY, JSON.stringify(state.meta));
+        kvSet(BASE_KEY, JSON.stringify(state.base));
+        return applied;
+      }
+
+      function adoptNativeOfflineEdits() {
+        if (isOfflineFallback()) return 0;
+        return adoptOfflineChanges(loadNativeSnapshot());
       }
 
       async function pushData(baseVersion, providedChanges) {
@@ -965,8 +1071,14 @@
         saveOfflineSnapshot();
       }
 
-      async function syncNow(retries) {
-        if (isOfflineFallback() || state.authBusy) return;
+      async function syncNow(retries, manual) {
+        if (isOfflineFallback()) {
+          if (manual) {
+            showToast("Mode offline — perubahan akan disinkronkan saat online");
+          }
+          return;
+        }
+        if (state.authBusy) return;
         if (syncing || !state.auth || !API_BASE) return;
         if (typeof navigator !== "undefined" && navigator.onLine === false) {
           updateSyncIndicator("pending", "Offline — menunggu koneksi");
@@ -1357,6 +1469,7 @@
           panen: { from: "", to: "" },
         };
         kvRemove(OFFLINE_SNAPSHOT_KEY);
+        kvRemove(DATA_SAVED_AT_KEY);
         closeModal();
         navigate("home", true);
         updateSyncIndicator("pending", "Data akun disembunyikan");
@@ -3709,7 +3822,7 @@
       <button type="button" class="menu-item" onclick="closeModal(); openAccountModal()">
         <span class="menu-icon">👤</span><span>Akun &amp; Sinkronisasi</span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); syncNow()">
+      <button type="button" class="menu-item" onclick="closeModal(); syncNow(2, true)">
         <span class="menu-icon">🔄</span><span>Sinkron sekarang</span>
       </button>
       <button type="button" class="menu-item" onclick="toggleThemeFromMenu()">
@@ -3941,8 +4054,10 @@
             });
           }
         }
-        const snapshot = isOfflineFallback() ? loadOfflineSnapshot() : null;
-        if (snapshot || isOfflineFallback()) {
+        const offlineMode = isOfflineFallback();
+        const snapshot = offlineMode ? loadOfflineSnapshot() : null;
+        let adoptedOffline = 0;
+        if (offlineMode) {
           state.auth = (snapshot && snapshot.auth) || loadAuth();
           // Pastikan key storage per-akun dipakai juga saat offline, agar
           // data yang diedit offline tersimpan dengan key yang sama dan tidak
@@ -3955,25 +4070,36 @@
             setAccountKeys(offlineUserId);
             ensureAccountDataFromLegacy(offlineUserId);
           }
-          // Utamakan data di localStorage (memuat perubahan offline) daripada
-          // snapshot (yang hanya state terakhir saat online). Snapshot tetap
-          // dipakai untuk auth/base bila localStorage belum ada.
+          // Pilih sumber data terbaru. Snapshot native bisa lebih baru
+          // daripada localStorage halaman fallback, misalnya setelah WebView
+          // dibersihkan atau aplikasi diperbarui.
           const hasStoredKey = kvGet(STORAGE_KEY) !== null;
-          if (hasStoredKey) {
-            state.data = loadData();
-          } else if (snapshot && snapshot.data) {
-            state.data = snapshot.data;
-          } else {
-            state.data = loadData();
-          }
+          const dataSavedAt = Number(kvGet(DATA_SAVED_AT_KEY) || 0);
+          const snapshotSavedAt = snapshot
+            ? Number(snapshot.savedAt) || 0
+            : 0;
+          const useSnapshot = !!(
+            snapshot &&
+            snapshot.data &&
+            (!hasStoredKey || snapshotSavedAt >= dataSavedAt)
+          );
+          state.data = useSnapshot
+            ? normalizeDataShape(clone(snapshot.data))
+            : loadData();
           state.meta = loadMeta(state.data);
+          if (useSnapshot && snapshot.meta) {
+            state.meta = Object.assign({}, state.meta, clone(snapshot.meta));
+          }
           state.savedData = clone(state.data);
-          state.base = (snapshot && snapshot.base) || loadBase() || {
+          state.base = (useSnapshot && snapshot.base) || loadBase() || {
             version: 0,
             data: emptyData(),
             meta: {},
           };
           state.selectedMusimId = null;
+          document.body.classList.add("offline-mode");
+          const offlineBadge = document.getElementById("offlineBadge");
+          if (offlineBadge) offlineBadge.classList.remove("hidden");
           updateSyncIndicator("pending", "Offline — data tersimpan di perangkat");
         } else {
           state.auth = loadAuth();
@@ -3992,15 +4118,32 @@
           state.selectedMusimId = parseInt(
             kvGet("taniku_active_musim"),
           ) || null;
+          // Pulihkan edit yang dibuat di halaman fallback offline. Ini harus
+          // terjadi sebelum snapshot ditulis ulang dan sebelum sinkronisasi.
+          adoptedOffline = adoptNativeOfflineEdits();
         }
         saveOfflineSnapshot();
         showApp();
+        if (offlineMode) {
+          showToast("Mode offline — perubahan akan disinkronkan saat online");
+        } else if (adoptedOffline > 0) {
+          showToast(
+            "Perubahan offline dipulihkan — menyinkronkan…",
+            "success",
+          );
+        }
         autoCheckUpdate();
-        handleVerifyParam();
-        handleResetParam();
+        if (!offlineMode) {
+          handleVerifyParam();
+          handleResetParam();
+        }
         updateSyncIndicator(
           "pending",
-          state.auth ? "Siap disinkronisasi" : "Data tersimpan lokal",
+          offlineMode
+            ? "Offline — data tersimpan di perangkat"
+            : state.auth
+              ? "Siap disinkronisasi"
+              : "Data tersimpan lokal",
         );
         if (state.auth) {
           syncNow();
@@ -4028,10 +4171,56 @@
         // sinkronisasi bisa memakai cookie same-origin InfinityFree.
         const siteParam = new URLSearchParams(locationObj.search).get("site");
         if (siteParam && /^https:\/\//.test(siteParam)) {
+          let goingOnline = false;
+          const modalIsOpen = function () {
+            const overlay = document.getElementById("modalOverlay");
+            return !!overlay && !overlay.classList.contains("hidden");
+          };
           const tryGoOnline = function () {
-            if (typeof navigator !== "undefined" && navigator.onLine) {
+            if (goingOnline) return;
+            if (typeof navigator === "undefined" || !navigator.onLine) return;
+            // Jangan memindahkan halaman saat pengguna sedang mengisi form;
+            // perubahan yang belum disimpan bisa hilang.
+            if (modalIsOpen()) return;
+            // Batasi percobaan agar tidak memuat ulang terus-menerus saat
+            // server membalas error (mis. 502 dari hosting gratis).
+            try {
+              const lastAttempt = Number(
+                browserWindow.sessionStorage.getItem("taniku_online_attempt") || 0,
+              );
+              if (Date.now() - lastAttempt < 60000) return;
+              browserWindow.sessionStorage.setItem(
+                "taniku_online_attempt",
+                String(Date.now()),
+              );
+            } catch (e) {}
+            if (typeof fetch !== "function") {
               locationObj.href = siteParam;
+              return;
             }
+            goingOnline = true;
+            const controller =
+              typeof AbortController !== "undefined"
+                ? new AbortController()
+                : null;
+            const timer = setTimeout(function () {
+              if (controller) controller.abort();
+            }, 6000);
+            fetch(siteParam, {
+              method: "HEAD",
+              mode: "no-cors",
+              cache: "no-store",
+              signal: controller ? controller.signal : undefined,
+            })
+              .then(function () {
+                clearTimeout(timer);
+                goingOnline = false;
+                locationObj.href = siteParam;
+              })
+              .catch(function () {
+                clearTimeout(timer);
+                goingOnline = false;
+              });
           };
           browserWindow.addEventListener("online", tryGoOnline);
           // Fallback: cek berkala jika event 'online' tidak terpicu.
@@ -4120,6 +4309,8 @@
           state,
           mergeData,
           computeChanges,
+          computeChangesFor,
+          adoptOfflineChanges,
           stampChanges,
           deviceId,
           serverNow,

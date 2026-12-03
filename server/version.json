@@ -1,6 +1,6 @@
 {
-  "versionCode": 10200,
-  "versionName": "1.2.0",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.2.0/taniku-1.2.0.apk",
-  "notes": "Jual hasil panen ke banyak pembeli sekaligus, rincian penjualan per pembeli, dan pembaruan aplikasi yang lebih cepat terpakai."
+  "versionCode": 10201,
+  "versionName": "1.2.1",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.2.1/taniku-1.2.1.apk",
+  "notes": "Mode offline lebih andal: edit saat tanpa internet tetap tersimpan dan otomatis disinkronkan ketika kembali online. Jual hasil panen juga bisa ke banyak pembeli sekaligus."
 }

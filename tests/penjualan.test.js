@@ -9,7 +9,10 @@ global.localStorage = {
 };
 
 const {
+  state,
   normalizeDataShape,
+  computeChangesFor,
+  adoptOfflineChanges,
   salesOf,
   terjualOf,
   sisaOf,
@@ -196,3 +199,100 @@ test("applySalesRows mempertahankan id penjualan yang sudah ada", () => {
   assert.notEqual(p.penjualan[1].id, 11);
   assert.equal(pendapatanOf(p), 60 * 6000 + 40 * 5500);
 });
+
+test("computeChangesFor mendeteksi perubahan dan penghapusan dari snapshot offline", () => {
+  const base = {
+    version: 3,
+    data: { lahan: [{ id: 1, nama: "A" }], musimTanam: [], aktivitas: [], panen: [] },
+    meta: { "lahan:1": { u: 1000, d: 0, f: { nama: 1000 } } },
+  };
+  const data = {
+    lahan: [{ id: 1, nama: "B" }],
+    musimTanam: [],
+    aktivitas: [],
+    panen: [],
+  };
+  const meta = {
+    "lahan:1": { u: 2000, d: 0, f: { nama: 2000 } },
+    "lahan:2": { u: 2000, d: 1, rec: { id: 2, nama: "Dihapus" } },
+  };
+
+  const changes = computeChangesFor(data, meta, base);
+  assert.equal(changes.length, 2);
+  const byId = new Map(changes.map((change) => [change.id, change]));
+  assert.equal(byId.get(1).rec.nama, "B");
+  assert.equal(byId.get(2).d, 1);
+  assert.equal(byId.get(2).rec.nama, "Dihapus");
+});
+
+test("adoptOfflineChanges menerapkan edit offline ke state online", () => {
+  const saved = {
+    auth: state.auth,
+    data: state.data,
+    meta: state.meta,
+    base: state.base,
+    savedData: state.savedData,
+  };
+  const empty = { lahan: [], musimTanam: [], aktivitas: [], panen: [] };
+  const baseData = { ...empty, lahan: [{ id: 1, nama: "A" }] };
+  try {
+    state.auth = { userId: 7 };
+    state.data = {
+      ...empty,
+      lahan: [
+        { id: 1, nama: "Online" },
+        { id: 2, nama: "Akan dihapus" },
+      ],
+    };
+    state.meta = {
+      "lahan:1": { u: 2000, d: 0, f: { nama: 2000 } },
+      "lahan:2": { u: 1000, d: 0, f: { nama: 1000 } },
+    };
+    state.base = {
+      version: 5,
+      data: baseData,
+      meta: { "lahan:1": { u: 1000, d: 0, f: { nama: 1000 } } },
+    };
+    state.savedData = cloneForTest(state.data);
+
+    const snapshot = {
+      auth: { userId: 7 },
+      savedAt: 3000,
+      data: { ...empty, lahan: [{ id: 1, nama: "Offline" }] },
+      meta: {
+        "lahan:1": { u: 3000, d: 0, f: { nama: 3000 } },
+        "lahan:2": { u: 3000, d: 1, rec: { id: 2, nama: "Akan dihapus" } },
+      },
+      base: {
+        version: 6,
+        data: baseData,
+        meta: { "lahan:1": { u: 1000, d: 0, f: { nama: 1000 } } },
+      },
+    };
+
+    const applied = adoptOfflineChanges(snapshot);
+    assert.equal(applied, 2);
+    assert.equal(state.data.lahan.length, 1);
+    assert.equal(state.data.lahan[0].id, 1);
+    assert.equal(state.data.lahan[0].nama, "Offline");
+    assert.equal(state.base.version, 6);
+    assert.deepEqual(state.savedData, state.data);
+
+    // Perubahan online yang lebih baru tidak boleh ditimpa snapshot lama.
+    state.meta["lahan:1"] = { u: 5000, d: 0, f: { nama: 5000 } };
+    state.data.lahan[0].nama = "Online Baru";
+    const skipped = adoptOfflineChanges({
+      ...snapshot,
+      data: { ...empty, lahan: [{ id: 1, nama: "Offline Lama" }] },
+      meta: { "lahan:1": { u: 3000, d: 0, f: { nama: 3000 } } },
+    });
+    assert.equal(skipped, 0);
+    assert.equal(state.data.lahan[0].nama, "Online Baru");
+  } finally {
+    Object.assign(state, saved);
+  }
+});
+
+function cloneForTest(value) {
+  return JSON.parse(JSON.stringify(value));
+}
