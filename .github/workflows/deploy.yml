@@ -35,6 +35,14 @@ jobs:
           cp server/root.htaccess deploy/.htaccess
           php scripts/write-config.php
 
+      - name: Cache-busting aset
+        run: |
+          APP_VER=$(sha256sum deploy/app.js | cut -c1-10)
+          CSS_VER=$(sha256sum deploy/styles.css | cut -c1-10)
+          sed -i -E "s/app\.js\?v=[0-9a-f]+/app.js?v=$APP_VER/" deploy/index.html
+          sed -i -E "s/styles\.css\?v=[0-9a-f]+/styles.css?v=$CSS_VER/" deploy/index.html
+          echo "app.js?v=$APP_VER styles.css?v=$CSS_VER"
+
       - name: Upload lewat FTP
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:

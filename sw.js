@@ -1,6 +1,6 @@
 // Service Worker for Taniku PWA
 // network-first agar update selalu kepakai; cache hanya fallback offline.
-const CACHE_NAME = "taniku-v4";
+const CACHE_NAME = "taniku-v5";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -46,9 +46,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // App shell + assets: NETWORK-FIRST agar update langsung kepakai
+  // App shell + assets: NETWORK-FIRST agar update langsung kepakai.
+  // no-store: lewati cache HTTP InfinityFree (max-age 1 jam) supaya deploy
+  // baru tidak tertahan versi lama.
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: "no-store" })
       .then((response) => {
         if (response && response.ok) {
           const clone = response.clone();
