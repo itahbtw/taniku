@@ -51,7 +51,7 @@ jobs:
           SDKMANAGER="$(command -v sdkmanager || find "${ANDROID_HOME:-/usr/local/lib/android/sdk}" -name sdkmanager | sort -V | tail -n1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null || true
-          "$SDKMANAGER" "platforms;android-37" "build-tools;37.0.0" "platform-tools" >/dev/null
+          "$SDKMANAGER" "platforms;android-37.0" "build-tools;37.0.0" "platform-tools" >/dev/null
 
       - name: Siapkan keystore release
         env:
