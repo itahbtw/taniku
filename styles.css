@@ -71,8 +71,11 @@
         display: none !important;
       }
       .offline-badge {
+        display: inline-flex;
+        align-items: center;
+        height: 18px;
         margin-left: 6px;
-        padding: 1px 7px;
+        padding: 0 8px;
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.55);
         background: rgba(255, 255, 255, 0.18);
@@ -80,7 +83,8 @@
         font-size: 10.5px;
         font-weight: 700;
         letter-spacing: 0.2px;
-        line-height: 1.5;
+        line-height: 1;
+        box-sizing: border-box;
       }
 
       /* ===== Tunas Logo (SVG) ===== */
@@ -139,6 +143,19 @@
         color: var(--text-muted);
         padding: 8px;
         font-size: 20px;
+      }
+      /* Tombol ikon dibuat seragam di semua daftar dan form. */
+      .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        padding: 0;
+        border-radius: 8px;
+        font-size: 15px;
+        line-height: 1;
+        flex: 0 0 auto;
       }
       .btn-soft {
         background: var(--primary-bg);
@@ -621,6 +638,26 @@
         color: var(--text-muted);
         margin-top: 2px;
       }
+      .sale-more {
+        font-style: italic;
+      }
+      .harvest-progress {
+        height: 5px;
+        margin-top: 6px;
+        border-radius: 999px;
+        background: var(--border);
+        overflow: hidden;
+      }
+      .harvest-progress span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--primary);
+        transition: width 0.2s ease;
+      }
+      .harvest-progress.done span {
+        background: var(--success);
+      }
       .jual-row {
         border: 1px solid var(--border);
         border-radius: var(--radius);
@@ -667,29 +704,6 @@
         font-weight: 700;
         color: var(--danger);
       }
-      .sale-edit-list {
-        display: flex;
-        flex-direction: column;
-        gap: 8px;
-        margin-bottom: 12px;
-      }
-      .sale-edit-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-        padding: 8px 10px;
-      }
-      .sale-edit-name {
-        font-size: 13px;
-        font-weight: 700;
-      }
-      .sale-edit-meta {
-        font-size: 12px;
-        color: var(--text-muted);
-      }
       .list-item-amount {
         font-weight: 700;
         color: var(--text);
@@ -709,7 +723,6 @@
       }
       .list-item-actions .btn-ghost {
         font-size: 15px;
-        padding: 4px 6px;
         line-height: 1;
       }
       .list-item-amount.expense {
@@ -1137,6 +1150,18 @@
         font-weight: 600;
         background: var(--primary-bg);
         color: var(--primary-dark);
+      }
+      .chip-success {
+        background: rgba(56, 142, 60, 0.14);
+        color: var(--success);
+      }
+      .chip-warning {
+        background: rgba(245, 124, 0, 0.16);
+        color: var(--warning);
+      }
+      .chip-muted {
+        background: var(--border);
+        color: var(--text-muted);
       }
       .chip-contoh {
         background: #fff3cd;

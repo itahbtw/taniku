@@ -11,7 +11,8 @@ APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
 
 - Home: musim aktif, ringkasan biaya, panen, laba/rugi, dan aktivitas terbaru
 - Lahan & musim tanam; aktivitas, biaya produksi, panen, dan penjualan
-  (satu panen bisa dijual ke beberapa pembeli; sisa panen tetap bisa dijual lagi)
+  (satu panen bisa dijual ke beberapa pembeli langsung dari form + Catat/Edit;
+  sisa panen tetap bisa dijual lagi)
 - Laporan laba-rugi (cetak lewat dialog print; teks tetap hitam di dark mode)
 - Akun: daftar/masuk dengan konfirmasi password, verifikasi email, lupa kata
   sandi, ganti email/password, keluar dari semua perangkat, dan hapus akun
