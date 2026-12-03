@@ -4002,6 +4002,14 @@
       browserWindow.openPanenModal = openPanenModal;
       browserWindow.savePanen = savePanen;
       browserWindow.editPanen = editPanen;
+      browserWindow.openJualPanenModal = openJualPanenModal;
+      browserWindow.tambahJualRow = tambahJualRow;
+      browserWindow.hapusJualRow = hapusJualRow;
+      browserWindow.updateJualSummary = updateJualSummary;
+      browserWindow.saveJualPanen = saveJualPanen;
+      browserWindow.hapusPenjualan = hapusPenjualan;
+      browserWindow.toggleSaleFields = toggleSaleFields;
+      browserWindow.updateAktivitasLain = updateAktivitasLain;
       browserWindow.resetPenjualan = resetPenjualan;
       browserWindow.deletePanen = deletePanen;
       browserWindow.updatePanenTotal = updatePanenTotal;
