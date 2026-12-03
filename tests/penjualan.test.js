@@ -15,6 +15,7 @@ const {
   sisaOf,
   pendapatanOf,
   tambahPenjualan,
+  applySalesRows,
   nextId,
 } = require("../app.js");
 
@@ -152,4 +153,46 @@ test("normalizeDataShape membersihkan penjualan bersarang dari server", () => {
 test("normalizeDataShape membuang penjualan kosong", () => {
   const result = normalizeDataShape({ panen: [{ id: 1, penjualan: [] }] });
   assert.equal(result.panen[0].penjualan, undefined);
+});
+
+test("applySalesRows memecah penjualan legacy menjadi beberapa pembeli", () => {
+  const p = panenBaru({ pembeli: "Pembeli Lama", hargaSatuan: 8000, tglJual: "2026-01-11" });
+  applySalesRows(p, [
+    { id: null, tglJual: "2026-01-12", pembeli: "Pengepul A", kuantitasJual: 25, hargaSatuan: 9000 },
+    { id: null, tglJual: "2026-01-13", pembeli: "Pengepul B", kuantitasJual: 75, hargaSatuan: 7000 },
+  ]);
+
+  assert.equal(salesOf(p).length, 2);
+  assert.equal(terjualOf(p), 100);
+  assert.equal(sisaOf(p), 0);
+  assert.equal(pendapatanOf(p), 25 * 9000 + 75 * 7000);
+  assert.equal(p.pembeli, "");
+  assert.equal(p.tglJual, "");
+  assert.equal(p.hargaSatuan, 0);
+});
+
+test("applySalesRows mempertahankan id penjualan yang sudah ada", () => {
+  const p = panenBaru({
+    penjualan: [
+      {
+        id: 11,
+        penjualanId: 12,
+        panenId: 1000,
+        tglJual: "2026-01-11",
+        pembeli: "Pengepul A",
+        kuantitasJual: 40,
+        hargaSatuan: 5000,
+      },
+    ],
+  });
+  applySalesRows(p, [
+    { id: 11, tglJual: "2026-01-12", pembeli: "Pengepul A", kuantitasJual: 60, hargaSatuan: 6000 },
+    { id: null, tglJual: "2026-01-13", pembeli: "Pengepul B", kuantitasJual: 40, hargaSatuan: 5500 },
+  ]);
+
+  assert.equal(p.penjualan[0].id, 11);
+  assert.equal(p.penjualan[0].penjualanId, 12);
+  assert.equal(p.penjualan[0].kuantitasJual, 60);
+  assert.notEqual(p.penjualan[1].id, 11);
+  assert.equal(pendapatanOf(p), 60 * 6000 + 40 * 5500);
 });

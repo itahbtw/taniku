@@ -3502,6 +3502,29 @@
         if (warnEl) warnEl.classList.toggle("hidden", sisa >= -1e-9);
       }
 
+      function applySalesRows(p, rows) {
+        const existingById = new Map(
+          (Array.isArray(p.penjualan) ? p.penjualan : []).map((s) => [String(s.id), s]),
+        );
+        p.penjualan = rows.map((row) => {
+          const old = row.id != null ? existingById.get(String(row.id)) : null;
+          return {
+            id: old ? old.id : nextId("penjualan"),
+            penjualanId: old ? old.penjualanId : nextId("penjualan"),
+            panenId: p.id,
+            tglJual: row.tglJual,
+            pembeli: row.pembeli,
+            kuantitasJual: row.kuantitasJual,
+            hargaSatuan: row.hargaSatuan,
+          };
+        });
+        // Penjualan legacy tidak dipakai lagi setelah disimpan sebagai array.
+        p.tglJual = "";
+        p.pembeli = "";
+        p.hargaSatuan = 0;
+        return p.penjualan;
+      }
+
       function saveJualPanen(e, panenId) {
         e.preventDefault();
         const p = state.data.panen.find((x) => x.id === panenId);
@@ -3537,25 +3560,7 @@
           showToast("Total kuantitas melebihi total panen (" + totalPanen.toLocaleString("id-ID") + " " + p.satuan + ")", "error");
           return;
         }
-        const existingById = new Map(
-          (Array.isArray(p.penjualan) ? p.penjualan : []).map((s) => [String(s.id), s]),
-        );
-        p.penjualan = rows.map((row) => {
-          const old = row.id != null ? existingById.get(String(row.id)) : null;
-          return {
-            id: old ? old.id : nextId("penjualan"),
-            penjualanId: old ? old.penjualanId : nextId("penjualan"),
-            panenId: p.id,
-            tglJual: row.tglJual,
-            pembeli: row.pembeli,
-            kuantitasJual: row.kuantitasJual,
-            hargaSatuan: row.hargaSatuan,
-          };
-        });
-        // Penjualan legacy tidak dipakai lagi setelah disimpan sebagai array.
-        p.tglJual = "";
-        p.pembeli = "";
-        p.hargaSatuan = 0;
+        applySalesRows(p, rows);
         saveData();
         closeModal();
         renderHome();
@@ -4129,6 +4134,7 @@
           sisaOf,
           pendapatanOf,
           tambahPenjualan,
+          applySalesRows,
           nextId,
         };
       }
