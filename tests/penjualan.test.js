@@ -296,3 +296,29 @@ test("adoptOfflineChanges menerapkan edit offline ke state online", () => {
 function cloneForTest(value) {
   return JSON.parse(JSON.stringify(value));
 }
+
+test("adoptOfflineChanges menolak snapshot milik akun lain", () => {
+  const saved = {
+    auth: state.auth,
+    data: state.data,
+    meta: state.meta,
+    base: state.base,
+    savedData: state.savedData,
+  };
+  try {
+    state.auth = { userId: 7 };
+    state.data = { lahan: [], musimTanam: [], aktivitas: [], panen: [] };
+    state.meta = {};
+    state.base = { version: 1, data: state.data, meta: {} };
+    const applied = adoptOfflineChanges({
+      auth: { userId: 8 },
+      data: { lahan: [{ id: 1, nama: "Akun lain" }], musimTanam: [], aktivitas: [], panen: [] },
+      meta: { "lahan:1": { u: 2000, d: 0, f: { nama: 2000 } } },
+      base: { version: 1, data: { lahan: [], musimTanam: [], aktivitas: [], panen: [] }, meta: {} },
+    });
+    assert.equal(applied, 0);
+    assert.equal(state.data.lahan.length, 0);
+  } finally {
+    Object.assign(state, saved);
+  }
+});
