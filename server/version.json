@@ -1,6 +1,6 @@
 {
-  "versionCode": 10100,
-  "versionName": "1.1.0",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.1.0/taniku-1.1.0.apk",
-  "notes": "Perbaikan registrasi, penjualan multi-pembeli, keamanan, dan navigasi. Jika sebelumnya memasang APK debug, uninstall dulu karena tanda tangannya berbeda."
+  "versionCode": 10200,
+  "versionName": "1.2.0",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.2.0/taniku-1.2.0.apk",
+  "notes": "Jual hasil panen ke banyak pembeli sekaligus, rincian penjualan per pembeli, dan pembaruan aplikasi yang lebih cepat terpakai."
 }
