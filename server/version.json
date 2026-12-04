@@ -1,6 +1,6 @@
 {
-  "versionCode": 10203,
-  "versionName": "1.2.3",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.2.3/taniku-1.2.3.apk",
-  "notes": "Menu penjualan kini muncul saat mencentang \"Jual sekarang / sudah dijual\" di form Catat/Edit Panen, jadi lebih jelas dan tidak terbalik."
+  "versionCode": 10204,
+  "versionName": "1.2.4",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.2.4/taniku-1.2.4.apk",
+  "notes": "Teks di dalam badge Offline kini benar-benar di tengah."
 }

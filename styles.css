@@ -86,6 +86,12 @@
         line-height: 1;
         box-sizing: border-box;
       }
+      .offline-badge-label {
+        display: inline-block;
+        /* Trim leading di atas cap-height dan ruang descender di bawah
+           baseline agar teks benar-benar di tengah pill. */
+        text-box: trim-both cap alphabetic;
+      }
 
       /* ===== Tunas Logo (SVG) ===== */
       .tunas-svg {
