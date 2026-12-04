@@ -1,6 +1,6 @@
 {
-  "versionCode": 10204,
-  "versionName": "1.2.4",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.2.4/taniku-1.2.4.apk",
-  "notes": "Teks di dalam badge Offline kini benar-benar di tengah."
+  "versionCode": 10205,
+  "versionName": "1.2.5",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v1.2.5/taniku-1.2.5.apk",
+  "notes": "Menu Tentang kini menampilkan versi aplikasi yang benar, termasuk saat offline."
 }

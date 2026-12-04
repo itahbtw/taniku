@@ -138,6 +138,8 @@ public class MainActivity extends ComponentActivity {
         final String localFallback = Uri.parse(LOCAL_URL)
                 .buildUpon()
                 .appendQueryParameter("site", appUrl)
+                .appendQueryParameter("v", String.valueOf(BuildConfig.VERSION_CODE))
+                .appendQueryParameter("vn", BuildConfig.VERSION_NAME)
                 .build()
                 .toString();
 

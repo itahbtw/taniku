@@ -3863,10 +3863,34 @@
         }
       }
 
+      // Versi aplikasi dikirim lewat query (vn/v) saat dibuka dari APK.
+      // Di halaman fallback lokal, parameter itu ada di dalam "site",
+      // jadi ikut dibaca agar tidak menampilkan versi palsu.
+      function appVersionInfo(search) {
+        const params = new URLSearchParams(
+          typeof search === "string" ? search : locationObj.search,
+        );
+        let version = params.get("vn") || "";
+        let code = params.get("v") || "";
+        if (!version || !code) {
+          const site = params.get("site");
+          if (site) {
+            try {
+              const siteParams = new URL(site).searchParams;
+              version = version || siteParams.get("vn") || "";
+              code = code || siteParams.get("v") || "";
+            } catch (e) {}
+          }
+        }
+        return { version: version, code: code };
+      }
+
       function openAbout() {
-        const params = new URLSearchParams(locationObj.search);
-        const version = params.get("vn") || "2.0.1";
-        const code = params.get("v") || "12";
+        const appVersion = appVersionInfo();
+        const versionText = appVersion.version
+          ? escapeHtml(appVersion.version) +
+            (appVersion.code ? " (" + escapeHtml(appVersion.code) + ")" : "")
+          : "Web / PWA";
         const links = [
           ["🌐", "Website Taniku", SITE_URL],
           ["💾", "Repository GitHub", "https://github.com/itahbtw/taniku"],
@@ -3883,7 +3907,7 @@
     </div>
     <div class="card" style="padding:12px;margin-bottom:12px;">
       <div style="font-size:13px;color:var(--text-muted);">Versi aplikasi</div>
-      <div style="font-weight:700;">${escapeHtml(version)} (${escapeHtml(code)})</div>
+      <div style="font-weight:700;">${versionText}</div>
     </div>
     <div class="menu-list">
       ${links
@@ -3909,7 +3933,7 @@
           throw new Error("Server update tidak merespons JSON");
         }
         const info = await response.json();
-        const current = Number(new URLSearchParams(locationObj.search).get("v")) || 0;
+        const current = Number(appVersionInfo().code) || 0;
         const latest = Number(info.versionCode) || 0;
         browserWindow.__tanikuApkUrl = info.apkUrl || APK_URL;
         kvSet(UPDATE_CHECK_KEY, String(Date.now()));
@@ -4313,6 +4337,7 @@
           uidOf,
           normalizeDataShape,
           isOfflineFallback,
+          appVersionInfo,
           salesOf,
           terjualOf,
           sisaOf,
