@@ -1,5 +1,6 @@
 package com.taniku.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -153,8 +154,9 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                 val musim = repo.musimById(a.optLong("musimId"))
                 val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

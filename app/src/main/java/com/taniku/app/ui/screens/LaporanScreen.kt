@@ -127,7 +127,7 @@ fun LaporanScreen(repo: TanikuRepository, state: UiState) {
         Spacer(Modifier.height(12.dp))
 
         Surface(
-            shape = RoundedCornerShape(12.dp),
+            shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -168,7 +168,7 @@ fun LaporanScreen(repo: TanikuRepository, state: UiState) {
 
                 Spacer(Modifier.height(16.dp))
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     color = if (laba >= 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
                     modifier = Modifier.fillMaxWidth(),
                 ) {

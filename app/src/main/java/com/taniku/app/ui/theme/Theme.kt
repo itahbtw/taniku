@@ -4,54 +4,92 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 val TanikuGreen = Color(0xFF2E7D32)
 val TanikuGreenDark = Color(0xFF1B5E20)
 val TanikuGreenLight = Color(0xFF66BB6A)
+val TanikuLime = Color(0xFFB7E07A)
 
 private val LightColors = lightColorScheme(
-    primary = TanikuGreen,
+    primary = Color(0xFF256B2C),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFE8F5E9),
-    onPrimaryContainer = TanikuGreenDark,
-    secondary = Color(0xFF388E3C),
-    secondaryContainer = Color(0xFFC8E6C9),
-    onSecondaryContainer = Color(0xFF0B3D12),
-    background = Color(0xFFF0F4F0),
-    surface = Color.White,
-    surfaceVariant = Color(0xFFF2F6F2),
-    onSurfaceVariant = Color(0xFF5B665C),
-    error = Color(0xFFD32F2F),
-    errorContainer = Color(0xFFFDECEC),
-    outline = Color(0xFFD5DDD5),
+    primaryContainer = Color(0xFFD7EFD5),
+    onPrimaryContainer = Color(0xFF0C3A12),
+    secondary = Color(0xFF4C6A4F),
+    secondaryContainer = Color(0xFFE0ECDE),
+    onSecondaryContainer = Color(0xFF122916),
+    tertiary = Color(0xFF7A5B22),
+    tertiaryContainer = Color(0xFFFBEBC4),
+    onTertiaryContainer = Color(0xFF3A2A05),
+    background = Color(0xFFF4F7F2),
+    onBackground = Color(0xFF17211A),
+    surface = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF17211A),
+    surfaceVariant = Color(0xFFEDF3EB),
+    onSurfaceVariant = Color(0xFF5A665C),
+    surfaceContainer = Color(0xFFF7FAF6),
+    surfaceContainerHigh = Color(0xFFEFF5ED),
+    outline = Color(0xFFD3E0D1),
+    outlineVariant = Color(0xFFE2ECE0),
+    error = Color(0xFFC5372F),
+    errorContainer = Color(0xFFFBE4E2),
+    onErrorContainer = Color(0xFF5C1511),
 )
 
 private val DarkColors = darkColorScheme(
-    primary = TanikuGreenLight,
-    onPrimary = Color(0xFF0B1E10),
-    primaryContainer = Color(0xFF1B3324),
-    onPrimaryContainer = Color(0xFFB7E4BC),
-    secondary = Color(0xFF43A047),
-    secondaryContainer = Color(0xFF1E3A24),
-    onSecondaryContainer = Color(0xFFC8E6C9),
-    background = Color(0xFF121814),
-    surface = Color(0xFF1E2621),
-    surfaceVariant = Color(0xFF232C26),
-    onSurfaceVariant = Color(0xFFA8B8AD),
-    error = Color(0xFFEF5350),
-    errorContainer = Color(0xFF3B1E1E),
-    outline = Color(0xFF33443A),
+    primary = Color(0xFF8EDB8C),
+    onPrimary = Color(0xFF06350D),
+    primaryContainer = Color(0xFF1D4A22),
+    onPrimaryContainer = Color(0xFFC6F0C2),
+    secondary = Color(0xFFA9C9A9),
+    secondaryContainer = Color(0xFF243B26),
+    onSecondaryContainer = Color(0xFFD6EED5),
+    tertiary = Color(0xFFE7C87A),
+    tertiaryContainer = Color(0xFF3D3316),
+    onTertiaryContainer = Color(0xFFF7E4AE),
+    background = Color(0xFF0F1511),
+    onBackground = Color(0xFFE4EDE5),
+    surface = Color(0xFF181F19),
+    onSurface = Color(0xFFE4EDE5),
+    surfaceVariant = Color(0xFF202A21),
+    onSurfaceVariant = Color(0xFFA6B6A8),
+    surfaceContainer = Color(0xFF151C16),
+    surfaceContainerHigh = Color(0xFF1E2820),
+    outline = Color(0xFF334235),
+    outlineVariant = Color(0xFF28352A),
+    error = Color(0xFFFF6B61),
+    errorContainer = Color(0xFF4A1A17),
+    onErrorContainer = Color(0xFFFFDAD6),
 )
 
 private val TanikuShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp),
+    extraSmall = RoundedCornerShape(8.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp),
+    extraLarge = RoundedCornerShape(32.dp),
+)
+
+private val TanikuTypography = Typography(
+    headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 30.sp, letterSpacing = (-0.6).sp),
+    headlineSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 26.sp, letterSpacing = (-0.5).sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-0.3).sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 17.sp, letterSpacing = (-0.1).sp),
+    titleSmall = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
+    labelLarge = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 12.sp, letterSpacing = 0.2.sp),
+    bodyLarge = TextStyle(fontSize = 16.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp),
+    bodySmall = TextStyle(fontSize = 12.5.sp),
 )
 
 @Composable
@@ -62,6 +100,7 @@ fun TanikuTheme(
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
         shapes = TanikuShapes,
+        typography = TanikuTypography,
         content = content,
     )
 }

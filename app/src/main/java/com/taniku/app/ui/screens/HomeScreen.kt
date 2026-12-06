@@ -1,6 +1,10 @@
 package com.taniku.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -9,18 +13,27 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Agriculture
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Grass
+import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.SwapHoriz
+import androidx.compose.material.icons.filled.TrendingDown
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,13 +41,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.taniku.app.data.HistoryItem
 import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.UiState
 import com.taniku.app.data.buildCombinedHistory
+import com.taniku.app.data.formatAngka
 import com.taniku.app.data.formatRupiah
 import com.taniku.app.data.formatTanggal
 import com.taniku.app.data.hitungLabaRugi
@@ -64,127 +81,78 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            if (musim == null) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(
-                        Modifier.padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text("🌱", style = MaterialTheme.typography.headlineMedium)
-                        Spacer(Modifier.height(8.dp))
-                        Text("Belum ada musim tanam aktif", fontWeight = FontWeight.SemiBold)
-                        Text(
-                            "Mulai dengan menambahkan lahan & musim tanam",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(12.dp))
-                        Button(onClick = { onNavigate("lahan") }) { Text("Kelola Lahan") }
-                    }
-                }
-            } else {
-                val lahan = repo.lahanById(musim.optLong("lahanId"))
-                val hariBerjalan = remember(musim.optLong("id")) {
-                    val tgl = musim.text("tglMulai")
-                    val diff = try {
-                        val start = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(tgl)?.time ?: 0L
-                        ((System.currentTimeMillis() - start) / 86_400_000L).toInt()
-                    } catch (e: Exception) {
-                        0
-                    }
-                    if (diff > 0) diff else 1
-                }
-                Surface(
-                    onClick = { showSwitcher = true },
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text(
-                                "${musim.text("komoditas")} · ${lahan?.text("nama") ?: "?"}",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            Text(
-                                "Mulai ${formatTanggal(musim.text("tglMulai"))} · Hari ke-$hariBerjalan",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            if (lahan?.optBoolean("contoh", false) == true) {
-                                Text(
-                                    "Data contoh untuk uji tampilan, bukan data hasil penelitian lapangan.",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                        Icon(
-                            Icons.Filled.SwapHoriz,
-                            contentDescription = "Ganti musim aktif",
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                }
-            }
+            MusimHero(
+                repo = repo,
+                musim = musim,
+                onSwitch = { showSwitcher = true },
+                onKelolaLahan = { onNavigate("lahan") },
+            )
         }
 
         if (musim != null) {
             val (biaya, _, laba) = labaRugi ?: Triple(0.0, 0.0, 0.0)
-            val panen = panenTotal
             item {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    MetricCard(
-                        label = "💸 Biaya",
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    MetricHalf(
+                        icon = Icons.Filled.Payments,
+                        label = "Biaya",
                         value = formatRupiah(biaya),
                         container = MaterialTheme.colorScheme.errorContainer,
                         content = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.weight(1f),
                     )
-                    MetricCard(
-                        label = "🌾 Panen",
-                        value = "${com.taniku.app.data.formatAngka(panen)} kg",
+                    MetricHalf(
+                        icon = Icons.Filled.Agriculture,
+                        label = "Panen",
+                        value = "${formatAngka(panenTotal)} kg",
                         container = MaterialTheme.colorScheme.primaryContainer,
-                        content = MaterialTheme.colorScheme.primary,
-                    )
-                    MetricCard(
-                        label = if (laba >= 0) "📈 Laba" else "📉 Rugi",
-                        value = formatRupiah(kotlin.math.abs(laba)),
-                        container = if (laba >= 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
-                        content = if (laba >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                        content = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.weight(1f),
                     )
                 }
+            }
+            item {
+                MetricWide(
+                    icon = if (laba >= 0) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
+                    label = if (laba >= 0) "Laba bersih" else "Rugi",
+                    value = formatRupiah(kotlin.math.abs(laba)),
+                    positive = laba >= 0,
+                )
             }
         }
 
         item {
-            Text(
-                "Riwayat",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(top = 6.dp),
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "Riwayat",
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { onNavigate("aktivitas") }) {
+                    Text("Semua catatan")
+                }
+            }
         }
         if (history.isEmpty()) {
             item {
                 Column(
-                    Modifier.fillMaxWidth().padding(vertical = 30.dp),
+                    Modifier.fillMaxWidth().padding(vertical = 28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text("📝", style = MaterialTheme.typography.headlineMedium)
-                    Text("Belum ada riwayat tercatat", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Belum ada riwayat tercatat",
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
         } else {
-            items(history.take(100)) { item -> HistoryRow(item) }
+            items(history.take(100)) { item -> HistoryRowModern(item) }
             if (history.size > 100) {
                 item {
                     Text(
@@ -198,14 +166,14 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
 
         item {
             Row(
-                Modifier.fillMaxWidth().padding(top = 8.dp),
+                Modifier.fillMaxWidth().padding(top = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(onClick = { showAktivitasForm = true }, modifier = Modifier.weight(1f)) {
-                    Text("+ Catat Aktivitas")
+                    Text("+ Aktivitas")
                 }
-                OutlinedButton(onClick = { showPanenForm = true }, modifier = Modifier.weight(1f)) {
-                    Text("+ Catat Panen")
+                FilledTonalButton(onClick = { showPanenForm = true }, modifier = Modifier.weight(1f)) {
+                    Text("+ Panen")
                 }
             }
         }
@@ -238,29 +206,156 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
 }
 
 @Composable
-private fun MetricCard(
+private fun MusimHero(
+    repo: TanikuRepository,
+    musim: org.json.JSONObject?,
+    onSwitch: () -> Unit,
+    onKelolaLahan: () -> Unit,
+) {
+    if (musim == null) {
+        Surface(
+            shape = MaterialTheme.shapes.large,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text("🌱", style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.height(8.dp))
+                Text("Belum ada musim tanam aktif", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    "Mulai dengan menambahkan lahan & musim tanam",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = onKelolaLahan) { Text("Kelola Lahan") }
+            }
+        }
+        return
+    }
+
+    val lahan = repo.lahanById(musim.optLong("lahanId"))
+    val hariBerjalan = remember(musim.optLong("id")) {
+        val diff = try {
+            val start = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(musim.text("tglMulai"))?.time ?: 0L
+            ((System.currentTimeMillis() - start) / 86_400_000L).toInt()
+        } catch (e: Exception) {
+            0
+        }
+        if (diff > 0) diff else 1
+    }
+    val gradient = Brush.linearGradient(
+        listOf(Color(0xFF10331A), Color(0xFF256B2C), Color(0xFF3E8B42)),
+    )
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(gradient)
+            .clickable(onClick = onSwitch)
+            .padding(18.dp),
+    ) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "MUSIM AKTIF",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White.copy(alpha = 0.72f),
+                )
+                Spacer(Modifier.weight(1f))
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.16f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        Icons.Filled.SwapHoriz,
+                        contentDescription = "Ganti musim aktif",
+                        tint = Color.White,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                musim.text("komoditas"),
+                style = MaterialTheme.typography.headlineSmall,
+                color = Color.White,
+            )
+            Text(
+                lahan?.text("nama") ?: "?",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.85f),
+            )
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                HeroStat("Mulai", formatTanggal(musim.text("tglMulai")))
+                HeroStat("Hari ke-", hariBerjalan.toString())
+            }
+            if (lahan?.optBoolean("contoh", false) == true) {
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Data contoh untuk uji tampilan",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White.copy(alpha = 0.7f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroStat(label: String, value: String) {
+    Column {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White.copy(alpha = 0.65f),
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.labelLarge,
+            color = Color.White,
+        )
+    }
+}
+
+@Composable
+private fun MetricHalf(
+    icon: ImageVector,
     label: String,
     value: String,
     container: Color,
     content: Color,
     modifier: Modifier = Modifier,
 ) {
-    Surface(shape = RoundedCornerShape(12.dp), color = container, modifier = modifier.fillMaxWidth()) {
-        Row(
-            Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+    Surface(shape = MaterialTheme.shapes.medium, color = container, modifier = modifier) {
+        Column(Modifier.padding(14.dp)) {
+            Box(
+                Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .background(content.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+            }
+            Spacer(Modifier.height(10.dp))
             Text(
-                label.uppercase(),
+                label,
                 style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-                color = content,
-                modifier = Modifier.weight(1f),
+                color = content.copy(alpha = 0.85f),
             )
             Text(
                 value,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
                 color = content,
                 maxLines = 1,
             )
@@ -269,43 +364,82 @@ private fun MetricCard(
 }
 
 @Composable
-private fun HistoryRow(item: HistoryItem) {
-    Surface(shape = RoundedCornerShape(10.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+private fun MetricWide(
+    icon: ImageVector,
+    label: String,
+    value: String,
+    positive: Boolean,
+) {
+    val content = if (positive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(content.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Text(
+                value,
+                style = MaterialTheme.typography.titleLarge,
+                color = content,
+            )
+        }
+    }
+}
+
+@Composable
+private fun HistoryRowModern(item: HistoryItem) {
+    val (icon, tint) = when (item.type) {
+        "panen" -> Icons.Filled.Agriculture to MaterialTheme.colorScheme.tertiary
+        "jual" -> Icons.Filled.Payments to MaterialTheme.colorScheme.primary
+        "lahan" -> Icons.Filled.Grass to MaterialTheme.colorScheme.secondary
+        else -> Icons.Filled.EditNote to MaterialTheme.colorScheme.error
+    }
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(tint.copy(alpha = 0.12f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+            }
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        item.title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    when (item.type) {
-                        "panen" -> {
-                            Spacer(Modifier.width(6.dp))
-                            com.taniku.app.ui.components.Chip("Panen")
-                        }
-                        "jual" -> {
-                            Spacer(Modifier.width(6.dp))
-                            com.taniku.app.ui.components.Chip("Jual")
-                        }
-                        "lahan" -> {
-                            Spacer(Modifier.width(6.dp))
-                            com.taniku.app.ui.components.Chip("Lahan", MaterialTheme.colorScheme.secondary)
-                        }
-                    }
-                }
+                Text(
+                    item.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 1,
+                )
                 Text(
                     "${formatTanggal(item.tanggal)} · ${item.subtitle.ifEmpty { "-" }}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
                 )
             }
+            Spacer(Modifier.width(8.dp))
             Text(
                 item.amount?.let { formatRupiah(it) } ?: "-",
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelLarge,
                 color = when {
                     item.type == "jual" -> MaterialTheme.colorScheme.primary
                     item.amount != null -> MaterialTheme.colorScheme.error
