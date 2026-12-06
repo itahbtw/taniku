@@ -296,6 +296,7 @@ private fun MusimHero(
                     value = "${formatAngka(metrics.panen)} kg",
                     sub = "${metrics.jumlahPanen} catatan",
                     modifier = Modifier.weight(1f),
+                    valueColor = MaterialTheme.colorScheme.primary,
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
