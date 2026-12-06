@@ -197,6 +197,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
                         Spacer(Modifier.height(6.dp))
                         LinearProgressIndicator(
                             progress = { persen.toFloat() },
+                            drawStopIndicator = {},
                             modifier = Modifier.fillMaxWidth(),
                         )
                         Spacer(Modifier.height(4.dp))
