@@ -30,6 +30,8 @@ jobs:
           cp index.html styles.css app.js chart.umd.min.js \
              favicon.svg favicon.png icon-192.png icon-512.png \
              manifest.json sw.js deploy/
+          mkdir -p deploy/img/komoditas
+          cp img/komoditas/*.jpg deploy/img/komoditas/
           cp server/version.json deploy/
           cp server/api/*.php server/api/.htaccess deploy/api/
           cp server/root.htaccess deploy/.htaccess
