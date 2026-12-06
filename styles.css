@@ -1746,3 +1746,15 @@ html[data-theme="dark"] .history-lahan .history-icon {
 html[data-theme="dark"] .btn-primary {
   color: #06260b;
 }
+
+/* Tombol aksi sekunder pada kartu lahan (mis. Tutup musim). */
+.btn-tonal-warning {
+  background: rgba(178, 106, 0, 0.14);
+  color: var(--warning);
+  border: 1px solid transparent;
+  font-weight: 700;
+}
+html[data-theme="dark"] .btn-tonal-warning {
+  background: rgba(231, 200, 122, 0.16);
+  color: #e7c87a;
+}

@@ -21,6 +21,9 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +32,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -173,8 +177,10 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                                 Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
+                        Spacer(Modifier.height(10.dp))
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        Spacer(Modifier.height(10.dp))
                         if (aktif != null) {
-                            Spacer(Modifier.height(8.dp))
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
@@ -196,11 +202,21 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                    OutlinedButton(onClick = { closeMusimId = aktif.idOf() }) { Text("Tutup") }
+                                    VerticalDivider(
+                                        modifier = Modifier.height(36.dp),
+                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    FilledTonalButton(
+                                        onClick = { closeMusimId = aktif.idOf() },
+                                        colors = ButtonDefaults.filledTonalButtonColors(
+                                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                                        ),
+                                    ) { Text("Tutup") }
                                 }
                             }
                         } else {
-                            Spacer(Modifier.height(8.dp))
                             OutlinedButton(
                                 onClick = { musimLahanId = id },
                                 modifier = Modifier.fillMaxWidth(),
