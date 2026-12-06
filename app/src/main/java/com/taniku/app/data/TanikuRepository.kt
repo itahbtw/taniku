@@ -1,0 +1,1173 @@
+package com.taniku.app.data
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import com.taniku.app.BuildConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+enum class SyncPhase { IDLE, SYNCING, OK, ERROR, OFFLINE }
+
+enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+enum class ToastType { INFO, SUCCESS, ERROR }
+
+data class ToastMessage(
+    val id: Long,
+    val text: String,
+    val type: ToastType = ToastType.INFO,
+    val undoable: Boolean = false,
+)
+
+data class UpdateInfo(
+    val versionName: String,
+    val versionCode: Int,
+    val notes: String,
+    val apkUrl: String,
+)
+
+data class UiState(
+    val ready: Boolean = false,
+    val revision: Int = 0,
+    val auth: Auth? = null,
+    val authSkipped: Boolean = false,
+    val showWelcome: Boolean = false,
+    val authPrompt: String? = null,
+    val pendingVerificationEmail: String? = null,
+    val syncPhase: SyncPhase = SyncPhase.IDLE,
+    val syncMessage: String = "Data tersimpan lokal",
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val selectedMusimId: Long? = null,
+    val online: Boolean = true,
+    val busy: Boolean = false,
+    val toast: ToastMessage? = null,
+    val canUndo: Boolean = false,
+    val update: UpdateInfo? = null,
+)
+
+/**
+ * Sumber kebenaran aplikasi: data lokal, metadata sinkron per field, sesi akun,
+ * dan antrean sinkronisasi ke REST API Taniku yang sama dengan versi web.
+ */
+class TanikuRepository(context: Context, private val scope: CoroutineScope) {
+
+    private object Keys {
+        const val AUTH = "taniku_auth"
+        const val LAST_USER = "taniku_last_user"
+        const val AUTH_SKIP = "taniku_auth_skip"
+        const val THEME = "taniku_theme"
+        const val DEVICE_ID = "taniku_device_id"
+        const val TIME_OFFSET = "taniku_time_offset"
+        const val ACTIVE_MUSIM = "taniku_active_musim"
+        const val UPDATE_CHECK = "taniku_update_check"
+        const val UPDATE_NOTIFIED = "taniku_update_notified"
+        const val OFFLINE_SNAPSHOT = "taniku_offline_snapshot"
+        const val DATA_SAVED_AT = "taniku_data_saved_at"
+    }
+
+    private val app = context.applicationContext
+    private val store = LocalStore(app)
+
+    private val _uiState = MutableStateFlow(UiState())
+    val uiState: StateFlow<UiState> = _uiState.asStateFlow()
+
+    var data: JSONObject = emptyData()
+        private set
+    var meta: JSONObject = JSONObject()
+        private set
+
+    private var base = BaseState()
+    private var savedData: JSONObject? = null
+    @Volatile
+    private var auth: Auth? = null
+    private var lastUserId: Long? = null
+    private var suffix = ""
+    private var activeMusimId: Long? = null
+    @Volatile
+    private var timeOffsetMs: Long = 0
+    @Volatile
+    private var deviceIdValue: String = ""
+    private var syncing = false
+    private var syncTimer: Job? = null
+    private var authBusy = false
+    private var foreground = true
+    private var initialized = false
+    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private var undoKey: String? = null
+    private var undoRecord: JSONObject? = null
+    private var toastCounter = 0L
+
+    private val timeProvider = TimeProvider { System.currentTimeMillis() + timeOffsetMs }
+
+    private val api = ApiClient(
+        baseUrl = BuildConfig.API_BASE_URL,
+        authProvider = { auth },
+        authUpdater = { updated ->
+            auth = updated
+            store.set(Keys.AUTH, updated.toJson().toString())
+            _uiState.update { it.copy(auth = updated) }
+        },
+        onServerTime = { serverSeconds ->
+            val offset = serverSeconds * 1000 - System.currentTimeMillis()
+            timeOffsetMs = offset
+            store.set(Keys.TIME_OFFSET, offset.toString())
+        },
+    )
+
+    // ============ LIFECYCLE ============
+
+    fun start() {
+        if (initialized) return
+        initialized = true
+        scope.launch {
+            withContext(Dispatchers.IO) { store.migrateLegacyPrefs() }
+            loadEverything()
+        }
+    }
+
+    private fun loadEverything() {
+        timeOffsetMs = store.get(Keys.TIME_OFFSET)?.toLongOrNull() ?: 0
+        deviceIdValue = store.get(Keys.DEVICE_ID) ?: generateDeviceId().also {
+            store.set(Keys.DEVICE_ID, it)
+        }
+        val theme = store.get(Keys.THEME)
+        auth = Auth.fromJson(store.get(Keys.AUTH))
+        lastUserId = store.get(Keys.LAST_USER)?.toLongOrNull()
+        setAccountKeys(auth?.userId)
+        data = loadData()
+        meta = loadMeta(data)
+        savedData = data.deepCopy()
+        base = loadBase()
+        activeMusimId = store.get(Keys.ACTIVE_MUSIM)?.toLongOrNull()
+
+        val adopted = adoptLegacySnapshot()
+        persistSnapshot()
+
+        _uiState.update {
+            it.copy(
+                ready = true,
+                auth = auth,
+                authSkipped = store.get(Keys.AUTH_SKIP) != null,
+                themeMode = when (theme) {
+                    "dark" -> ThemeMode.DARK
+                    "light" -> ThemeMode.LIGHT
+                    else -> ThemeMode.SYSTEM
+                },
+                selectedMusimId = activeMusimId,
+                showWelcome = auth == null && store.get(Keys.AUTH_SKIP) == null,
+                online = isOnline(),
+                revision = it.revision + 1,
+            )
+        }
+        if (adopted > 0) toast("Perubahan offline dipulihkan — menyinkronkan…", ToastType.SUCCESS)
+        registerNetwork()
+        if (auth != null) syncNow()
+        scope.launch { autoSyncLoop() }
+        scope.launch { checkForUpdate(silent = true) }
+    }
+
+    fun dispose() {
+        networkCallback?.let {
+            try {
+                (app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager)
+                    .unregisterNetworkCallback(it)
+            } catch (e: Exception) {
+            }
+        }
+        networkCallback = null
+    }
+
+    fun setForeground(value: Boolean) {
+        foreground = value
+        if (value) {
+            syncNow()
+            checkForUpdate(silent = true)
+        }
+    }
+
+    // ============ STATE ============
+
+    private fun bump(selectedMusimId: Long? = activeMusimId) {
+        _uiState.update { it.copy(revision = it.revision + 1, selectedMusimId = selectedMusimId) }
+    }
+
+    private fun toast(text: String, type: ToastType = ToastType.INFO, undoable: Boolean = false) {
+        val message = ToastMessage(++toastCounter, text, type, undoable)
+        _uiState.update { it.copy(toast = message, canUndo = undoable) }
+    }
+
+    /** Menampilkan pesan dari UI (mis. error validasi form). */
+    fun message(text: String, type: ToastType = ToastType.INFO) = toast(text, type)
+
+    fun consumeToast(id: Long) {
+        _uiState.update { if (it.toast?.id == id) it.copy(toast = null) else it }
+    }
+
+    fun dismissWelcome() {
+        _uiState.update { it.copy(showWelcome = false) }
+    }
+
+    fun skipAuth() {
+        store.set(Keys.AUTH_SKIP, "1")
+        _uiState.update { it.copy(authSkipped = true, showWelcome = false) }
+    }
+
+    fun dismissAuthPrompt() {
+        _uiState.update { it.copy(authPrompt = null) }
+    }
+
+    fun clearPendingVerification() {
+        _uiState.update { it.copy(pendingVerificationEmail = null) }
+    }
+
+    fun dismissUpdate() {
+        _uiState.update { it.copy(update = null) }
+    }
+
+    // ============ THEME ============
+
+    fun setThemeMode(mode: ThemeMode) {
+        store.set(Keys.THEME, if (mode == ThemeMode.SYSTEM) "" else if (mode == ThemeMode.DARK) "dark" else "light")
+        _uiState.update { it.copy(themeMode = mode) }
+    }
+
+    fun toggleTheme(currentlyDark: Boolean) {
+        setThemeMode(if (currentlyDark) ThemeMode.LIGHT else ThemeMode.DARK)
+    }
+
+    // ============ PERSISTENSI ============
+
+    private fun setAccountKeys(userId: Long?) {
+        val effective = userId ?: lastUserId
+        suffix = if (effective != null && effective != 0L) "_$effective" else ""
+        if (effective != null && effective != 0L) {
+            lastUserId = effective
+            store.set(Keys.LAST_USER, effective.toString())
+        }
+    }
+
+    private fun storageKey() = "taniku_v1$suffix"
+    private fun metaKey() = "taniku_meta_v1$suffix"
+    private fun baseKey() = "taniku_sync_base_v1$suffix"
+
+    private fun loadData(): JSONObject {
+        val raw = store.get(storageKey())
+        if (raw != null) {
+            return try {
+                normalizeDataShape(JSONObject(raw))
+            } catch (e: Exception) {
+                emptyData()
+            }
+        }
+        val fresh = emptyData()
+        store.set(storageKey(), fresh.toString())
+        return fresh
+    }
+
+    private fun loadMeta(loaded: JSONObject): JSONObject {
+        var result = JSONObject()
+        try {
+            store.get(metaKey())?.let { result = JSONObject(it) }
+        } catch (e: Exception) {
+        }
+        var added = false
+        Collections.ALL.forEach { key ->
+            loaded.optJSONArray(key)?.objects()?.forEach { row ->
+                val uid = uidOf(key, row.idOf())
+                val entry = result.optJSONObject(uid)
+                if (entry == null || !entry.has("u")) {
+                    result.put(uid, JSONObject().apply {
+                        put("u", serverNow())
+                        put("d", 0)
+                    })
+                    added = true
+                } else if (entry.optInt("d", 0) == 0 && !entry.has("f")) {
+                    val fields = JSONObject()
+                    row.keys().asSequence().forEach { field ->
+                        if (field != "id") fields.put(field, entry.optLong("u"))
+                    }
+                    entry.put("f", fields)
+                    added = true
+                }
+            }
+        }
+        if (added || store.get(metaKey()) == null) store.set(metaKey(), result.toString())
+        return result
+    }
+
+    private fun loadBase(): BaseState {
+        val raw = store.get(baseKey()) ?: return BaseState()
+        return try {
+            val json = JSONObject(raw)
+            BaseState(
+                version = json.optInt("version", 0),
+                data = json.optJSONObject("data") ?: emptyData(),
+                meta = json.optJSONObject("meta") ?: JSONObject(),
+            )
+        } catch (e: Exception) {
+            BaseState()
+        }
+    }
+
+    private fun persistData() = store.set(storageKey(), data.toString())
+
+    private fun persistMeta() = store.set(metaKey(), meta.toString())
+
+    private fun persistBase() = store.set(
+        baseKey(),
+        JSONObject().apply {
+            put("version", base.version)
+            put("data", base.data)
+            put("meta", base.meta)
+        }.toString(),
+    )
+
+    private fun persistSnapshot() {
+        try {
+            store.set(
+                Keys.OFFLINE_SNAPSHOT,
+                JSONObject().apply {
+                    put("data", data)
+                    put("meta", meta)
+                    put("auth", auth?.toJson() ?: JSONObject.NULL)
+                    put("base", JSONObject().apply {
+                        put("version", base.version)
+                        put("data", base.data)
+                        put("meta", base.meta)
+                    })
+                    put("savedAt", System.currentTimeMillis())
+                }.toString(),
+            )
+        } catch (e: Exception) {
+        }
+    }
+
+    // ============ WAKTU & PERANGKAT ============
+
+    private fun serverNow(): Long = System.currentTimeMillis() + timeOffsetMs
+
+    private fun deviceId(): String = deviceIdValue
+
+    private fun generateDeviceId(): String {
+        val chars = "abcdefghijklmnopqrstuvwxyz0123456789"
+        val suffixRandom = (1..8).map { chars.random() }.joinToString("")
+        return System.currentTimeMillis().toString(36) + "-" + suffixRandom
+    }
+
+    private fun jamSekarang(): String =
+        SimpleDateFormat("HH:mm", Locale.forLanguageTag("id-ID")).format(Date())
+
+    // ============ KONEKSI ============
+
+    private fun isOnline(): Boolean {
+        return try {
+            val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(network) ?: return false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } catch (e: Exception) {
+            true
+        }
+    }
+
+    private fun registerNetwork() {
+        try {
+            val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) = onNetworkChanged()
+                override fun onLost(network: Network) = onNetworkChanged()
+                override fun onCapabilitiesChanged(network: Network, caps: NetworkCapabilities) =
+                    onNetworkChanged()
+            }
+            cm.registerDefaultNetworkCallback(callback)
+            networkCallback = callback
+        } catch (e: Exception) {
+        }
+    }
+
+    private fun onNetworkChanged() {
+        scope.launch {
+            val online = isOnline()
+            _uiState.update { it.copy(online = online) }
+            if (online && foreground) syncNow()
+        }
+    }
+
+    private suspend fun autoSyncLoop() {
+        while (currentCoroutineContext().isActive) {
+            delay(30_000)
+            if (foreground && auth != null && isOnline()) syncNow()
+        }
+    }
+
+    // ============ SINKRONISASI ============
+
+    private fun updateSync(phase: SyncPhase, message: String) {
+        _uiState.update { it.copy(syncPhase = phase, syncMessage = message) }
+    }
+
+    private fun scheduleSync() {
+        if (auth == null) {
+            updateSync(SyncPhase.IDLE, "Data tersimpan lokal")
+            return
+        }
+        if (!isOnline()) {
+            updateSync(SyncPhase.OFFLINE, "Offline — data tersimpan di perangkat")
+            return
+        }
+        syncTimer?.cancel()
+        syncTimer = scope.launch {
+            delay(1500)
+            syncNow()
+        }
+    }
+
+    fun syncNow(manual: Boolean = false) {
+        val syncAuth = auth
+        if (syncAuth == null) {
+            if (manual) toast("Masuk dulu untuk menyinkronkan", ToastType.INFO)
+            return
+        }
+        if (syncing) return
+        if (!isOnline()) {
+            updateSync(SyncPhase.OFFLINE, "Offline — data tersimpan di perangkat")
+            if (manual) toast("Offline — perubahan akan disinkronkan saat online", ToastType.INFO)
+            return
+        }
+        syncing = true
+        updateSync(SyncPhase.SYNCING, "Menyinkronisasi…")
+        scope.launch {
+            var attempt = 2
+            try {
+                while (true) {
+                    try {
+                        val remoteJson = withContext(Dispatchers.IO) {
+                            api.request("/sync.php", null, "GET")
+                        }
+                        // Akun berganti/keluar saat sinkron berjalan: batalkan.
+                        if (auth?.userId != syncAuth.userId) return@launch
+                        val remote = RemoteState(
+                            version = remoteJson.optInt("version", 0),
+                            deviceId = remoteJson.optString("deviceId"),
+                            data = remoteJson.optJSONObject("data") ?: emptyData(),
+                            meta = remoteJson.optJSONObject("meta") ?: JSONObject(),
+                        )
+                        if (!remoteJson.optBoolean("empty", false)) {
+                            val merged = mergeData(base, data, meta, remote, deviceId())
+                            applyMerged(merged, remote.version, remote)
+                        }
+                        val changes = computeChangesFor(data, meta, base, timeProvider)
+                        if (changes.isNotEmpty()) {
+                            if (auth?.userId != syncAuth.userId) return@launch
+                            val payload = JSONObject().apply {
+                                put(
+                                    "baseVersion",
+                                    if (remoteJson.optBoolean("empty", false)) 0 else remote.version,
+                                )
+                                put("changes", JSONArray().apply { changes.forEach { put(it.toServerJson()) } })
+                                put("deviceId", deviceId())
+                            }
+                            val response = withContext(Dispatchers.IO) {
+                                api.request("/sync.php", payload, "POST")
+                            }
+                            if (auth?.userId != syncAuth.userId) return@launch
+                            applyPushed(changes, response)
+                        }
+                        updateSync(SyncPhase.OK, "Tersinkron ${jamSekarang()}")
+                        if (manual) toast("Sinkronisasi selesai", ToastType.SUCCESS)
+                        break
+                    } catch (e: ApiException) {
+                        if ((e.code == "VERSION_CONFLICT" || e.status >= 500) && attempt > 0) {
+                            attempt--
+                            continue
+                        }
+                        throw e
+                    }
+                }
+            } catch (e: ApiException) {
+                if (e.code == "UNAUTHORIZED") {
+                    updateSync(SyncPhase.ERROR, "Sesi berakhir. Silakan masuk lagi.")
+                    _uiState.update {
+                        it.copy(authPrompt = "Sesi berakhir. Silakan masuk lagi.")
+                    }
+                } else {
+                    updateSync(SyncPhase.ERROR, e.message ?: "Sinkronisasi gagal")
+                    if (manual) toast(e.message ?: "Sinkronisasi gagal", ToastType.ERROR)
+                }
+            } finally {
+                syncing = false
+            }
+        }
+    }
+
+    private fun applyMerged(merged: MergeResult, version: Int, remote: RemoteState) {
+        data = normalizeDataShape(merged.data)
+        meta = merged.meta
+        savedData = data.deepCopy()
+        activeMusimId = null
+        store.remove(Keys.ACTIVE_MUSIM)
+        persistData()
+        persistMeta()
+        base = BaseState(version, normalizeDataShape(remote.data), remote.meta.deepCopy())
+        persistBase()
+        persistSnapshot()
+        bump(selectedMusimId = null)
+    }
+
+    private fun applyPushed(changes: List<Change>, response: JSONObject) {
+        val serverMs = if (response.has("serverTime")) response.optLong("serverTime") * 1000 else serverNow()
+        meta = markPushed(changes, meta, serverMs)
+        base = BaseState(response.optInt("version", base.version), data.deepCopy(), meta.deepCopy())
+        persistMeta()
+        persistBase()
+        persistSnapshot()
+    }
+
+    private fun adoptLegacySnapshot(): Int {
+        val raw = store.get(Keys.OFFLINE_SNAPSHOT) ?: return 0
+        val snapshot = try {
+            JSONObject(raw)
+        } catch (e: Exception) {
+            return 0
+        }
+        val result = adoptOfflineChanges(snapshot, data, meta, base, auth?.userId, timeProvider)
+        if (result.applied == 0) return 0
+        data = result.data
+        base = result.base
+        savedData = data.deepCopy()
+        persistData()
+        persistMeta()
+        persistBase()
+        return result.applied
+    }
+
+    // ============ SIMPAN PERUBAHAN ============
+
+    private fun saveData() {
+        stampChanges(savedData, data, meta, serverNow())
+        savedData = data.deepCopy()
+        persistData()
+        persistMeta()
+        store.set(Keys.DATA_SAVED_AT, System.currentTimeMillis().toString())
+        persistSnapshot()
+        scheduleSync()
+        bump()
+    }
+
+    // ============ AKUN ============
+
+    private fun activateAccount(newAuth: Auth) {
+        auth = newAuth
+        store.set(Keys.AUTH, newAuth.toJson().toString())
+        store.remove(Keys.AUTH_SKIP)
+        setAccountKeys(newAuth.userId)
+        data = loadData()
+        meta = loadMeta(data)
+        savedData = data.deepCopy()
+        base = loadBase()
+        activeMusimId = null
+        store.remove(Keys.ACTIVE_MUSIM)
+        _uiState.update {
+            it.copy(
+                auth = newAuth,
+                authSkipped = false,
+                showWelcome = false,
+                authPrompt = null,
+                selectedMusimId = null,
+                syncPhase = SyncPhase.SYNCING,
+                syncMessage = "Menyinkronisasi…",
+                revision = it.revision + 1,
+            )
+        }
+        syncNow()
+        persistSnapshot()
+    }
+
+    fun login(email: String, password: String) {
+        if (authBusy) return
+        authBusy = true
+        setBusy(true)
+        scope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    api.request(
+                        "/auth.php",
+                        JSONObject().put("action", "login").put("email", email.trim()).put("password", password),
+                        "POST",
+                    )
+                }
+                activateAccount(
+                    Auth(
+                        token = response.optString("token"),
+                        refreshToken = response.optString("refreshToken"),
+                        userId = response.optLong("userId"),
+                        email = response.optString("email"),
+                    ),
+                )
+                toast("Berhasil masuk", ToastType.SUCCESS)
+            } catch (e: ApiException) {
+                if (e.code == "EMAIL_NOT_VERIFIED") {
+                    _uiState.update { it.copy(pendingVerificationEmail = email.trim()) }
+                    toast(e.message ?: "Email belum diverifikasi", ToastType.ERROR)
+                } else {
+                    toast(e.message ?: "Gagal masuk", ToastType.ERROR)
+                }
+            } finally {
+                authBusy = false
+                setBusy(false)
+            }
+        }
+    }
+
+    fun register(email: String, password: String, confirmation: String, name: String) {
+        if (password != confirmation) {
+            toast("Konfirmasi kata sandi tidak sama", ToastType.ERROR)
+            return
+        }
+        if (authBusy) return
+        authBusy = true
+        setBusy(true)
+        scope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    api.request(
+                        "/auth.php",
+                        JSONObject().apply {
+                            put("action", "register")
+                            put("email", email.trim())
+                            put("password", password)
+                            put("password_confirmation", confirmation)
+                            if (name.isNotBlank()) put("name", name.trim())
+                        },
+                        "POST",
+                    )
+                }
+                if (response.optBoolean("needsVerification", false)) {
+                    _uiState.update { it.copy(pendingVerificationEmail = email.trim()) }
+                    toast("Email verifikasi sudah dikirim", ToastType.SUCCESS)
+                } else {
+                    activateAccount(
+                        Auth(
+                            token = response.optString("token"),
+                            refreshToken = response.optString("refreshToken"),
+                            userId = response.optLong("userId"),
+                            email = response.optString("email"),
+                        ),
+                    )
+                    toast("Berhasil masuk", ToastType.SUCCESS)
+                }
+            } catch (e: ApiException) {
+                toast(e.message ?: "Gagal mendaftar", ToastType.ERROR)
+            } finally {
+                authBusy = false
+                setBusy(false)
+            }
+        }
+    }
+
+    fun resendVerification(email: String) {
+        scope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    api.request(
+                        "/auth.php",
+                        JSONObject().put("action", "resend").put("email", email.trim()),
+                        "POST",
+                    )
+                }
+                toast(response.optString("message", "Email verifikasi dikirim ulang"), ToastType.SUCCESS)
+            } catch (e: ApiException) {
+                toast(e.message ?: "Gagal mengirim ulang", ToastType.ERROR)
+            }
+        }
+    }
+
+    fun forgotPassword(email: String) {
+        scope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    api.request(
+                        "/auth.php",
+                        JSONObject().put("action", "forgot").put("email", email.trim()),
+                        "POST",
+                    )
+                }
+                toast(response.optString("message", "Tautan reset dikirim"), ToastType.SUCCESS)
+            } catch (e: ApiException) {
+                toast(e.message ?: "Gagal mengirim tautan", ToastType.ERROR)
+            }
+        }
+    }
+
+    fun logout() {
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) {
+                    api.request("/auth.php", JSONObject().put("action", "logout"), "POST")
+                }
+            } catch (e: Exception) {
+            }
+            clearLocalSession(wipe = false)
+            toast("Telah keluar. Data akun disembunyikan dari perangkat ini.", ToastType.SUCCESS)
+        }
+    }
+
+    fun logoutAllDevices() {
+        scope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    api.request("/auth.php", JSONObject().put("action", "logout_all"), "POST")
+                }
+                clearLocalSession(wipe = false)
+                toast(response.optString("message", "Semua perangkat dikeluarkan"), ToastType.SUCCESS)
+            } catch (e: ApiException) {
+                toast(e.message ?: "Gagal", ToastType.ERROR)
+            }
+        }
+    }
+
+    fun deleteAccount(password: String, confirmation: String) {
+        scope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    api.request(
+                        "/auth.php",
+                        JSONObject().put("action", "delete_account")
+                            .put("password", password)
+                            .put("confirm", confirmation),
+                        "POST",
+                    )
+                }
+                clearLocalSession(wipe = true)
+                toast(response.optString("message", "Akun dihapus"), ToastType.SUCCESS)
+            } catch (e: ApiException) {
+                toast(e.message ?: "Gagal menghapus akun", ToastType.ERROR)
+            }
+        }
+    }
+
+    fun changePassword(current: String, newPassword: String, confirmation: String) {
+        scope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    api.request(
+                        "/auth.php",
+                        JSONObject().put("action", "change_password")
+                            .put("current_password", current)
+                            .put("new_password", newPassword)
+                            .put("new_password_confirmation", confirmation),
+                        "POST",
+                    )
+                }
+                toast(response.optString("message", "Kata sandi diperbarui"), ToastType.SUCCESS)
+            } catch (e: ApiException) {
+                toast(e.message ?: "Gagal memperbarui kata sandi", ToastType.ERROR)
+            }
+        }
+    }
+
+    fun changeEmail(newEmail: String, password: String) {
+        scope.launch {
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    api.request(
+                        "/auth.php",
+                        JSONObject().put("action", "change_email")
+                            .put("new_email", newEmail.trim())
+                            .put("password", password),
+                        "POST",
+                    )
+                }
+                val email = response.optString("email", newEmail.trim())
+                auth?.let { current ->
+                    val updated = current.copy(email = email)
+                    auth = updated
+                    store.set(Keys.AUTH, updated.toJson().toString())
+                    _uiState.update { it.copy(auth = updated) }
+                }
+                _uiState.update { it.copy(pendingVerificationEmail = email) }
+                toast(response.optString("message", "Email diperbarui"), ToastType.SUCCESS)
+            } catch (e: ApiException) {
+                toast(e.message ?: "Gagal mengubah email", ToastType.ERROR)
+            }
+        }
+    }
+
+    private fun clearLocalSession(wipe: Boolean) {
+        val userId = auth?.userId
+        auth = null
+        store.remove(Keys.AUTH)
+        store.remove(Keys.LAST_USER)
+        store.remove(Keys.AUTH_SKIP)
+        lastUserId = null
+        if (wipe && userId != null) {
+            store.remove("taniku_v1_$userId")
+            store.remove("taniku_meta_v1_$userId")
+            store.remove("taniku_sync_base_v1_$userId")
+        }
+        setAccountKeys(null)
+        data = emptyData()
+        meta = JSONObject()
+        savedData = data.deepCopy()
+        base = BaseState()
+        activeMusimId = null
+        store.remove(Keys.OFFLINE_SNAPSHOT)
+        store.remove(Keys.DATA_SAVED_AT)
+        store.remove(Keys.ACTIVE_MUSIM)
+        _uiState.update {
+            it.copy(
+                auth = null,
+                selectedMusimId = null,
+                authSkipped = false,
+                syncPhase = SyncPhase.IDLE,
+                syncMessage = "Data akun disembunyikan",
+                revision = it.revision + 1,
+            )
+        }
+    }
+
+    private fun setBusy(value: Boolean) {
+        _uiState.update { it.copy(busy = value) }
+    }
+
+    // ============ QUERY UNTUK UI ============
+
+    fun lahanList(): List<JSONObject> = data.optJSONArray(Collections.LAHAN)?.objects() ?: emptyList()
+
+    fun musimList(): List<JSONObject> = data.optJSONArray(Collections.MUSIM)?.objects() ?: emptyList()
+
+    fun aktivitasList(): List<JSONObject> = data.optJSONArray(Collections.AKTIVITAS)?.objects() ?: emptyList()
+
+    fun panenList(): List<JSONObject> = data.optJSONArray(Collections.PANEN)?.objects() ?: emptyList()
+
+    fun lahanById(id: Long): JSONObject? = lahanById(data, id)
+
+    fun musimById(id: Long): JSONObject? = musimById(data, id)
+
+    fun aktivitasById(id: Long): JSONObject? = aktivitasList().find { it.idOf() == id }
+
+    fun panenById(id: Long): JSONObject? = panenList().find { it.idOf() == id }
+
+    fun lahanMusim(lahanId: Long): List<JSONObject> = musimList().filter { toNumber(it.opt("lahanId")).toLong() == lahanId }
+
+    fun aktivitasForMusim(musimId: Long): List<JSONObject> =
+        aktivitasList().filter { toNumber(it.opt("musimId")).toLong() == musimId }
+            .sortedByDescending { it.text("tanggal") }
+
+    fun panenForMusim(musimId: Long): List<JSONObject> =
+        panenList().filter { toNumber(it.opt("musimId")).toLong() == musimId }
+            .sortedByDescending { it.text("tglPanen") }
+
+    fun aktivitasAll(): List<JSONObject> {
+        val musimIds = musimList().filter { m -> lahanList().any { it.idOf() == toNumber(m.opt("lahanId")).toLong() } }
+            .map { it.idOf() }.toSet()
+        return aktivitasList().filter { toNumber(it.opt("musimId")).toLong() in musimIds }
+            .sortedByDescending { it.text("tanggal") }
+    }
+
+    fun panenAll(): List<JSONObject> {
+        val musimIds = musimList().filter { m -> lahanList().any { it.idOf() == toNumber(m.opt("lahanId")).toLong() } }
+            .map { it.idOf() }.toSet()
+        return panenList().filter { toNumber(it.opt("musimId")).toLong() in musimIds }
+            .sortedByDescending { it.text("tglPanen") }
+    }
+
+    fun activeMusim(): JSONObject? {
+        val lahanIds = lahanList().map { it.idOf() }.toSet()
+        val aktifList = musimList().filter {
+            toNumber(it.opt("lahanId")).toLong() in lahanIds && it.optString("status") == "aktif"
+        }
+        if (aktifList.isEmpty()) return null
+        return aktifList.find { it.idOf() == activeMusimId } ?: aktifList.first()
+    }
+
+    fun selectMusim(musimId: Long?) {
+        activeMusimId = musimId
+        if (musimId == null) store.remove(Keys.ACTIVE_MUSIM) else store.set(Keys.ACTIVE_MUSIM, musimId.toString())
+        bump(selectedMusimId = musimId)
+    }
+
+    fun nextId(key: String): Long = nextId(key, data)
+
+    // ============ CRUD LAHAN ============
+
+    fun saveLahan(editId: Long?, nama: String, luas: Double, lokasi: String): String? {
+        val cleanNama = nama.trim()
+        val cleanLokasi = lokasi.trim()
+        if (cleanNama.isEmpty() || !luas.isFinite() || luas <= 0 || cleanLokasi.isEmpty()) {
+            return "Lengkapi data dengan benar"
+        }
+        if (lahanList().any { it.idOf() != (editId ?: 0L) && it.text("nama").lowercase() == cleanNama.lowercase() }) {
+            return "Nama lahan sudah ada"
+        }
+        if (editId != null) {
+            val existing = lahanById(editId) ?: return "Lahan tidak ditemukan"
+            existing.put("nama", cleanNama)
+            existing.putNumber("luas", luas)
+            existing.put("lokasi", cleanLokasi)
+        } else {
+            data.getJSONArray(Collections.LAHAN).put(
+                JSONObject().apply {
+                    put("id", nextId(Collections.LAHAN))
+                    put("nama", cleanNama)
+                    putNumber("luas", luas)
+                    put("lokasi", cleanLokasi)
+                    put("createdAt", today())
+                },
+            )
+        }
+        saveData()
+        return null
+    }
+
+    fun deleteLahan(id: Long): String? {
+        val lahan = lahanById(id) ?: return null
+        val lahanMusimList = lahanMusim(id)
+        if (lahanMusimList.any { it.optString("status") == "aktif" }) {
+            return "Tidak bisa hapus: tutup musim tanam aktif terlebih dahulu"
+        }
+        val musimIds = lahanMusimList.map { it.idOf() }.toSet()
+        removeRows(Collections.MUSIM, { toNumber(it.opt("lahanId")).toLong() == id })
+        removeRows(Collections.AKTIVITAS, { toNumber(it.opt("musimId")).toLong() in musimIds })
+        removeRows(Collections.PANEN, { toNumber(it.opt("musimId")).toLong() in musimIds })
+        removeRows(Collections.LAHAN, { it.idOf() == id })
+        resetSelectedMusim(musimIds)
+        saveData()
+        return null
+    }
+
+    // ============ CRUD MUSIM ============
+
+    fun saveMusim(lahanId: Long, komoditas: String, tglMulai: String): String? {
+        val cleanKomoditas = komoditas.trim()
+        if (cleanKomoditas.isEmpty() || tglMulai.isEmpty()) return "Lengkapi data"
+        if (tglMulai > today()) return "Tanggal mulai tidak boleh masa depan"
+        if (musimList().any { toNumber(it.opt("lahanId")).toLong() == lahanId && it.optString("status") == "aktif" }) {
+            return "Lahan sudah punya musim aktif"
+        }
+        data.getJSONArray(Collections.MUSIM).put(
+            JSONObject().apply {
+                put("id", nextId(Collections.MUSIM))
+                put("lahanId", lahanId)
+                put("komoditas", cleanKomoditas)
+                put("tglMulai", tglMulai)
+                put("tglSelesai", JSONObject.NULL)
+                put("status", "aktif")
+            },
+        )
+        saveData()
+        return null
+    }
+
+    fun closeMusim(id: Long) {
+        val musim = musimById(id) ?: return
+        musim.put("status", "selesai")
+        musim.put("tglSelesai", today())
+        resetSelectedMusim(setOf(id))
+        saveData()
+    }
+
+    private fun resetSelectedMusim(musimIds: Set<Long>) {
+        if (activeMusimId != null && activeMusimId in musimIds) {
+            activeMusimId = null
+            store.remove(Keys.ACTIVE_MUSIM)
+        }
+    }
+
+    // ============ CRUD AKTIVITAS ============
+
+    fun saveAktivitas(editId: Long?, fields: JSONObject): String? {
+        val jenis = fields.optString("jenis").trim()
+        val kategori = fields.optString("kategori").trim()
+        val tanggal = fields.optString("tanggal")
+        val nominal = toNumber(fields.opt("nominal"))
+        val jumlah = toNumber(fields.opt("jumlah"))
+        val satuan = fields.optString("satuan").trim()
+        if (jenis.isEmpty() || kategori.isEmpty()) return "Isi jenis dan kategori aktivitas"
+        if (jumlah > 0 && satuan.isEmpty()) return "Isi satuan untuk jumlah tersebut"
+        if (!nominal.isFinite() || nominal <= 0) return "Biaya harus > 0"
+        if (tanggal > today()) return "Tanggal tidak boleh masa depan"
+
+        val clean = JSONObject().apply {
+            put("musimId", fields.optLong("musimId"))
+            put("tanggal", tanggal)
+            put("jenis", jenis)
+            put("sarana", fields.optString("sarana").trim())
+            putNumber("jumlah", jumlah)
+            put("satuan", satuan)
+            put("kategori", kategori)
+            putNumber("nominal", nominal)
+            put("catatan", fields.optString("catatan").trim())
+        }
+        if (editId != null) {
+            val existing = aktivitasById(editId) ?: return "Aktivitas tidak ditemukan"
+            clean.keys().asSequence().forEach { key -> existing.put(key, clean.opt(key)) }
+        } else {
+            data.getJSONArray(Collections.AKTIVITAS).put(
+                JSONObject().put("id", nextId(Collections.AKTIVITAS)).apply {
+                    clean.keys().asSequence().forEach { key -> put(key, clean.opt(key)) }
+                },
+            )
+        }
+        saveData()
+        return null
+    }
+
+    fun deleteAktivitas(id: Long) {
+        val record = aktivitasById(id) ?: return
+        removeRows(Collections.AKTIVITAS, { it.idOf() == id })
+        undoKey = Collections.AKTIVITAS
+        undoRecord = record.deepCopy()
+        saveData()
+        toast("Aktivitas dihapus", ToastType.SUCCESS, undoable = true)
+    }
+
+    // ============ CRUD PANEN ============
+
+    fun savePanen(
+        editId: Long?,
+        musimId: Long,
+        tglPanen: String,
+        kuantitas: Double,
+        satuan: String,
+        sudahDijual: Boolean,
+        salesRows: List<JSONObject>,
+    ): String? {
+        if (!kuantitas.isFinite() || kuantitas <= 0) return "Kuantitas harus > 0"
+        if (tglPanen.isEmpty()) return "Tanggal panen wajib diisi"
+        if (tglPanen > today()) return "Tanggal tidak boleh masa depan"
+
+        if (sudahDijual) {
+            if (salesRows.isEmpty()) return "Tambahkan minimal satu pembeli atau hilangkan centang 'Jual sekarang'"
+            var totalQty = 0.0
+            salesRows.forEach { row ->
+                if (row.optString("pembeli").isBlank()) return "Nama pembeli wajib diisi"
+                if (row.optString("tglJual").isEmpty()) return "Tanggal jual wajib diisi"
+                val qty = toNumber(row.opt("kuantitasJual"))
+                val harga = toNumber(row.opt("hargaSatuan"))
+                if (qty <= 0) return "Kuantitas dijual harus > 0"
+                if (harga <= 0) return "Harga harus > 0"
+                if (row.optString("tglJual") < tglPanen) return "Tanggal jual harus ≥ tanggal panen"
+                if (row.optString("tglJual") > today()) return "Tanggal jual tidak boleh masa depan"
+                totalQty += qty
+            }
+            if (totalQty > kuantitas + 1e-9) {
+                return "Total kuantitas melebihi hasil panen (${jsNumber(kuantitas)} $satuan)"
+            }
+        }
+
+        val existing = editId?.let { panenById(it) }
+        if (editId != null && existing == null) return "Data panen tidak ditemukan"
+        val target = existing ?: JSONObject().also { data.getJSONArray(Collections.PANEN).put(it) }
+        if (existing == null) target.put("id", nextId(Collections.PANEN))
+        target.put("musimId", musimId)
+        target.put("tglPanen", tglPanen)
+        target.putNumber("kuantitas", kuantitas)
+        target.put("satuan", satuan)
+        if (!sudahDijual) {
+            target.remove("penjualan")
+            target.put("tglJual", "")
+            target.put("pembeli", "")
+            target.putNumber("hargaSatuan", 0.0)
+        } else {
+            applySalesRows(target, salesRows)
+        }
+        saveData()
+        return null
+    }
+
+    fun resetPenjualan(panenId: Long) {
+        val panen = panenById(panenId) ?: return
+        panen.remove("penjualan")
+        panen.put("tglJual", "")
+        panen.put("pembeli", "")
+        panen.putNumber("hargaSatuan", 0.0)
+        saveData()
+        toast("Penjualan dibatalkan", ToastType.SUCCESS)
+    }
+
+    fun deletePanen(id: Long) {
+        val record = panenById(id) ?: return
+        removeRows(Collections.PANEN, { it.idOf() == id })
+        undoKey = Collections.PANEN
+        undoRecord = record.deepCopy()
+        saveData()
+        toast("Data panen dihapus", ToastType.SUCCESS, undoable = true)
+    }
+
+    fun undoLastDelete() {
+        val key = undoKey ?: return
+        val record = undoRecord ?: return
+        undoKey = null
+        undoRecord = null
+        val list = data.optJSONArray(key) ?: JSONArray()
+        if (!list.objects().any { it.idOf() == record.idOf() }) list.put(record)
+        saveData()
+        toast("Data dipulihkan", ToastType.SUCCESS)
+    }
+
+    private fun removeRows(key: String, predicate: (JSONObject) -> Boolean) {
+        val arr = data.optJSONArray(key) ?: return
+        val kept = JSONArray()
+        arr.objects().forEach { if (!predicate(it)) kept.put(it) }
+        data.put(key, kept)
+    }
+
+    // ============ UPDATE APLIKASI ============
+
+    fun checkForUpdate(silent: Boolean = false) {
+        scope.launch {
+            try {
+                val last = store.get(Keys.UPDATE_CHECK)?.toLongOrNull() ?: 0
+                if (silent && System.currentTimeMillis() - last < 6 * 60 * 60 * 1000) return@launch
+                val (body, contentType) = withContext(Dispatchers.IO) {
+                    api.getText(BuildConfig.SITE_URL.trimEnd('/') + "/version.json?t=" + System.currentTimeMillis())
+                }
+                if (!contentType.contains("json", ignoreCase = true)) {
+                    throw ApiException("Server update tidak merespons JSON", null, 0)
+                }
+                val info = JSONObject(body)
+                store.set(Keys.UPDATE_CHECK, System.currentTimeMillis().toString())
+                val latest = info.optInt("versionCode", 0)
+                if (latest <= BuildConfig.VERSION_CODE) {
+                    if (!silent) toast("Aplikasi sudah versi terbaru", ToastType.SUCCESS)
+                    return@launch
+                }
+                if (silent && store.get(Keys.UPDATE_NOTIFIED) == latest.toString()) return@launch
+                store.set(Keys.UPDATE_NOTIFIED, latest.toString())
+                _uiState.update {
+                    it.copy(
+                        update = UpdateInfo(
+                            versionName = info.optString("versionName", latest.toString()),
+                            versionCode = latest,
+                            notes = info.optString("notes"),
+                            apkUrl = info.optString("apkUrl", BuildConfig.APK_URL),
+                        ),
+                    )
+                }
+                if (silent) {
+                    toast("Update tersedia: versi ${info.optString("versionName", latest.toString())}", ToastType.SUCCESS)
+                }
+            } catch (e: Exception) {
+                if (!silent) toast(e.message ?: "Gagal mengecek update", ToastType.ERROR)
+            }
+        }
+    }
+}

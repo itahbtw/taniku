@@ -1,8 +1,8 @@
 # Taniku
 
-Aplikasi pencatatan usahatani cabai. Antarmuka dibangun dari `index.html`,
-`styles.css`, dan `app.js`, lalu dibungkus WebView Android menjadi APK. Versi
-website dan APK memakai file yang sama sehingga tampilannya selaras.
+Aplikasi pencatatan usahatani cabai. Versi Android kini **native** (Kotlin +
+Jetpack Compose) dan memakai REST API PHP/MySQL yang sama dengan website.
+Website tetap dibangun dari `index.html`, `styles.css`, dan `app.js`.
 
 Website: **https://taniku.infinityfree.me/**  
 APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
@@ -22,6 +22,8 @@ APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
   rate-limit, dan percobaan ulang saat versi bentrok
 - Undo 6 detik untuk aktivitas/panen yang baru dihapus
 - Mode gelap (tersimpan di perangkat, mengikuti preferensi sistem awal)
+- APK native: UI Compose, cetak laporan sebagai PDF native, dan migrasi otomatis
+  data APK WebView lama (key penyimpanan yang sama)
 - Pencarian selalu tampil di samping tombol Filter; filter lahan, rentang
   tanggal (Aktivitas/Panen), serta lokasi/luas (Lahan)
 - Unduh APK, notifikasi update otomatis (maksimal tiap 6 jam, sekali per versi)
@@ -38,7 +40,8 @@ APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
 - JDK 17+ (kompatibel dengan JDK 27 memakai Gradle 9.8.2)
 - Android SDK: platform 37 (`compileSdk`), build-tools 37.0.0, platform-tools
 - Gradle wrapper 9.8.2 dan Android Gradle Plugin 9.6.0-alpha07 (diunduh otomatis
-  saat build pertama)
+  saat build pertama). AGP 9 sudah memuat dukungan Kotlin bawaan; plugin Compose
+  (`org.jetbrains.kotlin.plugin.compose`) mengikuti versi Kotlin tersebut.
 
 ```bash
 git clone https://github.com/itahbtw/taniku.git
@@ -47,6 +50,13 @@ cd taniku
 ```
 
 Hasil: `app/build/outputs/apk/debug/app-debug.apk`.
+
+Unit test logika data (merge per field, sinkronisasi, penjualan multi-pembeli,
+adopsi edit offline):
+
+```bash
+./gradlew :app:testDebugUnitTest
+```
 
 ## Rilis APK
 
@@ -119,20 +129,23 @@ base64 -w0 keystore/taniku-release.jks
 
 ## Struktur & pengembangan
 
-- `index.html` — markup
-- `styles.css` — seluruh gaya, termasuk dark mode dan layout mobile
-- `app.js` — logika aplikasi, sinkronisasi, dan UI
-- `manifest.json`, `sw.js`, `icon-*.png` — dukungan PWA
+- `index.html`, `styles.css`, `app.js` — website Taniku
+- `manifest.json`, `sw.js`, `icon-*.png` — dukungan PWA website
 - `server/api/` — REST API PHP (auth + sync)
 - `server/schema.sql` — skema MySQL
 - `scripts/write-config.php` — membuat `config.php` saat deploy dari secrets
-- `tests/` — unit test sinkronisasi, merge, offline fallback, penjualan multi-pembeli, dan test skema
-- `.github/workflows/test.yml` — PHP lint, cek JS, unit test, test MySQL
+- `tests/` — unit test web (sinkronisasi, merge, offline fallback, penjualan
+  multi-pembeli) dan test skema
+- `app/src/main/java/com/taniku/app/` — aplikasi Android native:
+  - `data/` — model JSON, mesin merge per field, repository sinkronisasi,
+    klien API, penyimpanan lokal, dan pembuat PDF laporan
+  - `ui/screens/` — Home, Lahan, Aktivitas, Panen, Laporan
+  - `ui/components/` — form, dialog akun/auth, komponen bersama
+  - `app/src/test/java/com/taniku/app/data/` — unit test logika data
+- `.github/workflows/test.yml` — PHP lint, cek JS, unit test JS, test MySQL,
+  dan unit test Android
 - `.github/workflows/release.yml` — publish APK
 - `.github/workflows/deploy.yml` — deploy manual ke InfinityFree
-
-Task `syncWebAssets` menyalin `index.html`, `styles.css`, `app.js`, dan
-`chart.umd.min.js` ke `app/src/main/assets/` sebelum build.
 
 ## Backend & hosting
 
@@ -142,8 +155,13 @@ Backend PHP/MySQL dipasang di InfinityFree. Panduan lengkap ada di
 
 ## Catatan
 
-- `manifest.json`, `sw.js`, dan ikon PWA ikut di-deploy. Jika hosting memblokir
-  service worker, aplikasi tetap berjalan normal sebagai website biasa.
+- Upgrade dari APK WebView lama cukup dilakukan seperti biasa (applicationId
+  dan signature sama). Saat pertama dibuka, data dari penyimpanan lama
+  (termasuk edit offline) dimigrasikan otomatis ke aplikasi native.
+- Backend native dan website memakai API yang sama; tidak ada perubahan
+  protokol sinkronisasi.
+- `manifest.json`, `sw.js`, dan ikon PWA ikut di-deploy untuk website. Jika hosting
+  memblokir service worker, website tetap berjalan normal.
 - Logout menyembunyikan data akun dari tampilan. Data lokal tetap tersimpan
   dengan key akun dan dimuat lagi saat akun yang sama masuk kembali.
 - `local.properties` berisi lokasi Android SDK dan tidak perlu di-commit.

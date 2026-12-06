@@ -1,0 +1,295 @@
+package com.taniku.app.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.taniku.app.data.TanikuRepository
+import com.taniku.app.data.UiState
+import com.taniku.app.data.formatAngka
+import com.taniku.app.data.formatTanggal
+import com.taniku.app.data.idOf
+import com.taniku.app.data.num
+import com.taniku.app.data.text
+import com.taniku.app.ui.components.Chip
+import com.taniku.app.ui.components.ConfirmDialog
+import com.taniku.app.ui.components.EmptyState
+import com.taniku.app.ui.components.FormDialog
+import com.taniku.app.ui.components.LahanFormDialog
+import com.taniku.app.ui.components.MusimFormDialog
+import com.taniku.app.ui.components.SelectField
+
+@Composable
+fun LahanScreen(repo: TanikuRepository, state: UiState) {
+    val revision = state.revision
+    var search by rememberSaveable { mutableStateOf("") }
+    var filterLokasi by rememberSaveable { mutableStateOf("") }
+    var filterLuasMin by rememberSaveable { mutableStateOf("") }
+    var filterLuasMax by rememberSaveable { mutableStateOf("") }
+    var showFilter by remember { mutableStateOf(false) }
+    var editId by remember { mutableStateOf<Long?>(null) }
+    var showForm by remember { mutableStateOf(false) }
+    var musimLahanId by remember { mutableStateOf<Long?>(null) }
+    var deleteId by remember { mutableStateOf<Long?>(null) }
+    var closeMusimId by remember { mutableStateOf<Long?>(null) }
+
+    val all = remember(revision) { repo.lahanList() }
+    val filtered = remember(revision, search, filterLokasi, filterLuasMin, filterLuasMax) {
+        all.filter { lahan ->
+            val query = search.lowercase()
+            val matchSearch = query.isEmpty() ||
+                listOf(lahan.text("nama"), lahan.text("lokasi"), lahan.num("luas").toString())
+                    .joinToString(" ").lowercase().contains(query)
+            val matchLokasi = filterLokasi.isEmpty() ||
+                lahan.text("lokasi").lowercase().contains(filterLokasi.lowercase())
+            val min = filterLuasMin.toDoubleOrNull()
+            val max = filterLuasMax.toDoubleOrNull()
+            val matchLuas = (min == null || lahan.num("luas") >= min) && (max == null || lahan.num("luas") <= max)
+            matchSearch && matchLokasi && matchLuas
+        }
+    }
+    val isFiltering = search.isNotEmpty() || filterLokasi.isNotEmpty() || filterLuasMin.isNotEmpty() || filterLuasMax.isNotEmpty()
+
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            OutlinedTextField(
+                value = search,
+                onValueChange = { search = it },
+                placeholder = { Text("Cari lahan...") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedButton(onClick = { showFilter = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                Icon(Icons.Filled.FilterList, contentDescription = "Filter", modifier = Modifier.width(18.dp))
+            }
+            Button(
+                onClick = { editId = null; showForm = true },
+                contentPadding = PaddingValues(horizontal = 10.dp),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
+                Text("Lahan")
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (filtered.isEmpty()) {
+                item {
+                    EmptyState(
+                        title = if (isFiltering) "Tidak ada lahan yang cocok" else "Belum ada lahan",
+                        subtitle = if (isFiltering) "Coba ubah pencarian atau filter." else "Tap \"+ Lahan\" untuk menambahkan.",
+                        icon = if (isFiltering) "🔍" else "🌱",
+                    )
+                }
+            }
+            items(filtered, key = { it.idOf() }) { lahan ->
+                val id = lahan.idOf()
+                val musim = remember(revision, id) { repo.lahanMusim(id) }
+                val aktif = musim.find { it.text("status") == "aktif" }
+                val musimIds = musim.map { it.idOf() }.toSet()
+                val aktivitasCount = remember(revision, id) {
+                    repo.aktivitasList().count { it.optLong("musimId") in musimIds }
+                }
+                val panenCount = remember(revision, id) {
+                    repo.panenList().count { it.optLong("musimId") in musimIds }
+                }
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Row(verticalAlignment = Alignment.Top) {
+                            Column(Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        lahan.text("nama"),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    if (lahan.optBoolean("contoh", false)) {
+                                        Spacer(Modifier.width(6.dp))
+                                        Chip("Data contoh", MaterialTheme.colorScheme.secondary)
+                                    }
+                                }
+                                Text(
+                                    "${Math.round(lahan.num("luas") / 14.06)} cengkal (±${formatAngka(lahan.num("luas"))} m²) · ${lahan.text("lokasi")}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Text(
+                                    "${musim.size} musim · $aktivitasCount aktivitas · $panenCount panen",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            IconButton(onClick = { editId = id; showForm = true }) {
+                                Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            IconButton(onClick = { deleteId = id }) {
+                                Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        if (aktif != null) {
+                            Spacer(Modifier.height(8.dp))
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Row(
+                                    Modifier.padding(10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Chip("Aktif")
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(aktif.text("komoditas"), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                                        }
+                                        Text(
+                                            "Sejak ${formatTanggal(aktif.text("tglMulai"))}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                    OutlinedButton(onClick = { closeMusimId = aktif.idOf() }) { Text("Tutup") }
+                                }
+                            }
+                        } else {
+                            Spacer(Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = { musimLahanId = id },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { Text("+ Buat Musim Tanam") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showForm) {
+        LahanFormDialog(repo, editId, onDismiss = { showForm = false; editId = null })
+    }
+    musimLahanId?.let { lahanId ->
+        MusimFormDialog(repo, lahanId, onDismiss = { musimLahanId = null })
+    }
+    deleteId?.let { id ->
+        val lahan = repo.lahanById(id)
+        val musimList = repo.lahanMusim(id)
+        val musimIds = musimList.map { it.idOf() }.toSet()
+        val ikutan = buildList {
+            if (musimList.isNotEmpty()) add("${musimList.size} musim tanam")
+            val aktivitas = repo.aktivitasList().count { it.optLong("musimId") in musimIds }
+            val panen = repo.panenList().count { it.optLong("musimId") in musimIds }
+            if (aktivitas > 0) add("$aktivitas aktivitas")
+            if (panen > 0) add("$panen data panen")
+        }
+        val pesan = if (ikutan.isEmpty()) {
+            "Hapus lahan \"${lahan?.text("nama")}\"? Tindakan ini tidak bisa dibatalkan."
+        } else {
+            "Hapus lahan \"${lahan?.text("nama")}\" beserta ${ikutan.joinToString(", ")}? Tindakan ini tidak bisa dibatalkan."
+        }
+        ConfirmDialog(
+            title = "Hapus Lahan?",
+            message = pesan,
+            confirmText = "Hapus Lahan",
+            onConfirm = {
+                val error = repo.deleteLahan(id)
+                if (error != null) {
+                    repo.message(error, com.taniku.app.data.ToastType.ERROR)
+                }
+            },
+            onDismiss = { deleteId = null },
+        )
+    }
+    closeMusimId?.let { id ->
+        ConfirmDialog(
+            title = "Tutup Musim Tanam?",
+            message = "Tutup musim tanam ini? Data tetap tersimpan.",
+            confirmText = "Tutup Musim",
+            danger = false,
+            onConfirm = { repo.closeMusim(id) },
+            onDismiss = { closeMusimId = null },
+        )
+    }
+
+    if (showFilter) {
+        val lokasiOptions = remember(revision) {
+            listOf("" to "Semua lokasi") + repo.lahanList()
+                .map { it.text("lokasi").trim() }
+                .filter { it.isNotEmpty() }
+                .distinct()
+                .sorted()
+                .map { it to it }
+        }
+        FormDialog(title = "Filter Lahan", onDismiss = { showFilter = false }) {
+            SelectField("Lokasi", lokasiOptions, filterLokasi, { filterLokasi = it })
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                com.taniku.app.ui.components.LabeledField(
+                    "Luas minimal (m²)", filterLuasMin, { filterLuasMin = it },
+                    modifier = Modifier.weight(1f),
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                )
+                com.taniku.app.ui.components.LabeledField(
+                    "Luas maksimal (m²)", filterLuasMax, { filterLuasMax = it },
+                    modifier = Modifier.weight(1f),
+                    keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
+                )
+            }
+            TextButton(
+                onClick = {
+                    filterLokasi = ""
+                    filterLuasMin = ""
+                    filterLuasMax = ""
+                    search = ""
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Reset filter") }
+        }
+    }
+}

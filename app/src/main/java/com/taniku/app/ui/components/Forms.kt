@@ -1,0 +1,680 @@
+package com.taniku.app.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.taniku.app.data.TanikuRepository
+import com.taniku.app.data.formatAngka
+import com.taniku.app.data.formatRupiah
+import com.taniku.app.data.formatTanggal
+import com.taniku.app.data.idOf
+import com.taniku.app.data.jsNumber
+import com.taniku.app.data.num
+import com.taniku.app.data.salesOf
+import com.taniku.app.data.today
+import com.taniku.app.data.text
+import org.json.JSONObject
+
+private val KOMODITAS_CONTOH = listOf("Cabai", "Padi", "Jagung", "Kedelai", "Tomat", "Bawang Merah")
+private val SATUAN_PANEN = listOf("kg", "ton", "kuintal", "ikat")
+private val JENIS_AKTIVITAS = listOf(
+    "Pemupukan", "Penyiangan", "Penyemprotan", "Pengairan", "Penanaman", "Panen", "Lainnya",
+)
+private val KATEGORI_BIAYA = listOf(
+    "Benih", "Pupuk", "Pestisida", "Tenaga kerja", "Alat", "Transportasi", "Lainnya",
+)
+private val SATUAN_AKTIVITAS = listOf("kg", "liter", "hari", "kali", "unit", "ton")
+
+@Composable
+fun SuggestionRow(items: List<String>, onPick: (String) -> Unit) {
+    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        items(items) { item ->
+            Surface(
+                onClick = { onPick(item) },
+                shape = RoundedCornerShape(999.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+            ) {
+                Text(
+                    item,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                )
+            }
+        }
+    }
+}
+
+// ============ FORM LAHAN ============
+
+@Composable
+fun LahanFormDialog(repo: TanikuRepository, editId: Long?, onDismiss: () -> Unit) {
+    val existing = remember(editId) { editId?.let { repo.lahanById(it) } }
+    var nama by rememberSaveable { mutableStateOf(existing?.text("nama") ?: "") }
+    var luas by rememberSaveable {
+        mutableStateOf(existing?.num("luas")?.takeIf { it > 0 }?.let { jsNumber(it) } ?: "")
+    }
+    var lokasi by rememberSaveable { mutableStateOf(existing?.text("lokasi") ?: "") }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    FormDialog(title = if (editId != null) "Edit Lahan" else "Tambah Lahan", onDismiss = onDismiss) {
+        LabeledField("Nama Lahan *", nama, { nama = it }, placeholder = "Contoh: Kebun Cabai Wonorejo")
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LabeledField(
+                "Luas (m²) *", luas, { luas = it },
+                modifier = Modifier.weight(1f),
+                keyboardType = KeyboardType.Number,
+            )
+            LabeledField(
+                "Lokasi *", lokasi, { lokasi = it },
+                modifier = Modifier.weight(1f),
+                placeholder = "Desa, Kec.",
+            )
+        }
+        if (error != null) {
+            Text(
+                error!!,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        DialogActions(
+            onCancel = onDismiss,
+            onSubmit = {
+                val message = repo.saveLahan(editId, nama, parseNumber(luas), lokasi)
+                if (message == null) onDismiss() else error = message
+            },
+        )
+    }
+}
+
+// ============ FORM MUSIM ============
+
+@Composable
+fun MusimFormDialog(repo: TanikuRepository, lahanId: Long, onDismiss: () -> Unit) {
+    val lahan = remember(lahanId) { repo.lahanById(lahanId) }
+    var komoditas by rememberSaveable { mutableStateOf("") }
+    var tglMulai by rememberSaveable { mutableStateOf(today()) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    FormDialog(title = "Buat Musim Tanam", onDismiss = onDismiss) {
+        Text(
+            "Lahan: ${lahan?.text("nama") ?: "-"}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(8.dp))
+        LabeledField("Komoditas *", komoditas, { komoditas = it }, placeholder = "Contoh: Cabai")
+        Spacer(Modifier.height(6.dp))
+        SuggestionRow(KOMODITAS_CONTOH) { komoditas = it }
+        Spacer(Modifier.height(8.dp))
+        DateField("Tanggal Mulai *", tglMulai, { tglMulai = it }, maxToday = true)
+        if (error != null) {
+            Text(
+                error!!,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        DialogActions(
+            onCancel = onDismiss,
+            onSubmit = {
+                val message = repo.saveMusim(lahanId, komoditas, tglMulai)
+                if (message == null) onDismiss() else error = message
+            },
+        )
+    }
+}
+
+// ============ FORM AKTIVITAS ============
+
+@Composable
+fun AktivitasFormDialog(
+    repo: TanikuRepository,
+    editId: Long?,
+    onDismiss: () -> Unit,
+    onNavigateLahan: () -> Unit = {},
+) {
+    val existing = remember(editId) { editId?.let { repo.aktivitasById(it) } }
+    val activeMusimList = remember(editId) {
+        val active = repo.musimList().filter { it.text("status") == "aktif" }
+        val edited = existing?.let { a -> repo.musimById(a.optLong("musimId")) }
+        if (edited != null && active.none { it.optLong("id") == edited.optLong("id") }) {
+            listOf(edited) + active
+        } else active
+    }
+
+    if (activeMusimList.isEmpty()) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("Belum ada musim tanam aktif") },
+            text = {
+                Text(
+                    if (repo.lahanList().isEmpty()) {
+                        "Tambahkan lahan dan musim tanam dulu di menu Lahan."
+                    } else {
+                        "Buat musim tanam dulu di menu Lahan."
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { onDismiss(); onNavigateLahan() }) { Text("Kelola Lahan") }
+            },
+            dismissButton = { TextButton(onClick = onDismiss) { Text("Tutup") } },
+        )
+        return
+    }
+
+    fun musimLabel(m: JSONObject): String {
+        val lahan = repo.lahanById(m.optLong("lahanId"))
+        return "${m.text("komoditas")} · ${lahan?.text("nama") ?: "-"}"
+    }
+
+    var musimId by rememberSaveable {
+        mutableStateOf((existing?.optLong("musimId") ?: activeMusimList.first().optLong("id")).toString())
+    }
+    var tanggal by rememberSaveable { mutableStateOf(existing?.text("tanggal") ?: today()) }
+    val existingJenis = existing?.text("jenis").orEmpty()
+    val existingKategori = existing?.text("kategori").orEmpty()
+    val jenisCustom = existing != null && existingJenis.isNotEmpty() && existingJenis !in JENIS_AKTIVITAS
+    val kategoriCustom = existing != null && existingKategori.isNotEmpty() && existingKategori !in KATEGORI_BIAYA
+    var jenis by rememberSaveable {
+        mutableStateOf(
+            when {
+                jenisCustom -> "Lainnya"
+                existingJenis.isNotEmpty() -> existingJenis
+                else -> JENIS_AKTIVITAS.first()
+            },
+        )
+    }
+    var jenisLain by rememberSaveable { mutableStateOf(if (jenisCustom) existingJenis else "") }
+    var kategori by rememberSaveable {
+        mutableStateOf(
+            when {
+                kategoriCustom -> "Lainnya"
+                existingKategori.isNotEmpty() -> existingKategori
+                else -> KATEGORI_BIAYA.first()
+            },
+        )
+    }
+    var kategoriLain by rememberSaveable { mutableStateOf(if (kategoriCustom) existingKategori else "") }
+    var sarana by rememberSaveable { mutableStateOf(existing?.text("sarana") ?: "") }
+    var jumlah by rememberSaveable {
+        mutableStateOf(existing?.num("jumlah")?.takeIf { it > 0 }?.let { jsNumber(it) } ?: "")
+    }
+    var satuan by rememberSaveable { mutableStateOf(existing?.text("satuan") ?: "") }
+    var nominal by rememberSaveable {
+        mutableStateOf(existing?.num("nominal")?.takeIf { it > 0 }?.let { jsNumber(it) } ?: "")
+    }
+    var catatan by rememberSaveable { mutableStateOf(existing?.text("catatan") ?: "") }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    FormDialog(title = if (editId != null) "Edit Aktivitas" else "Catat Aktivitas", onDismiss = onDismiss) {
+        SelectField(
+            label = "Lahan & Musim *",
+            options = activeMusimList.map { it.optLong("id").toString() to musimLabel(it) },
+            selected = musimId,
+            onSelect = { musimId = it },
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SelectField(
+                "Jenis Aktivitas *",
+                JENIS_AKTIVITAS.map { it to it },
+                jenis,
+                { jenis = it },
+                modifier = Modifier.weight(1f),
+            )
+            DateField("Tanggal *", tanggal, { tanggal = it }, modifier = Modifier.weight(1f), maxToday = true)
+        }
+        if (jenis == "Lainnya") {
+            Spacer(Modifier.height(8.dp))
+            LabeledField("Tulis jenis aktivitas", jenisLain, { jenisLain = it })
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LabeledField("Sarana (opsional)", sarana, { sarana = it }, modifier = Modifier.weight(1f), placeholder = "Pupuk Urea")
+            LabeledField("Jumlah", jumlah, { jumlah = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal)
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LabeledField("Satuan", satuan, { satuan = it }, modifier = Modifier.weight(1f), placeholder = "kg / liter")
+            SelectField(
+                "Kategori Biaya *",
+                KATEGORI_BIAYA.map { it to it },
+                kategori,
+                { kategori = it },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (kategori == "Lainnya") {
+            Spacer(Modifier.height(8.dp))
+            LabeledField("Tulis kategori biaya", kategoriLain, { kategoriLain = it })
+        }
+        Spacer(Modifier.height(6.dp))
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            SATUAN_AKTIVITAS.forEach { s ->
+                TextButton(onClick = { satuan = s }) { Text(s) }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        LabeledField("Biaya (Rp) *", nominal, { nominal = it }, keyboardType = KeyboardType.Number, placeholder = "150000")
+        Spacer(Modifier.height(8.dp))
+        LabeledField("Catatan", catatan, { catatan = it }, singleLine = false, placeholder = "Opsional")
+        if (error != null) {
+            Text(
+                error!!,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        DialogActions(
+            onCancel = onDismiss,
+            onSubmit = {
+                val fields = JSONObject().apply {
+                    put("musimId", musimId.toLongOrNull() ?: 0L)
+                    put("tanggal", tanggal)
+                    put("jenis", if (jenis == "Lainnya") jenisLain.trim() else jenis)
+                    put("sarana", sarana)
+                    put("jumlah", parseNumber(jumlah))
+                    put("satuan", satuan)
+                    put("kategori", if (kategori == "Lainnya") kategoriLain.trim() else kategori)
+                    put("nominal", parseNumber(nominal))
+                    put("catatan", catatan)
+                }
+                val message = repo.saveAktivitas(editId, fields)
+                if (message == null) onDismiss() else error = message
+            },
+        )
+    }
+}
+
+// ============ FORM PANEN & PENJUALAN ============
+
+private data class SaleRow(
+    val key: Long,
+    val id: Long?,
+    val pembeli: String = "",
+    val tglJual: String = "",
+    val kuantitasJual: String = "",
+    val hargaSatuan: String = "",
+)
+
+@Composable
+fun PanenFormDialog(
+    repo: TanikuRepository,
+    editId: Long?,
+    onDismiss: () -> Unit,
+    onNavigateLahan: () -> Unit = {},
+) {
+    val existing = remember(editId) { editId?.let { repo.panenById(it) } }
+    val activeMusimList = remember(editId) {
+        val active = repo.musimList().filter { it.text("status") == "aktif" }
+        val edited = existing?.let { p -> repo.musimById(p.optLong("musimId")) }
+        if (edited != null && active.none { it.optLong("id") == edited.optLong("id") }) {
+            listOf(edited) + active
+        } else active
+    }
+
+    if (activeMusimList.isEmpty()) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = onDismiss,
+            title = { Text("Belum ada musim tanam aktif") },
+            text = {
+                Text(
+                    if (repo.lahanList().isEmpty()) {
+                        "Tambahkan lahan dan musim tanam dulu di menu Lahan."
+                    } else {
+                        "Buat musim tanam dulu di menu Lahan."
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { onDismiss(); onNavigateLahan() }) { Text("Kelola Lahan") }
+            },
+            dismissButton = { TextButton(onClick = onDismiss) { Text("Tutup") } },
+        )
+        return
+    }
+
+    fun musimLabel(m: JSONObject): String {
+        val lahan = repo.lahanById(m.optLong("lahanId"))
+        return "${m.text("komoditas")} · ${lahan?.text("nama") ?: "-"}"
+    }
+
+    val existingSales = remember(editId) { existing?.let { salesOf(it) } ?: emptyList() }
+    val hasExistingSales = existingSales.isNotEmpty()
+
+    var musimId by rememberSaveable {
+        mutableStateOf((existing?.optLong("musimId") ?: activeMusimList.first().optLong("id")).toString())
+    }
+    var tglPanen by rememberSaveable { mutableStateOf(existing?.text("tglPanen") ?: today()) }
+    var kuantitas by rememberSaveable {
+        mutableStateOf(existing?.num("kuantitas")?.takeIf { it > 0 }?.let { jsNumber(it) } ?: "")
+    }
+    val satuanOptions = remember(existing) {
+        val list = SATUAN_PANEN.toMutableList()
+        val selected = existing?.text("satuan").orEmpty()
+        if (selected.isNotEmpty() && selected !in list) list.add(selected)
+        list
+    }
+    var satuan by rememberSaveable { mutableStateOf(existing?.text("satuan") ?: satuanOptions.first()) }
+    var sudahDijual by rememberSaveable { mutableStateOf(hasExistingSales) }
+    val rows = remember {
+        mutableStateListOf<SaleRow>().apply {
+            existingSales.forEachIndexed { index, sale ->
+                add(
+                    SaleRow(
+                        key = index.toLong(),
+                        id = sale.optLong("id").takeIf { it != 0L },
+                        pembeli = sale.text("pembeli"),
+                        tglJual = sale.text("tglJual").ifEmpty { today() },
+                        kuantitasJual = sale.num("kuantitasJual").takeIf { it > 0 }?.let { jsNumber(it) } ?: "",
+                        hargaSatuan = sale.num("hargaSatuan").takeIf { it > 0 }?.let { jsNumber(it) } ?: "",
+                    ),
+                )
+            }
+        }
+    }
+    var error by remember { mutableStateOf<String?>(null) }
+    var confirmReset by remember { mutableStateOf(false) }
+
+    val totalQty = rows.sumOf { parseNumber(it.kuantitasJual) }
+    val totalRupiah = rows.sumOf { parseNumber(it.kuantitasJual) * parseNumber(it.hargaSatuan) }
+    val sisa = parseNumber(kuantitas) - totalQty
+
+    fun addRow() {
+        val sisaSekarang = parseNumber(kuantitas) - rows.sumOf { parseNumber(it.kuantitasJual) }
+        rows.add(
+            SaleRow(
+                key = (rows.maxOfOrNull { it.key } ?: -1L) + 1,
+                id = null,
+                tglJual = today(),
+                kuantitasJual = if (sisaSekarang > 0) jsNumber(sisaSekarang) else "",
+            ),
+        )
+    }
+
+    FormDialog(
+        title = if (editId != null) "Edit Panen & Penjualan" else "Catat Panen & Penjualan",
+        onDismiss = onDismiss,
+    ) {
+        SelectField(
+            "Lahan & Musim *",
+            activeMusimList.map { it.optLong("id").toString() to musimLabel(it) },
+            musimId,
+            { musimId = it },
+        )
+        Spacer(Modifier.height(12.dp))
+        SectionTitle("Data Panen")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DateField("Tanggal Panen *", tglPanen, { tglPanen = it }, modifier = Modifier.weight(1f), maxToday = true)
+            LabeledField(
+                "Kuantitas *", kuantitas, { kuantitas = it },
+                modifier = Modifier.weight(1f),
+                keyboardType = KeyboardType.Decimal,
+                placeholder = "1000",
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        SelectField(
+            "Satuan *",
+            satuanOptions.map { it to it },
+            satuan,
+            { satuan = it },
+            enabled = !hasExistingSales,
+        )
+        if (hasExistingSales) {
+            Text(
+                "Satuan tidak bisa diubah karena sudah ada penjualan.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+        SectionTitle("Penjualan")
+        if (!hasExistingSales) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = sudahDijual, onCheckedChange = { checked ->
+                    sudahDijual = checked
+                    if (checked && rows.isEmpty()) addRow()
+                })
+                Text("Jual sekarang / sudah dijual", style = MaterialTheme.typography.bodyMedium)
+            }
+        } else {
+            Text(
+                "Sudah dijual ke ${rows.size} pembeli · total ${formatRupiah(totalRupiah)}. " +
+                    "Ubah rincian di bawah bila ada perubahan.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        if (sudahDijual) {
+            Spacer(Modifier.height(8.dp))
+            rows.forEachIndexed { index, row ->
+                Surface(
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                ) {
+                    Column(Modifier.padding(10.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                "Pembeli ${index + 1}",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.weight(1f),
+                            )
+                            IconButton(onClick = { rows.removeAt(index) }) {
+                                Icon(Icons.Filled.Close, contentDescription = "Hapus pembeli")
+                            }
+                        }
+                        LabeledField("Pembeli *", row.pembeli, { rows[index] = row.copy(pembeli = it) }, placeholder = "Nama pembeli / pengepul")
+                        Spacer(Modifier.height(6.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            DateField(
+                                "Tanggal Jual *", row.tglJual, { rows[index] = row.copy(tglJual = it) },
+                                modifier = Modifier.weight(1f), maxToday = true, minValue = tglPanen,
+                            )
+                            LabeledField(
+                                "Kuantitas ($satuan) *", row.kuantitasJual, { rows[index] = row.copy(kuantitasJual = it) },
+                                modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal,
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
+                        LabeledField(
+                            "Harga per $satuan (Rp) *", row.hargaSatuan, { rows[index] = row.copy(hargaSatuan = it) },
+                            keyboardType = KeyboardType.Number, placeholder = "5500",
+                        )
+                    }
+                }
+            }
+            TextButton(onClick = { addRow() }) {
+                Icon(Icons.Filled.Add, contentDescription = null)
+                Spacer(Modifier.width(4.dp))
+                Text("Tambah pembeli")
+            }
+            Surface(
+                color = MaterialTheme.colorScheme.primaryContainer,
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(10.dp)) {
+                    SummaryRow("Total kuantitas", "${formatAngka(totalQty)} $satuan")
+                    SummaryRow("Total penjualan", formatRupiah(totalRupiah))
+                    SummaryRow("Sisa setelah dijual", "${formatAngka(kotlin.math.max(0.0, sisa))} $satuan")
+                    if (sisa < -1e-9) {
+                        Text(
+                            "Total kuantitas melebihi hasil panen.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+            if (hasExistingSales && editId != null) {
+                Spacer(Modifier.height(8.dp))
+                TextButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Batalkan semua penjualan")
+                }
+            }
+        }
+
+        if (error != null) {
+            Text(
+                error!!,
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+        }
+        DialogActions(
+            onCancel = onDismiss,
+            onSubmit = {
+                val salesJson = rows.map { row ->
+                    JSONObject().apply {
+                        put("id", row.id ?: JSONObject.NULL)
+                        put("tglJual", row.tglJual)
+                        put("pembeli", row.pembeli)
+                        put("kuantitasJual", parseNumber(row.kuantitasJual))
+                        put("hargaSatuan", parseNumber(row.hargaSatuan))
+                    }
+                }
+                val message = repo.savePanen(
+                    editId = editId,
+                    musimId = musimId.toLongOrNull() ?: 0L,
+                    tglPanen = tglPanen,
+                    kuantitas = parseNumber(kuantitas),
+                    satuan = satuan,
+                    sudahDijual = sudahDijual,
+                    salesRows = salesJson,
+                )
+                if (message == null) onDismiss() else error = message
+            },
+        )
+    }
+
+    if (confirmReset && editId != null) {
+        ConfirmDialog(
+            title = "Batalkan Semua Penjualan?",
+            message = "Semua catatan pembeli untuk panen ini akan dihapus dan hasil panen dianggap belum dijual.",
+            confirmText = "Batalkan Penjualan",
+            onConfirm = {
+                repo.resetPenjualan(editId)
+                onDismiss()
+            },
+            onDismiss = { confirmReset = false },
+        )
+    }
+}
+
+@Composable
+private fun SummaryRow(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Text(label, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+// ============ DIALOG PILIH MUSIM ============
+
+@Composable
+fun MusimSwitcherDialog(
+    repo: TanikuRepository,
+    onDismiss: () -> Unit,
+    onCreateMusim: (Long) -> Unit,
+) {
+    val lahanList = repo.lahanList()
+    FormDialog(title = "Pilih Lahan & Musim Aktif", onDismiss = onDismiss) {
+        if (lahanList.isEmpty()) {
+            EmptyState("Belum ada lahan", "Tambahkan lahan dulu di menu Lahan.", "🌱")
+        } else {
+            lahanList.forEach { lahan ->
+                val aktif = repo.lahanMusim(lahan.idOf()).find { it.text("status") == "aktif" }
+                Surface(
+                    onClick = {
+                        if (aktif != null) {
+                            repo.selectMusim(aktif.optLong("id"))
+                            onDismiss()
+                        } else {
+                            onDismiss()
+                            onCreateMusim(lahan.idOf())
+                        }
+                    },
+                    shape = RoundedCornerShape(10.dp),
+                    color = if (aktif != null && aktif.optLong("id") == repo.activeMusim()?.optLong("id")) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceVariant
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                ) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(lahan.text("nama"), fontWeight = FontWeight.SemiBold)
+                            Text(
+                                if (aktif != null) {
+                                    "${aktif.text("komoditas")} · mulai ${formatTanggal(aktif.text("tglMulai"))}"
+                                } else {
+                                    "Belum ada musim aktif"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Text(if (aktif != null) "›" else "+ Buat", color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            }
+            HorizontalDivider()
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Data di Home (biaya, panen, laba) mengikuti musim yang dipilih.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

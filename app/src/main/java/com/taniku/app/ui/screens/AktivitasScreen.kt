@@ -1,0 +1,259 @@
+package com.taniku.app.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FilterList
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.taniku.app.data.TanikuRepository
+import com.taniku.app.data.UiState
+import com.taniku.app.data.formatRupiah
+import com.taniku.app.data.formatTanggal
+import com.taniku.app.data.idOf
+import com.taniku.app.data.jsNumber
+import com.taniku.app.data.num
+import com.taniku.app.data.text
+import com.taniku.app.ui.components.AktivitasFormDialog
+import com.taniku.app.ui.components.Chip
+import com.taniku.app.ui.components.ConfirmDialog
+import com.taniku.app.ui.components.DateField
+import com.taniku.app.ui.components.EmptyState
+import com.taniku.app.ui.components.FormDialog
+import com.taniku.app.ui.components.SelectField
+
+@Composable
+fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
+    val revision = state.revision
+    var search by rememberSaveable { mutableStateOf("") }
+    var filterLahanId by rememberSaveable { mutableStateOf(0L) }
+    var dateFrom by rememberSaveable { mutableStateOf("") }
+    var dateTo by rememberSaveable { mutableStateOf("") }
+    var showFilter by remember { mutableStateOf(false) }
+    var showForm by remember { mutableStateOf(false) }
+    var editId by remember { mutableStateOf<Long?>(null) }
+    var deleteId by remember { mutableStateOf<Long?>(null) }
+
+    val semua = remember(revision) { repo.aktivitasAll() }
+    val lahanList = remember(revision) { repo.lahanList() }
+    val filterLahan = remember(revision, filterLahanId) {
+        lahanList.find { it.idOf() == filterLahanId }
+    }
+
+    val filtered = remember(revision, search, filterLahanId, dateFrom, dateTo) {
+        semua.filter { a ->
+            val musim = repo.musimById(a.optLong("musimId"))
+            val matchLahan = filterLahanId == 0L || musim?.optLong("lahanId") == filterLahanId
+            val query = search.lowercase()
+            val matchSearch = query.isEmpty() || listOf(
+                a.text("jenis"), a.text("sarana"), a.text("catatan"), formatTanggal(a.text("tanggal")),
+            ).joinToString(" ").lowercase().contains(query)
+            val matchDate = (dateFrom.isEmpty() || a.text("tanggal") >= dateFrom) &&
+                (dateTo.isEmpty() || a.text("tanggal") <= dateTo)
+            matchLahan && matchSearch && matchDate
+        }
+    }
+    var limit by rememberSaveable { mutableStateOf(50) }
+    val visible = filtered.take(limit)
+
+    Column(Modifier.fillMaxSize()) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            OutlinedTextField(
+                value = search,
+                onValueChange = { search = it },
+                placeholder = { Text("Cari aktivitas...") },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+            )
+            OutlinedButton(onClick = { showFilter = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                Icon(Icons.Filled.FilterList, contentDescription = "Filter", modifier = Modifier.width(18.dp))
+            }
+            Button(
+                onClick = { editId = null; showForm = true },
+                contentPadding = PaddingValues(horizontal = 10.dp),
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
+                Text("Catat")
+            }
+        }
+
+        if (filterLahan != null || dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Menampilkan", style = MaterialTheme.typography.bodySmall)
+                if (filterLahan != null) {
+                    Spacer(Modifier.width(4.dp))
+                    Chip(filterLahan.text("nama"))
+                }
+                if (dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
+                    Spacer(Modifier.width(4.dp))
+                    Chip("${formatTanggal(dateFrom.ifEmpty { null })} – ${formatTanggal(dateTo.ifEmpty { null })}")
+                }
+                Text(" ${filtered.size} dari ${semua.size}", style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = { filterLahanId = 0L; dateFrom = ""; dateTo = "" }) {
+                    Text("Hapus")
+                }
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (filtered.isEmpty()) {
+                item {
+                    EmptyState(
+                        "Belum ada aktivitas tercatat",
+                        "Tap \"+ Catat\" untuk mulai.",
+                        "📝",
+                    )
+                }
+            }
+            items(visible, key = { it.idOf() }) { a ->
+                val musim = repo.musimById(a.optLong("musimId"))
+                val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    a.text("jenis"),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Medium,
+                                )
+                                if (a.text("kategori").isNotEmpty()) {
+                                    Spacer(Modifier.width(6.dp))
+                                    Chip(a.text("kategori"))
+                                }
+                            }
+                            Text(
+                                buildString {
+                                    append(formatTanggal(a.text("tanggal"))).append(" · ")
+                                    append(lahan?.text("nama") ?: "-")
+                                    if (a.text("sarana").isNotEmpty()) append(" · ").append(a.text("sarana"))
+                                    val jumlah = a.num("jumlah")
+                                    if (jumlah != 0.0) append(" · ").append(jsNumber(jumlah)).append(" ").append(a.text("satuan"))
+                                    if (a.text("catatan").isNotEmpty()) append(" · ").append(a.text("catatan"))
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(
+                                formatRupiah(a.num("nominal")),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                            Row {
+                                IconButton(onClick = { editId = a.idOf(); showForm = true }) {
+                                    Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                IconButton(onClick = { deleteId = a.idOf() }) {
+                                    Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (filtered.size > visible.size) {
+                item {
+                    OutlinedButton(onClick = { limit += 50 }, modifier = Modifier.fillMaxWidth()) {
+                        Text("Tampilkan lebih banyak (${filtered.size - visible.size})")
+                    }
+                }
+            }
+        }
+    }
+
+    if (showForm) {
+        AktivitasFormDialog(repo, editId, onDismiss = { showForm = false; editId = null })
+    }
+    deleteId?.let { id ->
+        val a = repo.aktivitasById(id)
+        val musim = a?.let { repo.musimById(it.optLong("musimId")) }
+        val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
+        ConfirmDialog(
+            title = "Hapus Aktivitas?",
+            message = "Hapus aktivitas \"${a?.text("jenis")}\"${lahan?.let { " di " + it.text("nama") } ?: ""}? Tindakan ini tidak bisa dibatalkan.",
+            confirmText = "Hapus Aktivitas",
+            onConfirm = { repo.deleteAktivitas(id) },
+            onDismiss = { deleteId = null },
+        )
+    }
+    if (showFilter) {
+        val lahanOptions = remember(revision) {
+            listOf(0L to "Semua lahan") + lahanList.map { it.idOf() to it.text("nama") }
+        }
+        FormDialog(title = "Filter Aktivitas", onDismiss = { showFilter = false }) {
+            SelectField(
+                "Lahan",
+                lahanOptions.map { it.first.toString() to it.second },
+                filterLahanId.toString(),
+                { filterLahanId = it.toLongOrNull() ?: 0L },
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DateField("Dari tanggal", dateFrom, { dateFrom = it }, modifier = Modifier.weight(1f))
+                DateField("Sampai tanggal", dateTo, { dateTo = it }, modifier = Modifier.weight(1f))
+            }
+            TextButton(
+                onClick = {
+                    filterLahanId = 0L
+                    dateFrom = ""
+                    dateTo = ""
+                    search = ""
+                    limit = 50
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Reset filter") }
+        }
+    }
+}

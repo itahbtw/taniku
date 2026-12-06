@@ -1,0 +1,312 @@
+package com.taniku.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Agriculture
+import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Grass
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.taniku.app.R
+import com.taniku.app.TanikuViewModel
+import com.taniku.app.data.ThemeMode
+import com.taniku.app.data.TanikuRepository
+import com.taniku.app.data.UiState
+import com.taniku.app.ui.components.AboutDialog
+import com.taniku.app.ui.components.AccountDialog
+import com.taniku.app.ui.components.AuthDialog
+import com.taniku.app.ui.components.MenuSheet
+import com.taniku.app.ui.components.UpdateDialog
+import com.taniku.app.ui.components.VerifyEmailDialog
+import com.taniku.app.ui.components.WelcomeDialog
+import com.taniku.app.ui.components.openUrl
+import com.taniku.app.ui.screens.AktivitasScreen
+import com.taniku.app.ui.screens.HomeScreen
+import com.taniku.app.ui.screens.LahanScreen
+import com.taniku.app.ui.screens.LaporanScreen
+import com.taniku.app.ui.screens.PanenScreen
+import com.taniku.app.ui.theme.TanikuTheme
+
+private data class NavItem(val route: String, val label: String, val icon: ImageVector)
+
+private val NAV_ITEMS = listOf(
+    NavItem("home", "Home", Icons.Filled.Home),
+    NavItem("lahan", "Lahan", Icons.Filled.Grass),
+    NavItem("aktivitas", "Aktivitas", Icons.Filled.EditNote),
+    NavItem("panen", "Panen", Icons.Filled.Agriculture),
+    NavItem("laporan", "Laporan", Icons.Filled.BarChart),
+)
+
+@Composable
+fun AppRoot(vm: TanikuViewModel) {
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    val dark = when (state.themeMode) {
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    }
+    TanikuTheme(darkTheme = dark) {
+        if (!state.ready) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        } else {
+            MainScaffold(vm.repo, state, dark)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) {
+    val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+    var page by rememberSaveable { mutableStateOf("home") }
+    val history = remember { mutableStateListOf<String>() }
+
+    fun navigate(target: String) {
+        if (target == page) return
+        history.add(page)
+        page = target
+    }
+
+    BackHandler(enabled = history.isNotEmpty()) {
+        page = history.removeAt(history.lastIndex)
+    }
+
+    var menuOpen by remember { mutableStateOf(false) }
+    var accountOpen by remember { mutableStateOf(false) }
+    var aboutOpen by remember { mutableStateOf(false) }
+    var authOpen by remember { mutableStateOf(false) }
+    var authMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(state.auth?.userId) {
+        if (state.auth != null) {
+            authOpen = false
+            authMessage = null
+            repo.dismissAuthPrompt()
+        } else {
+            accountOpen = false
+        }
+    }
+    LaunchedEffect(state.pendingVerificationEmail) {
+        if (state.pendingVerificationEmail != null) authOpen = false
+    }
+    LaunchedEffect(state.authPrompt) {
+        state.authPrompt?.let {
+            authMessage = it
+            authOpen = true
+        }
+    }
+    LaunchedEffect(state.toast?.id) {
+        val toast = state.toast ?: return@LaunchedEffect
+        val result = snackbar.showSnackbar(
+            message = toast.text,
+            actionLabel = if (toast.undoable) "Urungkan" else null,
+            withDismissAction = false,
+            duration = if (toast.undoable) SnackbarDuration.Long else SnackbarDuration.Short,
+        )
+        if (result == SnackbarResult.ActionPerformed) repo.undoLastDelete()
+        repo.consumeToast(toast.id)
+    }
+
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> repo.setForeground(true)
+                Lifecycle.Event.ON_STOP -> repo.setForeground(false)
+                else -> {}
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        androidx.compose.foundation.Image(
+                            painter = painterResource(R.drawable.ic_launcher_sprout),
+                            contentDescription = null,
+                            modifier = Modifier.size(28.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text("Taniku", fontWeight = FontWeight.Bold)
+                        if (!state.online) {
+                            Spacer(Modifier.width(6.dp))
+                            OfflineBadge()
+                        }
+                    }
+                },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            if (state.auth == null) authOpen = true else accountOpen = true
+                        },
+                    ) {
+                        Icon(Icons.Filled.AccountCircle, contentDescription = "Akun")
+                    }
+                    IconButton(onClick = { menuOpen = true }) {
+                        Icon(Icons.Filled.Menu, contentDescription = "Menu")
+                    }
+                },
+            )
+        },
+        bottomBar = {
+            NavigationBar {
+                NAV_ITEMS.forEach { item ->
+                    NavigationBarItem(
+                        selected = page == item.route,
+                        onClick = { navigate(item.route) },
+                        icon = { Icon(item.icon, contentDescription = item.label) },
+                        label = { Text(item.label) },
+                    )
+                }
+            }
+        },
+        snackbarHost = { SnackbarHost(snackbar) },
+    ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            when (page) {
+                "home" -> HomeScreen(repo, state, ::navigate)
+                "lahan" -> LahanScreen(repo, state)
+                "aktivitas" -> AktivitasScreen(repo, state)
+                "panen" -> PanenScreen(repo, state)
+                "laporan" -> LaporanScreen(repo, state)
+            }
+        }
+    }
+
+    if (state.showWelcome) {
+        WelcomeDialog(
+            onLogin = {
+                repo.dismissWelcome()
+                authOpen = true
+            },
+            onSkip = { repo.skipAuth() },
+        )
+    }
+    if (authOpen) {
+        AuthDialog(
+            repo = repo,
+            busy = state.busy,
+            message = authMessage,
+            toast = state.toast,
+            onDismiss = {
+                authOpen = false
+                authMessage = null
+                repo.dismissAuthPrompt()
+            },
+        )
+    }
+    state.pendingVerificationEmail?.let { email ->
+        VerifyEmailDialog(
+            email = email,
+            message = null,
+            onResend = { repo.resendVerification(email) },
+            onVerified = {
+                repo.clearPendingVerification()
+                authOpen = true
+            },
+            onClose = { repo.clearPendingVerification() },
+        )
+    }
+    if (menuOpen) {
+        MenuSheet(
+            state = state,
+            dark = dark,
+            onDismiss = { menuOpen = false },
+            onOpenAccount = {
+                if (state.auth == null) authOpen = true else accountOpen = true
+            },
+            onSync = { repo.syncNow(manual = true) },
+            onToggleTheme = { repo.toggleTheme(dark) },
+            onCheckUpdate = { repo.checkForUpdate(silent = false) },
+            onOpenAbout = { aboutOpen = true },
+            onLogout = { repo.logout() },
+            onOpenAuth = { authOpen = true },
+        )
+    }
+    if (accountOpen && state.auth != null) {
+        AccountDialog(repo, state, onDismiss = { accountOpen = false })
+    }
+    if (aboutOpen) {
+        AboutDialog(onDismiss = { aboutOpen = false })
+    }
+    state.update?.let { update ->
+        UpdateDialog(
+            versionName = update.versionName,
+            notes = update.notes,
+            onDownload = {
+                openUrl(context, update.apkUrl)
+                repo.dismissUpdate()
+            },
+            onDismiss = { repo.dismissUpdate() },
+        )
+    }
+}
+
+@Composable
+private fun OfflineBadge() {
+    Surface(
+        color = MaterialTheme.colorScheme.errorContainer,
+        shape = RoundedCornerShape(999.dp),
+    ) {
+        Text(
+            "Offline",
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onErrorContainer,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+        )
+    }
+}

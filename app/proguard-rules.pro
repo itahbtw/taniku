@@ -1,7 +1,4 @@
-# Keep the JavaScript bridge and its annotated methods so the WebView can call
-# TanikuAndroid.printPage after R8 obfuscation.
+# Aturan R8 khusus Taniku.
+# OkHttp, Compose, dan kotlinx-coroutines sudah membawa consumer rules sendiri.
+# Tidak ada jembatan JavaScript/WebView lagi di aplikasi native ini.
 -keepattributes *Annotation*
--keep class com.taniku.app.MainActivity$PrintBridge { *; }
--keepclassmembers class com.taniku.app.MainActivity$PrintBridge {
-    @android.webkit.JavascriptInterface <methods>;
-}

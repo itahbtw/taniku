@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Hanya build debug: izinkan HTTP lokal untuk server API tiruan saat
+         pengujian di emulator. Build release tetap HTTPS saja. -->
+    <application android:usesCleartextTraffic="true" />
+
+</manifest>
