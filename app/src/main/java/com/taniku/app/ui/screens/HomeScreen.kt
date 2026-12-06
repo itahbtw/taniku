@@ -108,11 +108,12 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
         }
     }
 
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Column(Modifier.fillMaxSize()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
         item {
             MusimHero(
                 repo = repo,
@@ -162,9 +163,15 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
             }
         }
 
-        item {
+        }
+        // Aksi cepat selalu terlihat, berapa pun panjang riwayat.
+        Surface(
+            color = MaterialTheme.colorScheme.background,
+            shadowElevation = 8.dp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Row(
-                Modifier.fillMaxWidth().padding(top = 4.dp),
+                Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(onClick = { showAktivitasForm = true }, modifier = Modifier.weight(1f)) {

@@ -3349,6 +3349,15 @@
           "Transportasi",
           "Lainnya",
         ];
+        const satuanList = ["kg", "liter", "hari", "kali", "unit", "ton"];
+        const existingSatuan = a ? String(a.satuan || "") : "";
+        const satuanLainValue =
+          existingSatuan && !satuanList.includes(existingSatuan)
+            ? existingSatuan
+            : "";
+        const selectedSatuan = satuanLainValue
+          ? "Lainnya"
+          : existingSatuan || satuanList[0];
         const jenisLainValue =
           a && a.jenis !== "Lainnya" && !jenisList.includes(a.jenis)
             ? a.jenis
@@ -3410,10 +3419,12 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Satuan</label>
-          <input class="form-input" name="satuan" value="${a ? escapeHtml(a.satuan) : ""}" placeholder="kg / liter" list="satuanList">
-          <datalist id="satuanList">
-            <option value="kg"><option value="liter"><option value="hari"><option value="kali"><option value="unit"><option value="ton">
-          </datalist>
+          <select class="form-select" name="satuan" onchange="updateAktivitasLain()">
+            ${[...satuanList, "Lainnya"].map((s) => `<option ${s === selectedSatuan ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
+          </select>
+          <div class="form-group" id="satuanLainWrap" style="display:${selectedSatuan === "Lainnya" ? "" : "none"};margin-top:8px;">
+            <input class="form-input" name="satuanLain" maxlength="30" value="${escapeHtml(satuanLainValue)}" placeholder="Tulis satuan">
+          </div>
         </div>
         <div class="form-group">
           <label class="form-label">Kategori Biaya *</label>
@@ -3455,6 +3466,11 @@
         if (kategoriWrap && kategori) {
           kategoriWrap.style.display = kategori.value === "Lainnya" ? "" : "none";
         }
+        const satuan = document.querySelector('#modalContent select[name="satuan"]');
+        const satuanWrap = document.getElementById("satuanLainWrap");
+        if (satuanWrap && satuan) {
+          satuanWrap.style.display = satuan.value === "Lainnya" ? "" : "none";
+        }
       }
 
       function saveAktivitas(e, editId) {
@@ -3466,13 +3482,17 @@
         if (kategori === "Lainnya") {
           kategori = String(fd.get("kategoriLain") || "").trim();
         }
+        let satuan = String(fd.get("satuan") || "").trim();
+        if (satuan === "Lainnya") {
+          satuan = String(fd.get("satuanLain") || "").trim();
+        }
         const data = {
           musimId: parseInt(fd.get("musimId")),
           tanggal: fd.get("tanggal"),
           jenis: jenis,
           sarana: String(fd.get("sarana") || "").trim(),
           jumlah: parseFloat(fd.get("jumlah")) || 0,
-          satuan: String(fd.get("satuan") || "").trim(),
+          satuan: satuan,
           kategori: kategori,
           nominal: parseFloat(fd.get("nominal")),
           catatan: String(fd.get("catatan") || "").trim(),

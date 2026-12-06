@@ -237,7 +237,21 @@ fun AktivitasFormDialog(
     var jumlah by rememberSaveable {
         mutableStateOf(existing?.num("jumlah")?.takeIf { it > 0 }?.let { jsNumber(it) } ?: "")
     }
-    var satuan by rememberSaveable { mutableStateOf(existing?.text("satuan") ?: "") }
+    val existingSatuan = existing?.text("satuan").orEmpty()
+    var satuanPilihan by rememberSaveable {
+        mutableStateOf(
+            when {
+                existingSatuan in SATUAN_AKTIVITAS -> existingSatuan
+                existingSatuan.isNotEmpty() -> "Lainnya"
+                else -> SATUAN_AKTIVITAS.first()
+            },
+        )
+    }
+    var satuanLain by rememberSaveable {
+        mutableStateOf(
+            if (existingSatuan.isNotEmpty() && existingSatuan !in SATUAN_AKTIVITAS) existingSatuan else "",
+        )
+    }
     var nominal by rememberSaveable {
         mutableStateOf(existing?.num("nominal")?.takeIf { it > 0 }?.let { jsNumber(it) } ?: "")
     }
@@ -273,7 +287,13 @@ fun AktivitasFormDialog(
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LabeledField("Satuan", satuan, { satuan = it }, modifier = Modifier.weight(1f), placeholder = "kg / liter")
+            SelectField(
+                "Satuan",
+                (SATUAN_AKTIVITAS + "Lainnya").map { it to it },
+                satuanPilihan,
+                { satuanPilihan = it },
+                modifier = Modifier.weight(1f),
+            )
             SelectField(
                 "Kategori Biaya *",
                 KATEGORI_BIAYA.map { it to it },
@@ -282,18 +302,13 @@ fun AktivitasFormDialog(
                 modifier = Modifier.weight(1f),
             )
         }
+        if (satuanPilihan == "Lainnya") {
+            Spacer(Modifier.height(8.dp))
+            LabeledField("Tulis satuan", satuanLain, { satuanLain = it }, placeholder = "mis. karung")
+        }
         if (kategori == "Lainnya") {
             Spacer(Modifier.height(8.dp))
             LabeledField("Tulis kategori biaya", kategoriLain, { kategoriLain = it })
-        }
-        Spacer(Modifier.height(6.dp))
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            SATUAN_AKTIVITAS.forEach { s ->
-                TextButton(onClick = { satuan = s }) { Text(s) }
-            }
         }
         Spacer(Modifier.height(8.dp))
         LabeledField("Biaya (Rp) *", nominal, { nominal = it }, keyboardType = KeyboardType.Number, placeholder = "150000")
@@ -316,7 +331,7 @@ fun AktivitasFormDialog(
                     put("jenis", if (jenis == "Lainnya") jenisLain.trim() else jenis)
                     put("sarana", sarana)
                     put("jumlah", parseNumber(jumlah))
-                    put("satuan", satuan)
+                    put("satuan", if (satuanPilihan == "Lainnya") satuanLain.trim() else satuanPilihan)
                     put("kategori", if (kategori == "Lainnya") kategoriLain.trim() else kategori)
                     put("nominal", parseNumber(nominal))
                     put("catatan", catatan)
