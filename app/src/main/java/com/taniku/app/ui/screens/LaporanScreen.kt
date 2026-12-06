@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -282,10 +283,10 @@ private fun DoughnutChart(entries: List<Pair<String, Double>>) {
     val palette = CHART_COLORS_LIGHT
     val totalValue = entries.sumOf { it.second }
     val total = totalValue.takeIf { it > 0 } ?: 1.0
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(148.dp), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxSize()) {
-                val stroke = 22.dp.toPx()
+                val stroke = 24.dp.toPx()
                 val diameter = size.minDimension - stroke
                 val topLeft = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
                 val arcSize = Size(diameter, diameter)
@@ -306,19 +307,19 @@ private fun DoughnutChart(entries: List<Pair<String, Double>>) {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    "TOTAL",
+                    "TOTAL BIAYA",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
                     formatRupiah(totalValue),
-                    style = MaterialTheme.typography.labelLarge,
+                    style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             }
         }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Spacer(Modifier.height(10.dp))
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             entries.forEachIndexed { index, entry ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -334,12 +335,17 @@ private fun DoughnutChart(entries: List<Pair<String, Double>>) {
                         modifier = Modifier.weight(1f),
                     )
                     Text(
-                        "${Math.round(entry.second / total * 100)}%",
+                        formatRupiah(entry.second),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.width(6.dp))
-                    Text(formatRupiah(entry.second), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        "${Math.round(entry.second / total * 100)}%",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = palette[index % palette.size],
+                    )
                 }
             }
         }
@@ -351,54 +357,43 @@ private fun BarComparisonChart(pendapatan: Double, biaya: Double) {
     val maxValue = kotlin.math.max(pendapatan, biaya).takeIf { it > 0 } ?: 1.0
     val incomeColor = MaterialTheme.colorScheme.primary
     val costColor = MaterialTheme.colorScheme.error
-    val labelColor = MaterialTheme.colorScheme.onSurface
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        BarRow("Pendapatan", pendapatan, maxValue, incomeColor)
+        BarRow("Biaya", biaya, maxValue, costColor)
+    }
+}
+
+@Composable
+private fun BarRow(label: String, value: Double, maxValue: Double, color: Color) {
+    val fraction = (value / maxValue).toFloat().coerceIn(0f, 1f)
     Column {
-        Canvas(Modifier.fillMaxWidth().height(160.dp)) {
-            val barWidth = size.width / 6f
-            val gap = (size.width - barWidth * 2) / 3f
-            val chartBottom = size.height - 10f
-            val chartHeight = size.height - 38f
-            drawLine(
-                color = gridColor,
-                start = Offset(0f, chartBottom),
-                end = Offset(size.width, chartBottom),
-                strokeWidth = 1.5f,
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f),
             )
-            val paint = android.graphics.Paint().apply {
-                isAntiAlias = true
-                textAlign = android.graphics.Paint.Align.CENTER
-                textSize = 11.sp.toPx()
-                color = labelColor.toArgb()
-                typeface = android.graphics.Typeface.create(
-                    android.graphics.Typeface.DEFAULT,
-                    android.graphics.Typeface.BOLD,
-                )
-            }
-            listOf(
-                Triple(pendapatan, incomeColor, 1),
-                Triple(biaya, costColor, 2),
-            ).forEach { (value, color, position) ->
-                val height = (value / maxValue * chartHeight).toFloat()
-                val left = gap + (position - 1) * (barWidth + gap)
-                drawRoundRect(
-                    color = color,
-                    topLeft = Offset(left, chartBottom - height),
-                    size = Size(barWidth, height),
-                    cornerRadius = CornerRadius(10.dp.toPx()),
-                )
-                drawContext.canvas.nativeCanvas.drawText(
-                    formatRupiah(value),
-                    left + barWidth / 2,
-                    chartBottom - height - 8.dp.toPx(),
-                    paint,
-                )
-            }
+            Text(
+                formatRupiah(value),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+            )
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            LegendItem("Pendapatan", incomeColor, formatRupiah(pendapatan))
-            Spacer(Modifier.width(24.dp))
-            LegendItem("Biaya", costColor, formatRupiah(biaya))
+        Spacer(Modifier.height(4.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(fraction)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(color),
+            )
         }
     }
 }
