@@ -1,11 +1,14 @@
 package com.taniku.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 val TanikuGreen = Color(0xFF2E7D32)
 val TanikuGreenDark = Color(0xFF1B5E20)
@@ -45,6 +48,12 @@ private val DarkColors = darkColorScheme(
     outline = Color(0xFF33443A),
 )
 
+private val TanikuShapes = Shapes(
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(14.dp),
+    large = RoundedCornerShape(20.dp),
+)
+
 @Composable
 fun TanikuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -52,6 +61,7 @@ fun TanikuTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
+        shapes = TanikuShapes,
         content = content,
     )
 }

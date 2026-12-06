@@ -142,31 +142,26 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
             val (biaya, _, laba) = labaRugi ?: Triple(0.0, 0.0, 0.0)
             val panen = panenTotal
             item {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MetricCard(
                         label = "💸 Biaya",
                         value = formatRupiah(biaya),
                         container = MaterialTheme.colorScheme.errorContainer,
                         content = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.weight(1f),
                     )
                     MetricCard(
                         label = "🌾 Panen",
                         value = "${com.taniku.app.data.formatAngka(panen)} kg",
                         container = MaterialTheme.colorScheme.primaryContainer,
                         content = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f),
+                    )
+                    MetricCard(
+                        label = if (laba >= 0) "📈 Laba" else "📉 Rugi",
+                        value = formatRupiah(kotlin.math.abs(laba)),
+                        container = if (laba >= 0) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.errorContainer,
+                        content = if (laba >= 0) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
                     )
                 }
-            }
-            item {
-                MetricCard(
-                    label = if (laba >= 0) "📈 Laba" else "📉 Rugi",
-                    value = formatRupiah(kotlin.math.abs(laba)),
-                    container = if (laba >= 0) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.errorContainer,
-                    content = if (laba >= 0) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.error,
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
         }
 
@@ -250,10 +245,18 @@ private fun MetricCard(
     content: Color,
     modifier: Modifier = Modifier,
 ) {
-    Surface(shape = RoundedCornerShape(12.dp), color = container, modifier = modifier) {
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = content)
-            Spacer(Modifier.height(2.dp))
+    Surface(shape = RoundedCornerShape(12.dp), color = container, modifier = modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                label.uppercase(),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+                color = content,
+                modifier = Modifier.weight(1f),
+            )
             Text(
                 value,
                 style = MaterialTheme.typography.titleMedium,

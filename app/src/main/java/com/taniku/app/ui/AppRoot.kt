@@ -3,6 +3,8 @@ package com.taniku.app.ui
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -270,12 +272,14 @@ private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) 
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
-            when (page) {
-                "home" -> HomeScreen(repo, state, ::navigate)
-                "lahan" -> LahanScreen(repo, state)
-                "aktivitas" -> AktivitasScreen(repo, state)
-                "panen" -> PanenScreen(repo, state)
-                "laporan" -> LaporanScreen(repo, state)
+            Crossfade(targetState = page, animationSpec = tween(180), label = "halaman") { current ->
+                when (current) {
+                    "home" -> HomeScreen(repo, state, ::navigate)
+                    "lahan" -> LahanScreen(repo, state)
+                    "aktivitas" -> AktivitasScreen(repo, state)
+                    "panen" -> PanenScreen(repo, state)
+                    "laporan" -> LaporanScreen(repo, state)
+                }
             }
         }
     }
