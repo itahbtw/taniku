@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Agriculture
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Grass
@@ -58,6 +59,7 @@ import com.taniku.app.data.formatAngka
 import com.taniku.app.data.formatRupiah
 import com.taniku.app.data.formatTanggal
 import com.taniku.app.data.hitungLabaRugi
+import com.taniku.app.data.salesOf
 import com.taniku.app.data.text
 import com.taniku.app.data.totalPanenForMusim
 import com.taniku.app.ui.components.AktivitasFormDialog
@@ -66,6 +68,16 @@ import com.taniku.app.ui.components.MusimSwitcherDialog
 import com.taniku.app.ui.components.PanenFormDialog
 import java.text.SimpleDateFormat
 import java.util.Locale
+
+private data class HeroMetrics(
+    val biaya: Double,
+    val panen: Double,
+    val pendapatan: Double,
+    val laba: Double,
+    val jumlahAktivitas: Int,
+    val jumlahPanen: Int,
+    val jumlahPembeli: Int,
+)
 
 @Composable
 fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> Unit) {
@@ -79,8 +91,21 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
     var showPanenForm by remember { mutableStateOf(false) }
 
     val musimId = musim?.optLong("id")
-    val labaRugi = remember(revision, musimId) { musimId?.let { hitungLabaRugi(repo.data, it) } }
-    val panenTotal = remember(revision, musimId) { musimId?.let { totalPanenForMusim(repo.data, it) } ?: 0.0 }
+    val heroMetrics = remember(revision, musimId) {
+        musimId?.let { id ->
+            val (biaya, pendapatan, laba) = hitungLabaRugi(repo.data, id)
+            val panenList = repo.panenForMusim(id)
+            HeroMetrics(
+                biaya = biaya,
+                panen = totalPanenForMusim(repo.data, id),
+                pendapatan = pendapatan,
+                laba = laba,
+                jumlahAktivitas = repo.aktivitasForMusim(id).size,
+                jumlahPanen = panenList.size,
+                jumlahPembeli = panenList.sumOf { salesOf(it).size },
+            )
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -91,7 +116,7 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
             MusimHero(
                 repo = repo,
                 musim = musim,
-                metrics = labaRugi?.let { (biaya, _, laba) -> Triple(biaya, panenTotal, laba) },
+                metrics = heroMetrics,
                 onSwitch = { showSwitcher = true },
                 onKelolaLahan = { onNavigate("lahan") },
             )
@@ -181,7 +206,7 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
 private fun MusimHero(
     repo: TanikuRepository,
     musim: org.json.JSONObject?,
-    metrics: Triple<Double, Double, Double>?,
+    metrics: HeroMetrics?,
     onSwitch: () -> Unit,
     onKelolaLahan: () -> Unit,
 ) {
@@ -222,7 +247,6 @@ private fun MusimHero(
         if (diff > 0) diff else 1
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        // Tile identitas musim
         Surface(
             shape = RoundedCornerShape(16.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -234,9 +258,9 @@ private fun MusimHero(
             Column(Modifier.padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "MUSIM AKTIF",
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.Bold,
+                        "Musim aktif",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Spacer(Modifier.weight(1f))
@@ -253,7 +277,7 @@ private fun MusimHero(
                         Icons.Filled.Grass,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(38.dp),
+                        modifier = Modifier.size(40.dp),
                     )
                     Spacer(Modifier.width(12.dp))
                     Column {
@@ -264,47 +288,62 @@ private fun MusimHero(
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
-                            "${lahan?.text("nama") ?: "?"} · Mulai ${formatTanggal(musim.text("tglMulai"))}",
+                            lahan?.text("nama") ?: "?",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            "Hari ke-$hariBerjalan",
+                            "Mulai ${formatTanggal(musim.text("tglMulai"))} · hari ke-$hariBerjalan",
                             style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             }
         }
         if (metrics != null) {
-            val (biaya, panen, laba) = metrics
+            val margin = if (metrics.pendapatan > 0) {
+                "margin " + Math.round((metrics.laba / metrics.pendapatan) * 100) + "%"
+            } else {
+                "belum ada penjualan"
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatTile(
                     label = "Biaya",
                     icon = Icons.Filled.Payments,
-                    value = formatRupiah(biaya),
+                    value = formatRupiah(metrics.biaya),
+                    sub = "${metrics.jumlahAktivitas} aktivitas",
                     modifier = Modifier.weight(1f),
                 )
                 StatTile(
                     label = "Panen",
                     icon = Icons.Filled.Agriculture,
-                    value = "${formatAngka(panen)} kg",
+                    value = "${formatAngka(metrics.panen)} kg",
+                    sub = "${metrics.jumlahPanen} catatan",
                     modifier = Modifier.weight(1f),
                 )
             }
-            StatTile(
-                label = if (laba >= 0) "Laba bersih" else "Rugi",
-                icon = if (laba >= 0) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
-                value = formatRupiah(kotlin.math.abs(laba)),
-                modifier = Modifier.fillMaxWidth(),
-                valueColor = if (laba >= 0) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.error
-                },
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile(
+                    label = if (metrics.laba >= 0) "Laba" else "Rugi",
+                    icon = if (metrics.laba >= 0) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
+                    value = formatRupiah(kotlin.math.abs(metrics.laba)),
+                    sub = margin,
+                    modifier = Modifier.weight(1f),
+                    valueColor = if (metrics.laba >= 0) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
+                )
+                StatTile(
+                    label = "Penjualan",
+                    icon = Icons.Filled.ShoppingCart,
+                    value = formatRupiah(metrics.pendapatan),
+                    sub = "${metrics.jumlahPembeli} pembeli",
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
         if (lahan?.optBoolean("contoh", false) == true) {
             Text(
@@ -321,6 +360,7 @@ private fun StatTile(
     label: String,
     icon: ImageVector,
     value: String,
+    sub: String,
     modifier: Modifier = Modifier,
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
@@ -332,9 +372,9 @@ private fun StatTile(
     ) {
         Column(Modifier.padding(14.dp)) {
             Text(
-                label.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
+                label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
             )
             Spacer(Modifier.height(8.dp))
@@ -343,16 +383,24 @@ private fun StatTile(
                     icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(26.dp),
+                    modifier = Modifier.size(28.dp),
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    value,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = valueColor,
-                    maxLines = 1,
-                )
+                Spacer(Modifier.width(10.dp))
+                Column {
+                    Text(
+                        value,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = valueColor,
+                        maxLines = 1,
+                    )
+                    Text(
+                        sub,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

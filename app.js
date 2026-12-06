@@ -2194,8 +2194,15 @@
           metricsGrid.innerHTML = "";
         } else {
           const lahan = getLahanById(musim.lahanId);
-          const { biaya, laba } = hitungLabaRugi(musim.id);
+          const { biaya, pendapatan, laba } = hitungLabaRugi(musim.id);
           const panen = totalPanenForMusim(musim.id);
+          const jumlahAktivitas = state.data.aktivitas.filter((a) => a.musimId === musim.id).length;
+          const panenMusim = state.data.panen.filter((p) => p.musimId === musim.id);
+          const jumlahPembeli = panenMusim.reduce((n, p) => n + salesOf(p).length, 0);
+          const marginTeks =
+            pendapatan > 0
+              ? "margin " + Math.round((laba / pendapatan) * 100) + "%"
+              : "belum ada penjualan";
           const tglMulai = new Date(musim.tglMulai);
           const selisihHari = Math.floor(
             (new Date() - tglMulai) / (1000 * 60 * 60 * 24),
@@ -2208,16 +2215,16 @@
                aria-label="Ganti lahan dan musim aktif"
                onclick="openMusimSwitcher()"
                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusimSwitcher(); }">
-            <div class="musim-tile-head">
-              <span class="musim-tile-label">Musim aktif</span>
-              <span class="musim-switch" aria-hidden="true">⇄</span>
+            <div class="musim-hero-head">
+              <span class="musim-hero-label">Musim aktif</span>
+              <span class="musim-hero-switch" aria-hidden="true">⇄</span>
             </div>
-            <div class="musim-tile-body">
-              <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20H2v-2h5.75A8.032 8.032 0 0 0 2 12.26c.64-.16 1.31-.26 2-.26 4.42 0 8 3.58 8 8zm10-7.74c-.64-.16-1.31-.26-2-.26-2.93 0-5.48 1.58-6.88 3.93a9.82 9.82 0 0 1 .87 4.07h8v-2h-5.75A8.061 8.061 0 0 1 22 12.26zm-6.36-1.24a10.03 10.03 0 0 1 4.09-5C15.44 6.16 12 9.67 12 14v.02c.95-1.27 2.2-2.3 3.64-3zm-4.22-2.17A8.527 8.527 0 0 0 6.7 4C8.14 5.86 9 8.18 9 10.71c0 .21-.03.41-.04.61.43.24.83.52 1.22.82a9.91 9.91 0 0 1 1.24-3.29z"/></svg>
-              <div class="musim-tile-values">
-                <div class="musim-tile-value">${escapeHtml(musim.komoditas)}</div>
-                <div class="musim-tile-sub">${lahan ? escapeHtml(lahan.nama) : "?"} · Mulai ${formatTanggal(musim.tglMulai)}</div>
-                <div class="musim-tile-note">Hari ke-${hariBerjalan}</div>
+            <div class="musim-hero-main">
+              <svg class="musim-hero-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20H2v-2h5.75A8.032 8.032 0 0 0 2 12.26c.64-.16 1.31-.26 2-.26 4.42 0 8 3.58 8 8zm10-7.74c-.64-.16-1.31-.26-2-.26-2.93 0-5.48 1.58-6.88 3.93a9.82 9.82 0 0 1 .87 4.07h8v-2h-5.75A8.061 8.061 0 0 1 22 12.26zm-6.36-1.24a10.03 10.03 0 0 1 4.09-5C15.44 6.16 12 9.67 12 14v.02c.95-1.27 2.2-2.3 3.64-3zm-4.22-2.17A8.527 8.527 0 0 0 6.7 4C8.14 5.86 9 8.18 9 10.71c0 .21-.03.41-.04.61.43.24.83.52 1.22.82a9.91 9.91 0 0 1 1.24-3.29z"/></svg>
+              <div class="musim-hero-values">
+                <div class="musim-hero-name">${escapeHtml(musim.komoditas)}</div>
+                <div class="musim-hero-lahan">${lahan ? escapeHtml(lahan.nama) : "?"}</div>
+                <div class="musim-hero-sub">Mulai ${formatTanggal(musim.tglMulai)} · hari ke-${hariBerjalan}</div>
               </div>
             </div>
           </div>
@@ -2225,21 +2232,40 @@
             <div class="musim-tile-label">Biaya</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9-1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V7h2z"/></svg>
-              <b>${formatRupiah(biaya)}</b>
+              <div class="musim-stat-values">
+                <b>${formatRupiah(biaya)}</b>
+                <span>${jumlahAktivitas} aktivitas</span>
+              </div>
             </div>
           </div>
           <div class="musim-tile">
             <div class="musim-tile-label">Panen</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 12c.93 0 1.78.28 2.5.76V8c0-1.1-.9-2-2-2h-6.29l-1.06-1.06 1.41-1.41-.71-.71-3.53 3.53.71.71 1.41-1.41L13 6.71V9c0 1.1-.9 2-2 2h-.54A5.98 5.98 0 0 1 12 15c0 .34-.04.67-.09 1h3.14c.25-2.25 2.14-4 4.45-4z"/><path d="M19.5 13c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5 3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5zm0 5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM4 9h5c0-1.1-.9-2-2-2H4c-.55 0-1 .45-1 1s.45 1 1 1zm5.83 4.82-.18-.47.93-.35a4.92 4.92 0 0 0-2.31-2.43l-.4.89-.46-.21.4-.9C7.26 10.13 6.64 10 6 10c-.53 0-1.04.11-1.52.26l.34.91-.47.18-.35-.93a4.92 4.92 0 0 0-2.43 2.31l.89.4-.21.46-.9-.4C1.13 13.74 1 14.36 1 15c0 .53.11 1.04.26 1.52l.91-.34.18.47-.93.35a4.92 4.92 0 0 0 2.31 2.43l.4-.89.46.21-.4.9c.55.22 1.17.35 1.81.35.53 0 1.04-.11 1.52-.26l-.34-.91.47-.18.35.93a4.92 4.92 0 0 0 2.43-2.31l-.89-.4.21-.46.9.4c.22-.55.35-1.17.35-1.81 0-.53-.11-1.04-.26-1.52l-.91.34zm-2.68 3.95c-1.53.63-3.29-.09-3.92-1.62-.63-1.53.09-3.29 1.62-3.92 1.53-.63 3.29.09 3.92 1.62.64 1.53-.09 3.29-1.62 3.92z"/></svg>
-              <b>${panen.toLocaleString("id-ID")} kg</b>
+              <div class="musim-stat-values">
+                <b>${panen.toLocaleString("id-ID")} kg</b>
+                <span>${panenMusim.length} catatan</span>
+              </div>
             </div>
           </div>
-          <div class="musim-tile musim-tile-wide">
-            <div class="musim-tile-label">${laba >= 0 ? "Laba bersih" : "Rugi"}</div>
+          <div class="musim-tile">
+            <div class="musim-tile-label">${laba >= 0 ? "Laba" : "Rugi"}</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${laba >= 0 ? "m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" : "m16 18 2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6z"}"/></svg>
-              <b class="${laba >= 0 ? "positive" : "negative"}">${formatRupiah(Math.abs(laba))}</b>
+              <div class="musim-stat-values">
+                <b class="${laba >= 0 ? "positive" : "negative"}">${formatRupiah(Math.abs(laba))}</b>
+                <span>${marginTeks}</span>
+              </div>
+            </div>
+          </div>
+          <div class="musim-tile">
+            <div class="musim-tile-label">Penjualan</div>
+            <div class="musim-stat-body">
+              <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12 1.2-2.18h7.45c.75 0 1.41-.41 1.75-1.03L21.7 5H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
+              <div class="musim-stat-values">
+                <b>${formatRupiah(pendapatan)}</b>
+                <span>${jumlahPembeli} pembeli</span>
+              </div>
             </div>
           </div>
         </div>${

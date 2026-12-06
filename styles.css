@@ -1496,75 +1496,86 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 .musim-tile-click:active {
   transform: none;
 }
-.musim-tile-head {
+.musim-hero-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
+.musim-hero-label,
 .musim-tile-label {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: 0.6px;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--primary);
 }
-.musim-switch {
+.musim-hero-switch {
   color: var(--text-muted);
   font-size: 15px;
   font-weight: 700;
 }
-.musim-tile-body {
+.musim-hero-main {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-top: 10px;
 }
-.musim-tile-icon {
-  width: 34px;
-  height: 34px;
+.musim-hero-icon {
+  width: 40px;
+  height: 40px;
   color: var(--primary);
   flex: 0 0 auto;
 }
-.musim-tile-values {
+.musim-hero-values {
   min-width: 0;
 }
-.musim-tile-value {
+.musim-hero-name {
   font-size: 19px;
   font-weight: 800;
-  letter-spacing: -0.3px;
   line-height: 1.2;
+  letter-spacing: -0.2px;
 }
-.musim-tile-sub {
+.musim-hero-lahan {
   font-size: 12px;
   color: var(--text-muted);
 }
-.musim-tile-note {
+.musim-hero-sub {
   font-size: 11px;
-  font-weight: 700;
-  color: var(--primary);
-  margin-top: 2px;
+  color: var(--text-muted);
 }
 .musim-stat-body {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-top: 8px;
 }
-.musim-stat-body .musim-tile-icon {
-  width: 26px;
-  height: 26px;
+.musim-tile-icon {
+  width: 28px;
+  height: 28px;
+  color: var(--primary);
+  flex: 0 0 auto;
 }
-.musim-stat-body b {
+.musim-stat-values {
+  min-width: 0;
+}
+.musim-stat-values b {
+  display: block;
   font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.musim-stat-body b.positive {
+.musim-stat-values span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.musim-stat-values b.positive {
   color: var(--primary);
 }
-.musim-stat-body b.negative {
+.musim-stat-values b.negative {
   color: var(--danger);
 }
 
