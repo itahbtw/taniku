@@ -46,6 +46,7 @@ import com.taniku.app.data.formatTanggal
 import com.taniku.app.data.idOf
 import com.taniku.app.data.num
 import com.taniku.app.data.text
+import com.taniku.app.ui.components.SearchField
 import com.taniku.app.ui.components.Chip
 import com.taniku.app.ui.components.ConfirmDialog
 import com.taniku.app.ui.components.EmptyState
@@ -91,14 +92,11 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            OutlinedTextField(
+            SearchField(
                 value = search,
                 onValueChange = { search = it },
-                placeholder = { Text("Cari lahan...") },
-                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                singleLine = true,
-                shape = RoundedCornerShape(999.dp),
-                modifier = Modifier.weight(1f).height(40.dp),
+                placeholder = "Cari lahan...",
+                modifier = Modifier.weight(1f),
             )
             OutlinedButton(onClick = { showFilter = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
                 Icon(Icons.Filled.FilterList, contentDescription = "Filter", modifier = Modifier.width(18.dp))
