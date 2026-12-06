@@ -319,7 +319,6 @@ private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) 
             onCheckUpdate = { repo.checkForUpdate(silent = false) },
             onOpenAbout = { aboutOpen = true },
             onLogout = { repo.logout() },
-            onOpenAuth = { authOpen = true },
         )
     }
     if (accountOpen && state.auth != null) {

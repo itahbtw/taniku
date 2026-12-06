@@ -240,7 +240,6 @@ fun MenuSheet(
     onCheckUpdate: () -> Unit,
     onOpenAbout: () -> Unit,
     onLogout: () -> Unit,
-    onOpenAuth: () -> Unit,
 ) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
         Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
@@ -259,8 +258,6 @@ fun MenuSheet(
                     onDismiss()
                     onLogout()
                 }
-            } else {
-                MenuRow(Icons.Filled.AccountCircle, "Masuk / Daftar") { onDismiss(); onOpenAuth() }
             }
         }
     }

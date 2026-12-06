@@ -4021,9 +4021,7 @@
           ? `<button type="button" class="menu-item danger" onclick="closeModal(); logoutAccount()">
         <span class="menu-icon">🚪</span><span>Keluar akun</span>
       </button>`
-          : `<button type="button" class="menu-item" onclick="closeModal(); setAuthMode('login')">
-        <span class="menu-icon">🔑</span><span>Masuk / Daftar</span>
-      </button>`
+          : ""
       }
     </div>`
         );
