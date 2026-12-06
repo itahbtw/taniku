@@ -257,17 +257,14 @@ private fun MusimHero(
         if (diff > 0) diff else 1
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(
-            modifier = Modifier.height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             StatTile(
                 label = "Musim aktif",
                 icon = Icons.Filled.Grass,
                 value = musim.text("komoditas"),
                 sub = lahan?.text("nama") ?: "?",
                 sub2 = "Mulai ${formatTanggal(musim.text("tglMulai"))}",
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.weight(1f),
                 onClick = onSwitch,
                 actionIcon = Icons.Filled.SwapHoriz,
             )
@@ -276,7 +273,7 @@ private fun MusimHero(
                 icon = Icons.Filled.DateRange,
                 value = hariBerjalan.toString(),
                 sub = "hari sejak tanam",
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier.weight(1f),
             )
         }
         if (metrics != null) {
@@ -285,42 +282,36 @@ private fun MusimHero(
             } else {
                 "belum ada penjualan"
             }
-            Row(
-            modifier = Modifier.height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatTile(
                     label = "Biaya",
                     icon = Icons.Filled.Payments,
                     value = formatRupiah(metrics.biaya),
                     sub = "${metrics.jumlahAktivitas} aktivitas",
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f),
                 )
                 StatTile(
                     label = "Panen",
                     icon = Icons.Filled.Agriculture,
                     value = "${formatAngka(metrics.panen)} kg",
                     sub = "${metrics.jumlahPanen} catatan",
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f),
                 )
             }
-            Row(
-            modifier = Modifier.height(IntrinsicSize.Max),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatTile(
                     label = "Penjualan",
                     icon = Icons.Filled.ShoppingCart,
                     value = formatRupiah(metrics.pendapatan),
                     sub = "${metrics.jumlahPembeli} pembeli",
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f),
                 )
                 StatTile(
                     label = if (metrics.laba >= 0) "Laba" else "Rugi",
                     icon = if (metrics.laba >= 0) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
                     value = formatRupiah(kotlin.math.abs(metrics.laba)),
                     sub = margin,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f),
                     valueColor = if (metrics.laba >= 0) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -364,7 +355,7 @@ private fun StatTile(
                     style = MaterialTheme.typography.labelMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f),
                 )
                 if (actionIcon != null) {
                     Icon(
