@@ -177,10 +177,8 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                                 Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                        Spacer(Modifier.height(10.dp))
                         if (aktif != null) {
+                            Spacer(Modifier.height(8.dp))
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
@@ -202,11 +200,6 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
-                                    VerticalDivider(
-                                        modifier = Modifier.height(36.dp),
-                                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
-                                    )
-                                    Spacer(Modifier.width(8.dp))
                                     FilledTonalButton(
                                         onClick = { closeMusimId = aktif.idOf() },
                                         colors = ButtonDefaults.filledTonalButtonColors(
@@ -217,6 +210,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                                 }
                             }
                         } else {
+                            Spacer(Modifier.height(8.dp))
                             OutlinedButton(
                                 onClick = { musimLahanId = id },
                                 modifier = Modifier.fillMaxWidth(),

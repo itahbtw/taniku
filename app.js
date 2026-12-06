@@ -2528,7 +2528,6 @@
             <button class="btn-ghost btn-sm icon-btn" onclick="deleteLahan(${l.id})" title="Hapus" aria-label="Hapus">🗑️</button>
           </div>
         </div>
-        <div style="border-top:1px solid var(--border); margin:10px 0;"></div>
         ${
           aktif
             ? `<div style="background:var(--primary-bg); border-radius:8px; padding:10px;">
@@ -2538,12 +2537,10 @@
                    <span style="font-weight:600; margin-left:6px; font-size:13px;">${escapeHtml(aktif.komoditas)}</span>
                    <div class="card-sub" style="margin-top:4px;">Sejak ${formatTanggal(aktif.tglMulai)}</div>
                  </div>
-                 <div style="display:flex; align-items:center; gap:8px; border-left:1px solid rgba(46,125,50,.3); padding-left:10px;">
-                   <button class="btn btn-sm btn-tonal-warning" onclick="closeMusim(${aktif.id})">Tutup</button>
-                 </div>
+                 <button class="btn btn-sm btn-tonal-warning" onclick="closeMusim(${aktif.id})">Tutup</button>
                </div>
              </div>`
-            : `<button class="btn btn-outline btn-sm btn-block" onclick="openMusimModal(${l.id})">+ Buat Musim Tanam</button>`
+            : `<button class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="openMusimModal(${l.id})">+ Buat Musim Tanam</button>`
         }
       </div>`;
           })
