@@ -33,13 +33,17 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.taniku.app.data.LaporanModel
 import com.taniku.app.data.PdfReport
 import com.taniku.app.data.TanikuRepository
@@ -276,30 +280,45 @@ private fun LaporanRow(
 @Composable
 private fun DoughnutChart(entries: List<Pair<String, Double>>) {
     val palette = CHART_COLORS_LIGHT
-    val total = entries.sumOf { it.second }.takeIf { it > 0 } ?: 1.0
+    val totalValue = entries.sumOf { it.second }
+    val total = totalValue.takeIf { it > 0 } ?: 1.0
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(140.dp)) {
-            val stroke = 26.dp.toPx()
-            val diameter = size.minDimension - stroke
-            val topLeft = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
-            val arcSize = Size(diameter, diameter)
-            var start = -90f
-            entries.forEachIndexed { index, entry ->
-                val sweep = (entry.second / total * 360f).toFloat()
-                drawArc(
-                    color = palette[index % palette.size],
-                    startAngle = start,
-                    sweepAngle = kotlin.math.max(sweep - 1.5f, 0.5f),
-                    useCenter = false,
-                    topLeft = topLeft,
-                    size = arcSize,
-                    style = Stroke(width = stroke),
+        Box(Modifier.size(132.dp), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxSize()) {
+                val stroke = 22.dp.toPx()
+                val diameter = size.minDimension - stroke
+                val topLeft = Offset((size.width - diameter) / 2f, (size.height - diameter) / 2f)
+                val arcSize = Size(diameter, diameter)
+                var start = -90f
+                entries.forEachIndexed { index, entry ->
+                    val sweep = (entry.second / total * 360f).toFloat()
+                    drawArc(
+                        color = palette[index % palette.size],
+                        startAngle = start,
+                        sweepAngle = kotlin.math.max(sweep - 2f, 0.5f),
+                        useCenter = false,
+                        topLeft = topLeft,
+                        size = arcSize,
+                        style = Stroke(width = stroke),
+                    )
+                    start += sweep
+                }
+            }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    "TOTAL",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                start += sweep
+                Text(
+                    formatRupiah(totalValue),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                )
             }
         }
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             entries.forEachIndexed { index, entry ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
@@ -314,6 +333,12 @@ private fun DoughnutChart(entries: List<Pair<String, Double>>) {
                         maxLines = 1,
                         modifier = Modifier.weight(1f),
                     )
+                    Text(
+                        "${Math.round(entry.second / total * 100)}%",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Spacer(Modifier.width(6.dp))
                     Text(formatRupiah(entry.second), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                 }
             }
@@ -326,22 +351,47 @@ private fun BarComparisonChart(pendapatan: Double, biaya: Double) {
     val maxValue = kotlin.math.max(pendapatan, biaya).takeIf { it > 0 } ?: 1.0
     val incomeColor = MaterialTheme.colorScheme.primary
     val costColor = MaterialTheme.colorScheme.error
+    val labelColor = MaterialTheme.colorScheme.onSurface
+    val gridColor = MaterialTheme.colorScheme.outlineVariant
     Column {
-        Canvas(Modifier.fillMaxWidth().height(150.dp)) {
-            val barWidth = size.width / 5f
+        Canvas(Modifier.fillMaxWidth().height(160.dp)) {
+            val barWidth = size.width / 6f
             val gap = (size.width - barWidth * 2) / 3f
-            val chartBottom = size.height - 8f
-            val chartHeight = size.height - 30f
+            val chartBottom = size.height - 10f
+            val chartHeight = size.height - 38f
+            drawLine(
+                color = gridColor,
+                start = Offset(0f, chartBottom),
+                end = Offset(size.width, chartBottom),
+                strokeWidth = 1.5f,
+            )
+            val paint = android.graphics.Paint().apply {
+                isAntiAlias = true
+                textAlign = android.graphics.Paint.Align.CENTER
+                textSize = 11.sp.toPx()
+                color = labelColor.toArgb()
+                typeface = android.graphics.Typeface.create(
+                    android.graphics.Typeface.DEFAULT,
+                    android.graphics.Typeface.BOLD,
+                )
+            }
             listOf(
                 Triple(pendapatan, incomeColor, 1),
                 Triple(biaya, costColor, 2),
             ).forEach { (value, color, position) ->
                 val height = (value / maxValue * chartHeight).toFloat()
                 val left = gap + (position - 1) * (barWidth + gap)
-                drawRect(
+                drawRoundRect(
                     color = color,
                     topLeft = Offset(left, chartBottom - height),
                     size = Size(barWidth, height),
+                    cornerRadius = CornerRadius(10.dp.toPx()),
+                )
+                drawContext.canvas.nativeCanvas.drawText(
+                    formatRupiah(value),
+                    left + barWidth / 2,
+                    chartBottom - height - 8.dp.toPx(),
+                    paint,
                 )
             }
         }

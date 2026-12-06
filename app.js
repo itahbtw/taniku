@@ -2797,48 +2797,19 @@
           const labels = Object.keys(biayaByKat);
           const data = Object.values(biayaByKat);
           const dark = document.documentElement.getAttribute("data-theme") === "dark";
+          const textColor = dark ? "#a8b8ad" : "#5a665c";
+          const strongColor = dark ? "#e4ede5" : "#17211a";
+          const gridColor = dark ? "rgba(255,255,255,.08)" : "rgba(0,0,0,.06)";
           if (dark) Chart.defaults.color = "#a8b8ad";
           // 1 warna = 1 shade (tidak banyak shade mirip). Distinct + variatif.
           const colors = dark
-            ? [
-                "#66bb6a", // green
-                "#ffa726", // orange
-                "#ef5350", // red
-                "#42a5f5", // blue
-                "#ba68c8", // purple
-                "#26c6da", // cyan
-                "#ffee58", // yellow
-                "#8d6e63", // brown
-                "#ec407a", // pink
-                "#5c6bc0", // indigo
-                "#26a69a", // teal
-                "#9ccc65", // lime
-                "#78909c", // slate
-                "#ff7043", // deep orange
-                "#ab47bc", // magenta
-                "#29b6f6", // light blue
-              ]
-            : [
-                "#2e7d32", // green
-                "#f57c00", // orange
-                "#d32f2f", // red
-                "#1976d2", // blue
-                "#8e24aa", // purple
-                "#0097a7", // cyan
-                "#fbc02d", // yellow
-                "#5d4037", // brown
-                "#c2185b", // pink
-                "#3949ab", // indigo
-                "#00897b", // teal
-                "#558b2f", // lime
-                "#616161", // grey/slate
-                "#e64a19", // deep orange
-                "#ad1457", // magenta
-                "#0288d1", // light blue
-              ];
+            ? ["#66bb6a", "#ffa726", "#ef5350", "#42a5f5", "#ba68c8", "#26c6da", "#ffee58", "#8d6e63", "#ec407a", "#5c6bc0", "#26a69a", "#9ccc65", "#78909c", "#ff7043", "#ab47bc", "#29b6f6"]
+            : ["#2e7d32", "#f57c00", "#d32f2f", "#1976d2", "#8e24aa", "#0097a7", "#fbc02d", "#5d4037", "#c2185b", "#3949ab", "#00897b", "#558b2f", "#616161", "#e64a19", "#ad1457", "#0288d1"];
+
           const c1 = document.getElementById("biayaChart");
           if (c1) {
             if (c1._chart) c1._chart.destroy();
+            const totalBiaya = data.reduce((sum, value) => sum + value, 0);
             c1._chart = new Chart(c1, {
               type: "doughnut",
               data: {
@@ -2848,22 +2819,66 @@
                     data,
                     backgroundColor: labels.map((_, i) => colors[i % colors.length]),
                     borderColor: dark ? "#1e2723" : "#ffffff",
-                    borderWidth: 1,
+                    borderWidth: 2,
+                    hoverOffset: 6,
                   },
                 ],
               },
               options: {
-                plugins: { legend: { position: "bottom" } },
-                cutout: "60%",
+                cutout: "68%",
+                layout: { padding: 4 },
                 animation: false,
                 maintainAspectRatio: false,
                 responsive: true,
+                plugins: {
+                  legend: {
+                    position: "bottom",
+                    labels: {
+                      usePointStyle: true,
+                      pointStyle: "circle",
+                      boxWidth: 7,
+                      boxHeight: 7,
+                      padding: 12,
+                      color: textColor,
+                    },
+                  },
+                  tooltip: {
+                    callbacks: {
+                      label: (ctx) =>
+                        " " + ctx.label + ": " + formatRupiah(ctx.parsed) +
+                        (totalBiaya > 0 ? " (" + Math.round((ctx.parsed / totalBiaya) * 100) + "%)" : ""),
+                    },
+                  },
+                },
               },
+              plugins: [
+                {
+                  id: "centerTotal",
+                  afterDraw(chart) {
+                    const area = chart.chartArea;
+                    if (!area) return;
+                    const ctx = chart.ctx;
+                    const x = (area.left + area.right) / 2;
+                    const y = (area.top + area.bottom) / 2;
+                    ctx.save();
+                    ctx.textAlign = "center";
+                    ctx.fillStyle = textColor;
+                    ctx.font = "600 10px sans-serif";
+                    ctx.fillText("TOTAL BIAYA", x, y - 9);
+                    ctx.fillStyle = strongColor;
+                    ctx.font = "800 15px sans-serif";
+                    ctx.fillText(formatRupiah(totalBiaya), x, y + 9);
+                    ctx.restore();
+                  },
+                },
+              ],
             });
           }
+
           const c2 = document.getElementById("pendapatanChart");
           if (c2) {
             if (c2._chart) c2._chart.destroy();
+            const maxValue = Math.max(pendapatan, biaya, 1);
             c2._chart = new Chart(c2, {
               type: "bar",
               data: {
@@ -2871,19 +2886,59 @@
                 datasets: [
                   {
                     data: [pendapatan, biaya],
-                    backgroundColor: dark
-                      ? ["#66bb6a", "#ef5350"]
-                      : ["#388e3c", "#d32f2f"],
+                    backgroundColor: dark ? ["#66bb6a", "#ef5350"] : ["#2e7d32", "#c5372f"],
+                    borderRadius: 8,
+                    borderSkipped: false,
+                    barPercentage: 0.55,
+                    categoryPercentage: 0.7,
                   },
                 ],
               },
               options: {
-                plugins: { legend: { display: false } },
-                scales: { y: { beginAtZero: true } },
+                layout: { padding: { top: 20 } },
                 animation: false,
                 maintainAspectRatio: false,
                 responsive: true,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    callbacks: { label: (ctx) => " " + formatRupiah(ctx.parsed.y) },
+                  },
+                },
+                scales: {
+                  x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: { color: textColor, font: { weight: "600" } },
+                  },
+                  y: {
+                    beginAtZero: true,
+                    suggestedMax: maxValue * 1.15,
+                    border: { display: false },
+                    grid: { color: gridColor },
+                    ticks: {
+                      color: textColor,
+                      callback: (value) => formatRupiah(value),
+                    },
+                  },
+                },
               },
+              plugins: [
+                {
+                  id: "barValues",
+                  afterDatasetsDraw(chart) {
+                    const ctx = chart.ctx;
+                    chart.getDatasetMeta(0).data.forEach((bar, index) => {
+                      ctx.save();
+                      ctx.textAlign = "center";
+                      ctx.fillStyle = strongColor;
+                      ctx.font = "800 12px sans-serif";
+                      ctx.fillText(formatRupiah(chart.data.datasets[0].data[index]), bar.x, bar.y - 8);
+                      ctx.restore();
+                    });
+                  },
+                },
+              ],
             });
           }
         });
