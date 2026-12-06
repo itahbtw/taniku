@@ -2217,28 +2217,18 @@
           <div class="musim-hero-stat"><span>Mulai</span><b>${formatTanggal(musim.tglMulai)}</b></div>
           <div class="musim-hero-stat"><span>Hari ke-</span><b>${hariBerjalan}</b></div>
         </div>
+        <div class="musim-hero-metrics">
+          <div class="musim-hero-metric"><span>Biaya</span><b>${formatRupiah(biaya)}</b></div>
+          <div class="musim-hero-metric"><span>Panen</span><b>${panen.toLocaleString("id-ID")} kg</b></div>
+          <div class="musim-hero-metric"><span>${laba >= 0 ? "Laba" : "Rugi"}</span><b>${formatRupiah(Math.abs(laba))}</b></div>
+        </div>
       </div>${
         lahan && lahan.contoh
           ? '<div class="sample-note">Data contoh untuk uji tampilan, bukan data hasil penelitian lapangan.</div>'
           : ""
       }`;
 
-          metricsGrid.innerHTML = `
-      <div class="metric-tile metric-cost">
-        <span class="metric-icon">💸</span>
-        <div class="metric-label">Biaya</div>
-        <div class="metric-value">${formatRupiah(biaya)}</div>
-      </div>
-      <div class="metric-tile metric-harvest">
-        <span class="metric-icon">🌾</span>
-        <div class="metric-label">Panen</div>
-        <div class="metric-value">${panen.toLocaleString("id-ID")} kg</div>
-      </div>
-      <div class="metric-tile metric-wide ${laba >= 0 ? "metric-profit" : "metric-loss"}">
-        <span class="metric-icon">${laba >= 0 ? "📈" : "📉"}</span>
-        <div class="metric-label">${laba >= 0 ? "Laba bersih" : "Rugi"}</div>
-        <div class="metric-value">${formatRupiah(Math.abs(laba))}</div>
-      </div>`;
+          metricsGrid.innerHTML = "";
         }
 
         const history = buildCombinedHistory();

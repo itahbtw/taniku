@@ -390,9 +390,9 @@ private fun TanikuHeader(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         androidx.compose.foundation.Image(
-            painter = painterResource(R.drawable.ic_launcher_sprout),
+            painter = painterResource(R.drawable.ic_sprout_mark),
             contentDescription = null,
-            modifier = Modifier.size(30.dp),
+            modifier = Modifier.size(34.dp),
         )
         Spacer(Modifier.width(8.dp))
         Text(

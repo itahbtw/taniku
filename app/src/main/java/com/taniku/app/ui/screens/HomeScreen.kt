@@ -25,8 +25,6 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.TrendingDown
-import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -44,8 +42,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.taniku.app.data.HistoryItem
 import com.taniku.app.data.TanikuRepository
@@ -88,41 +86,10 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
             MusimHero(
                 repo = repo,
                 musim = musim,
+                metrics = labaRugi?.let { (biaya, _, laba) -> Triple(biaya, panenTotal, laba) },
                 onSwitch = { showSwitcher = true },
                 onKelolaLahan = { onNavigate("lahan") },
             )
-        }
-
-        if (musim != null) {
-            val (biaya, _, laba) = labaRugi ?: Triple(0.0, 0.0, 0.0)
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MetricHalf(
-                        icon = Icons.Filled.Payments,
-                        label = "Biaya",
-                        value = formatRupiah(biaya),
-                        container = MaterialTheme.colorScheme.errorContainer,
-                        content = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.weight(1f),
-                    )
-                    MetricHalf(
-                        icon = Icons.Filled.Agriculture,
-                        label = "Panen",
-                        value = "${formatAngka(panenTotal)} kg",
-                        container = MaterialTheme.colorScheme.primaryContainer,
-                        content = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            }
-            item {
-                MetricWide(
-                    icon = if (laba >= 0) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
-                    label = if (laba >= 0) "Laba bersih" else "Rugi",
-                    value = formatRupiah(kotlin.math.abs(laba)),
-                    positive = laba >= 0,
-                )
-            }
         }
 
         item {
@@ -209,6 +176,7 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
 private fun MusimHero(
     repo: TanikuRepository,
     musim: org.json.JSONObject?,
+    metrics: Triple<Double, Double, Double>?,
     onSwitch: () -> Unit,
     onKelolaLahan: () -> Unit,
 ) {
@@ -299,6 +267,26 @@ private fun MusimHero(
                 HeroStat("Mulai", formatTanggal(musim.text("tglMulai")))
                 HeroStat("Hari ke-", hariBerjalan.toString())
             }
+            if (metrics != null) {
+                val (biaya, panen, laba) = metrics
+                Spacer(Modifier.height(14.dp))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(Color.White.copy(alpha = 0.18f)),
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    HeroMetric("Biaya", formatRupiah(biaya), Modifier.weight(1f))
+                    HeroMetric("Panen", "${formatAngka(panen)} kg", Modifier.weight(1f))
+                    HeroMetric(
+                        if (laba >= 0) "Laba" else "Rugi",
+                        formatRupiah(kotlin.math.abs(laba)),
+                        Modifier.weight(1f),
+                    )
+                }
+            }
             if (lahan?.optBoolean("contoh", false) == true) {
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -308,6 +296,25 @@ private fun MusimHero(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun HeroMetric(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelSmall,
+            color = Color.White.copy(alpha = 0.65f),
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -324,77 +331,6 @@ private fun HeroStat(label: String, value: String) {
             style = MaterialTheme.typography.labelLarge,
             color = Color.White,
         )
-    }
-}
-
-@Composable
-private fun MetricHalf(
-    icon: ImageVector,
-    label: String,
-    value: String,
-    container: Color,
-    content: Color,
-    modifier: Modifier = Modifier,
-) {
-    Surface(shape = MaterialTheme.shapes.medium, color = container, modifier = modifier) {
-        Column(Modifier.padding(14.dp)) {
-            Box(
-                Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(content.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
-            }
-            Spacer(Modifier.height(10.dp))
-            Text(
-                label,
-                style = MaterialTheme.typography.labelMedium,
-                color = content.copy(alpha = 0.85f),
-            )
-            Text(
-                value,
-                style = MaterialTheme.typography.titleMedium,
-                color = content,
-                maxLines = 1,
-            )
-        }
-    }
-}
-
-@Composable
-private fun MetricWide(
-    icon: ImageVector,
-    label: String,
-    value: String,
-    positive: Boolean,
-) {
-    val content = if (positive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier
-                    .size(38.dp)
-                    .clip(CircleShape)
-                    .background(content.copy(alpha = 0.12f)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(20.dp))
-            }
-            Spacer(Modifier.width(12.dp))
-            Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-            Text(
-                value,
-                style = MaterialTheme.typography.titleLarge,
-                color = content,
-            )
-        }
     }
 }
 

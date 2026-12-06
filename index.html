@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="manifest" href="manifest.json" />
     <title>Taniku · Catatan Usahatani</title>
-    <link rel="stylesheet" href="styles.css?v=31" />
+    <link rel="stylesheet" href="styles.css?v=33" />
   </head>
   <body>
     <!-- ===== SVG TUNAS (reusable, hidden template) ===== -->
@@ -40,6 +40,21 @@
             </g>
           </svg>
         </g>
+        <g id="tunas-mark">
+          <svg x="56" y="130" width="400" height="308" viewBox="-156 -120 312 240">
+            <g transform="translate(-256 -279)">
+              <rect x="247" y="244" width="18" height="146" rx="9" fill="url(#gs)" />
+              <path d="M252 264 A72 72 0 0 1 196 176 A72 72 0 0 1 252 264 Z" fill="url(#gl2)" stroke="url(#gl2)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)" />
+              <path d="M252 264 L212.8 202.4" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M260 264 A72 72 0 0 0 316 176 A72 72 0 0 0 260 264 Z" fill="url(#gr2)" stroke="url(#gr2)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)" />
+              <path d="M260 264 L299.2 202.4" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M248 322 A104 104 0 0 1 114 240 A104 104 0 0 1 248 322 Z" fill="url(#gl)" stroke="url(#gl)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)" />
+              <path d="M248 322 L154.2 264.6" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round" />
+              <path d="M264 322 A104 104 0 0 0 398 240 A104 104 0 0 0 264 322 Z" fill="url(#gr)" stroke="url(#gr)" stroke-width="9" stroke-linejoin="round" filter="url(#sm)" />
+              <path d="M264 322 L357.8 264.6" stroke="#fff" stroke-opacity=".45" stroke-width="3.5" stroke-linecap="round" />
+            </g>
+          </svg>
+        </g>
       </defs>
     </svg>
 
@@ -53,8 +68,8 @@
           aria-label="Beranda Taniku"
           title="Beranda Taniku"
         >
-          <svg class="tunas-svg tunas-brand" viewBox="0 0 512 512">
-            <use href="#tunas-icon" />
+          <svg class="tunas-svg tunas-brand" viewBox="56 130 400 308">
+            <use href="#tunas-mark" />
           </svg>
           Taniku
           <span id="offlineBadge" class="offline-badge hidden"><span class="offline-badge-label">Offline</span></span>
@@ -249,7 +264,7 @@
     </div>
     <div id="toast" class="toast"></div>
 
-    <script src="app.js?v=40"></script>
+    <script src="app.js?v=42"></script>
     <script>
       if (
         "serviceWorker" in navigator &&
