@@ -88,16 +88,17 @@
           </button>
           <button
             type="button"
-            class="header-icon-button"
+            class="header-icon-button header-avatar-button"
             onclick="openAccountModal()"
             aria-label="Akun dan Sinkronisasi"
             title="Akun dan Sinkronisasi"
             id="accountButton"
           >
-            <svg class="header-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg id="accountIcon" class="header-account-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="8" r="3.5" />
               <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
             </svg>
+            <span class="avatar-initial" id="accountInitial" hidden></span>
           </button>
         </div>
         <button
@@ -123,6 +124,7 @@
           <div class="metrics-grid" id="metricsGrid"></div>
           <div class="section-header">
             <h2>Riwayat</h2>
+            <button type="button" class="link" onclick="navigate('aktivitas')">Semua catatan</button>
           </div>
           <div id="recentAktivitas" class="history-scroll"></div>
           <div class="quick-actions floating-actions">

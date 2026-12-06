@@ -5,39 +5,39 @@
         -webkit-tap-highlight-color: transparent;
       }
       :root {
-        --primary: #2e7d32;
-        --primary-dark: #1b5e20;
-        --primary-light: #66bb6a;
-        --primary-bg: #e8f5e9;
-        --danger: #d32f2f;
-        --warning: #f57c00;
-        --success: #388e3c;
-        --bg: #f0f4f0;
+        --primary: #256b2c;
+        --primary-dark: #0c3a12;
+        --primary-light: #4e9f4a;
+        --primary-bg: #d7efd5;
+        --danger: #c5372f;
+        --warning: #b26a00;
+        --success: #2e7d32;
+        --bg: #f4f7f2;
         --card: #ffffff;
-        --text: #212121;
-        --text-muted: #757575;
-        --border: #e0e0e0;
+        --text: #17211a;
+        --text-muted: #5a665c;
+        --border: #e2ece0;
         --shadow: 0 1px 2px rgba(16, 24, 20, 0.05), 0 2px 10px rgba(16, 24, 20, 0.06);
         --shadow-lg: 0 8px 28px rgba(16, 24, 20, 0.16);
-        --radius: 14px;
+        --radius: 16px;
         color-scheme: light;
       }
       html[data-theme="dark"] {
         color-scheme: dark;
-        --primary: #66bb6a;
-        --primary-dark: #2e7d32;
-        --primary-light: #43a047;
-        --primary-bg: #1b3324;
-        --danger: #ef5350;
-        --warning: #ffb74d;
-        --success: #66bb6a;
-        --bg: #121814;
-        --card: #1e2621;
-        --text: #e8f0ea;
-        --text-muted: #a8b8ad;
-        --border: #33443a;
+        --primary: #8edb8c;
+        --primary-dark: #c6f0c2;
+        --primary-light: #66bb6a;
+        --primary-bg: #1d4a22;
+        --danger: #ff6b61;
+        --warning: #e7c87a;
+        --success: #8edb8c;
+        --bg: #0f1511;
+        --card: #181f19;
+        --text: #e4ede5;
+        --text-muted: #a6b6a8;
+        --border: #28352a;
         --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
-        --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.55);
+        --shadow-lg: 0 8px 28px rgba(0, 0, 0, 0.55);
       }
       html,
       body {
@@ -1369,4 +1369,359 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 #page-panen .page-header .header-search {
   height: 38px !important;
   font-size: 14px !important;
+}
+
+/* =====================================================================
+   DESIGN SYSTEM v2
+   Disamakan dengan aplikasi Android native (Material 3 Expressive):
+   avatar header, navigasi pill mengambang, hero musim, metrik bento,
+   riwayat berikon, dan modal bottom sheet.
+   ===================================================================== */
+
+/* ---------- Header ---------- */
+.header-brand {
+  font-size: 20px;
+  letter-spacing: -0.4px;
+  color: var(--primary);
+  -webkit-text-fill-color: var(--primary);
+}
+.header-avatar-button {
+  background: var(--primary-bg);
+  border-color: transparent;
+  color: var(--primary-dark);
+  border-radius: 50%;
+}
+.header-avatar-button:active {
+  filter: brightness(0.95);
+}
+.avatar-initial {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- Navigasi pill mengambang ---------- */
+.bottom-nav {
+  left: 16px;
+  right: 16px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  border-radius: 26px;
+  border: 1px solid var(--border);
+  padding: 7px 8px;
+  justify-content: space-between;
+  box-shadow: 0 10px 30px rgba(10, 30, 15, 0.16);
+}
+.nav-item {
+  flex: 0 0 auto;
+  flex-direction: row;
+  gap: 6px;
+  padding: 9px 11px;
+  margin: 0;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.nav-item > span:last-child {
+  display: none;
+}
+.nav-item.active {
+  background: var(--primary-bg);
+  padding: 9px 14px;
+}
+.nav-item.active > span:last-child {
+  display: inline;
+}
+.nav-icon {
+  width: 22px;
+  height: 22px;
+}
+.nav-item.active .nav-icon {
+  width: 22px;
+  height: 22px;
+  background: none;
+  border-radius: 0;
+}
+
+/* Ruang untuk nav mengambang yang lebih tinggi */
+.app {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+}
+#page-home {
+  padding-bottom: 176px;
+}
+#page-lahan,
+#page-aktivitas,
+#page-panen {
+  padding-bottom: 176px;
+}
+.quick-actions.floating-actions {
+  bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+}
+#page-lahan .page-header,
+#page-aktivitas .page-header,
+#page-panen .page-header {
+  bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+}
+.history-scroll {
+  padding-bottom: 92px;
+}
+
+/* ---------- Hero musim aktif ---------- */
+.musim-hero {
+  background: linear-gradient(135deg, #10331a 0%, #256b2c 55%, #3e8b42 100%);
+  color: #fff;
+  border-radius: 24px;
+  padding: 18px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(16, 51, 26, 0.28);
+  transition: transform 0.12s ease, box-shadow 0.18s ease;
+}
+.musim-hero:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 30px rgba(16, 51, 26, 0.34);
+}
+.musim-hero:active {
+  transform: none;
+}
+.musim-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.musim-hero-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  opacity: 0.72;
+}
+.musim-hero-switch {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+}
+.musim-hero-name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin-top: 8px;
+}
+.musim-hero-lahan {
+  font-size: 14px;
+  opacity: 0.85;
+}
+.musim-hero-stats {
+  display: flex;
+  gap: 24px;
+  margin-top: 14px;
+}
+.musim-hero-stat span {
+  display: block;
+  font-size: 11px;
+  opacity: 0.65;
+}
+.musim-hero-stat b {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ---------- Metrik bento ---------- */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.metric-tile {
+  border-radius: 16px;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.metric-tile .metric-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 17px;
+  background: rgba(0, 0, 0, 0.06);
+  margin-bottom: 10px;
+}
+.metric-tile .metric-label {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.85;
+  margin-bottom: 2px;
+}
+.metric-tile .metric-value {
+  font-size: 17px;
+  font-weight: 800;
+}
+.metric-tile.metric-cost {
+  background: #fbeeed;
+  color: #8a1f1a;
+  border-color: transparent;
+}
+.metric-tile.metric-harvest {
+  background: var(--primary-bg);
+  color: var(--primary-dark);
+  border-color: transparent;
+}
+.metric-tile.metric-wide {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+}
+.metric-tile.metric-wide .metric-icon {
+  margin-bottom: 0;
+}
+.metric-tile.metric-wide .metric-label {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+}
+.metric-tile.metric-wide .metric-value {
+  font-size: 20px;
+}
+.metric-tile.metric-profit {
+  color: var(--primary);
+}
+.metric-tile.metric-loss {
+  color: var(--danger);
+  background: rgba(197, 55, 47, 0.08);
+}
+html[data-theme="dark"] .metric-tile.metric-cost {
+  background: #3b1e1e;
+  color: #ffb4ad;
+}
+html[data-theme="dark"] .metric-tile.metric-icon,
+html[data-theme="dark"] .metric-tile .metric-icon {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------- Riwayat ---------- */
+.history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+  margin-bottom: 8px;
+  box-shadow: var(--shadow);
+}
+.history-icon {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  background: var(--primary-bg);
+}
+.history-aktivitas .history-icon {
+  background: rgba(197, 55, 47, 0.1);
+}
+.history-panen .history-icon {
+  background: rgba(178, 106, 0, 0.12);
+}
+.history-jual .history-icon {
+  background: var(--primary-bg);
+}
+.history-lahan .history-icon {
+  background: rgba(33, 150, 243, 0.12);
+}
+.history-item .list-item-main {
+  flex: 1;
+  min-width: 0;
+}
+.history-item .list-item-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+.history-item .list-item-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.history-item .list-item-amount {
+  font-weight: 800;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.history-item .list-item-amount.income {
+  color: var(--success);
+}
+.history-item .list-item-amount.expense {
+  color: var(--danger);
+}
+html[data-theme="dark"] .history-aktivitas .history-icon {
+  background: rgba(255, 107, 97, 0.14);
+}
+html[data-theme="dark"] .history-panen .history-icon {
+  background: rgba(231, 200, 122, 0.14);
+}
+html[data-theme="dark"] .history-lahan .history-icon {
+  background: rgba(100, 181, 246, 0.14);
+}
+
+/* ---------- Modal sebagai bottom sheet ---------- */
+.modal-overlay {
+  align-items: flex-end;
+  padding: 0;
+}
+.modal {
+  max-width: 560px;
+  width: 100%;
+  border-radius: 28px 28px 0 0;
+  padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
+  max-height: 92vh;
+}
+.modal::before {
+  content: "";
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 0 auto 10px;
+  border-radius: 999px;
+  background: var(--border);
+}
+.modal-header {
+  margin-bottom: 12px;
+}
+.modal-title {
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+/* ---------- Detail kecil ---------- */
+.section-header h2 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+.section-header .link {
+  background: none;
+  padding: 0;
+  font-weight: 700;
+}
+.btn {
+  font-weight: 700;
+}
+html[data-theme="dark"] .btn-primary {
+  color: #06260b;
 }

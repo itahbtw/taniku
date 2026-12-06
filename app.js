@@ -719,6 +719,22 @@
         if (text) text.textContent = state.syncMessage || "Belum disinkronisasi";
       }
 
+      // Avatar header: huruf awal email saat masuk, ikon orang saat tamu.
+      function renderAccountAvatar() {
+        const initial = document.getElementById("accountInitial");
+        const icon = document.getElementById("accountIcon");
+        if (!initial || !icon) return;
+        const email = state.auth && state.auth.email ? String(state.auth.email) : "";
+        if (email) {
+          initial.textContent = email.charAt(0).toUpperCase();
+          initial.hidden = false;
+          icon.style.display = "none";
+        } else {
+          initial.hidden = true;
+          icon.style.display = "";
+        }
+      }
+
       function scheduleSync() {
         if (isOfflineFallback()) {
           updateSyncIndicator("pending", "Offline — data tersimpan di perangkat");
@@ -1140,6 +1156,7 @@
         nativeSave(AUTH_KEY, JSON.stringify(state.auth));
         setAccountKeys(userId);
         ensureAccountDataFromLegacy(userId);
+        renderAccountAvatar();
         const loaded = loadData();
         state.data = loaded;
         state.meta = loadMeta(loaded);
@@ -1449,6 +1466,7 @@
         kvRemove(AUTH_KEY);
         kvRemove(LAST_USER_KEY);
         kvRemove(AUTH_SKIP_KEY);
+        renderAccountAvatar();
         if (opts.wipe && userId) {
           // Akun dihapus: hapus salinan lokal milik akun tersebut.
           kvRemove("taniku_v1_" + userId);
@@ -2016,16 +2034,19 @@
           const hariBerjalan =
             Number.isFinite(selisihHari) && selisihHari > 0 ? selisihHari : 1;
           musimCard.innerHTML = `
-      <div class="musim-card musim-card-click" role="button" tabindex="0"
+      <div class="musim-hero" role="button" tabindex="0"
            aria-label="Ganti lahan dan musim aktif"
            onclick="openMusimSwitcher()"
            onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusimSwitcher(); }">
-        <div class="musim-card-top">
-          <div>
-            <div class="musim-card-name">${escapeHtml(musim.komoditas)} · ${lahan ? escapeHtml(lahan.nama) : "?"}</div>
-            <div class="musim-card-meta">Mulai ${formatTanggal(musim.tglMulai)} · Hari ke-${hariBerjalan}</div>
-          </div>
-          <span class="musim-card-switch" aria-hidden="true">⇄</span>
+        <div class="musim-hero-top">
+          <span class="musim-hero-label">Musim aktif</span>
+          <span class="musim-hero-switch" aria-hidden="true">⇄</span>
+        </div>
+        <div class="musim-hero-name">${escapeHtml(musim.komoditas)}</div>
+        <div class="musim-hero-lahan">${lahan ? escapeHtml(lahan.nama) : "?"}</div>
+        <div class="musim-hero-stats">
+          <div class="musim-hero-stat"><span>Mulai</span><b>${formatTanggal(musim.tglMulai)}</b></div>
+          <div class="musim-hero-stat"><span>Hari ke-</span><b>${hariBerjalan}</b></div>
         </div>
       </div>${
         lahan && lahan.contoh
@@ -2034,16 +2055,19 @@
       }`;
 
           metricsGrid.innerHTML = `
-      <div class="metric-card metric-wide metric-cost">
-        <div class="metric-label">💸 Biaya</div>
+      <div class="metric-tile metric-cost">
+        <span class="metric-icon">💸</span>
+        <div class="metric-label">Biaya</div>
         <div class="metric-value">${formatRupiah(biaya)}</div>
       </div>
-      <div class="metric-card metric-wide metric-harvest">
-        <div class="metric-label">🌾 Panen</div>
+      <div class="metric-tile metric-harvest">
+        <span class="metric-icon">🌾</span>
+        <div class="metric-label">Panen</div>
         <div class="metric-value">${panen.toLocaleString("id-ID")} kg</div>
       </div>
-      <div class="metric-card metric-wide ${laba >= 0 ? "metric-profit" : "metric-loss"}">
-        <div class="metric-label">${laba >= 0 ? "📈 Laba" : "📉 Rugi"}</div>
+      <div class="metric-tile metric-wide ${laba >= 0 ? "metric-profit" : "metric-loss"}">
+        <span class="metric-icon">${laba >= 0 ? "📈" : "📉"}</span>
+        <div class="metric-label">${laba >= 0 ? "Laba bersih" : "Rugi"}</div>
         <div class="metric-value">${formatRupiah(Math.abs(laba))}</div>
       </div>`;
         }
@@ -2057,21 +2081,23 @@
         }
       }
 
+      const HISTORY_ICONS = {
+        aktivitas: "🧾",
+        panen: "🌾",
+        jual: "💰",
+        lahan: "🌱",
+      };
       function renderHistoryItem(item) {
-        const badge =
-          item.type === "aktivitas" ? "" :
-          item.type === "panen" ? ' <span class="chip">Panen</span>' :
-          item.type === "jual" ? ' <span class="chip">Jual</span>' :
-          ' <span class="chip">Lahan</span>';
         const amountClass = item.type === "jual" ? "income" : "expense";
         const amount =
           item.amount != null
             ? `<div class="list-item-amount ${amountClass}">${formatRupiah(item.amount)}</div>`
-            : `<div class="list-item-amount expense">-</div>`;
+            : `<div class="list-item-amount">-</div>`;
         return `
-        <div class="list-item">
+        <div class="history-item history-${item.type}">
+          <span class="history-icon" aria-hidden="true">${HISTORY_ICONS[item.type] || "•"}</span>
           <div class="list-item-main">
-            <div class="list-item-title">${escapeHtml(item.title)}${badge}</div>
+            <div class="list-item-title">${escapeHtml(item.title)}</div>
             <div class="list-item-sub">${formatTanggal(item.tanggal)} · ${escapeHtml(item.subtitle || "-")}</div>
           </div>
           ${amount}
@@ -4142,6 +4168,7 @@
           adoptedOffline = adoptNativeOfflineEdits();
         }
         saveOfflineSnapshot();
+        renderAccountAvatar();
         showApp();
         if (offlineMode) {
           showToast("Mode offline — perubahan akan disinkronkan saat online");
