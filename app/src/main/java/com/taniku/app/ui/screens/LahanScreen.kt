@@ -98,7 +98,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
                 shape = RoundedCornerShape(999.dp),
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).height(40.dp),
             )
             OutlinedButton(onClick = { showFilter = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
                 Icon(Icons.Filled.FilterList, contentDescription = "Filter", modifier = Modifier.width(18.dp))
