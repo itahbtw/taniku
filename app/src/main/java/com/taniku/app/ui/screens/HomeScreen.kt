@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,8 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -256,15 +260,11 @@ private fun MusimHero(
         if (diff > 0) diff else 1
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatTile(
-            label = "Musim aktif",
-            icon = Icons.Filled.Grass,
-            value = musim.text("komoditas"),
-            sub = lahan?.text("nama") ?: "?",
-            sub2 = "Mulai ${formatTanggal(musim.text("tglMulai"))} · hari ke-$hariBerjalan",
-            modifier = Modifier.fillMaxWidth(),
-            onClick = onSwitch,
-            actionIcon = Icons.Filled.SwapHoriz,
+        MusimHeroTile(
+            komoditas = musim.text("komoditas"),
+            lahanNama = lahan?.text("nama") ?: "?",
+            mulai = "Mulai ${formatTanggal(musim.text("tglMulai"))} · hari ke-$hariBerjalan",
+            onSwitch = onSwitch,
         )
         if (metrics != null) {
             val margin = if (metrics.pendapatan > 0) {
@@ -383,6 +383,122 @@ private fun StatTile(
                     if (sub2 != null) {
                         Text(
                             sub2,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Foto ilustrasi komoditas; null jika komoditas tidak dikenali. */
+private fun komoditasFoto(nama: String): Int? {
+    val n = nama.lowercase(Locale.forLanguageTag("id-ID"))
+    return when {
+        listOf("cabai", "cabe", "lombok", "chili").any { it in n } -> R.drawable.komoditas_cabai
+        "tomat" in n -> R.drawable.komoditas_tomat
+        "terong" in n || "terung" in n -> R.drawable.komoditas_terong
+        "jagung" in n -> R.drawable.komoditas_jagung
+        "padi" in n || "beras" in n -> R.drawable.komoditas_padi
+        "kangkung" in n -> R.drawable.komoditas_kangkung
+        "bawang" in n -> R.drawable.komoditas_bawang
+        else -> null
+    }
+}
+
+/**
+ * Kartu musim aktif lebar: foto komoditas di sisi kanan dengan gradasi yang
+ * memudar ke kiri agar teks tetap terbaca.
+ */
+@Composable
+private fun MusimHeroTile(
+    komoditas: String,
+    lahanNama: String,
+    mulai: String,
+    onSwitch: () -> Unit,
+) {
+    val foto = remember(komoditas) { komoditasFoto(komoditas) }
+    val surface = MaterialTheme.colorScheme.surface
+    Surface(
+        shape = RoundedCornerShape(14.dp),
+        color = surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onSwitch),
+    ) {
+        BoxWithConstraints(Modifier.fillMaxWidth().height(112.dp)) {
+            if (foto != null) {
+                Image(
+                    painterResource(foto),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.CenterEnd,
+                    modifier = Modifier
+                        .align(Alignment.CenterEnd)
+                        .fillMaxHeight()
+                        .width(maxWidth * 0.52f),
+                )
+                Box(
+                    Modifier.matchParentSize().background(
+                        Brush.horizontalGradient(
+                            0.00f to surface,
+                            0.42f to surface,
+                            0.64f to surface.copy(alpha = 0.94f),
+                            0.84f to surface.copy(alpha = 0f),
+                            1.00f to surface.copy(alpha = 0f),
+                        )
+                    )
+                )
+            }
+            Column(Modifier.padding(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        "Musim aktif",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .background(surface.copy(alpha = 0.9f), CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.SwapHoriz,
+                            contentDescription = "Ganti musim aktif",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Filled.Grass,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(32.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Column {
+                        Text(
+                            komoditas,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                        )
+                        Text(
+                            lahanNama,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                        Text(
+                            mulai,
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

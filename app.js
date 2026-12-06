@@ -1939,6 +1939,18 @@
       function getLahanMusim(lahanId) {
         return state.data.musimTanam.filter((m) => m.lahanId === lahanId);
       }
+      // Foto komoditas untuk kartu musim aktif; null jika tidak dikenali.
+      function komoditasFoto(nama) {
+        const n = String(nama || "").toLowerCase();
+        if (["cabai", "cabe", "lombok", "chili"].some((k) => n.includes(k))) return "cabai";
+        if (n.includes("tomat")) return "tomat";
+        if (n.includes("terong") || n.includes("terung")) return "terong";
+        if (n.includes("jagung")) return "jagung";
+        if (n.includes("padi") || n.includes("beras")) return "padi";
+        if (n.includes("kangkung")) return "kangkung";
+        if (n.includes("bawang")) return "bawang";
+        return null;
+      }
       function getActiveMusim() {
         const lahanIds = getLahanList().map((l) => l.id);
         const aktifList = state.data.musimTanam.filter(
@@ -2209,12 +2221,14 @@
           );
           const hariBerjalan =
             Number.isFinite(selisihHari) && selisihHari > 0 ? selisihHari : 1;
+          const foto = komoditasFoto(musim.komoditas);
           musimCard.innerHTML = `
       <div class="musim-grid">
-          <div class="musim-tile musim-tile-wide musim-tile-click" role="button" tabindex="0"
+          <div class="musim-tile musim-tile-wide musim-tile-click musim-hero" role="button" tabindex="0"
                aria-label="Ganti lahan dan musim aktif"
                onclick="openMusimSwitcher()"
                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusimSwitcher(); }">
+            ${foto ? `<div class="musim-hero-foto" style="background-image:url('img/komoditas/${foto}.jpg')" aria-hidden="true"></div><div class="musim-hero-fade" aria-hidden="true"></div>` : ""}
             <div class="musim-hero-head">
               <span class="musim-hero-label">Musim aktif</span>
               <span class="musim-hero-switch" aria-hidden="true">⇄</span>

@@ -1459,6 +1459,38 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 .musim-tile-wide {
   grid-column: 1 / -1;
 }
+.musim-hero {
+  position: relative;
+  overflow: hidden;
+}
+.musim-hero-foto {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 52%;
+  background-position: center;
+  background-size: cover;
+  pointer-events: none;
+}
+.musim-hero-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--card) 0%,
+    var(--card) 42%,
+    var(--card) 64%,
+    transparent 84%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.musim-hero-head,
+.musim-hero-main {
+  position: relative;
+  z-index: 1;
+}
 .musim-tile-click {
   cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.18s ease;
