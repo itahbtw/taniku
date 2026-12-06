@@ -2211,7 +2211,7 @@
             Number.isFinite(selisihHari) && selisihHari > 0 ? selisihHari : 1;
           musimCard.innerHTML = `
       <div class="musim-grid">
-          <div class="musim-tile musim-tile-wide musim-tile-click" role="button" tabindex="0"
+          <div class="musim-tile musim-tile-click" role="button" tabindex="0"
                aria-label="Ganti lahan dan musim aktif"
                onclick="openMusimSwitcher()"
                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusimSwitcher(); }">
@@ -2224,7 +2224,17 @@
               <div class="musim-hero-values">
                 <div class="musim-hero-name">${escapeHtml(musim.komoditas)}</div>
                 <div class="musim-hero-lahan">${lahan ? escapeHtml(lahan.nama) : "?"}</div>
-                <div class="musim-hero-sub">Mulai ${formatTanggal(musim.tglMulai)} · hari ke-${hariBerjalan}</div>
+                <div class="musim-hero-sub">Mulai ${formatTanggal(musim.tglMulai)}</div>
+              </div>
+            </div>
+          </div>
+          <div class="musim-tile">
+            <div class="musim-tile-label">Hari berjalan</div>
+            <div class="musim-stat-body">
+              <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
+              <div class="musim-stat-values">
+                <b>${hariBerjalan}</b>
+                <span>hari sejak tanam</span>
               </div>
             </div>
           </div>
@@ -2249,22 +2259,22 @@
             </div>
           </div>
           <div class="musim-tile">
-            <div class="musim-tile-label">${laba >= 0 ? "Laba" : "Rugi"}</div>
-            <div class="musim-stat-body">
-              <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${laba >= 0 ? "m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" : "m16 18 2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6z"}"/></svg>
-              <div class="musim-stat-values">
-                <b class="${laba >= 0 ? "positive" : "negative"}">${formatRupiah(Math.abs(laba))}</b>
-                <span>${marginTeks}</span>
-              </div>
-            </div>
-          </div>
-          <div class="musim-tile">
             <div class="musim-tile-label">Penjualan</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12 1.2-2.18h7.45c.75 0 1.41-.41 1.75-1.03L21.7 5H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
               <div class="musim-stat-values">
                 <b>${formatRupiah(pendapatan)}</b>
                 <span>${jumlahPembeli} pembeli</span>
+              </div>
+            </div>
+          </div>
+          <div class="musim-tile">
+            <div class="musim-tile-label">${laba >= 0 ? "Laba" : "Rugi"}</div>
+            <div class="musim-stat-body">
+              <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${laba >= 0 ? "m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" : "m16 18 2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6z"}"/></svg>
+              <div class="musim-stat-values">
+                <b class="${laba >= 0 ? "positive" : "negative"}">${formatRupiah(Math.abs(laba))}</b>
+                <span>${marginTeks}</span>
               </div>
             </div>
           </div>

@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Agriculture
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.TrendingDown
@@ -247,59 +248,24 @@ private fun MusimHero(
         if (diff > 0) diff else 1
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Surface(
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.surface,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable(onClick = onSwitch),
-        ) {
-            Column(Modifier.padding(14.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        "Musim aktif",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Icon(
-                        Icons.Filled.SwapHoriz,
-                        contentDescription = "Ganti musim aktif",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Grass,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(40.dp),
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            musim.text("komoditas"),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            lahan?.text("nama") ?: "?",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            "Mulai ${formatTanggal(musim.text("tglMulai"))} · hari ke-$hariBerjalan",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            StatTile(
+                label = "Musim aktif",
+                icon = Icons.Filled.Grass,
+                value = musim.text("komoditas"),
+                sub = lahan?.text("nama") ?: "?",
+                sub2 = "Mulai ${formatTanggal(musim.text("tglMulai"))}",
+                modifier = Modifier.weight(1f),
+                onClick = onSwitch,
+                actionIcon = Icons.Filled.SwapHoriz,
+            )
+            StatTile(
+                label = "Hari berjalan",
+                icon = Icons.Filled.DateRange,
+                value = hariBerjalan.toString(),
+                sub = "hari sejak tanam",
+                modifier = Modifier.weight(1f),
+            )
         }
         if (metrics != null) {
             val margin = if (metrics.pendapatan > 0) {
@@ -325,6 +291,13 @@ private fun MusimHero(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 StatTile(
+                    label = "Penjualan",
+                    icon = Icons.Filled.ShoppingCart,
+                    value = formatRupiah(metrics.pendapatan),
+                    sub = "${metrics.jumlahPembeli} pembeli",
+                    modifier = Modifier.weight(1f),
+                )
+                StatTile(
                     label = if (metrics.laba >= 0) "Laba" else "Rugi",
                     icon = if (metrics.laba >= 0) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
                     value = formatRupiah(kotlin.math.abs(metrics.laba)),
@@ -335,13 +308,6 @@ private fun MusimHero(
                     } else {
                         MaterialTheme.colorScheme.error
                     },
-                )
-                StatTile(
-                    label = "Penjualan",
-                    icon = Icons.Filled.ShoppingCart,
-                    value = formatRupiah(metrics.pendapatan),
-                    sub = "${metrics.jumlahPembeli} pembeli",
-                    modifier = Modifier.weight(1f),
                 )
             }
         }
@@ -362,28 +328,42 @@ private fun StatTile(
     value: String,
     sub: String,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    actionIcon: ImageVector? = null,
+    sub2: String? = null,
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = modifier,
+        modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
     ) {
         Column(Modifier.padding(14.dp)) {
-            Text(
-                label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                if (actionIcon != null) {
+                    Icon(
+                        actionIcon,
+                        contentDescription = "Ganti musim aktif",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     icon,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(28.dp),
+                    modifier = Modifier.size(32.dp),
                 )
                 Spacer(Modifier.width(10.dp))
                 Column {
@@ -400,6 +380,14 @@ private fun StatTile(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
+                    if (sub2 != null) {
+                        Text(
+                            sub2,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }
