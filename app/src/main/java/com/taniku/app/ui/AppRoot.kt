@@ -392,7 +392,7 @@ private fun TanikuHeader(
         androidx.compose.foundation.Image(
             painter = painterResource(R.drawable.ic_sprout_mark),
             contentDescription = null,
-            modifier = Modifier.size(34.dp),
+            modifier = Modifier.size(36.dp, 28.dp),
         )
         Spacer(Modifier.width(8.dp))
         Text(
