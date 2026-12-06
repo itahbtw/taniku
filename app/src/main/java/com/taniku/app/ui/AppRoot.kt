@@ -1,6 +1,8 @@
 package com.taniku.app.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -40,6 +42,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -55,12 +58,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.taniku.app.R
 import com.taniku.app.TanikuViewModel
+import com.taniku.app.data.BackupException
+import com.taniku.app.data.BackupPreview
 import com.taniku.app.data.ThemeMode
 import com.taniku.app.data.TanikuRepository
+import com.taniku.app.data.ToastType
 import com.taniku.app.data.UiState
 import com.taniku.app.ui.components.AboutDialog
 import com.taniku.app.ui.components.AccountDialog
 import com.taniku.app.ui.components.AuthDialog
+import com.taniku.app.ui.components.ConfirmDialog
 import com.taniku.app.ui.components.MenuSheet
 import com.taniku.app.ui.components.UpdateDialog
 import com.taniku.app.ui.components.VerifyEmailDialog
@@ -72,6 +79,12 @@ import com.taniku.app.ui.screens.LahanScreen
 import com.taniku.app.ui.screens.LaporanScreen
 import com.taniku.app.ui.screens.PanenScreen
 import com.taniku.app.ui.theme.TanikuTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 private data class NavItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -107,6 +120,7 @@ fun AppRoot(vm: TanikuViewModel) {
 private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf("home") }
     val history = remember { mutableStateListOf<String>() }
 
@@ -125,6 +139,46 @@ private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) 
     var aboutOpen by remember { mutableStateOf(false) }
     var authOpen by remember { mutableStateOf(false) }
     var authMessage by remember { mutableStateOf<String?>(null) }
+    var pendingImport by remember { mutableStateOf<Pair<String, BackupPreview>?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val content = repo.exportBackup()
+                withContext(Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) }
+                }
+                repo.message("Cadangan tersimpan", ToastType.SUCCESS)
+            } catch (e: Exception) {
+                repo.message("Gagal menyimpan cadangan: ${e.message}", ToastType.ERROR)
+            }
+        }
+    }
+
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            try {
+                val raw = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                }
+                if (raw == null) {
+                    repo.message("Gagal membaca file cadangan", ToastType.ERROR)
+                } else {
+                    pendingImport = raw to repo.inspectBackup(raw)
+                }
+            } catch (e: BackupException) {
+                repo.message(e.message ?: "File cadangan tidak valid", ToastType.ERROR)
+            } catch (e: Exception) {
+                repo.message("Gagal membaca file: ${e.message}", ToastType.ERROR)
+            }
+        }
+    }
 
     LaunchedEffect(state.auth?.userId) {
         if (state.auth != null) {
@@ -269,6 +323,12 @@ private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) 
                 if (state.auth == null) authOpen = true else accountOpen = true
             },
             onSync = { repo.syncNow(manual = true) },
+            onExport = {
+                val name = "taniku-cadangan-" +
+                    SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".json"
+                exportLauncher.launch(name)
+            },
+            onImport = { importLauncher.launch(arrayOf("*/*")) },
             onToggleTheme = { repo.toggleTheme(dark) },
             onCheckUpdate = { repo.checkForUpdate(silent = false) },
             onOpenAbout = { aboutOpen = true },
@@ -291,6 +351,40 @@ private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) 
                 repo.dismissUpdate()
             },
             onDismiss = { repo.dismissUpdate() },
+        )
+    }
+
+    pendingImport?.let { (raw, preview) ->
+        val tanggal = remember(preview.exportedAt) {
+            if (preview.exportedAt > 0) {
+                SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("id-ID"))
+                    .format(Date(preview.exportedAt))
+            } else {
+                "-"
+            }
+        }
+        ConfirmDialog(
+            title = "Pulihkan Cadangan?",
+            message = buildString {
+                append("Cadangan dibuat ").append(tanggal)
+                if (preview.versionName.isNotBlank()) append(" (versi ").append(preview.versionName).append(")")
+                if (preview.accountEmail.isNotBlank()) append("\nAkun: ").append(preview.accountEmail)
+                append("\nIsi: ").append(preview.lahan).append(" lahan, ").append(preview.musim)
+                    .append(" musim, ").append(preview.aktivitas).append(" aktivitas, ")
+                    .append(preview.panen).append(" panen.")
+                append("\n\nData akun yang sedang aktif akan diganti dengan isi cadangan.")
+            },
+            confirmText = "Pulihkan",
+            onConfirm = {
+                val error = repo.importBackup(raw)
+                if (error != null) {
+                    repo.message(error, ToastType.ERROR)
+                } else {
+                    repo.message("Data dipulihkan", ToastType.SUCCESS)
+                }
+                pendingImport = null
+            },
+            onDismiss = { pendingImport = null },
         )
     }
 }

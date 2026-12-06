@@ -21,6 +21,7 @@ APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
   dikirim, merge per field di perangkat, waktu mengikuti server, refresh token,
   rate-limit, dan percobaan ulang saat versi bentrok
 - Undo 6 detik untuk aktivitas/panen yang baru dihapus
+- Cadangkan & pulihkan data ke file JSON (berguna tanpa server atau pindah perangkat)
 - Mode gelap (tersimpan di perangkat, mengikuti preferensi sistem awal)
 - APK native: UI Compose, cetak laporan sebagai PDF native, dan migrasi otomatis
   data APK WebView lama (key penyimpanan yang sama)

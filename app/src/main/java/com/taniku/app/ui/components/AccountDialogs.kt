@@ -18,6 +18,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.Logout
@@ -232,6 +234,8 @@ fun MenuSheet(
     onDismiss: () -> Unit,
     onOpenAccount: () -> Unit,
     onSync: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
     onToggleTheme: () -> Unit,
     onCheckUpdate: () -> Unit,
     onOpenAbout: () -> Unit,
@@ -242,6 +246,8 @@ fun MenuSheet(
         Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
             MenuRow(Icons.Filled.AccountCircle, "Akun & Sinkronisasi") { onDismiss(); onOpenAccount() }
             MenuRow(Icons.Filled.Refresh, "Sinkron sekarang") { onDismiss(); onSync() }
+            MenuRow(Icons.Filled.FileDownload, "Cadangkan data") { onDismiss(); onExport() }
+            MenuRow(Icons.Filled.FileUpload, "Pulihkan data") { onDismiss(); onImport() }
             MenuRow(
                 if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
                 if (dark) "Tema terang" else "Tema gelap",

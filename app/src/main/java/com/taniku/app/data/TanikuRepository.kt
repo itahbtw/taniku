@@ -43,6 +43,18 @@ data class UpdateInfo(
     val apkUrl: String,
 )
 
+data class BackupPreview(
+    val exportedAt: Long,
+    val accountEmail: String,
+    val versionName: String,
+    val lahan: Int,
+    val musim: Int,
+    val aktivitas: Int,
+    val panen: Int,
+)
+
+class BackupException(message: String) : Exception(message)
+
 data class UiState(
     val ready: Boolean = false,
     val revision: Int = 0,
@@ -1128,6 +1140,105 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         val kept = JSONArray()
         arr.objects().forEach { if (!predicate(it)) kept.put(it) }
         data.put(key, kept)
+    }
+
+    // ============ CADANGAN & PEMULIHAN DATA ============
+
+    /** Menyusun file cadangan JSON dari state akun yang sedang aktif. */
+    fun exportBackup(): String = JSONObject().apply {
+        put("app", "taniku")
+        put("format", 1)
+        put("exportedAt", System.currentTimeMillis())
+        put("versionName", BuildConfig.VERSION_NAME)
+        put("accountEmail", auth?.email ?: "")
+        put("data", data.deepCopy())
+        put("meta", meta.deepCopy())
+        put("base", JSONObject().apply {
+            put("version", base.version)
+            put("data", base.data.deepCopy())
+            put("meta", base.meta.deepCopy())
+        })
+    }.toString(2)
+
+    /** Membaca ringkasan cadangan tanpa mengubah data apa pun. */
+    fun inspectBackup(raw: String): BackupPreview {
+        val json = try {
+            JSONObject(raw)
+        } catch (e: Exception) {
+            throw BackupException("File cadangan tidak valid")
+        }
+        if (json.optString("app") != "taniku") throw BackupException("File ini bukan cadangan Taniku")
+        val payload = json.optJSONObject("data") ?: throw BackupException("File cadangan tidak berisi data")
+        val normalized = normalizeDataShape(payload)
+        return BackupPreview(
+            exportedAt = json.optLong("exportedAt"),
+            accountEmail = json.optString("accountEmail"),
+            versionName = json.optString("versionName"),
+            lahan = normalized.optJSONArray(Collections.LAHAN)?.length() ?: 0,
+            musim = normalized.optJSONArray(Collections.MUSIM)?.length() ?: 0,
+            aktivitas = normalized.optJSONArray(Collections.AKTIVITAS)?.length() ?: 0,
+            panen = normalized.optJSONArray(Collections.PANEN)?.length() ?: 0,
+        )
+    }
+
+    /**
+     * Mengganti data akun aktif dengan isi cadangan. Metadata sinkron ikut
+     * dipulihkan agar perubahan yang belum terkirim tetap terdeteksi.
+     * Mengembalikan pesan error, atau null bila berhasil.
+     */
+    fun importBackup(raw: String): String? {
+        try {
+            inspectBackup(raw)
+        } catch (e: BackupException) {
+            return e.message
+        }
+        val json = try {
+            JSONObject(raw)
+        } catch (e: Exception) {
+            return "File cadangan tidak valid"
+        }
+        val normalized = normalizeDataShape(json.optJSONObject("data"))
+        val importedMeta = json.optJSONObject("meta")?.deepCopy() ?: JSONObject()
+
+        // Lengkapi metadata yang tidak ada di file lama.
+        Collections.ALL.forEach { key ->
+            normalized.optJSONArray(key)?.objects()?.forEach { row ->
+                val uid = uidOf(key, row.idOf())
+                if (importedMeta.optJSONObject(uid) == null) {
+                    val timestamp = serverNow()
+                    val fields = JSONObject()
+                    row.keys().asSequence().forEach { field ->
+                        if (field != "id") fields.put(field, timestamp)
+                    }
+                    importedMeta.put(uid, JSONObject().apply {
+                        put("u", timestamp)
+                        put("d", 0)
+                        put("f", fields)
+                    })
+                }
+            }
+        }
+
+        val baseJson = json.optJSONObject("base")
+        data = normalized
+        meta = importedMeta
+        savedData = data.deepCopy()
+        base = if (baseJson != null) {
+            BaseState(
+                version = baseJson.optInt("version", 0),
+                data = baseJson.optJSONObject("data") ?: emptyData(),
+                meta = baseJson.optJSONObject("meta") ?: JSONObject(),
+            )
+        } else {
+            BaseState()
+        }
+        persistData()
+        persistMeta()
+        persistBase()
+        persistSnapshot()
+        scheduleSync()
+        bump()
+        return null
     }
 
     // ============ UPDATE APLIKASI ============
