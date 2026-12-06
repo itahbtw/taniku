@@ -252,20 +252,44 @@ private fun MusimHero(
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text(
-                musim.text("komoditas"),
-                style = MaterialTheme.typography.headlineSmall,
-                color = Color.White,
-            )
-            Text(
-                lahan?.text("nama") ?: "?",
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.85f),
-            )
-            Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                HeroStat("Mulai", formatTanggal(musim.text("tglMulai")))
-                HeroStat("Hari ke-", hariBerjalan.toString())
+            Row(verticalAlignment = Alignment.Bottom) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        musim.text("komoditas"),
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = Color.White,
+                    )
+                    Text(
+                        lahan?.text("nama") ?: "?",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.85f),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Mulai ${formatTanggal(musim.text("tglMulai"))}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.65f),
+                    )
+                }
+                Column(
+                    Modifier
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.White.copy(alpha = 0.14f))
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        hariBerjalan.toString(),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                    )
+                    Text(
+                        "HARI",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White.copy(alpha = 0.7f),
+                    )
+                }
             }
             if (metrics != null) {
                 val (biaya, panen, laba) = metrics
@@ -314,22 +338,6 @@ private fun HeroMetric(label: String, value: String, modifier: Modifier = Modifi
             color = Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-
-@Composable
-private fun HeroStat(label: String, value: String) {
-    Column {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = Color.White.copy(alpha = 0.65f),
-        )
-        Text(
-            value,
-            style = MaterialTheme.typography.labelLarge,
-            color = Color.White,
         )
     }
 }

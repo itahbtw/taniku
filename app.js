@@ -2211,11 +2211,13 @@
           <span class="musim-hero-label">Musim aktif</span>
           <span class="musim-hero-switch" aria-hidden="true">⇄</span>
         </div>
-        <div class="musim-hero-name">${escapeHtml(musim.komoditas)}</div>
-        <div class="musim-hero-lahan">${lahan ? escapeHtml(lahan.nama) : "?"}</div>
-        <div class="musim-hero-stats">
-          <div class="musim-hero-stat"><span>Mulai</span><b>${formatTanggal(musim.tglMulai)}</b></div>
-          <div class="musim-hero-stat"><span>Hari ke-</span><b>${hariBerjalan}</b></div>
+        <div class="musim-hero-main">
+          <div class="musim-hero-info">
+            <div class="musim-hero-name">${escapeHtml(musim.komoditas)}</div>
+            <div class="musim-hero-lahan">${lahan ? escapeHtml(lahan.nama) : "?"}</div>
+            <div class="musim-hero-mulai">Mulai ${formatTanggal(musim.tglMulai)}</div>
+          </div>
+          <div class="musim-hero-day"><b>${hariBerjalan}</b><span>hari</span></div>
         </div>
         <div class="musim-hero-metrics">
           <div class="musim-hero-metric"><span>Biaya</span><b>${formatRupiah(biaya)}</b></div>
