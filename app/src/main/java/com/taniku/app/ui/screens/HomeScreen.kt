@@ -169,7 +169,6 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
         // Aksi cepat selalu terlihat, berapa pun panjang riwayat.
         Surface(
             color = MaterialTheme.colorScheme.background,
-            shadowElevation = 8.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(

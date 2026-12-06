@@ -1758,3 +1758,8 @@ html[data-theme="dark"] .btn-tonal-warning {
   background: rgba(231, 200, 122, 0.16);
   color: #e7c87a;
 }
+
+/* Bar aksi cepat Home tanpa bayangan. */
+.quick-actions.floating-actions {
+  box-shadow: none !important;
+}
