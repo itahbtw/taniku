@@ -67,9 +67,8 @@ Tombol unduh website dan *Cek update* memakai:
 https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk
 ```
 
-Rilis dibuat oleh CI. APK di `apk/taniku.apk` hanya cadangan lokal; aset rilis
-yang dipakai tombol unduh selalu berasal dari GitHub Releases. Untuk merilis
-versi baru:
+Rilis dibuat oleh CI. Aset rilis yang dipakai tombol unduh berasal dari
+GitHub Releases. Untuk merilis versi baru:
 
 ```bash
 git tag v1.1.0
