@@ -228,7 +228,7 @@ private fun MusimHero(
             .padding(18.dp),
     ) {
         Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row {
                 Column(Modifier.weight(1f)) {
                     Text(
                         musim.text("komoditas"),
@@ -240,66 +240,62 @@ private fun MusimHero(
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.85f),
                     )
-                }
-                Column(
-                    Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.14f))
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
+                    Spacer(Modifier.height(8.dp))
                     Text(
-                        hariBerjalan.toString(),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                    )
-                    Text(
-                        "hari",
+                        "MUSIM AKTIF · Mulai ${formatTanggal(musim.text("tglMulai"))}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = Color.White.copy(alpha = 0.65f),
                     )
                 }
-                Spacer(Modifier.width(8.dp))
-                Box(
-                    Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.16f)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        Icons.Filled.SwapHoriz,
-                        contentDescription = "Ganti musim aktif",
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "MUSIM AKTIF · Mulai ${formatTanggal(musim.text("tglMulai"))}",
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.White.copy(alpha = 0.65f),
-            )
-            if (metrics != null) {
-                val (biaya, panen, laba) = metrics
-                Spacer(Modifier.height(14.dp))
-                Box(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(Color.White.copy(alpha = 0.18f)),
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    HeroMetric("Biaya", formatRupiah(biaya), Modifier.weight(1f))
-                    HeroMetric("Panen", "${formatAngka(panen)} kg", Modifier.weight(1f))
-                    HeroMetric(
-                        if (laba >= 0) "Laba" else "Rugi",
-                        formatRupiah(kotlin.math.abs(laba)),
-                        Modifier.weight(1f),
-                    )
+                Spacer(Modifier.width(10.dp))
+                Column(horizontalAlignment = Alignment.End) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(Color.White.copy(alpha = 0.14f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                hariBerjalan.toString(),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White,
+                            )
+                            Spacer(Modifier.width(3.dp))
+                            Text(
+                                "hari",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.White.copy(alpha = 0.7f),
+                            )
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Box(
+                            Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.16f)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                Icons.Filled.SwapHoriz,
+                                contentDescription = "Ganti musim aktif",
+                                tint = Color.White,
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                    if (metrics != null) {
+                        val (biaya, panen, laba) = metrics
+                        Spacer(Modifier.height(8.dp))
+                        HeroMetricRow("Biaya", formatRupiah(biaya))
+                        HeroMetricRow("Panen", "${formatAngka(panen)} kg")
+                        HeroMetricRow(
+                            if (laba >= 0) "Laba" else "Rugi",
+                            formatRupiah(kotlin.math.abs(laba)),
+                        )
+                    }
                 }
             }
             if (lahan?.optBoolean("contoh", false) == true) {
@@ -315,20 +311,20 @@ private fun MusimHero(
 }
 
 @Composable
-private fun HeroMetric(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier) {
+private fun HeroMetricRow(label: String, value: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             label,
             style = MaterialTheme.typography.labelSmall,
             color = Color.White.copy(alpha = 0.65f),
         )
+        Spacer(Modifier.width(6.dp))
         Text(
             value,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelLarge,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
         )
     }
 }

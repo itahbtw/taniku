@@ -2211,15 +2211,19 @@
           <div class="musim-hero-info">
             <div class="musim-hero-name">${escapeHtml(musim.komoditas)}</div>
             <div class="musim-hero-lahan">${lahan ? escapeHtml(lahan.nama) : "?"}</div>
+            <div class="musim-hero-sub">Musim aktif · Mulai ${formatTanggal(musim.tglMulai)}</div>
           </div>
-          <div class="musim-hero-day"><b>${hariBerjalan}</b><span>hari</span></div>
-          <span class="musim-hero-switch" aria-hidden="true">⇄</span>
-        </div>
-        <div class="musim-hero-sub">Musim aktif · Mulai ${formatTanggal(musim.tglMulai)}</div>
-        <div class="musim-hero-metrics">
-          <div class="musim-hero-metric"><span>Biaya</span><b>${formatRupiah(biaya)}</b></div>
-          <div class="musim-hero-metric"><span>Panen</span><b>${panen.toLocaleString("id-ID")} kg</b></div>
-          <div class="musim-hero-metric"><span>${laba >= 0 ? "Laba" : "Rugi"}</span><b>${formatRupiah(Math.abs(laba))}</b></div>
+          <div class="musim-hero-side">
+            <div class="musim-hero-top-right">
+              <span class="musim-hero-day"><b>${hariBerjalan}</b><span>hari</span></span>
+              <span class="musim-hero-switch" aria-hidden="true">⇄</span>
+            </div>
+            <div class="musim-hero-metrics">
+              <div class="musim-hero-metric"><span>Biaya</span><b>${formatRupiah(biaya)}</b></div>
+              <div class="musim-hero-metric"><span>Panen</span><b>${panen.toLocaleString("id-ID")} kg</b></div>
+              <div class="musim-hero-metric"><span>${laba >= 0 ? "Laba" : "Rugi"}</span><b>${formatRupiah(Math.abs(laba))}</b></div>
+            </div>
+          </div>
         </div>
       </div>${
         lahan && lahan.contoh
