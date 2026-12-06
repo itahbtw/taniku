@@ -443,10 +443,10 @@ private fun HistoryRowModern(item: HistoryItem) {
             }
             Spacer(Modifier.width(8.dp))
             Text(
-                item.amount?.let { formatRupiah(it) } ?: "-",
+                item.amount?.let { formatRupiah(it) } ?: item.detail ?: "-",
                 style = MaterialTheme.typography.labelLarge,
                 color = when {
-                    item.type == "jual" || item.type == "panen" -> MaterialTheme.colorScheme.primary
+                    item.type == "jual" -> MaterialTheme.colorScheme.primary
                     item.amount != null -> MaterialTheme.colorScheme.error
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },

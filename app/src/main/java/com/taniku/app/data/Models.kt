@@ -262,6 +262,7 @@ data class HistoryItem(
     val title: String,
     val subtitle: String,
     val amount: Double?,
+    val detail: String? = null,
 )
 
 fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
@@ -296,8 +297,9 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
             "panen",
             p.text("tglPanen"),
             "Panen " + (m?.text("komoditas") ?: ""),
-            (l?.text("nama") ?: "-") + " · " + jsNumber(p.num("kuantitas")) + " " + p.text("satuan"),
-            salesOf(p).takeIf { it.isNotEmpty() }?.let { pendapatanOf(p) },
+            l?.text("nama") ?: "-",
+            null,
+            detail = jsNumber(p.num("kuantitas")) + " " + p.text("satuan"),
         )
         salesOf(p).forEach { s ->
             if (s.num("hargaSatuan") <= 0 && s.text("tglJual").isEmpty()) return@forEach

@@ -2303,11 +2303,13 @@
         lahan: "🌱",
       };
       function renderHistoryItem(item) {
-        const amountClass = item.type === "jual" || item.type === "panen" ? "income" : "expense";
+        const amountClass = item.type === "jual" ? "income" : "expense";
         const amount =
           item.amount != null
             ? `<div class="list-item-amount ${amountClass}">${formatRupiah(item.amount)}</div>`
-            : `<div class="list-item-amount">-</div>`;
+            : item.detail
+              ? `<div class="list-item-amount detail">${escapeHtml(item.detail)}</div>`
+              : `<div class="list-item-amount">-</div>`;
         return `
         <div class="history-item history-${item.type}">
           <span class="history-icon" aria-hidden="true">${HISTORY_ICONS[item.type] || "•"}</span>
@@ -2343,8 +2345,9 @@
             type: "panen",
             tanggal: p.tglPanen,
             title: "Panen " + (m ? m.komoditas : ""),
-            subtitle: (l ? l.nama : "-") + " · " + p.kuantitas + " " + p.satuan,
-            amount: salesOf(p).length ? pendapatanOf(p) : null,
+            subtitle: l ? l.nama : "-",
+            amount: null,
+            detail: p.kuantitas + " " + p.satuan,
           });
           // Penjualan: multi-buyer penjualan[] + legacy
           salesOf(p).forEach((s) => {
