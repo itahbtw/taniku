@@ -97,7 +97,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                 placeholder = { Text("Cari lahan...") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
-                shape = MaterialTheme.shapes.medium,
+                shape = RoundedCornerShape(999.dp),
                 modifier = Modifier.weight(1f),
             )
             OutlinedButton(onClick = { showFilter = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
