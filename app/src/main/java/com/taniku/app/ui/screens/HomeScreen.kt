@@ -257,25 +257,16 @@ private fun MusimHero(
         if (diff > 0) diff else 1
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            StatTile(
-                label = "Musim aktif",
-                icon = Icons.Filled.Grass,
-                value = musim.text("komoditas"),
-                sub = lahan?.text("nama") ?: "?",
-                sub2 = "Mulai ${formatTanggal(musim.text("tglMulai"))}",
-                modifier = Modifier.weight(1f),
-                onClick = onSwitch,
-                actionIcon = Icons.Filled.SwapHoriz,
-            )
-            StatTile(
-                label = "Hari berjalan",
-                icon = Icons.Filled.DateRange,
-                value = hariBerjalan.toString(),
-                sub = "hari sejak tanam",
-                modifier = Modifier.weight(1f),
-            )
-        }
+        StatTile(
+            label = "Musim aktif",
+            icon = Icons.Filled.Grass,
+            value = musim.text("komoditas"),
+            sub = lahan?.text("nama") ?: "?",
+            sub2 = "Mulai ${formatTanggal(musim.text("tglMulai"))} · hari ke-$hariBerjalan",
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onSwitch,
+            actionIcon = Icons.Filled.SwapHoriz,
+        )
         if (metrics != null) {
             val margin = if (metrics.pendapatan > 0) {
                 "margin " + Math.round((metrics.laba / metrics.pendapatan) * 100) + "%"

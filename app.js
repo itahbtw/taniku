@@ -2211,7 +2211,7 @@
             Number.isFinite(selisihHari) && selisihHari > 0 ? selisihHari : 1;
           musimCard.innerHTML = `
       <div class="musim-grid">
-          <div class="musim-tile musim-tile-click" role="button" tabindex="0"
+          <div class="musim-tile musim-tile-wide musim-tile-click" role="button" tabindex="0"
                aria-label="Ganti lahan dan musim aktif"
                onclick="openMusimSwitcher()"
                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusimSwitcher(); }">
@@ -2224,17 +2224,7 @@
               <div class="musim-hero-values">
                 <div class="musim-hero-name">${escapeHtml(musim.komoditas)}</div>
                 <div class="musim-hero-lahan">${lahan ? escapeHtml(lahan.nama) : "?"}</div>
-                <div class="musim-hero-sub">Mulai ${formatTanggal(musim.tglMulai)}</div>
-              </div>
-            </div>
-          </div>
-          <div class="musim-tile">
-            <div class="musim-tile-label">Hari berjalan</div>
-            <div class="musim-stat-body">
-              <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2zm2-7h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11z"/></svg>
-              <div class="musim-stat-values">
-                <b>${hariBerjalan}</b>
-                <span>hari sejak tanam</span>
+                <div class="musim-hero-sub">Mulai ${formatTanggal(musim.tglMulai)} · hari ke-${hariBerjalan}</div>
               </div>
             </div>
           </div>
