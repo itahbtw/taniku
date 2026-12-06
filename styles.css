@@ -192,13 +192,13 @@
         position: sticky;
         top: 0;
         z-index: 40;
-        background: var(--card);
+        background: var(--bg);
         color: var(--text);
         padding: 8px 14px;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        border-bottom: 1px solid var(--border);
+        border-bottom: none;
       }
       .header-brand {
         font-size: 18px;
