@@ -444,7 +444,7 @@ private fun HistoryRowModern(item: HistoryItem) {
                 item.amount?.let { formatRupiah(it) } ?: "-",
                 style = MaterialTheme.typography.labelLarge,
                 color = when {
-                    item.type == "jual" -> MaterialTheme.colorScheme.primary
+                    item.type == "jual" || item.type == "panen" -> MaterialTheme.colorScheme.primary
                     item.amount != null -> MaterialTheme.colorScheme.error
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 },

@@ -297,7 +297,7 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
             p.text("tglPanen"),
             "Panen " + (m?.text("komoditas") ?: ""),
             (l?.text("nama") ?: "-") + " · " + jsNumber(p.num("kuantitas")) + " " + p.text("satuan"),
-            null,
+            salesOf(p).takeIf { it.isNotEmpty() }?.let { pendapatanOf(p) },
         )
         salesOf(p).forEach { s ->
             if (s.num("hargaSatuan") <= 0 && s.text("tglJual").isEmpty()) return@forEach
