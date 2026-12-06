@@ -1285,49 +1285,27 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 #page-lahan .page-header,
 #page-aktivitas .page-header,
 #page-panen .page-header {
-  position: fixed !important;
-  left: 12px !important;
-  right: 12px !important;
-  bottom: calc(58px + env(safe-area-inset-bottom)) !important;
-  top: auto !important;
-  z-index: 45 !important;
+  position: sticky !important;
+  top: 52px !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 30 !important;
   background: var(--bg) !important;
-  padding: 8px 12px !important;
-  border-radius: 16px;
-  box-shadow: 0 -4px 12px rgba(0,0,0,0.10);
-  margin: 0 !important;
+  padding: 6px 0 !important;
+  margin: 0 0 8px !important;
+  border-radius: 0;
+  box-shadow: none;
   isolation: isolate;
-  animation: none !important;
-  transition: none !important;
 }
 #page-lahan .page-header { display: flex; gap: 6px; }
 #page-lahan .page-header > div { flex: 1; display: flex; gap: 6px; }
-/* Ruang bawah agar konten tidak tertutup toolbar + bottom nav */
-#page-lahan, #page-aktivitas, #page-panen { overflow: visible; padding-bottom: 140px; }
 
 /* Scroll container khusus agar sticky toolbar pasti bekerja */
 @media screen {
   body { overflow-y: scroll; }
 }
 
-#page-lahan .page-header,
-#page-aktivitas .page-header,
-#page-panen .page-header {
-  position: fixed !important;
-  bottom: calc(58px + env(safe-area-inset-bottom)) !important;
-  left: 12px !important;
-  right: 12px !important;
-  top: auto !important;
-  z-index: 45 !important;
-  background: var(--bg) !important;
-  padding: 8px 12px;
-  margin-bottom: 0;
-  border-radius: 16px;
-  box-shadow: 0 -4px 12px rgba(0,0,0,0.10);
-  isolation: isolate;
-}
-/* beri ruang di bawah agar konten tidak tertutup toolbar bawah */
-#page-lahan, #page-aktivitas, #page-panen { padding-bottom: 150px; }
 
 /* +Catat home: selaraskan posisi & ukuran dengan toolbar Cari/Filter/+Catat */
 .quick-actions.floating-actions {
@@ -1456,11 +1434,6 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
   padding-bottom: 176px;
 }
 .quick-actions.floating-actions {
-  bottom: calc(88px + env(safe-area-inset-bottom)) !important;
-}
-#page-lahan .page-header,
-#page-aktivitas .page-header,
-#page-panen .page-header {
   bottom: calc(88px + env(safe-area-inset-bottom)) !important;
 }
 .history-scroll {
