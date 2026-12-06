@@ -101,6 +101,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                 placeholder = { Text("Cari aktivitas...") },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.weight(1f),
             )
             OutlinedButton(onClick = { showFilter = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
