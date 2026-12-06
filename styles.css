@@ -1450,7 +1450,7 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 .musim-tile {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 14px;
   box-shadow: var(--shadow);
   min-width: 0;
@@ -1637,7 +1637,7 @@ html[data-theme="dark"] .metric-tile .metric-icon {
   gap: 12px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 12px;
   margin-bottom: 8px;
   box-shadow: var(--shadow);

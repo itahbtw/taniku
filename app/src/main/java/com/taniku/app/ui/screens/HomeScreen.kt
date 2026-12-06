@@ -220,7 +220,7 @@ private fun MusimHero(
 ) {
     if (musim == null) {
         Surface(
-            shape = MaterialTheme.shapes.large,
+            shape = RoundedCornerShape(14.dp),
             color = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -410,7 +410,7 @@ private fun HistoryRowModern(item: HistoryItem) {
         else -> Icons.Filled.EditNote to MaterialTheme.colorScheme.error
     }
     Surface(
-        shape = MaterialTheme.shapes.medium,
+        shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
