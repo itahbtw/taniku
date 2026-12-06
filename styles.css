@@ -1466,126 +1466,105 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
   padding-bottom: 92px;
 }
 
-/* ---------- Kartu musim aktif ---------- */
-.musim-hero {
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 16px;
+/* ---------- Kartu musim aktif (grid tile) ---------- */
+.musim-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
   margin-bottom: 12px;
-  cursor: pointer;
+}
+.musim-tile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 14px;
   box-shadow: var(--shadow);
+  min-width: 0;
+}
+.musim-tile-wide {
+  grid-column: 1 / -1;
+}
+.musim-tile-click {
+  cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.18s ease;
 }
-.musim-hero:hover {
+.musim-tile-click:hover {
   transform: translateY(-1px);
   box-shadow: var(--shadow-lg);
 }
-.musim-hero:active {
+.musim-tile-click:active {
   transform: none;
 }
-.musim-hero-head {
+.musim-tile-head {
   display: flex;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
 }
-.musim-hero-avatar {
-  flex: 0 0 auto;
-  width: 42px;
-  height: 42px;
-  border-radius: 14px;
-  background: var(--primary-bg);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.musim-hero-avatar svg {
-  width: 30px;
-  height: 23px;
-}
-.musim-hero-titles {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.musim-hero-label {
-  font-size: 10px;
+.musim-tile-label {
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   color: var(--primary);
 }
-.musim-hero-name {
-  font-size: 20px;
+.musim-switch {
+  color: var(--text-muted);
+  font-size: 15px;
+  font-weight: 700;
+}
+.musim-tile-body {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.musim-tile-icon {
+  width: 34px;
+  height: 34px;
+  color: var(--primary);
+  flex: 0 0 auto;
+}
+.musim-tile-values {
+  min-width: 0;
+}
+.musim-tile-value {
+  font-size: 19px;
   font-weight: 800;
   letter-spacing: -0.3px;
   line-height: 1.2;
 }
-.musim-hero-day {
-  flex: 0 0 auto;
-  background: var(--primary-bg);
-  color: var(--primary-dark);
-  border-radius: 999px;
-  padding: 5px 10px;
-  font-size: 11px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-.musim-hero-switch {
-  flex: 0 0 auto;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--text-muted);
-}
-.musim-hero-sub {
-  margin-top: 6px;
+.musim-tile-sub {
   font-size: 12px;
   color: var(--text-muted);
 }
-.musim-hero-metrics {
+.musim-tile-note {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-top: 2px;
+}
+.musim-stat-body {
   display: flex;
-  align-items: stretch;
-  margin-top: 12px;
-  background: var(--bg);
-  border-radius: 14px;
-  padding: 10px 0;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
 }
-.musim-hero-metric {
-  flex: 1 1 0;
-  min-width: 0;
-  text-align: center;
-  padding: 0 12px;
+.musim-stat-body .musim-tile-icon {
+  width: 26px;
+  height: 26px;
 }
-.musim-hero-metric + .musim-hero-metric {
-  border-left: 1px solid var(--border);
-}
-.musim-hero-metric span {
-  display: block;
-  font-size: 10.5px;
-  color: var(--text-muted);
-}
-.musim-hero-metric b {
-  display: block;
-  font-size: 14px;
+.musim-stat-body b {
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.musim-hero-metric b.positive {
+.musim-stat-body b.positive {
   color: var(--primary);
 }
-.musim-hero-metric b.negative {
+.musim-stat-body b.negative {
   color: var(--danger);
-}
-html[data-theme="dark"] .musim-hero-metrics {
-  background: rgba(255, 255, 255, 0.04);
 }
 
 /* ---------- Metrik bento ---------- */

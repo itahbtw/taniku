@@ -23,6 +23,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Agriculture
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.TrendingDown
+import androidx.compose.material.icons.filled.TrendingUp
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -42,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -218,141 +221,141 @@ private fun MusimHero(
         }
         if (diff > 0) diff else 1
     }
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onSwitch),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ic_sprout_mark),
-                        contentDescription = null,
-                        modifier = Modifier.size(30.dp, 23.dp),
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Tile identitas musim
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onSwitch),
+        ) {
+            Column(Modifier.padding(14.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "MUSIM AKTIF",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text(
-                        musim.text("komoditas"),
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
+                    Spacer(Modifier.weight(1f))
+                    Icon(
+                        Icons.Filled.SwapHoriz,
+                        contentDescription = "Ganti musim aktif",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
                     )
                 }
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                ) {
-                    Text(
-                        "$hariBerjalan hari",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        Icons.Filled.Grass,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(38.dp),
                     )
-                }
-                Spacer(Modifier.width(4.dp))
-                Icon(
-                    Icons.Filled.SwapHoriz,
-                    contentDescription = "Ganti musim aktif",
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                "${lahan?.text("nama") ?: "?"} · Mulai ${formatTanggal(musim.text("tglMulai"))}",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (metrics != null) {
-                val (biaya, panen, laba) = metrics
-                Spacer(Modifier.height(12.dp))
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(Modifier.padding(vertical = 10.dp)) {
-                        HeroMetric("Biaya", formatRupiah(biaya), Modifier.weight(1f))
-                        HeroMetricDivider()
-                        HeroMetric("Panen", "${formatAngka(panen)} kg", Modifier.weight(1f))
-                        HeroMetricDivider()
-                        HeroMetric(
-                            if (laba >= 0) "Laba" else "Rugi",
-                            formatRupiah(kotlin.math.abs(laba)),
-                            Modifier.weight(1f),
-                            valueColor = if (laba >= 0) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.error
-                            },
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            musim.text("komoditas"),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            "${lahan?.text("nama") ?: "?"} · Mulai ${formatTanggal(musim.text("tglMulai"))}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            "Hari ke-$hariBerjalan",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
                 }
             }
-            if (lahan?.optBoolean("contoh", false) == true) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    "Data contoh untuk uji tampilan",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+        }
+        if (metrics != null) {
+            val (biaya, panen, laba) = metrics
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                StatTile(
+                    label = "Biaya",
+                    icon = Icons.Filled.Payments,
+                    value = formatRupiah(biaya),
+                    modifier = Modifier.weight(1f),
+                )
+                StatTile(
+                    label = "Panen",
+                    icon = Icons.Filled.Agriculture,
+                    value = "${formatAngka(panen)} kg",
+                    modifier = Modifier.weight(1f),
                 )
             }
+            StatTile(
+                label = if (laba >= 0) "Laba bersih" else "Rugi",
+                icon = if (laba >= 0) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
+                value = formatRupiah(kotlin.math.abs(laba)),
+                modifier = Modifier.fillMaxWidth(),
+                valueColor = if (laba >= 0) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+            )
+        }
+        if (lahan?.optBoolean("contoh", false) == true) {
+            Text(
+                "Data contoh untuk uji tampilan",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
 
 @Composable
-private fun HeroMetric(
+private fun StatTile(
     label: String,
+    icon: ImageVector,
     value: String,
     modifier: Modifier = Modifier,
-    valueColor: Color = Color.Unspecified,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
-    Column(
-        modifier.padding(horizontal = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = modifier,
     ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(
-            value,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.Bold,
-            color = if (valueColor == Color.Unspecified) MaterialTheme.colorScheme.onSurface else valueColor,
-            maxLines = 1,
-        )
+        Column(Modifier.padding(14.dp)) {
+            Text(
+                label.uppercase(),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(26.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    value,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = valueColor,
+                    maxLines = 1,
+                )
+            }
+        }
     }
-}
-
-@Composable
-private fun HeroMetricDivider() {
-    Box(
-        Modifier
-            .width(1.dp)
-            .height(28.dp)
-            .background(MaterialTheme.colorScheme.outlineVariant),
-    )
 }
 
 @Composable
