@@ -7,11 +7,11 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -473,33 +473,44 @@ private fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
         ) {
             NAV_ITEMS.forEach { item ->
                 val selected = current == item.route
-                val container by animateColorAsState(
-                    targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                    animationSpec = tween(220),
-                    label = "nav-container",
+                // Latar pill berganti langsung agar tidak pernah tampil dua pill
+                // sekaligus (itu yang terlihat "menyembul"); lebar pill dan
+                // padding dianimasikan halus, warna ikon memudar pelan.
+                val container =
+                    if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+                val horizontalPadding by animateDpAsState(
+                    targetValue = if (selected) 14.dp else 11.dp,
+                    animationSpec = tween(200),
+                    label = "nav-padding",
+                )
+                val iconTint by animateColorAsState(
+                    targetValue = if (selected) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    animationSpec = tween(200),
+                    label = "nav-icon-tint",
                 )
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
                         .clickable { onSelect(item.route) }
                         .background(container)
-                        .padding(horizontal = if (selected) 14.dp else 11.dp, vertical = 9.dp),
+                        .animateContentSize(animationSpec = tween(200))
+                        .padding(horizontal = horizontalPadding, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         item.icon,
                         contentDescription = item.label,
-                        tint = if (selected) {
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        tint = iconTint,
                         modifier = Modifier.size(22.dp),
                     )
                     AnimatedVisibility(
                         visible = selected,
-                        enter = expandHorizontally() + fadeIn(),
-                        exit = shrinkHorizontally() + fadeOut(),
+                        enter = fadeIn(tween(200)),
+                        exit = fadeOut(tween(120)),
                     ) {
                         Row {
                             Spacer(Modifier.width(6.dp))
