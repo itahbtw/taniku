@@ -113,7 +113,8 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
             }
             Button(
                 onClick = { editId = null; showForm = true },
-                contentPadding = PaddingValues(horizontal = 10.dp),
+                modifier = Modifier.height(52.dp),
+                contentPadding = PaddingValues(horizontal = 18.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
                 Text("Lahan")

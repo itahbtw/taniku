@@ -165,16 +165,15 @@ private fun MainScaffold(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf("home") }
-    val history = remember { mutableStateListOf<String>() }
 
     fun navigate(target: String) {
         if (target == page) return
-        history.add(page)
         page = target
     }
 
-    BackHandler(enabled = history.isNotEmpty()) {
-        page = history.removeAt(history.lastIndex)
+    // Kembali dari halaman mana pun langsung ke Home; dari Home, kembali keluar aplikasi.
+    BackHandler(enabled = page != "home") {
+        page = "home"
     }
 
     var menuOpen by remember { mutableStateOf(false) }

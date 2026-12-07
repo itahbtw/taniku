@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -162,11 +163,11 @@ private fun PaletteRow(
 @Composable
 private fun Swatch(scheme: ColorScheme) {
     val ring = MaterialTheme.colorScheme.surfaceContainerHigh
-    Row(Modifier.width(64.dp)) {
+    Box(Modifier.width(68.dp).height(28.dp)) {
         listOf(scheme.primary, scheme.tertiary, scheme.primaryContainer).forEachIndexed { i, c ->
             Box(
                 Modifier
-                    .offset(x = (-8 * i).dp)
+                    .offset(x = (20 * i).dp)
                     .size(28.dp)
                     .background(c, CircleShape)
                     .border(2.dp, ring, CircleShape),

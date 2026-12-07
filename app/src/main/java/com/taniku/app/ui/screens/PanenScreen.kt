@@ -116,7 +116,11 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
             FilledTonalIconButton(onClick = { showFilter = true }, modifier = Modifier.size(52.dp)) {
                 Icon(Icons.Filled.FilterList, contentDescription = "Filter")
             }
-            Button(onClick = { editId = null; showForm = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
+            Button(
+                onClick = { editId = null; showForm = true },
+                modifier = Modifier.height(52.dp),
+                contentPadding = PaddingValues(horizontal = 18.dp),
+            ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
                 Text("Catat")
             }
