@@ -35,9 +35,9 @@ function config(): array
 
 function site_url(): string
 {
-    $url = trim((string) (config()['site_url'] ?? 'https://taniku.infinityfree.me/'));
+    $url = trim((string) (config()['site_url'] ?? 'https://taniku.alwaysdata.net/'));
     if ($url === '') {
-        $url = 'https://taniku.infinityfree.me/';
+        $url = 'https://taniku.alwaysdata.net/';
     }
     if (!preg_match('#^https?://#i', $url)) {
         $url = 'https://' . $url;
@@ -278,7 +278,7 @@ function smtp_send(string $to, string $subject, string $html): void
     };
 
     $expect('220', 'koneksi');
-    $send('EHLO taniku.infinityfree.me');
+    $send('EHLO taniku.alwaysdata.net');
     $expect('250', 'EHLO');
     $send('STARTTLS');
     $expect('220', 'STARTTLS');
@@ -286,7 +286,7 @@ function smtp_send(string $to, string $subject, string $html): void
         fclose($socket);
         fail('Gagal mengaktifkan TLS SMTP', 500, 'SMTP_TLS_ERROR');
     }
-    $send('EHLO taniku.infinityfree.me');
+    $send('EHLO taniku.alwaysdata.net');
     $expect('250', 'EHLO TLS');
     $send('AUTH LOGIN');
     $expect('334', 'AUTH LOGIN');

@@ -4,15 +4,15 @@
  * Salin file ini menjadi config.php, isi kredensial database milikmu,
  * lalu JANGAN commit config.php ke GitHub (sudah masuk .gitignore).
  *
- * Di InfinityFree: cPanel -> MySQL Databases -> "New Database" dan "New User".
- * Host database biasanya berbeda dengan host website (lihat detail di cPanel).
+ * Di alwaysdata: Administration -> Databases -> MySQL.
+ * Host database: mysql-[akun].alwaysdata.net.
  */
 
 return [
-    'db_host' => 'sqlXXX.infinityfree.com', // ganti, mis. sql123.infinityfree.com
-    'db_name' => 'epiz_xxxxxxx_taniku',     // ganti
-    'db_user' => 'epiz_xxxxxxx',            // ganti
-    'db_pass' => 'password-database-kamu',  // ganti
+    'db_host' => 'mysql-taniku.alwaysdata.net', // ganti sesuai akun
+    'db_name' => 'taniku_app',                  // ganti
+    'db_user' => 'taniku',                      // ganti
+    'db_pass' => 'password-database-kamu',      // ganti
 
     /**
      * Origin yang diizinkan memanggil API (dipakai untuk CORS).
@@ -21,13 +21,12 @@ return [
      */
     'allowed_origins' => [
         'https://appassets.androidplatform.net',
-        'https://GANTI-DENGAN-DOMAIN-KAMU.infinityfreeapp.com',
-        // 'https://taniku.epizy.com',
+        'https://taniku.alwaysdata.net',
         // 'https://domainkamu.com',
     ],
 
     // URL publik website, dipakai untuk tautan verifikasi/reset di email.
-    'site_url' => 'https://taniku.infinityfree.me/',
+    'site_url' => 'https://taniku.alwaysdata.net/',
 
     // SMTP untuk email verifikasi. InfinityFree free memblokir mail(),
     // jadi pakai layanan SMTP eksternal (mis. Brevo / Gmail app password).

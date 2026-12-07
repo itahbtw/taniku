@@ -41,9 +41,9 @@ android {
 
         // Alamat API Taniku. Bisa dioverride saat build:
         // -PtanikuApiBase=https://domain-lain/api
-        val apiBase = (findProperty("tanikuApiBase") ?: "https://taniku.infinityfree.me/api").toString()
+        val apiBase = (findProperty("tanikuApiBase") ?: "https://taniku.alwaysdata.net/api").toString()
         buildConfigField("String", "API_BASE_URL", "\"$apiBase\"")
-        buildConfigField("String", "SITE_URL", "\"https://taniku.infinityfree.me/\"")
+        buildConfigField("String", "SITE_URL", "\"https://taniku.alwaysdata.net/\"")
         buildConfigField(
             "String",
             "APK_URL",

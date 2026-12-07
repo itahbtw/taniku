@@ -7,7 +7,7 @@ declare(strict_types=1);
  * ditempel langsung ke dalam heredoc YAML.
  */
 
-$domain = trim((string) (getenv('SITE_DOMAIN') ?: 'taniku.infinityfree.me'));
+$domain = trim((string) (getenv('SITE_DOMAIN') ?: 'taniku.alwaysdata.net'));
 $domain = preg_replace('#^https?://#i', '', $domain);
 $domain = rtrim($domain, '/');
 $siteOrigin = 'https://' . $domain;

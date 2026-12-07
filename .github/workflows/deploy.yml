@@ -1,4 +1,4 @@
-name: Deploy Taniku ke InfinityFree
+name: Deploy Taniku ke alwaysdata
 
 on:
   workflow_dispatch:
@@ -26,14 +26,14 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: |
-          mkdir -p deploy/api
+          mkdir -p deploy/api deploy/img/komoditas
           cp index.html styles.css app.js chart.umd.min.js \
              favicon.svg favicon.png icon-192.png icon-512.png \
              manifest.json sw.js deploy/
-          mkdir -p deploy/img/komoditas
           cp img/komoditas/*.jpg deploy/img/komoditas/
           cp server/version.json deploy/
           cp server/api/*.php server/api/.htaccess deploy/api/
+          rm -f deploy/api/config.php
           cp server/root.htaccess deploy/.htaccess
           php scripts/write-config.php
 
@@ -45,13 +45,14 @@ jobs:
           sed -i -E "s/styles\.css\?v=[0-9a-f]+/styles.css?v=$CSS_VER/" deploy/index.html
           echo "app.js?v=$APP_VER styles.css?v=$CSS_VER"
 
-      - name: Upload lewat FTP
-        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Pasang kunci SSH
+        uses: webfactory/ssh-agent@v0.9.1
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          port: 21
-          protocol: ftp
-          local-dir: ./deploy/
-          server-dir: /taniku.infinityfree.me/htdocs/
+          ssh-private-key: ${{ secrets.ALWAYSDATA_SSH_KEY }}
+
+      - name: Upload ke alwaysdata
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ssh-taniku.alwaysdata.net >> ~/.ssh/known_hosts
+          rsync -az --delete -e "ssh -o StrictHostKeyChecking=yes" \
+            deploy/ "${{ secrets.ALWAYSDATA_USER }}@ssh-taniku.alwaysdata.net:www/"

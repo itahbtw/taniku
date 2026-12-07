@@ -4,7 +4,7 @@ Aplikasi pencatatan usahatani cabai. Versi Android kini **native** (Kotlin +
 Jetpack Compose) dan memakai REST API PHP/MySQL yang sama dengan website.
 Website tetap dibangun dari `index.html`, `styles.css`, dan `app.js`.
 
-Website: **https://taniku.infinityfree.me/**  
+Website: **https://taniku.alwaysdata.net/**  
 APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
 
 ## Fitur
@@ -84,7 +84,7 @@ Workflow `.github/workflows/release.yml` akan:
 
 Setelah release jadi, perbarui `server/version.json` agar fitur cek update
 menunjuk ke versi tersebut, lalu jalankan workflow **Deploy Taniku ke
-InfinityFree**.
+alwaysdata**.
 
 ### Secret yang dibutuhkan
 
@@ -145,11 +145,12 @@ base64 -w0 keystore/taniku-release.jks
 - `.github/workflows/test.yml` — PHP lint, cek JS, unit test JS, test MySQL,
   dan unit test Android
 - `.github/workflows/release.yml` — publish APK
-- `.github/workflows/deploy.yml` — deploy manual ke InfinityFree
+- `.github/workflows/deploy.yml` — deploy manual ke alwaysdata
 
 ## Backend & hosting
 
-Backend PHP/MySQL dipasang di InfinityFree. Panduan lengkap ada di
+Backend PHP/MySQL dipasang di alwaysdata (`https://taniku.alwaysdata.net/`).
+Panduan lengkap ada di
 [`server/README.md`](server/README.md). Konfigurasi database dan SMTP ada di
 `server/api/config.php` (tidak di-commit; salin dari `config.example.php`).
 
