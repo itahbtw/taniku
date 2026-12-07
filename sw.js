@@ -5,6 +5,7 @@ const STATIC_ASSETS = [
   "/",
   "/index.html",
   "/styles.css",
+  "/styles-app.css",
   "/styles-expressive.css",
   "/app.js",
   "/lib/backup-crypto.js",
