@@ -1967,3 +1967,64 @@ html[data-theme="dark"] {
   font-weight: 700;
 }
 
+/* Home memakai scroll halaman agar riwayat bisa dibaca lebih banyak. */
+#page-home {
+  overflow: visible !important;
+}
+body:has(#page-home:not(.hidden)) {
+  overflow-y: auto !important;
+  height: auto !important;
+}
+body:has(#page-home:not(.hidden)) .app-main {
+  overflow: visible !important;
+}
+.history-scroll {
+  max-height: none !important;
+  overflow: visible !important;
+  padding-bottom: 8px !important;
+}
+
+/* Aksi cepat tepat di atas navigation bar, tidak menggantung terlalu tinggi. */
+.quick-actions.floating-actions {
+  bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Search dan tombol toolbar memakai tinggi yang sama. */
+.header-search,
+.page-header .btn,
+.page-header .btn-sm {
+  height: 52px !important;
+  min-height: 52px !important;
+  box-sizing: border-box;
+}
+.page-header .btn,
+.page-header .btn-sm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px !important;
+}
+
+/* Indikator nav menempel pas di ikon, bukan pseudo-element terpisah. */
+.bottom-nav .nav-item::before {
+  display: none !important;
+}
+.bottom-nav .nav-icon {
+  box-sizing: border-box;
+  padding: 0;
+  background: transparent;
+  border-radius: 999px;
+  transition:
+    width 240ms cubic-bezier(0.2, 0, 0, 1),
+    height 240ms cubic-bezier(0.2, 0, 0, 1),
+    padding 240ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 180ms ease;
+}
+.bottom-nav .nav-item.active .nav-icon {
+  width: 64px !important;
+  height: 32px !important;
+  padding: 5px 20px !important;
+  background: var(--primary-bg) !important;
+}
+
+
