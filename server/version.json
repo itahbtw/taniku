@@ -1,6 +1,6 @@
 {
-  "versionCode": 20302,
-  "versionName": "2.3.2",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.3.2/taniku-2.3.2.apk",
-  "notes": "Perbaikan status koneksi dan angka ringkasan yang terpotong di Home."
+  "versionCode": 20303,
+  "versionName": "2.3.3",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.3.3/taniku-2.3.3.apk",
+  "notes": "Tambah komoditas Sawit dan perbaikan tampilan web."
 }

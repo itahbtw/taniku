@@ -13,6 +13,7 @@ val KOMODITAS_PILIHAN = listOf(
     "Kangkung",
     "Bawang Merah",
     "Kedelai",
+    "Sawit",
     "Lainnya",
 )
 
@@ -30,6 +31,7 @@ fun komoditasFotoRes(nama: String): Int? {
         "padi" in n || "beras" in n -> R.drawable.komoditas_padi
         "kangkung" in n -> R.drawable.komoditas_kangkung
         "bawang" in n && "putih" !in n -> R.drawable.komoditas_bawang
+        "sawit" in n -> R.drawable.komoditas_sawit
         else -> null
     }
 }

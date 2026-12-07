@@ -1989,6 +1989,7 @@
         if (n.includes("padi") || n.includes("beras")) return "padi";
         if (n.includes("kangkung")) return "kangkung";
         if (n.includes("bawang") && !n.includes("putih")) return "bawang";
+        if (n.includes("sawit")) return "sawit";
         return null;
       }
       function getActiveMusim() {
@@ -3300,6 +3301,7 @@
           <option value="Kangkung">Kangkung</option>
           <option value="Bawang Merah">Bawang Merah</option>
           <option value="Kedelai">Kedelai</option>
+          <option value="Sawit">Sawit</option>
           <option value="Lainnya">Lainnya</option>
         </select>
         <div id="komoditasLainnyaWrap" class="hidden" style="margin-top:8px;">
