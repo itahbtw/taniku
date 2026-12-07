@@ -267,7 +267,7 @@ private fun MusimHero(
         }
         if (diff > 0) diff else 1
     }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         MusimHeroTile(
             komoditas = musim.text("komoditas"),
             lahanNama = lahan?.text("nama") ?: "?",
@@ -280,7 +280,7 @@ private fun MusimHero(
             } else {
                 "belum ada penjualan"
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 StatTile(
                     label = "Biaya",
                     icon = Icons.Filled.Payments,
@@ -299,7 +299,7 @@ private fun MusimHero(
                     valueColor = MaterialTheme.colorScheme.primary,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 StatTile(
                     label = "Penjualan",
                     icon = Icons.Filled.ShoppingCart,
