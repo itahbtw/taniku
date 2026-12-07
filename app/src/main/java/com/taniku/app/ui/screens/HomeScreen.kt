@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import com.taniku.app.ui.components.groupedShape
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -51,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -118,9 +121,10 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
         LazyColumn(
             modifier = Modifier.fillMaxWidth().weight(1f),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
         item {
+            Box(Modifier.padding(bottom = 10.dp)) {
             MusimHero(
                 repo = repo,
                 musim = musim,
@@ -128,10 +132,11 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
                 onSwitch = { showSwitcher = true },
                 onKelolaLahan = { onNavigate("lahan") },
             )
+            }
         }
 
         item {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.padding(top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "Riwayat",
                     style = MaterialTheme.typography.titleMedium,
@@ -157,7 +162,10 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
                 }
             }
         } else {
-            items(history.take(100)) { item -> HistoryRowModern(item) }
+            val shown = history.take(100)
+            itemsIndexed(shown) { index, item ->
+                HistoryRowModern(item, groupedShape(index, shown.size, outer = 24.dp))
+            }
             if (history.size > 100) {
                 item {
                     Text(
@@ -225,7 +233,7 @@ private fun MusimHero(
 ) {
     if (musim == null) {
         Surface(
-            shape = RoundedCornerShape(14.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.primaryContainer,
             modifier = Modifier.fillMaxWidth(),
         ) {
@@ -259,7 +267,7 @@ private fun MusimHero(
         }
         if (diff > 0) diff else 1
     }
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         MusimHeroTile(
             komoditas = musim.text("komoditas"),
             lahanNama = lahan?.text("nama") ?: "?",
@@ -272,13 +280,14 @@ private fun MusimHero(
             } else {
                 "belum ada penjualan"
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 StatTile(
                     label = "Biaya",
                     icon = Icons.Filled.Payments,
                     value = formatRupiah(metrics.biaya),
                     sub = "${metrics.jumlahAktivitas} aktivitas",
                     modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(6.dp),
                 )
                 StatTile(
                     label = "Panen",
@@ -286,16 +295,18 @@ private fun MusimHero(
                     value = "${formatAngka(metrics.panen)} kg",
                     sub = "${metrics.jumlahPanen} catatan",
                     modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(6.dp),
                     valueColor = MaterialTheme.colorScheme.primary,
                 )
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 StatTile(
                     label = "Penjualan",
                     icon = Icons.Filled.ShoppingCart,
                     value = formatRupiah(metrics.pendapatan),
                     sub = "${metrics.jumlahPembeli} pembeli",
                     modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(6.dp, 6.dp, 6.dp, 28.dp),
                 )
                 StatTile(
                     label = if (metrics.laba >= 0) "Laba" else "Rugi",
@@ -303,6 +314,7 @@ private fun MusimHero(
                     value = formatRupiah(kotlin.math.abs(metrics.laba)),
                     sub = margin,
                     modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(6.dp, 6.dp, 28.dp, 6.dp),
                     valueColor = if (metrics.laba >= 0) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -328,22 +340,22 @@ private fun StatTile(
     value: String,
     sub: String,
     modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(28.dp),
     onClick: (() -> Unit)? = null,
     actionIcon: ImageVector? = null,
     sub2: String? = null,
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
 ) {
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = if (onClick != null) modifier.clickable(onClick = onClick) else modifier,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = modifier.clip(shape).let { if (onClick != null) it.clickable(onClick = onClick) else it },
     ) {
-        Column(Modifier.padding(14.dp)) {
+        Column(Modifier.padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     label,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
@@ -353,37 +365,44 @@ private fun StatTile(
                         actionIcon,
                         contentDescription = "Ganti musim aktif",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(10.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp),
-                )
-                Spacer(Modifier.width(10.dp))
+                Box(
+                    Modifier
+                        .size(48.dp)
+                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
                         value,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
                         color = valueColor,
                         maxLines = 1,
                     )
                     Text(
                         sub,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                     )
                     if (sub2 != null) {
                         Text(
                             sub2,
-                            style = MaterialTheme.typography.labelSmall,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                         )
@@ -406,12 +425,11 @@ private fun MusimHeroTile(
     onSwitch: () -> Unit,
 ) {
     val foto = remember(komoditas) { komoditasFotoRes(komoditas) }
-    val surface = MaterialTheme.colorScheme.surface
+    val surface = MaterialTheme.colorScheme.surfaceContainerHigh
     Surface(
         onClick = onSwitch,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(28.dp, 28.dp, 6.dp, 6.dp),
         color = surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(112.dp)) {
@@ -438,7 +456,7 @@ private fun MusimHeroTile(
                     )
                 )
             }
-            Column(Modifier.padding(14.dp)) {
+            Column(Modifier.padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "Musim aktif",
@@ -497,7 +515,7 @@ private fun MusimHeroTile(
 }
 
 @Composable
-private fun HistoryRowModern(item: HistoryItem) {
+private fun HistoryRowModern(item: HistoryItem, shape: Shape) {
     val (icon, tint) = when (item.type) {
         "panen" -> Icons.Filled.Agriculture to MaterialTheme.colorScheme.tertiary
         "jual" -> Icons.Filled.Payments to MaterialTheme.colorScheme.primary
@@ -505,26 +523,28 @@ private fun HistoryRowModern(item: HistoryItem) {
         else -> Icons.Filled.EditNote to MaterialTheme.colorScheme.error
     }
     Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Box(
                 Modifier
-                    .size(38.dp)
+                    .size(44.dp)
                     .clip(CircleShape)
-                    .background(tint.copy(alpha = 0.12f)),
+                    .background(tint.copy(alpha = 0.14f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(
                     item.title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                 )
                 Text(

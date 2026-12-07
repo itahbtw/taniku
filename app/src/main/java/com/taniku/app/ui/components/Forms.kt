@@ -506,7 +506,7 @@ fun PanenFormDialog(
             rows.forEachIndexed { index, row ->
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
                 ) {
                     Column(Modifier.padding(10.dp)) {
@@ -548,7 +548,7 @@ fun PanenFormDialog(
             }
             Surface(
                 color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(10.dp)) {
@@ -654,7 +654,7 @@ fun MusimSwitcherDialog(
                             onCreateMusim(lahan.idOf())
                         }
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = if (aktif != null && aktif.optLong("id") == repo.activeMusim()?.optLong("id")) {
                         MaterialTheme.colorScheme.primaryContainer
                     } else {

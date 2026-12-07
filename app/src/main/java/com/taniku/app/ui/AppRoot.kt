@@ -32,11 +32,16 @@ import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.MoreVert
+import com.taniku.app.ui.components.ThemeSheet
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -137,7 +142,7 @@ fun AppRoot(
             isAppearanceLightNavigationBars = !dark
         }
     }
-    TanikuTheme(darkTheme = dark) {
+    TanikuTheme(darkTheme = dark, palette = state.themePalette) {
         if (!state.ready) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -173,6 +178,7 @@ private fun MainScaffold(
     }
 
     var menuOpen by remember { mutableStateOf(false) }
+    var themeOpen by remember { mutableStateOf(false) }
     var accountOpen by remember { mutableStateOf(false) }
     var aboutOpen by remember { mutableStateOf(false) }
     var authOpen by remember { mutableStateOf(false) }
@@ -265,10 +271,6 @@ private fun MainScaffold(
         topBar = {
             TanikuHeader(
                 online = state.online,
-                initial = state.auth?.email?.firstOrNull()?.uppercaseChar()?.toString(),
-                onAccount = {
-                    if (state.auth == null) authOpen = true else accountOpen = true
-                },
                 onMenu = { menuOpen = true },
             )
         },
@@ -340,7 +342,6 @@ private fun MainScaffold(
     if (menuOpen) {
         MenuSheet(
             state = state,
-            dark = dark,
             onDismiss = { menuOpen = false },
             onOpenAccount = {
                 if (state.auth == null) authOpen = true else accountOpen = true
@@ -352,10 +353,19 @@ private fun MainScaffold(
                 exportLauncher.launch(name)
             },
             onImport = { importLauncher.launch(arrayOf("*/*")) },
-            onToggleTheme = { repo.toggleTheme(dark) },
+            onOpenTheme = { themeOpen = true },
             onCheckUpdate = { repo.checkForUpdate(silent = false) },
             onOpenAbout = { aboutOpen = true },
             onLogout = { repo.logout() },
+        )
+    }
+    if (themeOpen) {
+        ThemeSheet(
+            mode = state.themeMode,
+            palette = state.themePalette,
+            onMode = { repo.setThemeMode(it) },
+            onPalette = { repo.setThemePalette(it) },
+            onDismiss = { themeOpen = false },
         )
     }
     if (accountOpen && state.auth != null) {
@@ -414,8 +424,6 @@ private fun MainScaffold(
 @Composable
 private fun TanikuHeader(
     online: Boolean,
-    initial: String?,
-    onAccount: () -> Unit,
     onMenu: () -> Unit,
 ) {
     Row(
@@ -441,33 +449,9 @@ private fun TanikuHeader(
             OfflineBadge()
         }
         Spacer(Modifier.weight(1f))
-        IconButton(onClick = onAccount) {
-            Box(
-                Modifier
-                    .size(34.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (initial != null) {
-                    Text(
-                        initial,
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                } else {
-                    Icon(
-                        Icons.Filled.Person,
-                        contentDescription = "Akun",
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-        }
         IconButton(onClick = onMenu) {
             Icon(
-                Icons.Filled.Menu,
+                Icons.Filled.MoreVert,
                 contentDescription = "Menu",
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -477,78 +461,25 @@ private fun TanikuHeader(
 
 @Composable
 private fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surface,
-        tonalElevation = 3.dp,
-        shadowElevation = 10.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)),
+    // Bar bawah Material 3: indikator pill hanya di balik ikon, label di bawahnya.
+    NavigationBar(
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        tonalElevation = 0.dp,
     ) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            NAV_ITEMS.forEach { item ->
-                val selected = current == item.route
-                // Satu progres mengatur lebar label, padding, dan alpha agar
-                // semuanya bergerak sinkron tanpa teks terpotong.
-                val p by animateFloatAsState(
-                    targetValue = if (selected) 1f else 0f,
-                    animationSpec = tween(240, easing = FastOutSlowInEasing),
-                    label = "nav-progress-${item.route}",
-                )
-                val container =
-                    if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-                val tint = lerp(
-                    MaterialTheme.colorScheme.onSurfaceVariant,
-                    MaterialTheme.colorScheme.onPrimaryContainer,
-                    p,
-                )
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(999.dp))
-                        .clickable { onSelect(item.route) }
-                        .background(container)
-                        .padding(horizontal = (11 + 3 * p).dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        item.icon,
-                        contentDescription = item.label,
-                        tint = tint,
-                        modifier = Modifier.size(22.dp),
-                    )
-                    Text(
-                        item.label,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        maxLines = 1,
-                        softWrap = false,
-                        modifier = Modifier
-                            .layout { measurable, constraints ->
-                                val placeable = measurable.measure(
-                                    constraints.copy(
-                                        minWidth = 0,
-                                        maxWidth = Constraints.Infinity,
-                                    ),
-                                )
-                                val w = (placeable.width * p).roundToInt()
-                                layout(w, placeable.height) {
-                                    placeable.placeRelative(0, 0)
-                                }
-                            }
-                            .padding(start = 6.dp)
-                            .graphicsLayer { alpha = ((p - 0.3f) / 0.7f).coerceIn(0f, 1f) },
-                    )
-                }
-            }
+        NAV_ITEMS.forEach { item ->
+            NavigationBarItem(
+                selected = current == item.route,
+                onClick = { onSelect(item.route) },
+                icon = { Icon(item.icon, contentDescription = item.label) },
+                label = { Text(item.label) },
+                colors = NavigationBarItemDefaults.colors(
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            )
         }
     }
 }

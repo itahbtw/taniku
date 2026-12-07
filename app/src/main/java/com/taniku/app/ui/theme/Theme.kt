@@ -1,13 +1,22 @@
 package com.taniku.app.ui.theme
 
+import android.content.Context
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.taniku.app.data.ThemePalette
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -74,12 +83,13 @@ private val DarkColors = darkColorScheme(
 private val TanikuShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(24.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(28.dp),
     extraLarge = RoundedCornerShape(32.dp),
 )
 
 private val TanikuTypography = Typography(
+    headlineLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 32.sp, letterSpacing = (-0.8).sp),
     headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 30.sp, letterSpacing = (-0.6).sp),
     headlineSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 26.sp, letterSpacing = (-0.5).sp),
     titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 22.sp, letterSpacing = (-0.3).sp),
@@ -92,15 +102,28 @@ private val TanikuTypography = Typography(
     bodySmall = TextStyle(fontSize = 12.5.sp),
 )
 
+fun colorSchemeFor(palette: ThemePalette, dark: Boolean, context: Context): ColorScheme = when {
+    palette == ThemePalette.DINAMIS && Build.VERSION.SDK_INT >= 31 ->
+        if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    palette.spec().seed == null -> if (dark) DarkColors else LightColors
+    else -> generateColorScheme(palette, dark)
+}
+
 @Composable
 fun TanikuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    palette: ThemePalette = ThemePalette.HIJAU,
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        shapes = TanikuShapes,
-        typography = TanikuTypography,
-        content = content,
-    )
+    val context = LocalContext.current
+    val scheme = remember(palette, darkTheme) { colorSchemeFor(palette, darkTheme, context) }
+    val chart = if (palette.spec().colorBlindSafe) ChartColorsSafe else ChartColorsDefault
+    CompositionLocalProvider(LocalChartColors provides chart) {
+        MaterialTheme(
+            colorScheme = scheme,
+            shapes = TanikuShapes,
+            typography = TanikuTypography,
+            content = content,
+        )
+    }
 }

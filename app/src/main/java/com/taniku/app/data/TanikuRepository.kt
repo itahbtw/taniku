@@ -27,6 +27,24 @@ enum class SyncPhase { IDLE, SYNCING, OK, ERROR, OFFLINE }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** Pilihan palet warna aplikasi. Warna aslinya didefinisikan di ui/theme/Palette.kt. */
+enum class ThemePalette(val key: String) {
+    DINAMIS("dynamic"),
+    HIJAU("green"),
+    BIRU("blue"),
+    TEAL("teal"),
+    ORANYE("orange"),
+    MERAH_MUDA("rose"),
+    UNGU("purple"),
+    CB_MERAH_HIJAU("cb_rg"),
+    CB_TRITAN("cb_by"),
+    MONOKROM("mono");
+
+    companion object {
+        fun fromKey(key: String?): ThemePalette = values().firstOrNull { it.key == key } ?: HIJAU
+    }
+}
+
 enum class ToastType { INFO, SUCCESS, ERROR }
 
 data class ToastMessage(
@@ -66,6 +84,7 @@ data class UiState(
     val syncPhase: SyncPhase = SyncPhase.IDLE,
     val syncMessage: String = "Data tersimpan lokal",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themePalette: ThemePalette = ThemePalette.HIJAU,
     val selectedMusimId: Long? = null,
     val online: Boolean = true,
     val busy: Boolean = false,
@@ -85,6 +104,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         const val LAST_USER = "taniku_last_user"
         const val AUTH_SKIP = "taniku_auth_skip"
         const val THEME = "taniku_theme"
+        const val PALETTE = "taniku_palette"
         const val DEVICE_ID = "taniku_device_id"
         const val TIME_OFFSET = "taniku_time_offset"
         const val ACTIVE_MUSIM = "taniku_active_musim"
@@ -177,6 +197,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 ready = true,
                 auth = auth,
                 authSkipped = store.get(Keys.AUTH_SKIP) != null,
+                themePalette = ThemePalette.fromKey(store.get(Keys.PALETTE)),
                 themeMode = when (theme) {
                     "dark" -> ThemeMode.DARK
                     "light" -> ThemeMode.LIGHT
@@ -258,6 +279,11 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     fun setThemeMode(mode: ThemeMode) {
         store.set(Keys.THEME, if (mode == ThemeMode.SYSTEM) "" else if (mode == ThemeMode.DARK) "dark" else "light")
         _uiState.update { it.copy(themeMode = mode) }
+    }
+
+    fun setThemePalette(palette: ThemePalette) {
+        store.set(Keys.PALETTE, palette.key)
+        _uiState.update { it.copy(themePalette = palette) }
     }
 
     fun toggleTheme(currentlyDark: Boolean) {

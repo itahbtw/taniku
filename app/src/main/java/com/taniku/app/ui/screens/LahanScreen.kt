@@ -34,6 +34,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledTonalIconButton
+import com.taniku.app.ui.components.PageTitle
+import com.taniku.app.ui.components.groupedShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -91,6 +96,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
     val isFiltering = search.isNotEmpty() || filterLokasi.isNotEmpty() || filterLuasMin.isNotEmpty() || filterLuasMax.isNotEmpty()
 
     Column(Modifier.fillMaxSize()) {
+        PageTitle("Lahan")
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -102,8 +108,8 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                 placeholder = "Cari lahan...",
                 modifier = Modifier.weight(1f),
             )
-            OutlinedButton(onClick = { showFilter = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                Icon(Icons.Filled.FilterList, contentDescription = "Filter", modifier = Modifier.width(18.dp))
+            FilledTonalIconButton(onClick = { showFilter = true }, modifier = Modifier.size(52.dp)) {
+                Icon(Icons.Filled.FilterList, contentDescription = "Filter")
             }
             Button(
                 onClick = { editId = null; showForm = true },
@@ -117,7 +123,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (filtered.isEmpty()) {
                 item {
@@ -128,7 +134,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                     )
                 }
             }
-            items(filtered, key = { it.idOf() }) { lahan ->
+            itemsIndexed(filtered, key = { _, item -> item.idOf() }) { index, lahan ->
                 val id = lahan.idOf()
                 val musim = remember(revision, id) { repo.lahanMusim(id) }
                 val aktif = musim.find { it.text("status") == "aktif" }
@@ -140,9 +146,8 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                     repo.panenList().count { it.optLong("musimId") in musimIds }
                 }
                 Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = groupedShape(index, filtered.size, outer = 24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(Modifier.padding(14.dp)) {
@@ -180,7 +185,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                         if (aktif != null) {
                             Spacer(Modifier.height(8.dp))
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(16.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 modifier = Modifier.fillMaxWidth(),
                             ) {

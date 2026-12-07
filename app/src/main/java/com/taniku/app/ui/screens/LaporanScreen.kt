@@ -25,6 +25,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import com.taniku.app.ui.theme.LocalChartColors
+import com.taniku.app.ui.components.PageTitle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -120,6 +122,7 @@ fun LaporanScreen(repo: TanikuRepository, state: UiState) {
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
+        PageTitle("Laporan", Modifier.padding(start = 4.dp, bottom = 8.dp))
         SelectField(
             "Pilih Musim Tanam",
             allMusim.map {
@@ -280,7 +283,7 @@ private fun LaporanRow(
 
 @Composable
 private fun DoughnutChart(entries: List<Pair<String, Double>>) {
-    val palette = CHART_COLORS_LIGHT
+    val palette = LocalChartColors.current
     val totalValue = entries.sumOf { it.second }
     val total = totalValue.takeIf { it > 0 } ?: 1.0
     Column(horizontalAlignment = Alignment.CenterHorizontally) {

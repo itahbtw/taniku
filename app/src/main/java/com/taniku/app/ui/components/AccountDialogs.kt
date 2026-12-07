@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -36,6 +37,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -281,37 +288,90 @@ fun VerifyEmailDialog(
 
 // ============ MENU ============
 
+private data class MenuEntry(
+    val icon: ImageVector,
+    val label: String,
+    val subtitle: String? = null,
+    val color: Color? = null,
+    val onClick: () -> Unit,
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MenuSheet(
     state: UiState,
-    dark: Boolean,
     onDismiss: () -> Unit,
     onOpenAccount: () -> Unit,
     onSync: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
-    onToggleTheme: () -> Unit,
+    onOpenTheme: () -> Unit,
     onCheckUpdate: () -> Unit,
     onOpenAbout: () -> Unit,
     onLogout: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
-        Column(Modifier.navigationBarsPadding().padding(bottom = 12.dp)) {
-            MenuRow(Icons.Filled.AccountCircle, "Akun & Sinkronisasi") { onDismiss(); onOpenAccount() }
-            MenuRow(Icons.Filled.Refresh, "Sinkron sekarang") { onDismiss(); onSync() }
-            MenuRow(Icons.Filled.FileDownload, "Cadangkan data") { onDismiss(); onExport() }
-            MenuRow(Icons.Filled.FileUpload, "Pulihkan data") { onDismiss(); onImport() }
-            MenuRow(
-                if (dark) Icons.Filled.LightMode else Icons.Filled.DarkMode,
-                if (dark) "Tema terang" else "Tema gelap",
-            ) { onToggleTheme() }
-            MenuRow(Icons.Filled.SystemUpdate, "Cek update aplikasi") { onDismiss(); onCheckUpdate() }
-            MenuRow(Icons.Filled.Info, "Tentang Taniku") { onDismiss(); onOpenAbout() }
-            if (state.auth != null) {
-                MenuRow(Icons.Filled.Logout, "Keluar akun", MaterialTheme.colorScheme.error) {
+    val loggedIn = state.auth != null
+    val groups = buildList<List<MenuEntry>> {
+        add(
+            listOf(
+                MenuEntry(
+                    Icons.Filled.AccountCircle,
+                    "Akun & Sinkronisasi",
+                    state.auth?.email ?: "Belum masuk",
+                ) { onDismiss(); onOpenAccount() },
+                MenuEntry(
+                    Icons.Filled.Refresh,
+                    "Sinkron sekarang",
+                    if (loggedIn) state.syncMessage else null,
+                ) { onDismiss(); onSync() },
+            ),
+        )
+        add(
+            listOf(
+                MenuEntry(Icons.Filled.FileDownload, "Cadangkan data") { onDismiss(); onExport() },
+                MenuEntry(Icons.Filled.FileUpload, "Pulihkan data") { onDismiss(); onImport() },
+            ),
+        )
+        add(
+            listOf(
+                MenuEntry(Icons.Filled.Palette, "Tema & warna", "Mode, Monet, dan palet ramah buta warna") {
                     onDismiss()
-                    onLogout()
+                    onOpenTheme()
+                },
+            ),
+        )
+        add(
+            listOf(
+                MenuEntry(Icons.Filled.SystemUpdate, "Cek update aplikasi") { onDismiss(); onCheckUpdate() },
+                MenuEntry(Icons.Filled.Info, "Tentang Taniku") { onDismiss(); onOpenAbout() },
+            ),
+        )
+        if (loggedIn) {
+            add(
+                listOf(
+                    MenuEntry(
+                        Icons.Filled.Logout,
+                        "Keluar akun",
+                        color = MaterialTheme.colorScheme.error,
+                    ) { onDismiss(); onLogout() },
+                ),
+            )
+        }
+    }
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
+        Column(
+            Modifier
+                .verticalScroll(rememberScrollState())
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            groups.forEach { entries ->
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    entries.forEachIndexed { index, entry ->
+                        MenuRow(entry, groupedShape(index, entries.size, outer = 24.dp))
+                    }
                 }
             }
         }
@@ -319,22 +379,41 @@ fun MenuSheet(
 }
 
 @Composable
-private fun MenuRow(
-    icon: ImageVector,
-    label: String,
-    color: Color = MaterialTheme.colorScheme.onSurface,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+private fun MenuRow(entry: MenuEntry, shape: androidx.compose.ui.graphics.Shape) {
+    val tint = entry.color ?: MaterialTheme.colorScheme.primary
+    val textColor = entry.color ?: MaterialTheme.colorScheme.onSurface
+    Surface(
+        onClick = entry.onClick,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth(),
     ) {
-        Icon(icon, contentDescription = null, tint = color)
-        Spacer(Modifier.width(14.dp))
-        Text(label, color = color, style = MaterialTheme.typography.bodyLarge)
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(tint.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(entry.icon, contentDescription = null, tint = tint, modifier = Modifier.size(22.dp))
+            }
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text(entry.label, color = textColor, style = MaterialTheme.typography.titleSmall)
+                entry.subtitle?.let {
+                    Text(
+                        it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -369,7 +448,7 @@ fun AccountDialog(repo: TanikuRepository, state: UiState, onDismiss: () -> Unit)
             Spacer(Modifier.height(10.dp))
             androidx.compose.material3.Surface(
                 color = MaterialTheme.colorScheme.surfaceVariant,
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(12.dp)) {
@@ -573,7 +652,7 @@ fun AboutDialog(onDismiss: () -> Unit) {
         Spacer(Modifier.height(10.dp))
         androidx.compose.material3.Surface(
             color = MaterialTheme.colorScheme.surfaceVariant,
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(12.dp)) {

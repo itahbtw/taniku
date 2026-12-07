@@ -31,6 +31,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.FilledTonalIconButton
+import com.taniku.app.ui.components.PageTitle
+import com.taniku.app.ui.components.groupedShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,6 +101,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
     val visible = filtered.take(limit)
 
     Column(Modifier.fillMaxSize()) {
+        PageTitle("Panen")
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -107,8 +113,8 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
                 placeholder = "Cari panen...",
                 modifier = Modifier.weight(1f),
             )
-            OutlinedButton(onClick = { showFilter = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
-                Icon(Icons.Filled.FilterList, contentDescription = "Filter", modifier = Modifier.width(18.dp))
+            FilledTonalIconButton(onClick = { showFilter = true }, modifier = Modifier.size(52.dp)) {
+                Icon(Icons.Filled.FilterList, contentDescription = "Filter")
             }
             Button(onClick = { editId = null; showForm = true }, contentPadding = PaddingValues(horizontal = 10.dp)) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
@@ -138,12 +144,12 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (filtered.isEmpty()) {
                 item { EmptyState("Belum ada panen tercatat", "Tap \"+ Catat\" untuk mulai.", "🌾") }
             }
-            items(visible, key = { it.idOf() }) { p ->
+            itemsIndexed(visible, key = { _, item -> item.idOf() }) { index, p ->
                 val musim = repo.musimById(p.optLong("musimId"))
                 val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
                 val sales = salesOf(p)
@@ -164,9 +170,8 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
                     else -> MaterialTheme.colorScheme.tertiary
                 }
                 Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    shape = groupedShape(index, visible.size, outer = 24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(Modifier.padding(12.dp)) {
