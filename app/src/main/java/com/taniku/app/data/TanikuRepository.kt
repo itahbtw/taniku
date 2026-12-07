@@ -483,10 +483,55 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     }
                 } else {
                     updateSync(SyncPhase.ERROR, e.message ?: "Sinkronisasi gagal")
-                    if (manual) toast(e.message ?: "Sinkronisasi gagal", ToastType.ERROR)
+                    if (e.code == "VERSION_CONFLICT") {
+                        _uiState.update {
+                            it.copy(
+                                syncConflict = SyncConflict(
+                                    e.message ?: "Data berubah di perangkat lain.",
+                                ),
+                            )
+                        }
+                    } else if (manual) {
+                        toast(e.message ?: "Sinkronisasi gagal", ToastType.ERROR)
+                    }
                 }
             } finally {
                 syncing = false
+            }
+        }
+    }
+
+    fun dismissSyncConflict() {
+        _uiState.update { it.copy(syncConflict = null) }
+    }
+
+    fun retrySyncAfterConflict() {
+        dismissSyncConflict()
+        syncNow(manual = true)
+    }
+
+    /** Ambil data server dan buang perubahan lokal yang belum terkirim. */
+    fun useServerAfterConflict() {
+        val syncAuth = auth ?: return
+        dismissSyncConflict()
+        scope.launch {
+            try {
+                val remoteJson = withContext(Dispatchers.IO) {
+                    api.request("/sync.php", null, "GET")
+                }
+                if (auth?.userId != syncAuth.userId) return@launch
+                val remote = RemoteState(
+                    version = remoteJson.optInt("version", 0),
+                    deviceId = remoteJson.optString("deviceId"),
+                    data = remoteJson.optJSONObject("data") ?: emptyData(),
+                    meta = remoteJson.optJSONObject("meta") ?: JSONObject(),
+                )
+                applyMerged(MergeResult(remote.data, remote.meta), remote.version, remote)
+                updateSync(SyncPhase.OK, "Data server dipakai")
+                toast("Data server diambil. Perubahan lokal yang belum terkirim dibuang.", ToastType.SUCCESS)
+            } catch (e: ApiException) {
+                updateSync(SyncPhase.ERROR, e.message ?: "Gagal mengambil data server")
+                toast(e.message ?: "Gagal mengambil data server", ToastType.ERROR)
             }
         }
     }

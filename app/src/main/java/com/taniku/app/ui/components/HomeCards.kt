@@ -25,8 +25,8 @@ import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.TrendingDown
-import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.automirrored.filled.TrendingDown
+import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -151,7 +151,7 @@ internal fun MusimHero(
                 )
                 StatTile(
                     label = if (metrics.laba >= 0) "Laba" else "Rugi",
-                    icon = if (metrics.laba >= 0) Icons.Filled.TrendingUp else Icons.Filled.TrendingDown,
+                    icon = if (metrics.laba >= 0) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown,
                     value = formatRupiah(kotlin.math.abs(metrics.laba)),
                     sub = margin,
                     modifier = Modifier.weight(1f),

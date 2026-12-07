@@ -23,7 +23,7 @@ import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SystemUpdate
@@ -80,11 +80,11 @@ fun AuthDialog(
     toast: com.taniku.app.data.ToastMessage?,
     onDismiss: () -> Unit,
 ) {
-    var mode by rememberSaveable(key = "auth_mode") { mutableStateOf("login") } // login | register | forgot
-    var email by rememberSaveable(key = "auth_email") { mutableStateOf("") }
-    var password by rememberSaveable(key = "auth_password") { mutableStateOf("") }
-    var confirmation by rememberSaveable(key = "auth_confirmation") { mutableStateOf("") }
-    var name by rememberSaveable(key = "auth_name") { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf("login") } // login | register | forgot
+    var email by rememberSaveable { mutableStateOf("") }
+    var password by rememberSaveable { mutableStateOf("") }
+    var confirmation by rememberSaveable { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
 
     FormDialog(title = "Akun Taniku", onDismiss = onDismiss) {
         ToastBanner(toast)
@@ -350,7 +350,7 @@ fun MenuSheet(
             add(
                 listOf(
                     MenuEntry(
-                        Icons.Filled.Logout,
+                        Icons.AutoMirrored.Filled.Logout,
                         "Keluar akun",
                         color = MaterialTheme.colorScheme.error,
                     ) { onDismiss(); onLogout() },

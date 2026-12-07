@@ -20,6 +20,11 @@ data class UpdateInfo(
     val apkUrl: String,
 )
 
+data class SyncConflict(
+    val message: String,
+    val serverVersion: Int? = null,
+)
+
 data class BackupPreview(
     val exportedAt: Long,
     val accountEmail: String,
@@ -50,4 +55,5 @@ data class UiState(
     val toast: ToastMessage? = null,
     val canUndo: Boolean = false,
     val update: UpdateInfo? = null,
+    val syncConflict: SyncConflict? = null,
 )

@@ -95,6 +95,7 @@ import com.taniku.app.ui.components.BackupPasswordDialog
 import com.taniku.app.ui.components.ConfirmDialog
 import com.taniku.app.ui.components.MenuSheet
 import com.taniku.app.ui.components.ResetPasswordDialog
+import com.taniku.app.ui.components.SyncConflictDialog
 import com.taniku.app.ui.components.UpdateDialog
 import com.taniku.app.ui.components.VerifyEmailDialog
 import com.taniku.app.ui.components.WelcomeDialog
@@ -320,6 +321,14 @@ private fun MainScaffold(
                 authOpen = true
             },
             onDismiss = onResetTokenHandled,
+        )
+    }
+    state.syncConflict?.let { conflict ->
+        SyncConflictDialog(
+            message = conflict.message,
+            onRetry = { repo.retrySyncAfterConflict() },
+            onUseServer = { repo.useServerAfterConflict() },
+            onDismiss = { repo.dismissSyncConflict() },
         )
     }
     state.pendingVerificationEmail?.let { email ->
