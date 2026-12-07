@@ -539,6 +539,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     } catch (e: ApiException) {
                         if ((e.code == "VERSION_CONFLICT" || e.status >= 500) && attempt > 0) {
                             attempt--
+                            delay(1000L * (3 - attempt))
                             continue
                         }
                         throw e

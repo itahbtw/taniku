@@ -65,3 +65,6 @@ jobs:
 
       - name: Unit test Android
         run: ./gradlew :app:testDebugUnitTest --no-daemon
+
+      - name: Lint Android
+        run: ./gradlew :app:lintDebug --no-daemon

@@ -469,7 +469,7 @@ private fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
             NavigationBarItem(
                 selected = current == item.route,
                 onClick = { onSelect(item.route) },
-                icon = { Icon(item.icon, contentDescription = item.label) },
+                icon = { Icon(item.icon, contentDescription = null) },
                 label = { Text(item.label) },
                 colors = NavigationBarItemDefaults.colors(
                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,

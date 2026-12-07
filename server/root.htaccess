@@ -7,6 +7,14 @@
     <FilesMatch "\.(css|js|png|svg)$">
         Header set Cache-Control "public, max-age=3600"
     </FilesMatch>
+
+    # Header keamanan dasar.
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always set Strict-Transport-Security "max-age=31536000"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'; worker-src 'self' blob:; manifest-src 'self'"
 </IfModule>
 
 # Tautan reset kata sandi: /reset?token=... ditangani index.html.
