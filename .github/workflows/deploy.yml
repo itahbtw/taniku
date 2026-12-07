@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ambil kode
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Pasang PHP CLI
         run: php -v >/dev/null 2>&1 || (sudo apt-get update -qq && sudo apt-get install -y -qq php-cli)
@@ -47,7 +47,7 @@ jobs:
           echo "app.js?v=$APP_VER styles.css?v=$CSS_VER"
 
       - name: Pasang kunci SSH
-        uses: webfactory/ssh-agent@v0.9.1
+        uses: webfactory/ssh-agent@v0.10.0
         with:
           ssh-private-key: ${{ secrets.ALWAYSDATA_SSH_KEY }}
 
