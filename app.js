@@ -1685,9 +1685,92 @@
         };
       }
 
-      function exportBackup() {
+      function backupIsEncrypted(raw) {
         try {
-          const blob = new Blob([JSON.stringify(backupSnapshot(), null, 2)], {
+          const json = JSON.parse(String(raw || ""));
+          return !!json && json.app === "taniku" && json.format === 2 && json.encrypted === true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function bytesToBase64(bytes) {
+        let text = "";
+        for (let i = 0; i < bytes.length; i++) text += String.fromCharCode(bytes[i]);
+        return btoa(text);
+      }
+
+      function base64ToBytes(text) {
+        const raw = atob(text);
+        const out = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+        return out;
+      }
+
+      async function backupKey(password, salt, iterations) {
+        const subtle = browserWindow.crypto && browserWindow.crypto.subtle;
+        if (!subtle) throw new Error("Browser tidak mendukung enkripsi cadangan");
+        const base = await subtle.importKey(
+          "raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"],
+        );
+        return subtle.deriveKey(
+          { name: "PBKDF2", salt, iterations, hash: "SHA-256" },
+          base,
+          { name: "AES-GCM", length: 256 },
+          false,
+          ["encrypt", "decrypt"],
+        );
+      }
+
+      async function encryptBackup(plain, password) {
+        const salt = browserWindow.crypto.getRandomValues(new Uint8Array(16));
+        const iv = browserWindow.crypto.getRandomValues(new Uint8Array(12));
+        const iterations = 210000;
+        const key = await backupKey(password, salt, iterations);
+        const payload = await browserWindow.crypto.subtle.encrypt(
+          { name: "AES-GCM", iv }, key, new TextEncoder().encode(plain),
+        );
+        return JSON.stringify({
+          app: "taniku", format: 2, encrypted: true,
+          kdf: "PBKDF2-SHA256", iterations,
+          salt: bytesToBase64(salt), iv: bytesToBase64(iv),
+          cipher: "AES-GCM", payload: bytesToBase64(new Uint8Array(payload)),
+        }, null, 2);
+      }
+
+      async function decryptBackup(raw, password) {
+        if (!password) throw new Error("Cadangan terkunci. Masukkan kata sandi.");
+        const json = JSON.parse(raw);
+        const key = await backupKey(
+          password,
+          base64ToBytes(json.salt),
+          Number(json.iterations) || 210000,
+        );
+        try {
+          const plain = await browserWindow.crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: base64ToBytes(json.iv) },
+            key,
+            base64ToBytes(json.payload),
+          );
+          return new TextDecoder().decode(plain);
+        } catch (e) {
+          throw new Error("Kata sandi cadangan salah atau file rusak");
+        }
+      }
+
+      async function inspectBackupAsync(raw, password) {
+        if (!backupIsEncrypted(raw)) return inspectBackup(raw);
+        return inspectBackup(await decryptBackup(raw, password));
+      }
+
+      async function exportBackup() {
+        try {
+          const password = browserWindow.prompt
+            ? browserWindow.prompt("Kata sandi cadangan (opsional):", "") || ""
+            : "";
+          let content = JSON.stringify(backupSnapshot(), null, 2);
+          if (password) content = await encryptBackup(content, password);
+          const blob = new Blob([content], {
             type: "application/json",
           });
           const url = URL.createObjectURL(blob);
@@ -1745,7 +1828,7 @@
           "Cadangkan &amp; Pulihkan",
           `
     <div class="card-sub" style="margin-bottom:14px;">
-      Simpan data ke file JSON atau pulihkan dari cadangan. File yang sama bisa dipakai di aplikasi Android Taniku.
+      Simpan data ke file JSON atau pulihkan dari cadangan. File yang sama bisa dipakai di aplikasi Android Taniku. Saat menyimpan, kamu bisa mengisi kata sandi untuk mengunci file.
     </div>
     <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="exportBackup()">Cadangkan data</button>
     <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('backupFileInput').click()">Pulihkan data</button>
@@ -1758,11 +1841,17 @@
         const file = input && input.files && input.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = function () {
+        reader.onload = async function () {
           const raw = String(reader.result || "");
           let preview;
+          let password = "";
           try {
-            preview = inspectBackup(raw);
+            if (backupIsEncrypted(raw)) {
+              password = browserWindow.prompt
+                ? browserWindow.prompt("Kata sandi cadangan:", "") || ""
+                : "";
+            }
+            preview = await inspectBackupAsync(raw, password);
           } catch (e) {
             showToast(e && e.message ? e.message : "File cadangan tidak valid", "error");
             input.value = "";
@@ -1779,7 +1868,7 @@
               ". Isi: " + preview.lahan + " lahan, " + preview.musim + " musim, " +
               preview.aktivitas + " aktivitas, " + preview.panen + " panen. Data saat ini akan diganti.",
             confirmText: "Pulihkan",
-            onConfirm() { applyBackup(raw); },
+            onConfirm() { applyBackup(raw, password); },
           });
           input.value = "";
         };
@@ -1790,8 +1879,8 @@
         reader.readAsText(file);
       }
 
-      function applyBackup(raw) {
-        const preview = inspectBackup(raw);
+      async function applyBackup(raw, password = "") {
+        const preview = await inspectBackupAsync(raw, password);
         const backup = preview.json;
         const data = normalizeDataShape(backup.data);
         const meta =

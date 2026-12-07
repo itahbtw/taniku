@@ -14,7 +14,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,6 +37,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MoreVert
 import com.taniku.app.ui.components.ThemeSheet
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +45,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -49,6 +53,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -71,6 +76,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -182,7 +188,10 @@ private fun MainScaffold(
     var aboutOpen by remember { mutableStateOf(false) }
     var authOpen by remember { mutableStateOf(false) }
     var authMessage by remember { mutableStateOf<String?>(null) }
-    var pendingImport by remember { mutableStateOf<Pair<String, BackupPreview>?>(null) }
+    var pendingImport by remember { mutableStateOf<Triple<String, BackupPreview, String>?>(null) }
+    var pendingImportRaw by remember { mutableStateOf<String?>(null) }
+    var pendingExport by remember { mutableStateOf(false) }
+    var backupPassword by remember { mutableStateOf("") }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
@@ -190,7 +199,7 @@ private fun MainScaffold(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             try {
-                val content = repo.exportBackup()
+                val content = repo.exportBackup(backupPassword)
                 withContext(Dispatchers.IO) {
                     context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) }
                 }
@@ -213,7 +222,7 @@ private fun MainScaffold(
                 if (raw == null) {
                     repo.message("Gagal membaca file cadangan", ToastType.ERROR)
                 } else {
-                    pendingImport = raw to repo.inspectBackup(raw)
+                    pendingImportRaw = raw
                 }
             } catch (e: BackupException) {
                 repo.message(e.message ?: "File cadangan tidak valid", ToastType.ERROR)
@@ -346,11 +355,7 @@ private fun MainScaffold(
                 if (state.auth == null) authOpen = true else accountOpen = true
             },
             onSync = { repo.syncNow(manual = true) },
-            onExport = {
-                val name = "taniku-cadangan-" +
-                    SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".json"
-                exportLauncher.launch(name)
-            },
+            onExport = { pendingExport = true },
             onImport = { importLauncher.launch(arrayOf("*/*")) },
             onOpenTheme = { themeOpen = true },
             onCheckUpdate = { repo.checkForUpdate(silent = false) },
@@ -385,7 +390,36 @@ private fun MainScaffold(
         )
     }
 
-    pendingImport?.let { (raw, preview) ->
+    if (pendingExport) {
+        BackupPasswordDialog(
+            title = "Cadangkan Data",
+            message = "Isi kata sandi jika file cadangan ingin dikunci. Kosongkan untuk file biasa.",
+            onConfirm = { password ->
+                backupPassword = password
+                pendingExport = false
+                val name = "taniku-cadangan-" +
+                    SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".json"
+                exportLauncher.launch(name)
+            },
+            onDismiss = { pendingExport = false },
+        )
+    }
+    pendingImportRaw?.let { raw ->
+        BackupPasswordDialog(
+            title = "Pulihkan Cadangan",
+            message = "Masukkan kata sandi cadangan jika file terkunci.",
+            onConfirm = { password ->
+                try {
+                    pendingImport = Triple(raw, repo.inspectBackup(raw, password), password)
+                    pendingImportRaw = null
+                } catch (e: BackupException) {
+                    repo.message(e.message ?: "File cadangan tidak valid", ToastType.ERROR)
+                }
+            },
+            onDismiss = { pendingImportRaw = null },
+        )
+    }
+    pendingImport?.let { (raw, preview, password) ->
         val tanggal = remember(preview.exportedAt) {
             if (preview.exportedAt > 0) {
                 SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("id-ID"))
@@ -407,7 +441,7 @@ private fun MainScaffold(
             },
             confirmText = "Pulihkan",
             onConfirm = {
-                val error = repo.importBackup(raw)
+                val error = repo.importBackup(raw, password)
                 if (error != null) {
                     repo.message(error, ToastType.ERROR)
                 } else {
@@ -418,6 +452,39 @@ private fun MainScaffold(
             onDismiss = { pendingImport = null },
         )
     }
+}
+
+@Composable
+private fun BackupPasswordDialog(
+    title: String,
+    message: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var password by rememberSaveable { mutableStateOf("") }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column {
+                Text(message, style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = { password = it },
+                    label = { Text("Kata sandi (opsional)") },
+                    singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(password) }) { Text("Lanjut") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Batal") }
+        },
+    )
 }
 
 @Composable

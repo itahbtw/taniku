@@ -1221,28 +1221,42 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     // ============ CADANGAN & PEMULIHAN DATA ============
 
     /** Menyusun file cadangan JSON dari state akun yang sedang aktif. */
-    fun exportBackup(): String = JSONObject().apply {
-        put("app", "taniku")
-        put("format", 1)
-        put("exportedAt", System.currentTimeMillis())
-        put("versionName", BuildConfig.VERSION_NAME)
-        put("accountEmail", auth?.email ?: "")
-        put("data", data.deepCopy())
-        put("meta", meta.deepCopy())
-        put("base", JSONObject().apply {
-            put("version", base.version)
-            put("data", base.data.deepCopy())
-            put("meta", base.meta.deepCopy())
-        })
-    }.toString(2)
+    fun exportBackup(password: String = ""): String {
+        val plain = JSONObject().apply {
+            put("app", "taniku")
+            put("format", 1)
+            put("exportedAt", System.currentTimeMillis())
+            put("versionName", BuildConfig.VERSION_NAME)
+            put("accountEmail", auth?.email ?: "")
+            put("data", data.deepCopy())
+            put("meta", meta.deepCopy())
+            put("base", JSONObject().apply {
+                put("version", base.version)
+                put("data", base.data.deepCopy())
+                put("meta", base.meta.deepCopy())
+            })
+        }.toString(2)
+        return if (password.isBlank()) plain else BackupCrypto.encrypt(plain, password)
+    }
 
-    /** Membaca ringkasan cadangan tanpa mengubah data apa pun. */
-    fun inspectBackup(raw: String): BackupPreview {
-        val json = try {
+    private fun readBackupJson(raw: String, password: String): JSONObject {
+        if (BackupCrypto.isEncrypted(raw)) {
+            return try {
+                JSONObject(BackupCrypto.decrypt(raw, password))
+            } catch (e: Exception) {
+                throw BackupException(e.message ?: "Cadangan tidak bisa dibuka")
+            }
+        }
+        return try {
             JSONObject(raw)
         } catch (e: Exception) {
             throw BackupException("File cadangan tidak valid")
         }
+    }
+
+    /** Membaca ringkasan cadangan tanpa mengubah data apa pun. */
+    fun inspectBackup(raw: String, password: String = ""): BackupPreview {
+        val json = readBackupJson(raw, password)
         if (json.optString("app") != "taniku") throw BackupException("File ini bukan cadangan Taniku")
         val payload = json.optJSONObject("data") ?: throw BackupException("File cadangan tidak berisi data")
         val normalized = normalizeDataShape(payload)
@@ -1262,16 +1276,16 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
      * dipulihkan agar perubahan yang belum terkirim tetap terdeteksi.
      * Mengembalikan pesan error, atau null bila berhasil.
      */
-    fun importBackup(raw: String): String? {
+    fun importBackup(raw: String, password: String = ""): String? {
         try {
-            inspectBackup(raw)
+            inspectBackup(raw, password)
         } catch (e: BackupException) {
             return e.message
         }
         val json = try {
-            JSONObject(raw)
+            readBackupJson(raw, password)
         } catch (e: Exception) {
-            return "File cadangan tidak valid"
+            return e.message ?: "File cadangan tidak valid"
         }
         val normalized = normalizeDataShape(json.optJSONObject("data"))
         val importedMeta = json.optJSONObject("meta")?.deepCopy() ?: JSONObject()
