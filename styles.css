@@ -1390,25 +1390,36 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
   justify-content: space-between;
   box-shadow: 0 10px 30px rgba(10, 30, 15, 0.16);
 }
+@property --nav-p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
 .nav-item {
+  --nav-p: 0;
   flex: 0 0 auto;
   flex-direction: row;
-  gap: 6px;
-  padding: 9px 11px;
+  gap: calc(6px * var(--nav-p));
+  padding: 9px calc(11px + 3px * var(--nav-p));
   margin: 0;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 600;
-}
-.nav-item > span:last-child {
-  display: none;
+  transition:
+    --nav-p 240ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 240ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 240ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .nav-item.active {
+  --nav-p: 1;
   background: var(--primary-bg);
-  padding: 9px 14px;
 }
-.nav-item.active > span:last-child {
-  display: inline;
+.nav-item > span:last-child {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: calc(90px * var(--nav-p));
+  opacity: clamp(0, calc((var(--nav-p) - 0.3) / 0.7), 1);
 }
 .nav-icon {
   width: 22px;
