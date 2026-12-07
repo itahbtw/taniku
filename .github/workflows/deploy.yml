@@ -46,12 +46,14 @@ jobs:
           APP_CSS_VER=$(sha256sum deploy/styles-app.css | cut -c1-10)
           EXP_VER=$(sha256sum deploy/styles-expressive.css | cut -c1-10)
           LIB_VER=$(sha256sum deploy/lib/backup-crypto.js | cut -c1-10)
+          UTIL_VER=$(sha256sum deploy/lib/web-utils.js | cut -c1-10)
           sed -i -E "s/app\.js\?v=[0-9a-f]+/app.js?v=$APP_VER/" deploy/index.html
           sed -i -E "s/styles\.css\?v=[0-9a-f]+/styles.css?v=$CSS_VER/" deploy/index.html
           sed -i -E "s/styles-app\.css\?v=[0-9a-f]+/styles-app.css?v=$APP_CSS_VER/" deploy/index.html
           sed -i -E "s/styles-expressive\.css\?v=[0-9a-f]+/styles-expressive.css?v=$EXP_VER/" deploy/index.html
           sed -i -E "s/lib\/backup-crypto\.js\?v=[0-9a-f]+/lib\/backup-crypto.js?v=$LIB_VER/" deploy/index.html
-          echo "app.js?v=$APP_VER styles.css?v=$CSS_VER styles-app.css?v=$APP_CSS_VER styles-expressive.css?v=$EXP_VER lib/backup-crypto.js?v=$LIB_VER"
+          sed -i -E "s/lib\/web-utils\.js\?v=[0-9a-f]+/lib\/web-utils.js?v=$UTIL_VER/" deploy/index.html
+          echo "app.js?v=$APP_VER styles.css?v=$CSS_VER styles-app.css?v=$APP_CSS_VER styles-expressive.css?v=$EXP_VER lib/backup-crypto.js?v=$LIB_VER lib/web-utils.js?v=$UTIL_VER"
 
       - name: Pasang kunci SSH
         uses: webfactory/ssh-agent@v0.10.0

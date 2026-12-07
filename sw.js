@@ -8,6 +8,7 @@ const STATIC_ASSETS = [
   "/styles-app.css",
   "/styles-expressive.css",
   "/app.js",
+  "/lib/web-utils.js",
   "/lib/backup-crypto.js",
   "/chart.umd.min.js",
   "/favicon.svg",

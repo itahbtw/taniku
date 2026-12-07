@@ -1,4 +1,12 @@
       const browserWindow = typeof window !== "undefined" ? window : {};
+      const WebUtils =
+        typeof module !== "undefined" && module.exports
+          ? require("./lib/web-utils.js")
+          : browserWindow.TanikuWebUtils;
+      const {
+        clone, stableStringify, uidOf, mapOf,
+        escapeHtml, formatRupiah, formatTanggal, today,
+      } = WebUtils;
       const locationObj =
         typeof location !== "undefined"
           ? location
@@ -363,18 +371,6 @@
         kvRemove("taniku_active_musim");
         return data;
       }
-      function clone(value) {
-        return JSON.parse(JSON.stringify(value));
-      }
-      function stableStringify(value) {
-        if (value === null || typeof value !== "object") return JSON.stringify(value);
-        if (Array.isArray(value)) {
-          // Sort array elements to ignore ordering differences
-          const items = value.map(stableStringify).sort();
-          return "[" + items.join(",") + "]";
-        }
-        return "{" + Object.keys(value).sort().map(k => JSON.stringify(k) + ":" + stableStringify(value[k])).join(",") + "}";
-      }
       function deviceId() {
         let id = kvGet(DEVICE_ID_KEY);
         if (!id) {
@@ -402,9 +398,6 @@
       }
       function emptyData() {
         return { lahan: [], musimTanam: [], aktivitas: [], panen: [] };
-      }
-      function uidOf(key, id) {
-        return key + ":" + id;
       }
       function isOfflineFallback(loc) {
         const current = loc || locationObj;
@@ -510,15 +503,6 @@
         return candidates[0];
       }
 
-      function mapOf(items, key) {
-        const map = new Map();
-        (Array.isArray(items) ? items : []).forEach((row) => {
-          if (row && row.id !== undefined && row.id !== null) {
-            map.set(uidOf(key, row.id), row);
-          }
-        });
-        return map;
-      }
       function setAccountKeys(userId) {
         const effectiveUserId = userId || kvGet(LAST_USER_KEY);
         const suffix = effectiveUserId ? "_" + effectiveUserId : "";
@@ -1871,28 +1855,6 @@
       }
 
       // ============ HELPERS ============
-      function escapeHtml(value) {
-        return String(value == null ? "" : value)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-      function formatRupiah(n) {
-        return "Rp " + Math.round(n).toLocaleString("id-ID");
-      }
-      function formatTanggal(s) {
-        if (!s) return "-";
-        const [y, m, d] = String(s).slice(0, 10).split("-");
-        if (!y || !m || !d) return escapeHtml(s);
-        return `${d.padStart(2, "0")}/${m.padStart(2, "0")}/${y}`;
-      }
-      function today() {
-        const d = new Date();
-        const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
-        return local.toISOString().split("T")[0];
-      }
       function setSearch(key, value) {
         state.search[key] = String(value || "").toLowerCase();
         if (key === "lahan") renderLahan();

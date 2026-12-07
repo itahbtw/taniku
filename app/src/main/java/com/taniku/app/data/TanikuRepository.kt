@@ -29,21 +29,6 @@ import java.util.Locale
  */
 class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
-    private object Keys {
-        const val AUTH = "taniku_auth"
-        const val LAST_USER = "taniku_last_user"
-        const val AUTH_SKIP = "taniku_auth_skip"
-        const val THEME = "taniku_theme"
-        const val PALETTE = "taniku_palette"
-        const val DEVICE_ID = "taniku_device_id"
-        const val TIME_OFFSET = "taniku_time_offset"
-        const val ACTIVE_MUSIM = "taniku_active_musim"
-        const val UPDATE_CHECK = "taniku_update_check"
-        const val UPDATE_NOTIFIED = "taniku_update_notified"
-        const val OFFLINE_SNAPSHOT = "taniku_offline_snapshot"
-        const val DATA_SAVED_AT = "taniku_data_saved_at"
-    }
-
     private val app = context.applicationContext
     private val store = LocalStore(app)
 
@@ -83,13 +68,13 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         authProvider = { auth },
         authUpdater = { updated ->
             auth = updated
-            store.set(Keys.AUTH, updated.toJson().toString())
+            store.set(StorageKeys.AUTH, updated.toJson().toString())
             _uiState.update { it.copy(auth = updated) }
         },
         onServerTime = { serverSeconds ->
             val offset = serverSeconds * 1000 - System.currentTimeMillis()
             timeOffsetMs = offset
-            store.set(Keys.TIME_OFFSET, offset.toString())
+            store.set(StorageKeys.TIME_OFFSET, offset.toString())
         },
     )
 
@@ -105,19 +90,19 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     private fun loadEverything() {
-        timeOffsetMs = store.get(Keys.TIME_OFFSET)?.toLongOrNull() ?: 0
-        deviceIdValue = store.get(Keys.DEVICE_ID) ?: generateDeviceId().also {
-            store.set(Keys.DEVICE_ID, it)
+        timeOffsetMs = store.get(StorageKeys.TIME_OFFSET)?.toLongOrNull() ?: 0
+        deviceIdValue = store.get(StorageKeys.DEVICE_ID) ?: generateDeviceId().also {
+            store.set(StorageKeys.DEVICE_ID, it)
         }
-        val theme = store.get(Keys.THEME)
-        auth = Auth.fromJson(store.get(Keys.AUTH))
-        lastUserId = store.get(Keys.LAST_USER)?.toLongOrNull()
+        val theme = store.get(StorageKeys.THEME)
+        auth = Auth.fromJson(store.get(StorageKeys.AUTH))
+        lastUserId = store.get(StorageKeys.LAST_USER)?.toLongOrNull()
         setAccountKeys(auth?.userId)
         data = loadData()
         meta = loadMeta(data)
         savedData = data.deepCopy()
         base = loadBase()
-        activeMusimId = store.get(Keys.ACTIVE_MUSIM)?.toLongOrNull()
+        activeMusimId = store.get(StorageKeys.ACTIVE_MUSIM)?.toLongOrNull()
 
         val adopted = adoptLegacySnapshot()
         persistSnapshot()
@@ -126,15 +111,15 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             it.copy(
                 ready = true,
                 auth = auth,
-                authSkipped = store.get(Keys.AUTH_SKIP) != null,
-                themePalette = ThemePalette.fromKey(store.get(Keys.PALETTE)),
+                authSkipped = store.get(StorageKeys.AUTH_SKIP) != null,
+                themePalette = ThemePalette.fromKey(store.get(StorageKeys.PALETTE)),
                 themeMode = when (theme) {
                     "dark" -> ThemeMode.DARK
                     "light" -> ThemeMode.LIGHT
                     else -> ThemeMode.SYSTEM
                 },
                 selectedMusimId = activeMusimId,
-                showWelcome = auth == null && store.get(Keys.AUTH_SKIP) == null,
+                showWelcome = auth == null && store.get(StorageKeys.AUTH_SKIP) == null,
                 online = isOnline(),
                 revision = it.revision + 1,
             )
@@ -191,7 +176,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     fun skipAuth() {
-        store.set(Keys.AUTH_SKIP, "1")
+        store.set(StorageKeys.AUTH_SKIP, "1")
         _uiState.update { it.copy(authSkipped = true, showWelcome = false) }
     }
 
@@ -210,12 +195,12 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     // ============ THEME ============
 
     fun setThemeMode(mode: ThemeMode) {
-        store.set(Keys.THEME, if (mode == ThemeMode.SYSTEM) "" else if (mode == ThemeMode.DARK) "dark" else "light")
+        store.set(StorageKeys.THEME, if (mode == ThemeMode.SYSTEM) "" else if (mode == ThemeMode.DARK) "dark" else "light")
         _uiState.update { it.copy(themeMode = mode) }
     }
 
     fun setThemePalette(palette: ThemePalette) {
-        store.set(Keys.PALETTE, palette.key)
+        store.set(StorageKeys.PALETTE, palette.key)
         _uiState.update { it.copy(themePalette = palette) }
     }
 
@@ -230,7 +215,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         suffix = if (effective != null && effective != 0L) "_$effective" else ""
         if (effective != null && effective != 0L) {
             lastUserId = effective
-            store.set(Keys.LAST_USER, effective.toString())
+            store.set(StorageKeys.LAST_USER, effective.toString())
         }
     }
 
@@ -313,7 +298,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private fun persistSnapshot() {
         try {
             store.set(
-                Keys.OFFLINE_SNAPSHOT,
+                StorageKeys.OFFLINE_SNAPSHOT,
                 JSONObject().apply {
                     put("data", data)
                     put("meta", meta)
@@ -552,9 +537,9 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         }
         activeMusimId = kept
         if (kept == null) {
-            store.remove(Keys.ACTIVE_MUSIM)
+            store.remove(StorageKeys.ACTIVE_MUSIM)
         } else {
-            store.set(Keys.ACTIVE_MUSIM, kept.toString())
+            store.set(StorageKeys.ACTIVE_MUSIM, kept.toString())
         }
         persistData()
         persistMeta()
@@ -574,7 +559,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     private fun adoptLegacySnapshot(): Int {
-        val raw = store.get(Keys.OFFLINE_SNAPSHOT) ?: return 0
+        val raw = store.get(StorageKeys.OFFLINE_SNAPSHOT) ?: return 0
         val snapshot = try {
             JSONObject(raw)
         } catch (e: Exception) {
@@ -598,7 +583,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         savedData = data.deepCopy()
         persistData()
         persistMeta()
-        store.set(Keys.DATA_SAVED_AT, System.currentTimeMillis().toString())
+        store.set(StorageKeys.DATA_SAVED_AT, System.currentTimeMillis().toString())
         persistSnapshot()
         scheduleSync()
         bump()
@@ -608,15 +593,15 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     private fun activateAccount(newAuth: Auth) {
         auth = newAuth
-        store.set(Keys.AUTH, newAuth.toJson().toString())
-        store.remove(Keys.AUTH_SKIP)
+        store.set(StorageKeys.AUTH, newAuth.toJson().toString())
+        store.remove(StorageKeys.AUTH_SKIP)
         setAccountKeys(newAuth.userId)
         data = loadData()
         meta = loadMeta(data)
         savedData = data.deepCopy()
         base = loadBase()
         activeMusimId = null
-        store.remove(Keys.ACTIVE_MUSIM)
+        store.remove(StorageKeys.ACTIVE_MUSIM)
         _uiState.update {
             it.copy(
                 auth = newAuth,
@@ -862,7 +847,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 auth?.let { current ->
                     val updated = current.copy(email = email)
                     auth = updated
-                    store.set(Keys.AUTH, updated.toJson().toString())
+                    store.set(StorageKeys.AUTH, updated.toJson().toString())
                     _uiState.update { it.copy(auth = updated) }
                 }
                 _uiState.update { it.copy(pendingVerificationEmail = email) }
@@ -876,9 +861,9 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private fun clearLocalSession(wipe: Boolean) {
         val userId = auth?.userId
         auth = null
-        store.remove(Keys.AUTH)
-        store.remove(Keys.LAST_USER)
-        store.remove(Keys.AUTH_SKIP)
+        store.remove(StorageKeys.AUTH)
+        store.remove(StorageKeys.LAST_USER)
+        store.remove(StorageKeys.AUTH_SKIP)
         lastUserId = null
         if (wipe && userId != null) {
             store.remove("taniku_v1_$userId")
@@ -891,9 +876,9 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         savedData = data.deepCopy()
         base = BaseState()
         activeMusimId = null
-        store.remove(Keys.OFFLINE_SNAPSHOT)
-        store.remove(Keys.DATA_SAVED_AT)
-        store.remove(Keys.ACTIVE_MUSIM)
+        store.remove(StorageKeys.OFFLINE_SNAPSHOT)
+        store.remove(StorageKeys.DATA_SAVED_AT)
+        store.remove(StorageKeys.ACTIVE_MUSIM)
         _uiState.update {
             it.copy(
                 auth = null,
@@ -963,7 +948,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     fun selectMusim(musimId: Long?) {
         activeMusimId = musimId
-        if (musimId == null) store.remove(Keys.ACTIVE_MUSIM) else store.set(Keys.ACTIVE_MUSIM, musimId.toString())
+        if (musimId == null) store.remove(StorageKeys.ACTIVE_MUSIM) else store.set(StorageKeys.ACTIVE_MUSIM, musimId.toString())
         bump(selectedMusimId = musimId)
     }
 
@@ -1050,7 +1035,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private fun resetSelectedMusim(musimIds: Set<Long>) {
         if (activeMusimId != null && activeMusimId in musimIds) {
             activeMusimId = null
-            store.remove(Keys.ACTIVE_MUSIM)
+            store.remove(StorageKeys.ACTIVE_MUSIM)
         }
     }
 
@@ -1311,7 +1296,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     fun checkForUpdate(silent: Boolean = false) {
         scope.launch {
             try {
-                val last = store.get(Keys.UPDATE_CHECK)?.toLongOrNull() ?: 0
+                val last = store.get(StorageKeys.UPDATE_CHECK)?.toLongOrNull() ?: 0
                 if (silent && System.currentTimeMillis() - last < 6 * 60 * 60 * 1000) return@launch
                 val (body, contentType) = withContext(Dispatchers.IO) {
                     api.getText(BuildConfig.SITE_URL.trimEnd('/') + "/version.json?t=" + System.currentTimeMillis())
@@ -1320,14 +1305,14 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     throw ApiException("Server update tidak merespons JSON", null, 0)
                 }
                 val info = JSONObject(body)
-                store.set(Keys.UPDATE_CHECK, System.currentTimeMillis().toString())
+                store.set(StorageKeys.UPDATE_CHECK, System.currentTimeMillis().toString())
                 val latest = info.optInt("versionCode", 0)
                 if (latest <= BuildConfig.VERSION_CODE) {
                     if (!silent) toast("Aplikasi sudah versi terbaru", ToastType.SUCCESS)
                     return@launch
                 }
-                if (silent && store.get(Keys.UPDATE_NOTIFIED) == latest.toString()) return@launch
-                store.set(Keys.UPDATE_NOTIFIED, latest.toString())
+                if (silent && store.get(StorageKeys.UPDATE_NOTIFIED) == latest.toString()) return@launch
+                store.set(StorageKeys.UPDATE_NOTIFIED, latest.toString())
                 _uiState.update {
                     it.copy(
                         update = UpdateInfo(
