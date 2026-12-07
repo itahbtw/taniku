@@ -87,7 +87,6 @@ jobs:
             exit 1
           fi
           mkdir -p dist
-          cp "$APK" "dist/taniku.apk"
           cp "$APK" "dist/taniku-${VERSION}.apk"
 
       - name: Publikasikan Release
@@ -96,7 +95,6 @@ jobs:
           tag_name: v${{ env.VERSION }}
           name: Taniku ${{ env.VERSION }}
           files: |
-            dist/taniku.apk
             dist/taniku-*.apk
           generate_release_notes: true
           draft: false

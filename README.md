@@ -61,18 +61,18 @@ adopsi edit offline):
 
 ## Rilis APK
 
-Tombol unduh website dan *Cek update* memakai:
+Tombol unduh website dan *Cek update* memakai `apkUrl` dari
+`server/version.json`, misalnya:
 
 ```
-https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk
+https://github.com/itahbtw/taniku/releases/download/v2.3.1/taniku-2.3.1.apk
 ```
 
-Rilis dibuat oleh CI. Aset rilis yang dipakai tombol unduh berasal dari
-GitHub Releases. Untuk merilis versi baru:
+Rilis dibuat oleh CI. Untuk merilis versi baru:
 
 ```bash
-git tag v1.1.0
-git push origin v1.1.0
+git tag v2.3.1
+git push origin v2.3.1
 ```
 
 Workflow `.github/workflows/release.yml` akan:
@@ -80,7 +80,7 @@ Workflow `.github/workflows/release.yml` akan:
 1. menghitung `versionCode` dari tag,
 2. membangun `assembleRelease`,
 3. menolak APK yang masih memakai debug key,
-4. meng-upload `taniku.apk` dan `taniku-<versi>.apk`.
+4. meng-upload satu file: `taniku-<versi>.apk`.
 
 Setelah release jadi, perbarui `server/version.json` agar fitur cek update
 menunjuk ke versi tersebut, lalu jalankan workflow **Deploy Taniku ke

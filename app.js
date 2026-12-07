@@ -27,9 +27,8 @@
         { key: "cb_by", label: "Teal dan merah", group: "Ramah buta warna", swatch: "#00838f" },
         { key: "mono", label: "Monokrom kontras tinggi", group: "Ramah buta warna", swatch: "#455a64" },
       ];
-      const SITE_URL = "https://taniku.infinityfree.me/";
-      const APK_URL =
-        "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk";
+      const SITE_URL = "https://taniku.alwaysdata.net/";
+      const APK_URL = "https://github.com/itahbtw/taniku/releases/latest";
       const UPDATE_CHECK_KEY = "taniku_update_check";
       const UPDATE_NOTIFIED_KEY = "taniku_update_notified";
       const TIME_OFFSET_KEY = "taniku_time_offset";
@@ -4502,7 +4501,16 @@
       // ============ INIT ============
       function init() {
         const downloadButton = document.getElementById("downloadApkButton");
-        if (downloadButton) downloadButton.href = APK_URL;
+        if (downloadButton) {
+          downloadButton.href = APK_URL;
+          // Nama aset APK memuat versi, jadi ambil URL terbaru dari version.json.
+          fetch(new URL("version.json", SITE_URL).href + "?t=" + Date.now(), { cache: "no-store" })
+            .then((response) => (response.ok ? response.json() : null))
+            .then((info) => {
+              if (info && info.apkUrl) downloadButton.href = info.apkUrl;
+            })
+            .catch(() => {});
+        }
         document.body.classList.toggle("in-app", isApp());
         applyPalette(kvGet(PALETTE_KEY) || "green");
         applyTheme(preferredTheme());

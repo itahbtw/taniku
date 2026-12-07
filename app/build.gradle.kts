@@ -47,7 +47,7 @@ android {
         buildConfigField(
             "String",
             "APK_URL",
-            "\"https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk\"",
+            "\"https://github.com/itahbtw/taniku/releases/latest\"",
         )
     }
 
