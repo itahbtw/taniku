@@ -13,6 +13,6 @@ Foto pada kartu "Musim aktif" di aplikasi Android dan situs web berasal dari
 | Padi | Rice grains (IRRI).jpg | IRRI Images | CC BY 2.0 | [Commons](https://commons.wikimedia.org/wiki/File:Rice_grains_(IRRI).jpg) |
 | Kangkung | Ipomoea aquatica (water spinach), harvested stems and leaves (SaatPilot).jpg | Steffen Bauer (www.saatpilot.de) | CC BY 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Ipomoea_aquatica_(water_spinach),_harvested_stems_and_leaves_(SaatPilot).jpg) |
 | Bawang | YosriBawangMerah.jpg | Yosri | GFDL | [Commons](https://commons.wikimedia.org/wiki/File:YosriBawangMerah.jpg) |
-| Sawit | Bunch of Palm fruits (Banga).jpg | Victorpeter001 | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Bunch_of_Palm_fruits_(Banga).jpg) |
+| Sawit | Buah kelapa sawit hybrida.jpg | Yohanafrile | CC BY-SA 4.0 | [Commons](https://commons.wikimedia.org/wiki/File:Buah_kelapa_sawit_hybrida.jpg) |
 
 Teks lisensi lengkap tersedia di halaman sumber masing-masing.
