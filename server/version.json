@@ -1,6 +1,6 @@
 {
-  "versionCode": 20308,
-  "versionName": "2.3.8",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.3.8/taniku-2.3.8.apk",
-  "notes": "Rilis Taniku 2.3.8."
+  "versionCode": 20309,
+  "versionName": "2.3.9",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.3.9/taniku-2.3.9.apk",
+  "notes": "Notifikasi update berkala dan pemecahan komponen Home."
 }
