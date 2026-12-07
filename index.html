@@ -12,7 +12,7 @@
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="manifest" href="manifest.json" />
     <title>Taniku · Catatan Usahatani</title>
-    <link rel="stylesheet" href="styles.css?v=46" />
+    <link rel="stylesheet" href="styles.css?v=47" />
   </head>
   <body>
     <!-- ===== SVG TUNAS (reusable, hidden template) ===== -->
@@ -166,6 +166,7 @@
 
         <!-- Lahan -->
         <section id="page-lahan" class="page hidden">
+          <h1 class="page-title">Lahan</h1>
           <div class="page-header">
             <div style="display:flex; gap:6px; flex:1;">
               <input class="form-input header-search" id="searchLahan" type="search" placeholder="Cari lahan..." oninput="setSearch('lahan', this.value)">
@@ -180,6 +181,7 @@
 
         <!-- Aktivitas -->
         <section id="page-aktivitas" class="page hidden">
+          <h1 class="page-title">Aktivitas</h1>
           <div class="page-header">
             <div style="display: flex; gap: 6px; flex:1;">
               <input class="form-input header-search" id="searchAktivitas" type="search" placeholder="Cari aktivitas..." oninput="setSearch('aktivitas', this.value)">
@@ -204,6 +206,7 @@
 
         <!-- Panen -->
         <section id="page-panen" class="page hidden">
+          <h1 class="page-title">Panen</h1>
           <div class="page-header">
             <div style="display: flex; gap: 6px; flex:1;">
               <input class="form-input header-search" id="searchPanen" type="search" placeholder="Cari panen..." oninput="setSearch('panen', this.value)">
@@ -225,6 +228,7 @@
 
         <!-- Laporan -->
         <section id="page-laporan" class="page hidden">
+          <h1 class="page-title">Laporan</h1>
           <div class="page-header no-print">
             <button class="btn btn-outline btn-sm" onclick="window.print()">
               🖨 Cetak
@@ -264,7 +268,7 @@
     </div>
     <div id="toast" class="toast"></div>
 
-    <script src="app.js?v=59"></script>
+    <script src="app.js?v=60"></script>
     <script>
       if (
         "serviceWorker" in navigator &&

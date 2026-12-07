@@ -15,6 +15,18 @@
       const LAST_USER_KEY = "taniku_last_user";
       const AUTH_SKIP_KEY = "taniku_auth_skip";
       const THEME_KEY = "taniku_theme";
+      const PALETTE_KEY = "taniku_palette";
+      const PALETTES = [
+        { key: "green", label: "Hijau Taniku", group: "Warna", swatch: "#256b2c" },
+        { key: "blue", label: "Biru", group: "Warna", swatch: "#1e6fd9" },
+        { key: "teal", label: "Teal", group: "Warna", swatch: "#00897b" },
+        { key: "orange", label: "Oranye", group: "Warna", swatch: "#e0701a" },
+        { key: "rose", label: "Merah muda", group: "Warna", swatch: "#d6336c" },
+        { key: "purple", label: "Ungu", group: "Warna", swatch: "#7e57c2" },
+        { key: "cb_rg", label: "Biru dan oranye", group: "Ramah buta warna", swatch: "#0072b2" },
+        { key: "cb_by", label: "Teal dan merah", group: "Ramah buta warna", swatch: "#00838f" },
+        { key: "mono", label: "Monokrom kontras tinggi", group: "Ramah buta warna", swatch: "#455a64" },
+      ];
       const SITE_URL = "https://taniku.infinityfree.me/";
       const APK_URL =
         "https://github.com/itahbtw/taniku/releases/latest/download/taniku.apk";
@@ -4187,8 +4199,8 @@
       <button type="button" class="menu-item" onclick="closeModal(); syncNow(2, true)">
         <span class="menu-icon">🔄</span><span>Sinkron sekarang</span>
       </button>
-      <button type="button" class="menu-item" onclick="toggleThemeFromMenu()">
-        <span class="menu-icon">🎨</span><span>${dark ? "Tema terang" : "Tema gelap"}</span>
+      <button type="button" class="menu-item" onclick="closeModal(); openThemeSheet()">
+        <span class="menu-icon">🎨</span><span>Tema &amp; warna</span>
       </button>
       <button type="button" class="menu-item" onclick="closeModal(); checkForUpdate()">
         <span class="menu-icon">⬆️</span><span>Cek update aplikasi</span>
@@ -4423,11 +4435,76 @@
         renderCurrentPage();
       }
 
+      function applyPalette(key) {
+        const found = PALETTES.some((p) => p.key === key) ? key : "green";
+        document.documentElement.setAttribute("data-palette", found);
+      }
+
+      function pilihPalette(key) {
+        kvSet(PALETTE_KEY, key);
+        applyPalette(key);
+        openThemeSheet();
+      }
+
+      function setThemeModeWeb(mode) {
+        if (mode === "system") kvRemove(THEME_KEY);
+        else kvSet(THEME_KEY, mode);
+        applyTheme(mode === "system" ? preferredTheme() : mode);
+        renderCurrentPage();
+        openThemeSheet();
+      }
+
+      function openThemeSheet() {
+        const mode = kvGet(THEME_KEY) || "system";
+        const active = kvGet(PALETTE_KEY) || "green";
+        const groups = [...new Set(PALETTES.map((p) => p.group))];
+        openModal(
+          "Tema & warna",
+          `
+    <div class="theme-section">
+      <div class="theme-caption">Mode</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${[
+          ["system", "Ikuti sistem"],
+          ["light", "Terang"],
+          ["dark", "Gelap"],
+        ]
+          .map(
+            ([key, label]) =>
+              `<button type="button" class="btn ${mode === key ? "btn-primary" : "btn-outline"}" onclick="setThemeModeWeb('${key}')">${label}</button>`,
+          )
+          .join("")}
+      </div>
+    </div>
+    ${groups
+      .map(
+        (group) => `
+      <div class="theme-section" style="margin-top:16px;">
+        <div class="theme-caption">${group}</div>
+        <div class="menu-list">
+          ${PALETTES.filter((p) => p.group === group)
+            .map(
+              (p, i, arr) => `
+            <button type="button" class="menu-item" onclick="pilihPalette('${p.key}')">
+              <span class="menu-icon" style="width:26px;height:26px;border-radius:50%;background:${p.swatch};"></span>
+              <span style="flex:1;text-align:left;">${p.label}</span>
+              ${active === p.key ? "<span>✓</span>" : ""}
+            </button>`,
+            )
+            .join("")}
+        </div>
+      </div>`,
+      )
+      .join("")}`,
+        );
+      }
+
       // ============ INIT ============
       function init() {
         const downloadButton = document.getElementById("downloadApkButton");
         if (downloadButton) downloadButton.href = APK_URL;
         document.body.classList.toggle("in-app", isApp());
+        applyPalette(kvGet(PALETTE_KEY) || "green");
         applyTheme(preferredTheme());
         if (browserWindow.matchMedia && !kvGet(THEME_KEY)) {
           const query = browserWindow.matchMedia("(prefers-color-scheme: dark)");
@@ -4667,6 +4744,9 @@
       browserWindow.syncNow = syncNow;
       browserWindow.logoutAccount = logoutAccount;
       browserWindow.toggleTheme = toggleTheme;
+      browserWindow.openThemeSheet = openThemeSheet;
+      browserWindow.pilihPalette = pilihPalette;
+      browserWindow.setThemeModeWeb = setThemeModeWeb;
       browserWindow.openVerificationModal = openVerificationModal;
       browserWindow.resendVerification = resendVerification;
       browserWindow.afterVerify = afterVerify;
