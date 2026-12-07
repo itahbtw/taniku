@@ -9,5 +9,11 @@
     </FilesMatch>
 </IfModule>
 
+# Tautan reset kata sandi: /reset?token=... ditangani index.html.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^reset/?$ /index.html [L,QSA]
+</IfModule>
+
 # Jangan tampilkan isi direktori.
 Options -Indexes

@@ -728,6 +728,36 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
+    fun resetPassword(
+        token: String,
+        password: String,
+        confirmation: String,
+        onSuccess: () -> Unit = {},
+    ) {
+        scope.launch {
+            setBusy(true)
+            try {
+                val response = withContext(Dispatchers.IO) {
+                    api.request(
+                        "/auth.php",
+                        JSONObject()
+                            .put("action", "reset")
+                            .put("token", token.trim())
+                            .put("password", password)
+                            .put("password_confirmation", confirmation),
+                        "POST",
+                    )
+                }
+                toast(response.optString("message", "Kata sandi diganti"), ToastType.SUCCESS)
+                onSuccess()
+            } catch (e: ApiException) {
+                toast(e.message ?: "Gagal mengganti kata sandi", ToastType.ERROR)
+            } finally {
+                setBusy(false)
+            }
+        }
+    }
+
     fun logout() {
         scope.launch {
             try {

@@ -319,7 +319,7 @@ function smtp_send(string $to, string $subject, string $html): void
 
 function send_password_reset_email(string $email, string $token): void
 {
-    $link = site_url() . '?reset=' . urlencode($token);
+    $link = site_url() . 'reset?token=' . urlencode($token);
     $safeLink = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
     $html = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">'
         . '<h2 style="color:#1b5e20">Reset kata sandi Taniku</h2>'

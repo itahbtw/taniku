@@ -1344,7 +1344,11 @@
           }, "POST");
           closeModal();
           browserWindow.__tanikuResetToken = null;
-          historyObj.replaceState(null, "", locationObj.pathname);
+          historyObj.replaceState(
+            null,
+            "",
+            locationObj.pathname.replace(/\/reset\/?$/, "/"),
+          );
           showToast(response.message || "Kata sandi diganti", "success");
           state.authMode = "login";
           openAuthModal();
@@ -1353,8 +1357,16 @@
         }
       }
 
+      function resetTokenFromLocation() {
+        const params = new URLSearchParams(locationObj.search);
+        const direct = params.get("reset");
+        if (direct) return direct;
+        if (/\/reset\/?$/.test(locationObj.pathname)) return params.get("token");
+        return null;
+      }
+
       async function handleResetParam() {
-        const token = new URLSearchParams(locationObj.search).get("reset");
+        const token = resetTokenFromLocation();
         if (!token) return;
         openResetModal(token);
       }
@@ -4489,6 +4501,7 @@
           );
         }
         autoCheckUpdate();
+        const hasResetLink = !!resetTokenFromLocation();
         if (!offlineMode) {
           handleVerifyParam();
           handleResetParam();
@@ -4503,7 +4516,7 @@
         );
         if (state.auth) {
           syncNow();
-        } else if (!kvGet(AUTH_SKIP_KEY)) {
+        } else if (!hasResetLink && !kvGet(AUTH_SKIP_KEY)) {
           openWelcomeModal();
         }
         browserWindow.addEventListener("online", function () {

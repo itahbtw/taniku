@@ -86,6 +86,7 @@ import com.taniku.app.ui.components.AccountDialog
 import com.taniku.app.ui.components.AuthDialog
 import com.taniku.app.ui.components.ConfirmDialog
 import com.taniku.app.ui.components.MenuSheet
+import com.taniku.app.ui.components.ResetPasswordDialog
 import com.taniku.app.ui.components.UpdateDialog
 import com.taniku.app.ui.components.VerifyEmailDialog
 import com.taniku.app.ui.components.WelcomeDialog
@@ -115,7 +116,11 @@ private val NAV_ITEMS = listOf(
 )
 
 @Composable
-fun AppRoot(vm: TanikuViewModel) {
+fun AppRoot(
+    vm: TanikuViewModel,
+    resetToken: String? = null,
+    onResetTokenHandled: () -> Unit = {},
+) {
     val state by vm.uiState.collectAsStateWithLifecycle()
     val dark = when (state.themeMode) {
         ThemeMode.DARK -> true
@@ -138,13 +143,19 @@ fun AppRoot(vm: TanikuViewModel) {
                 CircularProgressIndicator()
             }
         } else {
-            MainScaffold(vm.repo, state, dark)
+            MainScaffold(vm.repo, state, dark, resetToken, onResetTokenHandled)
         }
     }
 }
 
 @Composable
-private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) {
+private fun MainScaffold(
+    repo: TanikuRepository,
+    state: UiState,
+    dark: Boolean,
+    resetToken: String?,
+    onResetTokenHandled: () -> Unit,
+) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -280,7 +291,7 @@ private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) 
         }
     }
 
-    if (state.showWelcome) {
+    if (state.showWelcome && resetToken == null) {
         WelcomeDialog(
             onLogin = {
                 repo.dismissWelcome()
@@ -300,6 +311,18 @@ private fun MainScaffold(repo: TanikuRepository, state: UiState, dark: Boolean) 
                 authMessage = null
                 repo.dismissAuthPrompt()
             },
+        )
+    }
+    resetToken?.let { token ->
+        ResetPasswordDialog(
+            repo = repo,
+            busy = state.busy,
+            token = token,
+            onDone = {
+                onResetTokenHandled()
+                authOpen = true
+            },
+            onDismiss = onResetTokenHandled,
         )
     }
     state.pendingVerificationEmail?.let { email ->

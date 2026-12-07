@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.taniku.app",
+      "sha256_cert_fingerprints": [
+        "19:A6:4B:20:68:6C:E7:85:8E:CD:2B:70:06:3C:48:C1:D8:B6:AA:05:7D:A9:D9:14:18:09:39:33:13:8C:3D:ED"
+      ]
+    }
+  }
+]

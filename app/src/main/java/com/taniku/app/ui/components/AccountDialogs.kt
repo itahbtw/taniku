@@ -185,6 +185,61 @@ fun AuthDialog(
 }
 
 @Composable
+fun ResetPasswordDialog(
+    repo: TanikuRepository,
+    busy: Boolean,
+    token: String,
+    onDone: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var password by rememberSaveable(token) { mutableStateOf("") }
+    var confirmation by rememberSaveable(token) { mutableStateOf("") }
+
+    FormDialog(title = "Ganti Kata Sandi", onDismiss = onDismiss) {
+        Text(
+            "Masukkan kata sandi baru untuk akun Taniku kamu.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(10.dp))
+        PasswordField(
+            "Kata sandi baru",
+            password,
+            { password = it },
+            placeholder = "Minimal 8 karakter",
+        )
+        Spacer(Modifier.height(8.dp))
+        PasswordField(
+            "Konfirmasi kata sandi",
+            confirmation,
+            { confirmation = it },
+            placeholder = "Ulangi kata sandi",
+        )
+        if (confirmation.isNotEmpty() && confirmation != password) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Konfirmasi kata sandi tidak sama",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        Button(
+            onClick = {
+                repo.resetPassword(token, password, confirmation) { onDone() }
+            },
+            enabled = !busy && password.length >= 8 && confirmation == password,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(if (busy) "Menyimpan…" else "Simpan Kata Sandi")
+        }
+        TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+            Text("Batal")
+        }
+    }
+}
+
+@Composable
 fun VerifyEmailDialog(
     email: String,
     message: String?,
