@@ -67,7 +67,6 @@ switch ($action) {
             'name' => $user['name'],
             'emailVerified' => !empty($user['email_verified_at']),
         ]);
-        break;
     default:
         fail('Aksi tidak dikenal', 400, 'UNKNOWN_ACTION');
 }
@@ -115,9 +114,6 @@ function register_user(): void
     }
 
     $hash = password_hash($password, PASSWORD_DEFAULT);
-    if ($hash === false) {
-        fail('Gagal membuat kata sandi', 500, 'HASH_ERROR');
-    }
 
     $verifyToken = verification_token();
     $verifyExpires = date('Y-m-d H:i:s', time() + 24 * 60 * 60);

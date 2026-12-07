@@ -30,6 +30,12 @@ jobs:
       - name: Lint PHP
         run: find server/api -maxdepth 1 -name '*.php' -exec php -l {} \;
 
+      - name: Analisis statis PHP
+        run: |
+          curl -sSL -o /tmp/phpstan.phar \
+            https://github.com/phpstan/phpstan/releases/download/2.4.0/phpstan.phar
+          php /tmp/phpstan.phar analyse --level=5 --no-progress server/api
+
       - name: Cek sintaks JavaScript
         run: node --check app.js
 

@@ -87,6 +87,8 @@ import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.ToastType
 import com.taniku.app.data.UiState
 import com.taniku.app.ui.components.AboutDialog
+import com.taniku.app.ui.components.FloatingNavBar
+import com.taniku.app.ui.components.TanikuHeader
 import com.taniku.app.ui.components.AccountDialog
 import com.taniku.app.ui.components.AuthDialog
 import com.taniku.app.ui.components.BackupPasswordDialog
@@ -110,16 +112,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
-
-private data class NavItem(val route: String, val label: String, val icon: ImageVector)
-
-private val NAV_ITEMS = listOf(
-    NavItem("home", "Home", Icons.Filled.Home),
-    NavItem("lahan", "Lahan", Icons.Filled.Grass),
-    NavItem("aktivitas", "Aktivitas", Icons.Filled.EditNote),
-    NavItem("panen", "Panen", Icons.Filled.Agriculture),
-    NavItem("laporan", "Laporan", Icons.Filled.BarChart),
-)
 
 @Composable
 fun AppRoot(
@@ -445,85 +437,6 @@ private fun MainScaffold(
                 pendingImport = null
             },
             onDismiss = { pendingImport = null },
-        )
-    }
-}
-
-@Composable
-private fun TanikuHeader(
-    online: Boolean,
-    onMenu: () -> Unit,
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(start = 18.dp, end = 8.dp, top = 6.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        androidx.compose.foundation.Image(
-            painter = painterResource(R.drawable.ic_sprout_mark),
-            contentDescription = null,
-            modifier = Modifier.size(36.dp, 28.dp),
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            "Taniku",
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        if (!online) {
-            Spacer(Modifier.width(8.dp))
-            OfflineBadge()
-        }
-        Spacer(Modifier.weight(1f))
-        IconButton(onClick = onMenu) {
-            Icon(
-                Icons.Filled.MoreVert,
-                contentDescription = "Menu",
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
-private fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
-    // Bar bawah Material 3: indikator pill hanya di balik ikon, label di bawahnya.
-    NavigationBar(
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        tonalElevation = 0.dp,
-    ) {
-        NAV_ITEMS.forEach { item ->
-            NavigationBarItem(
-                selected = current == item.route,
-                onClick = { onSelect(item.route) },
-                icon = { Icon(item.icon, contentDescription = null) },
-                label = { Text(item.label) },
-                colors = NavigationBarItemDefaults.colors(
-                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                    selectedTextColor = MaterialTheme.colorScheme.onSurface,
-                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                ),
-            )
-        }
-    }
-}
-
-@Composable
-private fun OfflineBadge() {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        shape = RoundedCornerShape(999.dp),
-    ) {
-        Text(
-            "Offline",
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onErrorContainer,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
         )
     }
 }

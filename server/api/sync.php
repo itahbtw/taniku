@@ -190,7 +190,7 @@ function validate_penjualan($value): void
             fail('Data penjualan tidak valid', 400, 'INVALID_CHANGE');
         }
         $tgl = $sale['tglJual'] ?? '';
-        if ($tgl !== '' && $tgl !== null && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $tgl)) {
+        if ($tgl !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $tgl)) {
             fail('Format tanggal tidak valid', 400, 'INVALID_DATE');
         }
         foreach (['kuantitasJual', 'hargaSatuan'] as $num) {

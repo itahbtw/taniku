@@ -65,7 +65,7 @@ function send_cors(): void
     }
 }
 
-function json_out(array $data, int $status = 200)
+function json_out(array $data, int $status = 200): never
 {
     http_response_code($status);
     header('Content-Type: application/json; charset=utf-8');
@@ -76,7 +76,7 @@ function json_out(array $data, int $status = 200)
     exit;
 }
 
-function fail(string $message, int $status = 400, string $code = 'ERROR')
+function fail(string $message, int $status = 400, string $code = 'ERROR'): never
 {
     json_out(['ok' => false, 'code' => $code, 'message' => $message], $status);
 }
