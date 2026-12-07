@@ -4,14 +4,10 @@ import android.app.Activity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,11 +58,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
@@ -102,6 +102,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlin.math.roundToInt
 
 private data class NavItem(val route: String, val label: String, val icon: ImageVector)
 
@@ -473,54 +474,56 @@ private fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
         ) {
             NAV_ITEMS.forEach { item ->
                 val selected = current == item.route
-                // Latar pill berganti langsung agar tidak pernah tampil dua pill
-                // sekaligus (itu yang terlihat "menyembul"); lebar pill dan
-                // padding dianimasikan halus, warna ikon memudar pelan.
+                // Satu progres mengatur lebar label, padding, dan alpha agar
+                // semuanya bergerak sinkron tanpa teks terpotong.
+                val p by animateFloatAsState(
+                    targetValue = if (selected) 1f else 0f,
+                    animationSpec = tween(240, easing = FastOutSlowInEasing),
+                    label = "nav-progress-${item.route}",
+                )
                 val container =
                     if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
-                val horizontalPadding by animateDpAsState(
-                    targetValue = if (selected) 14.dp else 11.dp,
-                    animationSpec = tween(200),
-                    label = "nav-padding",
-                )
-                val iconTint by animateColorAsState(
-                    targetValue = if (selected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    animationSpec = tween(200),
-                    label = "nav-icon-tint",
+                val tint = lerp(
+                    MaterialTheme.colorScheme.onSurfaceVariant,
+                    MaterialTheme.colorScheme.onPrimaryContainer,
+                    p,
                 )
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
                         .clickable { onSelect(item.route) }
                         .background(container)
-                        .animateContentSize(animationSpec = tween(200))
-                        .padding(horizontal = horizontalPadding, vertical = 9.dp),
+                        .padding(horizontal = (11 + 3 * p).dp, vertical = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
                         item.icon,
                         contentDescription = item.label,
-                        tint = iconTint,
+                        tint = tint,
                         modifier = Modifier.size(22.dp),
                     )
-                    AnimatedVisibility(
-                        visible = selected,
-                        enter = fadeIn(tween(200)),
-                        exit = fadeOut(tween(120)),
-                    ) {
-                        Row {
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                item.label,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            )
-                        }
-                    }
+                    Text(
+                        item.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier
+                            .padding(start = 6.dp)
+                            .layout { measurable, constraints ->
+                                val placeable = measurable.measure(
+                                    constraints.copy(
+                                        minWidth = 0,
+                                        maxWidth = Constraints.Infinity,
+                                    ),
+                                )
+                                val w = (placeable.width * p).roundToInt()
+                                layout(w, placeable.height) {
+                                    placeable.placeRelative(0, 0)
+                                }
+                            }
+                            .graphicsLayer { alpha = ((p - 0.3f) / 0.7f).coerceIn(0f, 1f) },
+                    )
                 }
             }
         }
