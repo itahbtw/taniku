@@ -373,7 +373,7 @@ private fun StatTile(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier
-                        .size(40.dp)
+                        .size(32.dp)
                         .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -381,17 +381,21 @@ private fun StatTile(
                         icon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(18.dp),
                     )
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(6.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
                         value,
-                        style = MaterialTheme.typography.titleSmall,
+                        style = if (value.length >= 14) {
+                            MaterialTheme.typography.labelMedium
+                        } else {
+                            MaterialTheme.typography.titleSmall
+                        },
                         fontWeight = FontWeight.Bold,
                         color = valueColor,
-                        maxLines = 1,
+                        maxLines = 2,
                     )
                     Text(
                         sub,

@@ -166,7 +166,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                                     }
                                 }
                                 Text(
-                                    "${Math.round(lahan.num("luas") / 14.06)} cengkal (±${formatAngka(lahan.num("luas"))} m²) · ${lahan.text("lokasi")}",
+                                    "${formatAngka(lahan.num("luas"))} m² · ${lahan.text("lokasi")}",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )

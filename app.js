@@ -2565,7 +2565,7 @@
         <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
           <div>
             <div class="card-title">${escapeHtml(l.nama)}${l.contoh ? ' <span class="chip chip-contoh">Data contoh</span>' : ""}</div>
-            <div class="card-sub">${Math.round(l.luas / 14.06)} cengkal (±${l.luas.toLocaleString("id-ID")} m²) · ${escapeHtml(l.lokasi)}</div>
+            <div class="card-sub">${l.luas.toLocaleString("id-ID")} m² · ${escapeHtml(l.lokasi)}</div>
             <div class="card-sub" style="margin-top:4px;">${musim.length} musim · ${aktivitasCount} aktivitas · ${panenCount} panen</div>
           </div>
           <div style="display:flex; gap:4px;">
