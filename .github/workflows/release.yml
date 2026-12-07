@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Ambil kode
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
       - name: Hitung versi
         run: |
@@ -41,7 +41,7 @@ jobs:
           echo "Rilis versi $VERSION (versionCode $CODE)"
 
       - name: Siapkan JDK 17
-        uses: actions/setup-java@v5
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -90,7 +90,7 @@ jobs:
           cp "$APK" "dist/taniku-${VERSION}.apk"
 
       - name: Publikasikan Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.VERSION }}
           name: Taniku ${{ env.VERSION }}

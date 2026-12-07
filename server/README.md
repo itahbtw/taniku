@@ -43,7 +43,7 @@ server/
 Lewat SSH atau phpMyAdmin:
 
 ```bash
-mysql -h mysql-taniku.alwaysdata.net -u taniku -p taniku_app < server/schema.sql
+mariadb -h mysql-taniku.alwaysdata.net -u taniku -p taniku_app < server/schema.sql
 ```
 
 ### 4. Isi konfigurasi
