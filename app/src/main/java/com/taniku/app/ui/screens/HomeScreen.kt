@@ -57,7 +57,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.taniku.app.R
 import com.taniku.app.data.HistoryItem
 import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.UiState
@@ -73,6 +72,7 @@ import com.taniku.app.ui.components.AktivitasFormDialog
 import com.taniku.app.ui.components.MusimFormDialog
 import com.taniku.app.ui.components.MusimSwitcherDialog
 import com.taniku.app.ui.components.PanenFormDialog
+import com.taniku.app.ui.components.komoditasFotoRes
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -394,21 +394,6 @@ private fun StatTile(
     }
 }
 
-/** Foto ilustrasi komoditas; null jika komoditas tidak dikenali. */
-private fun komoditasFoto(nama: String): Int? {
-    val n = nama.lowercase(Locale.forLanguageTag("id-ID"))
-    return when {
-        listOf("cabai", "cabe", "lombok", "chili").any { it in n } -> R.drawable.komoditas_cabai
-        "tomat" in n -> R.drawable.komoditas_tomat
-        "terong" in n || "terung" in n -> R.drawable.komoditas_terong
-        "jagung" in n -> R.drawable.komoditas_jagung
-        "padi" in n || "beras" in n -> R.drawable.komoditas_padi
-        "kangkung" in n -> R.drawable.komoditas_kangkung
-        "bawang" in n -> R.drawable.komoditas_bawang
-        else -> null
-    }
-}
-
 /**
  * Kartu musim aktif lebar: foto komoditas di sisi kanan dengan gradasi yang
  * memudar ke kiri agar teks tetap terbaca.
@@ -420,7 +405,7 @@ private fun MusimHeroTile(
     mulai: String,
     onSwitch: () -> Unit,
 ) {
-    val foto = remember(komoditas) { komoditasFoto(komoditas) }
+    val foto = remember(komoditas) { komoditasFotoRes(komoditas) }
     val surface = MaterialTheme.colorScheme.surface
     Surface(
         shape = RoundedCornerShape(14.dp),

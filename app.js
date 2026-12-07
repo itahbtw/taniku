@@ -1948,7 +1948,7 @@
         if (n.includes("jagung")) return "jagung";
         if (n.includes("padi") || n.includes("beras")) return "padi";
         if (n.includes("kangkung")) return "kangkung";
-        if (n.includes("bawang")) return "bawang";
+        if (n.includes("bawang") && !n.includes("putih")) return "bawang";
         return null;
       }
       function getActiveMusim() {
@@ -3249,10 +3249,22 @@
       </div>
       <div class="form-group">
         <label class="form-label">Komoditas *</label>
-        <input class="form-input" name="komoditas" required placeholder="Contoh: Cabai" list="komoditasList">
-        <datalist id="komoditasList">
-          <option value="Padi"><option value="Jagung"><option value="Kedelai"><option value="Cabai"><option value="Tomat"><option value="Bawang Merah">
-        </datalist>
+        <select class="form-input form-select" name="komoditas" required
+                onchange="document.getElementById('komoditasLainnyaWrap').classList.toggle('hidden', this.value !== 'Lainnya')">
+          <option value="" disabled selected>Pilih komoditas</option>
+          <option value="Cabai">Cabai</option>
+          <option value="Tomat">Tomat</option>
+          <option value="Terong">Terong</option>
+          <option value="Jagung">Jagung</option>
+          <option value="Padi">Padi</option>
+          <option value="Kangkung">Kangkung</option>
+          <option value="Bawang Merah">Bawang Merah</option>
+          <option value="Kedelai">Kedelai</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+        <div id="komoditasLainnyaWrap" class="hidden" style="margin-top:8px;">
+          <input class="form-input" name="komoditasLainnya" placeholder="Tulis nama komoditas">
+        </div>
       </div>
       <div class="form-group">
         <label class="form-label">Tanggal Mulai *</label>
@@ -3268,7 +3280,10 @@
       function saveMusim(e, lahanId) {
         e.preventDefault();
         const fd = new FormData(e.target);
-        const komoditas = fd.get("komoditas").trim();
+        const pilihan = String(fd.get("komoditas") || "").trim();
+        const komoditas = String(
+          pilihan === "Lainnya" ? fd.get("komoditasLainnya") || "" : pilihan,
+        ).trim();
         const tglMulai = fd.get("tglMulai");
         if (!komoditas || !tglMulai) {
           showToast("Lengkapi data", "error");

@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -48,7 +46,6 @@ import com.taniku.app.data.today
 import com.taniku.app.data.text
 import org.json.JSONObject
 
-private val KOMODITAS_CONTOH = listOf("Cabai", "Padi", "Jagung", "Kedelai", "Tomat", "Bawang Merah")
 private val SATUAN_PANEN = listOf("kg", "ton", "kuintal", "ikat")
 private val JENIS_AKTIVITAS = listOf(
     "Pemupukan", "Penyiangan", "Penyemprotan", "Pengairan", "Penanaman", "Panen", "Lainnya",
@@ -57,25 +54,6 @@ private val KATEGORI_BIAYA = listOf(
     "Benih", "Pupuk", "Pestisida", "Tenaga kerja", "Alat", "Transportasi", "Lainnya",
 )
 private val SATUAN_AKTIVITAS = listOf("kg", "liter", "hari", "kali", "unit", "ton")
-
-@Composable
-fun SuggestionRow(items: List<String>, onPick: (String) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        items(items) { item ->
-            Surface(
-                onClick = { onPick(item) },
-                shape = RoundedCornerShape(999.dp),
-                color = MaterialTheme.colorScheme.primaryContainer,
-            ) {
-                Text(
-                    item,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                )
-            }
-        }
-    }
-}
 
 // ============ FORM LAHAN ============
 
@@ -127,7 +105,8 @@ fun LahanFormDialog(repo: TanikuRepository, editId: Long?, onDismiss: () -> Unit
 @Composable
 fun MusimFormDialog(repo: TanikuRepository, lahanId: Long, onDismiss: () -> Unit) {
     val lahan = remember(lahanId) { repo.lahanById(lahanId) }
-    var komoditas by rememberSaveable { mutableStateOf("") }
+    var komoditasPilihan by rememberSaveable { mutableStateOf("") }
+    var komoditasLainnya by rememberSaveable { mutableStateOf("") }
     var tglMulai by rememberSaveable { mutableStateOf(today()) }
     var error by remember { mutableStateOf<String?>(null) }
 
@@ -138,9 +117,24 @@ fun MusimFormDialog(repo: TanikuRepository, lahanId: Long, onDismiss: () -> Unit
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Spacer(Modifier.height(8.dp))
-        LabeledField("Komoditas *", komoditas, { komoditas = it }, placeholder = "Contoh: Cabai")
-        Spacer(Modifier.height(6.dp))
-        SuggestionRow(KOMODITAS_CONTOH) { komoditas = it }
+        SelectField(
+            label = "Komoditas *",
+            options = KOMODITAS_PILIHAN.map { it to it },
+            selected = komoditasPilihan,
+            onSelect = {
+                komoditasPilihan = it
+                if (it != "Lainnya") komoditasLainnya = ""
+            },
+        )
+        if (komoditasPilihan == "Lainnya") {
+            Spacer(Modifier.height(8.dp))
+            LabeledField(
+                "Nama komoditas *",
+                komoditasLainnya,
+                { komoditasLainnya = it },
+                placeholder = "Contoh: Kacang Panjang",
+            )
+        }
         Spacer(Modifier.height(8.dp))
         DateField("Tanggal Mulai *", tglMulai, { tglMulai = it }, maxToday = true)
         if (error != null) {
@@ -154,6 +148,8 @@ fun MusimFormDialog(repo: TanikuRepository, lahanId: Long, onDismiss: () -> Unit
         DialogActions(
             onCancel = onDismiss,
             onSubmit = {
+                val komoditas =
+                    if (komoditasPilihan == "Lainnya") komoditasLainnya else komoditasPilihan
                 val message = repo.saveMusim(lahanId, komoditas, tglMulai)
                 if (message == null) onDismiss() else error = message
             },
