@@ -509,7 +509,6 @@ private fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
                         maxLines = 1,
                         softWrap = false,
                         modifier = Modifier
-                            .padding(start = 6.dp)
                             .layout { measurable, constraints ->
                                 val placeable = measurable.measure(
                                     constraints.copy(
@@ -522,6 +521,7 @@ private fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
                                     placeable.placeRelative(0, 0)
                                 }
                             }
+                            .padding(start = 6.dp)
                             .graphicsLayer { alpha = ((p - 0.3f) / 0.7f).coerceIn(0f, 1f) },
                     )
                 }

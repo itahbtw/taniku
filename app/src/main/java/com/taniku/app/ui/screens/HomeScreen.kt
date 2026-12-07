@@ -408,10 +408,11 @@ private fun MusimHeroTile(
     val foto = remember(komoditas) { komoditasFotoRes(komoditas) }
     val surface = MaterialTheme.colorScheme.surface
     Surface(
+        onClick = onSwitch,
         shape = RoundedCornerShape(14.dp),
         color = surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onSwitch),
+        modifier = Modifier.fillMaxWidth(),
     ) {
         BoxWithConstraints(Modifier.fillMaxWidth().height(112.dp)) {
             if (foto != null) {
