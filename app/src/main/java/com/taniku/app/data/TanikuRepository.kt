@@ -230,7 +230,10 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     fun setForeground(value: Boolean) {
         foreground = value
         if (value) {
-            syncNow()
+            // Status jaringan bisa sudah berubah saat aplikasi di latar belakang.
+            val online = isOnline()
+            _uiState.update { it.copy(online = online) }
+            if (online) syncNow()
             checkForUpdate(silent = true)
         }
     }
@@ -451,7 +454,9 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private suspend fun autoSyncLoop() {
         while (currentCoroutineContext().isActive) {
             delay(30_000)
-            if (foreground && auth != null && isOnline()) syncNow()
+            val online = isOnline()
+            _uiState.update { it.copy(online = online) }
+            if (foreground && auth != null && online) syncNow()
         }
     }
 

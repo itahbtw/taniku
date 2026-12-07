@@ -351,7 +351,7 @@ private fun StatTile(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = modifier.clip(shape).let { if (onClick != null) it.clickable(onClick = onClick) else it },
     ) {
-        Column(Modifier.padding(start = 18.dp, end = 14.dp, top = 14.dp, bottom = 16.dp)) {
+        Column(Modifier.padding(start = 14.dp, end = 12.dp, top = 14.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     label,
@@ -373,7 +373,7 @@ private fun StatTile(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier
-                        .size(48.dp)
+                        .size(40.dp)
                         .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -381,14 +381,14 @@ private fun StatTile(
                         icon,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(26.dp),
+                        modifier = Modifier.size(22.dp),
                     )
                 }
-                Spacer(Modifier.width(12.dp))
-                Column {
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(1f)) {
                     Text(
                         value,
-                        style = MaterialTheme.typography.titleMedium,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = valueColor,
                         maxLines = 1,

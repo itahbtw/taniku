@@ -1,6 +1,6 @@
 {
-  "versionCode": 20301,
-  "versionName": "2.3.1",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.3.1/taniku-2.3.1.apk",
-  "notes": "Tampilan Material 3 Expressive, palet warna baru, dan jarak kartu Home yang lebih rapat."
+  "versionCode": 20302,
+  "versionName": "2.3.2",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.3.2/taniku-2.3.2.apk",
+  "notes": "Perbaikan status koneksi dan angka ringkasan yang terpotong di Home."
 }
