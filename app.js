@@ -890,11 +890,28 @@
         state.data = newData;
         state.meta = merged.meta;
         state.savedData = clone(state.data);
-        state.selectedMusimId = null;
+        // Pertahankan musim yang dipilih jika masih aktif; jangan reset tiap sync.
+        const validMusimIds = new Set(
+          (newData.musimTanam || [])
+            .filter(
+              (m) =>
+                m.status === "aktif" &&
+                (newData.lahan || []).some((l) => Number(l.id) === Number(m.lahanId)),
+            )
+            .map((m) => Number(m.id)),
+        );
+        if (
+          state.selectedMusimId != null &&
+          validMusimIds.has(Number(state.selectedMusimId))
+        ) {
+          kvSet("taniku_active_musim", String(state.selectedMusimId));
+        } else {
+          state.selectedMusimId = null;
+          kvRemove("taniku_active_musim");
+        }
         kvSet(STORAGE_KEY, JSON.stringify(state.data));
         kvSet(META_KEY, JSON.stringify(state.meta));
         kvSet(DATA_SAVED_AT_KEY, String(Date.now()));
-        kvRemove("taniku_active_musim");
         // Simpan snapshot server terakhir sebagai base. Dengan begitu
         // perubahan lokal yang belum terkirim tetap terdeteksi (dan dicoba
         // lagi), sedangkan data yang hanya datang dari server tidak dianggap

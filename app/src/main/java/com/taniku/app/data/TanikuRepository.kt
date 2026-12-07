@@ -533,14 +533,28 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         data = normalizeDataShape(merged.data)
         meta = merged.meta
         savedData = data.deepCopy()
-        activeMusimId = null
-        store.remove(Keys.ACTIVE_MUSIM)
+        // Pertahankan musim yang sedang dipilih jika masih aktif. Tanpa ini,
+        // setiap sinkronisasi mengembalikan kartu ke musim paling atas.
+        val lahanIds = lahanList().map { it.idOf() }.toSet()
+        val kept = activeMusimId?.takeIf { id ->
+            musimList().any {
+                it.idOf() == id &&
+                    it.optString("status") == "aktif" &&
+                    toNumber(it.opt("lahanId")).toLong() in lahanIds
+            }
+        }
+        activeMusimId = kept
+        if (kept == null) {
+            store.remove(Keys.ACTIVE_MUSIM)
+        } else {
+            store.set(Keys.ACTIVE_MUSIM, kept.toString())
+        }
         persistData()
         persistMeta()
         base = BaseState(version, normalizeDataShape(remote.data), remote.meta.deepCopy())
         persistBase()
         persistSnapshot()
-        bump(selectedMusimId = null)
+        bump(selectedMusimId = kept)
     }
 
     private fun applyPushed(changes: List<Change>, response: JSONObject) {
