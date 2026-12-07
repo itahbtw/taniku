@@ -288,12 +288,12 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.taniku.app.ui.components.LabeledField(
-                    "Luas minimal (m²)", filterLuasMin, { filterLuasMin = it },
+                    "Min (m²)", filterLuasMin, { filterLuasMin = it },
                     modifier = Modifier.weight(1f),
                     keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
                 )
                 com.taniku.app.ui.components.LabeledField(
-                    "Luas maksimal (m²)", filterLuasMax, { filterLuasMax = it },
+                    "Maks (m²)", filterLuasMax, { filterLuasMax = it },
                     modifier = Modifier.weight(1f),
                     keyboardType = androidx.compose.ui.text.input.KeyboardType.Number,
                 )

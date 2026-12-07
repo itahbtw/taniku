@@ -1913,10 +1913,10 @@
       </select>
     </div>
     <div class="form-row">
-      <label class="auth-field">Luas minimal (m²)
+      <label class="auth-field">Min (m²)
         <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMin)}" placeholder="0" oninput="setLahanFilter('luasMin', this.value)">
       </label>
-      <label class="auth-field">Luas maksimal (m²)
+      <label class="auth-field">Maks (m²)
         <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMax)}" placeholder="∞" oninput="setLahanFilter('luasMax', this.value)">
       </label>
     </div>
