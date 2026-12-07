@@ -5,6 +5,7 @@ const STATIC_ASSETS = [
   "/",
   "/index.html",
   "/styles.css",
+  "/styles-expressive.css",
   "/app.js",
   "/chart.umd.min.js",
   "/favicon.svg",

@@ -27,7 +27,7 @@ jobs:
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: |
           mkdir -p deploy/api deploy/img/komoditas deploy/.well-known
-          cp index.html styles.css app.js chart.umd.min.js \
+          cp index.html styles.css styles-expressive.css app.js chart.umd.min.js \
              favicon.svg favicon.png icon-192.png icon-512.png \
              manifest.json sw.js deploy/
           cp .well-known/assetlinks.json deploy/.well-known/
@@ -42,9 +42,11 @@ jobs:
         run: |
           APP_VER=$(sha256sum deploy/app.js | cut -c1-10)
           CSS_VER=$(sha256sum deploy/styles.css | cut -c1-10)
+          EXP_VER=$(sha256sum deploy/styles-expressive.css | cut -c1-10)
           sed -i -E "s/app\.js\?v=[0-9a-f]+/app.js?v=$APP_VER/" deploy/index.html
           sed -i -E "s/styles\.css\?v=[0-9a-f]+/styles.css?v=$CSS_VER/" deploy/index.html
-          echo "app.js?v=$APP_VER styles.css?v=$CSS_VER"
+          sed -i -E "s/styles-expressive\.css\?v=[0-9a-f]+/styles-expressive.css?v=$EXP_VER/" deploy/index.html
+          echo "app.js?v=$APP_VER styles.css?v=$CSS_VER styles-expressive.css?v=$EXP_VER"
 
       - name: Pasang kunci SSH
         uses: webfactory/ssh-agent@v0.10.0
