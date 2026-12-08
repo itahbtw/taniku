@@ -113,6 +113,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 auth = auth,
                 authSkipped = store.get(StorageKeys.AUTH_SKIP) != null,
                 themePalette = ThemePalette.fromKey(store.get(StorageKeys.PALETTE)),
+                betaChannel = store.get(StorageKeys.BETA) == "1",
                 themeMode = when (theme) {
                     "dark" -> ThemeMode.DARK
                     "light" -> ThemeMode.LIGHT
@@ -206,6 +207,14 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     fun toggleTheme(currentlyDark: Boolean) {
         setThemeMode(if (currentlyDark) ThemeMode.LIGHT else ThemeMode.DARK)
+    }
+
+    fun setBetaChannel(enabled: Boolean) {
+        if (enabled) store.set(StorageKeys.BETA, "1") else store.remove(StorageKeys.BETA)
+        store.remove(StorageKeys.UPDATE_NOTIFIED)
+        store.remove(StorageKeys.UPDATE_CHECK)
+        _uiState.update { it.copy(betaChannel = enabled) }
+        checkForUpdate(silent = false)
     }
 
     // ============ PERSISTENSI ============
@@ -1298,8 +1307,12 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             try {
                 val last = store.get(StorageKeys.UPDATE_CHECK)?.toLongOrNull() ?: 0
                 if (silent && System.currentTimeMillis() - last < 6 * 60 * 60 * 1000) return@launch
+                val manifest =
+                    if (_uiState.value.betaChannel) "version-beta.json" else "version.json"
                 val (body, contentType) = withContext(Dispatchers.IO) {
-                    api.getText(BuildConfig.SITE_URL.trimEnd('/') + "/version.json?t=" + System.currentTimeMillis())
+                    api.getText(
+                        BuildConfig.SITE_URL.trimEnd('/') + "/$manifest?t=" + System.currentTimeMillis(),
+                    )
                 }
                 if (!contentType.contains("json", ignoreCase = true)) {
                     throw ApiException("Server update tidak merespons JSON", null, 0)

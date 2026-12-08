@@ -15,6 +15,8 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.taniku.app.BuildConfig
 import com.taniku.app.R
+import com.taniku.app.data.LocalStore
+import com.taniku.app.data.StorageKeys
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -29,7 +31,10 @@ class UpdateWorker(
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         try {
-            val url = BuildConfig.SITE_URL.trimEnd('/') + "/version.json?t=" + System.currentTimeMillis()
+            val beta = LocalStore(applicationContext).get(StorageKeys.BETA) == "1"
+            val manifest = if (beta) "version-beta.json" else "version.json"
+            val notifiedKey = if (beta) "notified_beta" else "notified"
+            val url = BuildConfig.SITE_URL.trimEnd('/') + "/$manifest?t=" + System.currentTimeMillis()
             val request = Request.Builder().url(url).build()
             OkHttpClient().newCall(request).execute().use { response ->
                 if (!response.isSuccessful) return@withContext Result.retry()
@@ -39,7 +44,7 @@ class UpdateWorker(
                 if (latest <= BuildConfig.VERSION_CODE) return@withContext Result.success()
 
                 val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                if (prefs.getInt(KEY_NOTIFIED, 0) >= latest) {
+                if (prefs.getInt(notifiedKey, 0) >= latest) {
                     return@withContext Result.success()
                 }
                 if (!canNotify()) return@withContext Result.success()
@@ -48,7 +53,7 @@ class UpdateWorker(
                     info.optString("versionName", latest.toString()),
                     info.optString("apkUrl", BuildConfig.APK_URL),
                 )
-                prefs.edit().putInt(KEY_NOTIFIED, latest).apply()
+                prefs.edit().putInt(notifiedKey, latest).apply()
                 Result.success()
             }
         } catch (e: Exception) {
@@ -94,6 +99,5 @@ class UpdateWorker(
         const val CHANNEL = "taniku-update"
         const val NOTIFICATION_ID = 1001
         const val PREFS = "taniku_update_worker"
-        const val KEY_NOTIFIED = "notified"
     }
 }

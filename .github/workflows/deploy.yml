@@ -33,7 +33,7 @@ jobs:
           cp lib/*.js deploy/lib/
           cp .well-known/assetlinks.json deploy/.well-known/
           cp img/komoditas/*.jpg deploy/img/komoditas/
-          cp server/version.json deploy/
+          cp server/version.json server/version-beta.json deploy/
           cp server/api/*.php server/api/.htaccess deploy/api/
           rm -f deploy/api/config.php
           cp server/root.htaccess deploy/.htaccess

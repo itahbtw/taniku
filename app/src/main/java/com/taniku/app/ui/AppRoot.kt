@@ -354,6 +354,7 @@ private fun MainScaffold(
             onExport = { pendingExport = true },
             onImport = { importLauncher.launch(arrayOf("*/*")) },
             onOpenTheme = { themeOpen = true },
+            onToggleBeta = { repo.setBetaChannel(!state.betaChannel) },
             onCheckUpdate = { repo.checkForUpdate(silent = false) },
             onOpenAbout = { aboutOpen = true },
             onLogout = { repo.logout() },
