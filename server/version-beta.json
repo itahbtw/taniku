@@ -1,10 +1,10 @@
 {
-  "versionCode": 20507,
-  "versionName": "2.6.0-beta.1",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.1/taniku-2.6.0-beta.1.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.1.",
+  "versionCode": 20508,
+  "versionName": "2.6.0-beta.2",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.2/taniku-2.6.0-beta.2.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.2.",
   "changes": [
-  "feat(onboarding): tur berpanduan dan rapikan tema",
-  "docs: gabungkan kredit foto ke README"
+  "test(nav): sesuaikan label Saprotan",
+  "feat(saprotan): tambah pencatatan stok dan laporan dari kartu Home"
 ]
 }
