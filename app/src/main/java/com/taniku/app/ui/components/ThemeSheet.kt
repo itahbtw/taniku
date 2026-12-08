@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -72,9 +73,12 @@ fun ThemeSheet(
             )
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionLabel("Mode")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     listOf(
-                        ThemeMode.SYSTEM to "Ikuti sistem",
+                        ThemeMode.SYSTEM to "Sistem",
                         ThemeMode.LIGHT to "Terang",
                         ThemeMode.DARK to "Gelap",
                         ThemeMode.AMOLED to "AMOLED",

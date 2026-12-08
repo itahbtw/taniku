@@ -22,6 +22,7 @@
       const AUTH_KEY = "taniku_auth";
       const LAST_USER_KEY = "taniku_last_user";
       const AUTH_SKIP_KEY = "taniku_auth_skip";
+      const ONBOARDING_KEY = "taniku_onboarding_done";
       const THEME_KEY = "taniku_theme";
       const PALETTE_KEY = "taniku_palette";
       const LARGE_TEXT_KEY = "taniku_large_text";
@@ -33,9 +34,6 @@
         { key: "orange", label: "Oranye", group: "Warna", swatch: "#e0701a" },
         { key: "rose", label: "Merah muda", group: "Warna", swatch: "#d6336c" },
         { key: "purple", label: "Ungu", group: "Warna", swatch: "#7e57c2" },
-        { key: "cb_rg", label: "Biru dan oranye", group: "Ramah buta warna", swatch: "#0072b2" },
-        { key: "cb_by", label: "Teal dan merah", group: "Ramah buta warna", swatch: "#00838f" },
-        { key: "mono", label: "Monokrom kontras tinggi", group: "Ramah buta warna", swatch: "#455a64" },
       ];
       const SITE_URL = "https://taniku.alwaysdata.net/";
       const APK_URL = "https://github.com/itahbtw/taniku/releases/latest";
@@ -1226,6 +1224,7 @@
             response.refreshToken,
           );
           showToast("Berhasil masuk", "success");
+          maybeShowOnboarding();
         } catch (e) {
           if (e.code === "EMAIL_NOT_VERIFIED") {
             closeModal();
@@ -1288,6 +1287,7 @@
       function skipAuth() {
         kvSet(AUTH_SKIP_KEY, "1");
         closeModal();
+        maybeShowOnboarding();
       }
 
       function openForgotModal() {
@@ -1446,6 +1446,42 @@
         }
         state.authMode = "login";
         openAuthModal();
+      }
+
+      const ONBOARDING_STEPS = [
+        ["🏠", "Home", "Di Home kamu melihat musim aktif, biaya, panen, penjualan, dan laba. Tombol + Aktivitas dan + Panen ada di bawah."],
+        ["🌱", "Lahan & musim", "Buka tab Lahan untuk menambah lahan, membuat musim tanam, memilih komoditas, dan menutup musim."],
+        ["🔎", "Cari & filter", "Gunakan kolom cari dan tombol filter. Tombol × menghapus pencarian; ringkasan filter muncul di bawahnya."],
+        ["📊", "Laporan", "Tab Laporan merangkum biaya, panen, penjualan, dan laba. Laporan juga bisa dicetak."],
+        ["☰", "Menu", "Menu kanan atas berisi akun, sinkron, cadangan, tema, bantuan, update, dan pilihan beta."],
+      ];
+
+      function maybeShowOnboarding() {
+        if (kvGet(ONBOARDING_KEY)) return;
+        showOnboarding(0);
+      }
+
+      function showOnboarding(step) {
+        const index = Math.max(0, Math.min(step, ONBOARDING_STEPS.length - 1));
+        const [icon, title, body] = ONBOARDING_STEPS[index];
+        const last = index === ONBOARDING_STEPS.length - 1;
+        openModal(
+          "Panduan Singkat",
+          `
+    <div style="text-align:center;font-size:40px;margin-bottom:8px;">${icon}</div>
+    <div style="font-size:20px;font-weight:800;text-align:center;margin-bottom:8px;">${title}</div>
+    <div class="card-sub" style="text-align:center;">${body}</div>
+    <div class="card-sub" style="text-align:center;margin-top:12px;">${index + 1} dari ${ONBOARDING_STEPS.length}</div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="finishOnboarding()">Lewati</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="${last ? "finishOnboarding()" : `showOnboarding(${index + 1})`}">${last ? "Mulai" : "Selanjutnya"}</button>
+    </div>`,
+        );
+      }
+
+      function finishOnboarding() {
+        kvSet(ONBOARDING_KEY, "1");
+        closeModal();
       }
 
       function openWelcomeModal() {
@@ -4604,9 +4640,9 @@
           `
     <div class="theme-section">
       <div class="theme-caption">Mode</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <div style="display:flex;gap:8px;overflow-x:auto;">
         ${[
-          ["system", "Ikuti sistem"],
+          ["system", "Sistem"],
           ["light", "Terang"],
           ["dark", "Gelap"],
           ["amoled", "AMOLED"],
@@ -4761,8 +4797,11 @@
         );
         if (state.auth) {
           syncNow();
+          maybeShowOnboarding();
         } else if (!hasResetLink && !kvGet(AUTH_SKIP_KEY)) {
           openWelcomeModal();
+        } else if (!hasResetLink) {
+          maybeShowOnboarding();
         }
         browserWindow.addEventListener("online", function () {
           if (state.auth) syncNow();
@@ -4894,6 +4933,8 @@
       browserWindow.setAuthMode = setAuthMode;
       browserWindow.submitAuth = submitAuth;
       browserWindow.skipAuth = skipAuth;
+      browserWindow.showOnboarding = showOnboarding;
+      browserWindow.finishOnboarding = finishOnboarding;
       browserWindow.syncNow = syncNow;
       browserWindow.logoutAccount = logoutAccount;
       browserWindow.toggleTheme = toggleTheme;

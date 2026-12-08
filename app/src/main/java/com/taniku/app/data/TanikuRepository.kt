@@ -181,7 +181,18 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     fun skipAuth() {
         store.set(StorageKeys.AUTH_SKIP, "1")
-        _uiState.update { it.copy(authSkipped = true, showWelcome = false) }
+        _uiState.update {
+            it.copy(
+                authSkipped = true,
+                showWelcome = false,
+                showOnboarding = store.get(StorageKeys.ONBOARDING) == null,
+            )
+        }
+    }
+
+    fun finishOnboarding() {
+        store.set(StorageKeys.ONBOARDING, "1")
+        _uiState.update { it.copy(showOnboarding = false) }
     }
 
     fun dismissAuthPrompt() {
@@ -633,6 +644,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 auth = newAuth,
                 authSkipped = false,
                 showWelcome = false,
+                showOnboarding = store.get(StorageKeys.ONBOARDING) == null,
                 authPrompt = null,
                 selectedMusimId = null,
                 syncPhase = SyncPhase.SYNCING,

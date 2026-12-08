@@ -44,6 +44,7 @@ data class UiState(
     val auth: Auth? = null,
     val authSkipped: Boolean = false,
     val showWelcome: Boolean = false,
+    val showOnboarding: Boolean = false,
     val authPrompt: String? = null,
     val pendingVerificationEmail: String? = null,
     val syncPhase: SyncPhase = SyncPhase.IDLE,

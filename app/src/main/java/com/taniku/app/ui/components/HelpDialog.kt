@@ -22,8 +22,6 @@ private val FAQ = listOf(
         "Buka Menu, pilih Cadangkan data. Kamu bisa mengunci file cadangan dengan kata sandi. Simpan file di tempat yang aman.",
     "Bagaimana ikut beta?" to
         "Buka Menu, pilih Cek update aplikasi, lalu aktifkan Ikut beta di dalam dialog update.",
-    "Kenapa angka besar tidak tampil?" to
-        "Pastikan memakai versi terbaru. Kartu ringkasan sudah dirancang menampilkan nominal sampai miliaran.",
 )
 
 @Composable

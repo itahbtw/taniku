@@ -4,6 +4,7 @@ internal object StorageKeys {
     const val AUTH = "taniku_auth"
     const val LAST_USER = "taniku_last_user"
     const val AUTH_SKIP = "taniku_auth_skip"
+    const val ONBOARDING = "taniku_onboarding_done"
     const val THEME = "taniku_theme"
     const val PALETTE = "taniku_palette"
     const val LARGE_TEXT = "taniku_large_text"
