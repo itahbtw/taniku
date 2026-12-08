@@ -68,6 +68,7 @@
         currentPage: "home",
         selectedMusimId: null,
         filterLahan: { aktivitas: null, panen: null },
+        komoditasFilter: { aktivitas: "", panen: "" },
         data: { lahan: [], musimTanam: [], aktivitas: [], panen: [] },
         meta: {}, // { "lahan:12": { u: <ms>, d: 0|1 } }
         savedData: null, // snapshot terakhir untuk mendeteksi perubahan
@@ -76,7 +77,7 @@
         authMode: "login",
         authBusy: false,
         search: { lahan: "", aktivitas: "", panen: "" },
-        lahanFilter: { lokasi: "", luasMin: "", luasMax: "" },
+        lahanFilter: { lokasi: "", komoditas: "", luasMin: "", luasMax: "" },
         dateFilter: {
           aktivitas: { from: "", to: "" },
           panen: { from: "", to: "" },
@@ -1886,6 +1887,13 @@
               `<option value="${escapeHtml(loc)}" ${f.lokasi === loc ? "selected" : ""}>${escapeHtml(loc)}</option>`,
           )
           .join("");
+        const komoditasList = Array.from(
+          new Set(
+            state.data.musimTanam
+              .map((m) => String(m.komoditas || "").trim())
+              .filter((v) => v !== ""),
+          ),
+        ).sort((a, b) => a.localeCompare(b));
         openModal(
           "Filter Lahan",
           `
@@ -1894,6 +1902,13 @@
       <select class="form-select" onchange="setLahanFilter('lokasi', this.value)">
         <option value="" ${f.lokasi === "" ? "selected" : ""}>Semua lokasi</option>
         ${lokasiOptions}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Komoditas</label>
+      <select class="form-select" onchange="setLahanFilter('komoditas', this.value)">
+        <option value="" ${f.komoditas === "" ? "selected" : ""}>Semua komoditas</option>
+        ${komoditasList.map((k) => `<option value="${escapeHtml(k)}" ${f.komoditas === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
       </select>
     </div>
     <div class="form-row">
@@ -1914,7 +1929,7 @@
       }
 
       function resetLahanFilter() {
-        state.lahanFilter = { lokasi: "", luasMin: "", luasMax: "" };
+        state.lahanFilter = { lokasi: "", komoditas: "", luasMin: "", luasMax: "" };
         const search = document.getElementById("searchLahan");
         state.search.lahan = "";
         if (search) search.value = "";
@@ -2036,6 +2051,14 @@
         const isAktivitas = page === "aktivitas";
         const aktifId = getFilterLahan(page) || 0;
         const dates = state.dateFilter[page];
+        const aktifKomoditas = state.komoditasFilter[page] || "";
+        const komoditasList = Array.from(
+          new Set(
+            state.data.musimTanam
+              .map((m) => String(m.komoditas || "").trim())
+              .filter((v) => v !== ""),
+          ),
+        ).sort((a, b) => a.localeCompare(b));
         const options = lahanList
           .map(
             (l) =>
@@ -2052,6 +2075,13 @@
         ${options}
       </select>
     </div>
+    <div class="form-group">
+      <label class="form-label">Komoditas</label>
+      <select class="form-select" onchange="setKomoditasFilter('${page}', this.value)">
+        <option value="" ${aktifKomoditas === "" ? "selected" : ""}>Semua komoditas</option>
+        ${komoditasList.map((k) => `<option value="${escapeHtml(k)}" ${aktifKomoditas === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
+      </select>
+    </div>
     <div class="form-row">
       <label class="auth-field">Dari tanggal
         <input class="form-input" type="date" value="${escapeHtml(dates.from)}" onchange="setDateFilter('${page}','from',this.value)">
@@ -2063,8 +2093,15 @@
     <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="resetListFilter('${page}')">Reset filter</button>`
         );
       }
+      function setKomoditasFilter(page, value) {
+        state.komoditasFilter[page] = value || "";
+        closeModal();
+        if (page === "aktivitas") renderAktivitas();
+        if (page === "panen") renderPanen();
+      }
       function resetListFilter(page) {
         setFilterLahan(page, null);
+        state.komoditasFilter[page] = "";
         state.dateFilter[page] = { from: "", to: "" };
         state.search[page] = "";
         state.listLimit[page] = 50;
@@ -2077,19 +2114,22 @@
       function renderFilterLahanInfo(page, infoId, lahanId, total, shown) {
         const btn = document.getElementById(page + "FilterBtn");
         const lahan = lahanId ? getLahanById(lahanId) : null;
+        const komoditas = state.komoditasFilter[page] || "";
+        const aktif = !!lahan || !!komoditas;
         if (btn) {
           btn.textContent = "Filter";
-          btn.classList.toggle("btn-primary", !!lahan);
-          btn.classList.toggle("btn-outline", !lahan);
-          btn.setAttribute(
-            "aria-label",
-            lahan ? "Filter aktif: " + lahan.nama : "Filter",
-          );
+          btn.classList.toggle("btn-primary", aktif);
+          btn.classList.toggle("btn-outline", !aktif);
+          btn.setAttribute("aria-label", aktif ? "Filter aktif" : "Filter");
         }
         const info = document.getElementById(infoId);
         if (!info) return;
-        info.innerHTML = lahan
-          ? `<div class="filter-info">Menampilkan <span class="chip">${escapeHtml(lahan.nama)}</span> ${shown} dari ${total} <button type="button" onclick="setFilterLahan('${page}', null)">Hapus filter</button></div>`
+        info.innerHTML = aktif
+          ? `<div class="filter-info">Menampilkan ${
+              lahan ? `<span class="chip">${escapeHtml(lahan.nama)}</span> ` : ""
+            }${
+              komoditas ? `<span class="chip">${escapeHtml(komoditas)}</span> ` : ""
+            }${shown} dari ${total} <button type="button" onclick="resetListFilter('${page}')">Hapus filter</button></div>`
           : "";
       }
       // penjualan array dalam panen (multi-buyer). Kompatibel dengan legacy.
@@ -2505,7 +2545,7 @@
         const query = state.search.lahan;
         if (query) {
           lahanList = lahanList.filter((l) =>
-            [l.nama, l.lokasi, l.luas]
+            [l.nama, l.lokasi, l.luas, ...getLahanMusim(l.id).map((m) => m.komoditas)]
               .join(" ")
               .toLowerCase()
               .includes(query),
@@ -2519,6 +2559,13 @@
               .includes(f.lokasi.toLowerCase()),
           );
         }
+        if (f.komoditas) {
+          lahanList = lahanList.filter((l) =>
+            getLahanMusim(l.id).some(
+              (m) => String(m.komoditas || "").toLowerCase() === f.komoditas.toLowerCase(),
+            ),
+          );
+        }
         if (f.luasMin !== "") {
           lahanList = lahanList.filter((l) => Number(l.luas) >= Number(f.luasMin));
         }
@@ -2527,7 +2574,7 @@
         }
         const el = document.getElementById("lahanList");
         if (lahanList.length === 0) {
-          const filtered = query || f.lokasi || f.luasMin !== "" || f.luasMax !== "";
+          const filtered = query || f.lokasi || f.komoditas || f.luasMin !== "" || f.luasMax !== "";
           el.innerHTML = filtered
             ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Tidak ada lahan yang cocok.<br>Coba ubah pencarian atau filter.</div></div>`
             : `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Belum ada lahan.<br>Tap "+ Lahan" untuk menambahkan.</div></div>`;
@@ -2589,13 +2636,21 @@
         const query = state.search.aktivitas;
         const dates = state.dateFilter.aktivitas;
         let filtered = query
-          ? list.filter((a) =>
-              [a.jenis, a.sarana, a.catatan, formatTanggal(a.tanggal)]
+          ? list.filter((a) => {
+              const m = getMusimById(a.musimId);
+              return [a.jenis, a.sarana, a.catatan, formatTanggal(a.tanggal), m ? m.komoditas : ""]
                 .join(" ")
                 .toLowerCase()
-                .includes(query),
-            )
+                .includes(query);
+            })
           : list;
+        const komoditas = state.komoditasFilter.aktivitas;
+        if (komoditas) {
+          filtered = filtered.filter((a) => {
+            const m = getMusimById(a.musimId);
+            return m && String(m.komoditas || "") === komoditas;
+          });
+        }
         if (dates.from) filtered = filtered.filter((a) => a.tanggal >= dates.from);
         if (dates.to) filtered = filtered.filter((a) => a.tanggal <= dates.to);
         const visible = filtered.slice(0, state.listLimit.aktivitas);
@@ -2653,13 +2708,21 @@
         const dates = state.dateFilter.panen;
         let filtered = query
           ? list.filter((p) => {
-              const haystack = [p.satuan, formatTanggal(p.tglPanen)];
+              const m = getMusimById(p.musimId);
+              const haystack = [p.satuan, formatTanggal(p.tglPanen), m ? m.komoditas : ""];
               salesOf(p).forEach((s) => {
                 haystack.push(s.pembeli, formatTanggal(s.tglJual));
               });
               return haystack.join(" ").toLowerCase().includes(query);
             })
           : list;
+        const komoditas = state.komoditasFilter.panen;
+        if (komoditas) {
+          filtered = filtered.filter((p) => {
+            const m = getMusimById(p.musimId);
+            return m && String(m.komoditas || "") === komoditas;
+          });
+        }
         if (dates.from) filtered = filtered.filter((p) => p.tglPanen >= dates.from);
         if (dates.to) filtered = filtered.filter((p) => p.tglPanen <= dates.to);
         const visible = filtered.slice(0, state.listLimit.panen);
@@ -4730,6 +4793,7 @@
       browserWindow.buatMusimDariSwitcher = buatMusimDariSwitcher;
       browserWindow.openLahanFilter = openLahanFilter;
       browserWindow.setFilterLahan = setFilterLahan;
+      browserWindow.setKomoditasFilter = setKomoditasFilter;
       browserWindow.openAccountModal = openAccountModal;
       browserWindow.openAuthModal = openAuthModal;
       browserWindow.setAuthMode = setAuthMode;

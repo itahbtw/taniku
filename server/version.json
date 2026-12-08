@@ -1,6 +1,6 @@
 {
-  "versionCode": 20400,
-  "versionName": "2.4.0",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.4.0/taniku-2.4.0.apk",
-  "notes": "Rilis Taniku 2.4.0."
+  "versionCode": 20401,
+  "versionName": "2.4.1",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.4.1/taniku-2.4.1.apk",
+  "notes": "Filter komoditas di Lahan, Aktivitas, dan Panen."
 }

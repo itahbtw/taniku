@@ -69,6 +69,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
     var filterLokasi by rememberSaveable { mutableStateOf("") }
+    var filterKomoditas by rememberSaveable { mutableStateOf("") }
     var filterLuasMin by rememberSaveable { mutableStateOf("") }
     var filterLuasMax by rememberSaveable { mutableStateOf("") }
     var showFilter by remember { mutableStateOf(false) }
@@ -79,21 +80,30 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
     var closeMusimId by remember { mutableStateOf<Long?>(null) }
 
     val all = remember(revision) { repo.lahanList() }
-    val filtered = remember(revision, search, filterLokasi, filterLuasMin, filterLuasMax) {
+    val komoditasList = remember(revision) {
+        repo.musimList().map { it.text("komoditas").trim() }.filter { it.isNotEmpty() }.distinct().sorted()
+    }
+    val filtered = remember(revision, search, filterLokasi, filterKomoditas, filterLuasMin, filterLuasMax) {
         all.filter { lahan ->
+            val komoditasLahan = repo.musimList()
+                .filter { it.optLong("lahanId") == lahan.idOf() }
+                .map { it.text("komoditas") }
             val query = search.lowercase()
             val matchSearch = query.isEmpty() ||
-                listOf(lahan.text("nama"), lahan.text("lokasi"), lahan.num("luas").toString())
+                (listOf(lahan.text("nama"), lahan.text("lokasi"), lahan.num("luas").toString()) + komoditasLahan)
                     .joinToString(" ").lowercase().contains(query)
             val matchLokasi = filterLokasi.isEmpty() ||
                 lahan.text("lokasi").lowercase().contains(filterLokasi.lowercase())
+            val matchKomoditas = filterKomoditas.isEmpty() ||
+                komoditasLahan.any { it.equals(filterKomoditas, ignoreCase = true) }
             val min = filterLuasMin.toDoubleOrNull()
             val max = filterLuasMax.toDoubleOrNull()
             val matchLuas = (min == null || lahan.num("luas") >= min) && (max == null || lahan.num("luas") <= max)
-            matchSearch && matchLokasi && matchLuas
+            matchSearch && matchLokasi && matchKomoditas && matchLuas
         }
     }
-    val isFiltering = search.isNotEmpty() || filterLokasi.isNotEmpty() || filterLuasMin.isNotEmpty() || filterLuasMax.isNotEmpty()
+    val isFiltering = search.isNotEmpty() || filterLokasi.isNotEmpty() || filterKomoditas.isNotEmpty() ||
+        filterLuasMin.isNotEmpty() || filterLuasMax.isNotEmpty()
 
     Column(Modifier.fillMaxSize()) {
         PageTitle("Lahan")
@@ -286,6 +296,13 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
         FormDialog(title = "Filter Lahan", onDismiss = { showFilter = false }) {
             SelectField("Lokasi", lokasiOptions, filterLokasi, { filterLokasi = it })
             Spacer(Modifier.height(8.dp))
+            SelectField(
+                "Komoditas",
+                listOf("" to "Semua komoditas") + komoditasList.map { it to it },
+                filterKomoditas,
+                { filterKomoditas = it },
+            )
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.taniku.app.ui.components.LabeledField(
                     "Min (m²)", filterLuasMin, { filterLuasMin = it },
@@ -301,6 +318,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
             TextButton(
                 onClick = {
                     filterLokasi = ""
+                    filterKomoditas = ""
                     filterLuasMin = ""
                     filterLuasMax = ""
                     search = ""

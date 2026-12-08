@@ -66,6 +66,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
     var filterLahanId by rememberSaveable { mutableStateOf(0L) }
+    var filterKomoditas by rememberSaveable { mutableStateOf("") }
     var dateFrom by rememberSaveable { mutableStateOf("") }
     var dateTo by rememberSaveable { mutableStateOf("") }
     var showFilter by remember { mutableStateOf(false) }
@@ -78,18 +79,24 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
     val filterLahan = remember(revision, filterLahanId) {
         lahanList.find { it.idOf() == filterLahanId }
     }
+    val komoditasList = remember(revision) {
+        repo.musimList().map { it.text("komoditas").trim() }.filter { it.isNotEmpty() }.distinct().sorted()
+    }
 
-    val filtered = remember(revision, search, filterLahanId, dateFrom, dateTo) {
+    val filtered = remember(revision, search, filterLahanId, filterKomoditas, dateFrom, dateTo) {
         semua.filter { a ->
             val musim = repo.musimById(a.optLong("musimId"))
             val matchLahan = filterLahanId == 0L || musim?.optLong("lahanId") == filterLahanId
+            val matchKomoditas = filterKomoditas.isEmpty() ||
+                musim?.text("komoditas").equals(filterKomoditas, ignoreCase = true)
             val query = search.lowercase()
             val matchSearch = query.isEmpty() || listOf(
                 a.text("jenis"), a.text("sarana"), a.text("catatan"), formatTanggal(a.text("tanggal")),
+                musim?.text("komoditas") ?: "",
             ).joinToString(" ").lowercase().contains(query)
             val matchDate = (dateFrom.isEmpty() || a.text("tanggal") >= dateFrom) &&
                 (dateTo.isEmpty() || a.text("tanggal") <= dateTo)
-            matchLahan && matchSearch && matchDate
+            matchLahan && matchKomoditas && matchSearch && matchDate
         }
     }
     var limit by rememberSaveable { mutableStateOf(50) }
@@ -121,7 +128,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
             }
         }
 
-        if (filterLahan != null || dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
+        if (filterLahan != null || filterKomoditas.isNotEmpty() || dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -131,12 +138,16 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                     Spacer(Modifier.width(4.dp))
                     Chip(filterLahan.text("nama"))
                 }
+                if (filterKomoditas.isNotEmpty()) {
+                    Spacer(Modifier.width(4.dp))
+                    Chip(filterKomoditas)
+                }
                 if (dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
                     Spacer(Modifier.width(4.dp))
                     Chip("${formatTanggal(dateFrom.ifEmpty { null })} – ${formatTanggal(dateTo.ifEmpty { null })}")
                 }
                 Text(" ${filtered.size} dari ${semua.size}", style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { filterLahanId = 0L; dateFrom = ""; dateTo = "" }) {
+                TextButton(onClick = { filterLahanId = 0L; filterKomoditas = ""; dateFrom = ""; dateTo = "" }) {
                     Text("Hapus")
                 }
             }
@@ -247,6 +258,13 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                 { filterLahanId = it.toLongOrNull() ?: 0L },
             )
             Spacer(Modifier.height(8.dp))
+            SelectField(
+                "Komoditas",
+                listOf("" to "Semua komoditas") + komoditasList.map { it to it },
+                filterKomoditas,
+                { filterKomoditas = it },
+            )
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DateField("Dari tanggal", dateFrom, { dateFrom = it }, modifier = Modifier.weight(1f))
                 DateField("Sampai tanggal", dateTo, { dateTo = it }, modifier = Modifier.weight(1f))
@@ -254,6 +272,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
             TextButton(
                 onClick = {
                     filterLahanId = 0L
+                    filterKomoditas = ""
                     dateFrom = ""
                     dateTo = ""
                     search = ""
