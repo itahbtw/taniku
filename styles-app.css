@@ -373,6 +373,12 @@ html[data-theme="dark"] .metric-tile .metric-icon {
 .history-item .list-item-amount.expense {
   color: var(--danger);
 }
+.history-panen .list-item-amount {
+  color: var(--warning);
+}
+.history-lahan .list-item-amount {
+  color: var(--text-muted);
+}
 html[data-theme="dark"] .history-aktivitas .history-icon {
   background: rgba(255, 107, 97, 0.14);
 }

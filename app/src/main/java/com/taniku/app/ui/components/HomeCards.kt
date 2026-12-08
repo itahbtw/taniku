@@ -403,11 +403,7 @@ internal fun HistoryRowModern(item: HistoryItem, shape: Shape) {
             Text(
                 item.amount?.let { formatRupiah(it) } ?: item.detail ?: "-",
                 style = MaterialTheme.typography.labelLarge,
-                color = when {
-                    item.type == "jual" -> MaterialTheme.colorScheme.primary
-                    item.amount != null -> MaterialTheme.colorScheme.error
-                    else -> MaterialTheme.colorScheme.onSurfaceVariant
-                },
+                color = tint,
             )
         }
     }
