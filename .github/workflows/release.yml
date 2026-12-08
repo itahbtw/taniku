@@ -29,6 +29,8 @@ jobs:
     steps:
       - name: Ambil kode
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - name: Hitung versi
         run: |
@@ -120,12 +122,19 @@ jobs:
           git fetch origin main
           git checkout main
           git reset --hard origin/main
+          PREV=$(git describe --tags --abbrev=0 HEAD 2>/dev/null || true)
+          if [ -n "$PREV" ]; then RANGE="$PREV..HEAD"; else RANGE="HEAD"; fi
+          CHANGES_JSON=$(git log --no-merges --pretty=format:'%s' "$RANGE" \
+            | grep -v '^chore(release)' \
+            | head -12 \
+            | jq -R -s 'split("\n") | map(select(length > 0))')
           cat > server/version-beta.json <<EOF
           {
             "versionCode": ${VERSION_CODE},
             "versionName": "${VERSION}",
             "apkUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/taniku-${VERSION}.apk",
-            "notes": "Rilis Taniku ${VERSION}."
+            "notes": "Rilis Taniku ${VERSION}.",
+            "changes": ${CHANGES_JSON}
           }
           EOF
           git add server/version-beta.json
@@ -135,7 +144,8 @@ jobs:
             "versionCode": ${VERSION_CODE},
             "versionName": "${VERSION}",
             "apkUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/v${VERSION}/taniku-${VERSION}.apk",
-            "notes": "Rilis Taniku ${VERSION}."
+            "notes": "Rilis Taniku ${VERSION}.",
+            "changes": ${CHANGES_JSON}
           }
           EOF
             git add server/version.json

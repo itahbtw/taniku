@@ -393,6 +393,7 @@ private fun MainScaffold(
         UpdateDialog(
             versionName = update.versionName,
             notes = update.notes,
+            changes = update.changes,
             onDownload = {
                 openUrl(context, update.apkUrl)
                 repo.dismissUpdate()

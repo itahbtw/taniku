@@ -18,6 +18,7 @@ data class UpdateInfo(
     val versionCode: Int,
     val notes: String,
     val apkUrl: String,
+    val changes: List<String> = emptyList(),
 )
 
 data class SyncConflict(

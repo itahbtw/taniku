@@ -621,6 +621,7 @@ fun WelcomeDialog(onLogin: () -> Unit, onSkip: () -> Unit) {
 fun UpdateDialog(
     versionName: String,
     notes: String,
+    changes: List<String>,
     onDownload: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -630,7 +631,14 @@ fun UpdateDialog(
         text = {
             Column {
                 Text("Versi terbaru $versionName tersedia.")
-                if (notes.isNotBlank()) {
+                if (changes.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text("Changelog", style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.height(4.dp))
+                    changes.forEach {
+                        Text("• $it", style = MaterialTheme.typography.bodySmall)
+                    }
+                } else if (notes.isNotBlank()) {
                     Spacer(Modifier.height(6.dp))
                     Text(notes, style = MaterialTheme.typography.bodySmall)
                 }

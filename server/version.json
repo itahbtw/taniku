@@ -1,6 +1,10 @@
 {
-  "versionCode": 20501,
-  "versionName": "2.5.1",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.1/taniku-2.5.1.apk",
-  "notes": "Rilis Taniku 2.5.1."
+  "versionCode": 20502,
+  "versionName": "2.5.2",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.2/taniku-2.5.2.apk",
+  "notes": "Dialog update kini menampilkan changelog.",
+  "changes": [
+    "Dialog update menampilkan daftar perubahan versi.",
+    "Changelog rilis diisi otomatis dari ringkasan commit."
+  ]
 }

@@ -4382,11 +4382,22 @@
           return true;
         }
 
+        const changes = Array.isArray(info.changes)
+          ? info.changes.map((c) => String(c || "").trim()).filter(Boolean)
+          : [];
+        const changelog = changes.length
+          ? `<div class="card-sub" style="margin-top:10px;"><b>Changelog</b></div>
+             <ul style="margin:6px 0 0 18px; padding:0; color:var(--text-muted); font-size:13px;">
+               ${changes.map((c) => `<li>${escapeHtml(c)}</li>`).join("")}
+             </ul>`
+          : info.notes
+            ? `<div class="card-sub" style="margin-top:8px;">${escapeHtml(String(info.notes))}</div>`
+            : "";
         openModal(
           "Update Tersedia",
           `
     <div class="card-sub">Versi terbaru <b>${escapeHtml(String(info.versionName || ""))}</b> tersedia.</div>
-    <div class="card-sub" style="margin-top:8px;">${escapeHtml(String(info.notes || ""))}</div>
+    ${changelog}
     <button type="button" class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="downloadUpdate()">
       Unduh APK
     </button>`

@@ -1332,6 +1332,11 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                             versionCode = latest,
                             notes = info.optString("notes"),
                             apkUrl = info.optString("apkUrl", BuildConfig.APK_URL),
+                            changes = info.optJSONArray("changes")?.let { arr ->
+                                (0 until arr.length()).mapNotNull { i ->
+                                    arr.optString(i).takeIf { it.isNotBlank() }
+                                }
+                            } ?: emptyList(),
                         ),
                     )
                 }
