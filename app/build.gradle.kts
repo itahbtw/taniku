@@ -25,7 +25,11 @@ val appVersionName = System.getenv("TANIKU_VERSION_NAME")
 
 android {
     namespace = "com.taniku.app"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
     buildToolsVersion = "37.0.0"
     buildFeatures {
         buildConfig = true
