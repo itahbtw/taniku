@@ -16,6 +16,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import com.taniku.app.data.ThemePalette
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -113,17 +115,41 @@ fun colorSchemeFor(palette: ThemePalette, dark: Boolean, context: Context): Colo
 fun TanikuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     palette: ThemePalette = ThemePalette.HIJAU,
+    largeText: Boolean = false,
+    highContrast: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
+    val density = LocalDensity.current
     val scheme = remember(palette, darkTheme) { colorSchemeFor(palette, darkTheme, context) }
+    val finalScheme = remember(scheme, highContrast, darkTheme) {
+        if (highContrast) scheme.withHighContrast(darkTheme) else scheme
+    }
     val chart = if (palette.spec().colorBlindSafe) ChartColorsSafe else ChartColorsDefault
-    CompositionLocalProvider(LocalChartColors provides chart) {
+    val fontScale = density.fontScale * if (largeText) 1.15f else 1f
+    CompositionLocalProvider(
+        LocalChartColors provides chart,
+        LocalDensity provides Density(density.density, fontScale),
+    ) {
         MaterialTheme(
-            colorScheme = scheme,
+            colorScheme = finalScheme,
             shapes = TanikuShapes,
             typography = TanikuTypography,
             content = content,
         )
     }
+}
+
+private fun ColorScheme.withHighContrast(dark: Boolean): ColorScheme {
+    val foreground = if (dark) Color.White else Color.Black
+    return copy(
+        onSurface = foreground,
+        onBackground = foreground,
+        onSurfaceVariant = if (dark) Color(0xFFE0E0E0) else Color(0xFF202020),
+        outline = foreground,
+        outlineVariant = if (dark) Color(0xFFBDBDBD) else Color(0xFF424242),
+        surfaceVariant = if (dark) Color(0xFF101010) else Color(0xFFF0F0F0),
+        background = if (dark) Color(0xFF000000) else Color.White,
+        surface = if (dark) Color(0xFF000000) else Color.White,
+    )
 }

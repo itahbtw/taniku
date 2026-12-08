@@ -89,6 +89,7 @@ import com.taniku.app.data.ToastType
 import com.taniku.app.data.UiState
 import com.taniku.app.ui.components.AboutDialog
 import com.taniku.app.ui.components.FloatingNavBar
+import com.taniku.app.ui.components.HelpDialog
 import com.taniku.app.ui.components.TanikuHeader
 import com.taniku.app.ui.components.AccountDialog
 import com.taniku.app.ui.components.AuthDialog
@@ -138,7 +139,12 @@ fun AppRoot(
             isAppearanceLightNavigationBars = !dark
         }
     }
-    TanikuTheme(darkTheme = dark, palette = state.themePalette) {
+    TanikuTheme(
+        darkTheme = dark,
+        palette = state.themePalette,
+        largeText = state.largeText,
+        highContrast = state.highContrast,
+    ) {
         if (!state.ready) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
@@ -177,6 +183,7 @@ private fun MainScaffold(
     var updateOpen by remember { mutableStateOf(false) }
     var accountOpen by remember { mutableStateOf(false) }
     var aboutOpen by remember { mutableStateOf(false) }
+    var helpOpen by remember { mutableStateOf(false) }
     var authOpen by remember { mutableStateOf(false) }
     var authMessage by remember { mutableStateOf<String?>(null) }
     var pendingImport by remember { mutableStateOf<Triple<String, BackupPreview, String>?>(null) }
@@ -358,6 +365,7 @@ private fun MainScaffold(
             onImport = { importLauncher.launch(arrayOf("*/*")) },
             onOpenTheme = { themeOpen = true },
             onCheckUpdate = { updateOpen = true },
+            onOpenHelp = { helpOpen = true },
             onOpenAbout = { aboutOpen = true },
             onLogout = { repo.logout() },
         )
@@ -366,8 +374,12 @@ private fun MainScaffold(
         ThemeSheet(
             mode = state.themeMode,
             palette = state.themePalette,
+            largeText = state.largeText,
+            highContrast = state.highContrast,
             onMode = { repo.setThemeMode(it) },
             onPalette = { repo.setThemePalette(it) },
+            onLargeText = { repo.setLargeText(it) },
+            onHighContrast = { repo.setHighContrast(it) },
             onDismiss = { themeOpen = false },
         )
     }
@@ -388,6 +400,9 @@ private fun MainScaffold(
     }
     if (aboutOpen) {
         AboutDialog(onDismiss = { aboutOpen = false })
+    }
+    if (helpOpen) {
+        HelpDialog(onDismiss = { helpOpen = false })
     }
     state.update?.let { update ->
         UpdateDialog(

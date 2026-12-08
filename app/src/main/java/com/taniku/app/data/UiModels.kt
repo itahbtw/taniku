@@ -50,6 +50,8 @@ data class UiState(
     val syncMessage: String = "Data tersimpan lokal",
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val themePalette: ThemePalette = ThemePalette.HIJAU,
+    val largeText: Boolean = false,
+    val highContrast: Boolean = false,
     val betaChannel: Boolean = false,
     val selectedMusimId: Long? = null,
     val online: Boolean = true,

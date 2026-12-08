@@ -45,8 +45,12 @@ import com.taniku.app.ui.theme.spec
 fun ThemeSheet(
     mode: ThemeMode,
     palette: ThemePalette,
+    largeText: Boolean,
+    highContrast: Boolean,
     onMode: (ThemeMode) -> Unit,
     onPalette: (ThemePalette) -> Unit,
+    onLargeText: (Boolean) -> Unit,
+    onHighContrast: (Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -80,6 +84,21 @@ fun ThemeSheet(
                     ).forEach { (m, label) ->
                         FilterChip(selected = mode == m, onClick = { onMode(m) }, label = { Text(label) })
                     }
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel("Tampilan")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = largeText,
+                        onClick = { onLargeText(!largeText) },
+                        label = { Text("Teks besar") },
+                    )
+                    FilterChip(
+                        selected = highContrast,
+                        onClick = { onHighContrast(!highContrast) },
+                        label = { Text("Kontras tinggi") },
+                    )
                 }
             }
             groups.forEach { (group, items) ->

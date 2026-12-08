@@ -40,6 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.clip
@@ -307,6 +308,7 @@ fun MenuSheet(
     onImport: () -> Unit,
     onOpenTheme: () -> Unit,
     onCheckUpdate: () -> Unit,
+    onOpenHelp: () -> Unit,
     onOpenAbout: () -> Unit,
     onLogout: () -> Unit,
 ) {
@@ -343,6 +345,10 @@ fun MenuSheet(
         add(
             listOf(
                 MenuEntry(Icons.Filled.SystemUpdate, "Cek update aplikasi") { onDismiss(); onCheckUpdate() },
+                MenuEntry(Icons.Filled.HelpOutline, "Bantuan & FAQ", "Panduan singkat pemakaian") {
+                    onDismiss()
+                    onOpenHelp()
+                },
                 MenuEntry(Icons.Filled.Info, "Tentang Taniku") { onDismiss(); onOpenAbout() },
             ),
         )
@@ -608,9 +614,17 @@ fun WelcomeDialog(onLogin: () -> Unit, onSkip: () -> Unit) {
         onDismissRequest = onSkip,
         title = { Text("Selamat datang di Taniku") },
         text = {
-            Text(
-                "Catat lahan, aktivitas, biaya, dan panen seperti biasa. Masuk dengan akun agar data tersinkron otomatis dan bisa dibuka dari perangkat lain.",
-            )
+            Column {
+                Text(
+                    "Catat lahan, aktivitas, biaya, dan panen seperti biasa. Masuk dengan akun agar data tersinkron otomatis dan bisa dibuka dari perangkat lain.",
+                )
+                Spacer(Modifier.height(10.dp))
+                Text("Langkah awal:", style = MaterialTheme.typography.labelLarge)
+                Spacer(Modifier.height(4.dp))
+                Text("1. Tambahkan lahan.", style = MaterialTheme.typography.bodySmall)
+                Text("2. Buat musim tanam dan pilih komoditas.", style = MaterialTheme.typography.bodySmall)
+                Text("3. Catat aktivitas serta panen dari Home.", style = MaterialTheme.typography.bodySmall)
+            }
         },
         confirmButton = { Button(onClick = onLogin) { Text("Masuk / Daftar") } },
         dismissButton = { TextButton(onClick = onSkip) { Text("Lanjutkan tanpa akun") } },

@@ -24,6 +24,8 @@
       const AUTH_SKIP_KEY = "taniku_auth_skip";
       const THEME_KEY = "taniku_theme";
       const PALETTE_KEY = "taniku_palette";
+      const LARGE_TEXT_KEY = "taniku_large_text";
+      const HIGH_CONTRAST_KEY = "taniku_high_contrast";
       const PALETTES = [
         { key: "green", label: "Hijau", group: "Warna", swatch: "#256b2c" },
         { key: "blue", label: "Biru", group: "Warna", swatch: "#1e6fd9" },
@@ -1453,6 +1455,12 @@
     <div class="card-sub" style="margin-bottom:14px;">
       Catat lahan, aktivitas, biaya, dan panen seperti biasa. Masuk dengan akun agar
       data tersinkron otomatis dan bisa dibuka dari perangkat lain.
+    </div>
+    <div class="card-sub" style="margin-bottom:6px;font-weight:700;">Langkah awal:</div>
+    <div class="card-sub" style="margin-bottom:14px;">
+      1. Tambahkan lahan.<br>
+      2. Buat musim tanam dan pilih komoditas.<br>
+      3. Catat aktivitas serta panen dari Home.
     </div>
     <div style="display:flex; gap:8px;">
       <button type="button" class="btn btn-primary" style="flex:1;" onclick="setAuthMode('login')">Masuk / Daftar</button>
@@ -4289,6 +4297,9 @@
       <button type="button" class="menu-item" onclick="closeModal(); checkForUpdate()">
         <span class="menu-icon">⬆️</span><span>Cek update aplikasi</span>
       </button>
+      <button type="button" class="menu-item" onclick="closeModal(); openHelp()">
+        <span class="menu-icon">❓</span><span>Bantuan &amp; FAQ</span>
+      </button>
       <button type="button" class="menu-item" onclick="closeModal(); openAbout()">
         <span class="menu-icon">ℹ️</span><span>Tentang Taniku</span>
       </button>
@@ -4300,6 +4311,27 @@
           : ""
       }
     </div>`
+        );
+      }
+
+      function openHelp() {
+        const faq = [
+          ["Mulai dari mana?", "Buka menu Lahan, tambahkan lahan, lalu buat musim tanam. Aktivitas dan panen dicatat dari Home."],
+          ["Apa itu musim aktif?", "Musim yang dipakai untuk ringkasan Home. Tekan kartu Musim aktif untuk menggantinya."],
+          ["Kenapa data tidak sinkron?", "Pastikan internet tersambung dan sudah masuk akun. Buka Menu → Sinkron sekarang."],
+          ["Apa arti badge Offline?", "Aplikasi memakai data lokal. Saat koneksi kembali, perubahan akan dicoba disinkronkan."],
+          ["Bagaimana mencadangkan data?", "Menu → Cadangkan data. File bisa dikunci dengan kata sandi."],
+          ["Bagaimana ikut beta?", "Menu → Cek update aplikasi → aktifkan Ikut beta."],
+        ];
+        openModal(
+          "Bantuan &amp; FAQ",
+          `<div class="card-sub" style="margin-bottom:12px;">Panduan singkat untuk pengguna baru.</div>` +
+            faq
+              .map(
+                ([q, a]) =>
+                  `<div style="margin-bottom:14px;"><div style="font-weight:700;">${escapeHtml(q)}</div><div class="card-sub">${escapeHtml(a)}</div></div>`,
+              )
+              .join(""),
         );
       }
 
@@ -4535,6 +4567,18 @@
         document.documentElement.setAttribute("data-palette", found);
       }
 
+      function applyDisplayOptions() {
+        document.documentElement.classList.toggle("text-large", kvGet(LARGE_TEXT_KEY) === "1");
+        document.documentElement.classList.toggle("high-contrast", kvGet(HIGH_CONTRAST_KEY) === "1");
+      }
+
+      function toggleDisplayOption(key) {
+        const current = kvGet(key) === "1";
+        if (current) kvRemove(key); else kvSet(key, "1");
+        applyDisplayOptions();
+        openThemeSheet();
+      }
+
       function pilihPalette(key) {
         kvSet(PALETTE_KEY, key);
         applyPalette(key);
@@ -4569,6 +4613,13 @@
               `<button type="button" class="btn ${mode === key ? "btn-primary" : "btn-outline"}" onclick="setThemeModeWeb('${key}')">${label}</button>`,
           )
           .join("")}
+      </div>
+    </div>
+    <div class="theme-section" style="margin-top:16px;">
+      <div class="theme-caption">Tampilan</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn ${kvGet(LARGE_TEXT_KEY) === "1" ? "btn-primary" : "btn-outline"}" onclick="toggleDisplayOption('${LARGE_TEXT_KEY}')">Teks besar</button>
+        <button type="button" class="btn ${kvGet(HIGH_CONTRAST_KEY) === "1" ? "btn-primary" : "btn-outline"}" onclick="toggleDisplayOption('${HIGH_CONTRAST_KEY}')">Kontras tinggi</button>
       </div>
     </div>
     ${groups
@@ -4609,6 +4660,7 @@
         }
         document.body.classList.toggle("in-app", isApp());
         applyPalette(kvGet(PALETTE_KEY) || "green");
+        applyDisplayOptions();
         applyTheme(preferredTheme());
         if (browserWindow.matchMedia && !kvGet(THEME_KEY)) {
           const query = browserWindow.matchMedia("(prefers-color-scheme: dark)");
@@ -4853,6 +4905,7 @@
       browserWindow.openThemeSheet = openThemeSheet;
       browserWindow.pilihPalette = pilihPalette;
       browserWindow.setThemeModeWeb = setThemeModeWeb;
+      browserWindow.toggleDisplayOption = toggleDisplayOption;
       browserWindow.openVerificationModal = openVerificationModal;
       browserWindow.resendVerification = resendVerification;
       browserWindow.afterVerify = afterVerify;
@@ -4869,6 +4922,7 @@
       browserWindow.submitDeleteAccount = submitDeleteAccount;
       browserWindow.toggleThemeFromMenu = toggleThemeFromMenu;
       browserWindow.openAbout = openAbout;
+      browserWindow.openHelp = openHelp;
       browserWindow.openDataModal = openDataModal;
       browserWindow.exportBackup = exportBackup;
       browserWindow.handleBackupFile = handleBackupFile;
