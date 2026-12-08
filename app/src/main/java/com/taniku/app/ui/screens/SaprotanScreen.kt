@@ -1,0 +1,227 @@
+package com.taniku.app.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import com.taniku.app.data.TanikuRepository
+import com.taniku.app.data.UiState
+import com.taniku.app.data.formatRupiah
+import com.taniku.app.data.idOf
+import com.taniku.app.data.num
+import com.taniku.app.data.text
+import com.taniku.app.ui.components.ConfirmDialog
+import com.taniku.app.ui.components.DialogActions
+import com.taniku.app.ui.components.EmptyState
+import com.taniku.app.ui.components.FormDialog
+import com.taniku.app.ui.components.LabeledField
+import com.taniku.app.ui.components.PageTitle
+import com.taniku.app.ui.components.SearchField
+import com.taniku.app.ui.components.SelectField
+import com.taniku.app.ui.components.groupedShape
+
+private val KATEGORI_SAPROTAN = listOf("Pupuk", "Pestisida", "Benih", "Alat", "Lainnya")
+
+@Composable
+fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
+    val revision = state.revision
+    var search by rememberSaveable { mutableStateOf("") }
+    var showForm by remember { mutableStateOf(false) }
+    var editId by remember { mutableStateOf<Long?>(null) }
+    var deleteId by remember { mutableStateOf<Long?>(null) }
+
+    val all = remember(revision) { repo.saprotanList() }
+    val filtered = remember(revision, search) {
+        val q = search.trim().lowercase()
+        if (q.isEmpty()) all else all.filter {
+            listOf(it.text("nama"), it.text("kategori"), it.text("satuan"))
+                .joinToString(" ").lowercase().contains(q)
+        }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        PageTitle("Saprotan")
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            SearchField(
+                value = search,
+                onValueChange = { search = it },
+                placeholder = "Cari saprotan...",
+                modifier = Modifier.weight(1f),
+            )
+            Button(onClick = { editId = null; showForm = true }, modifier = Modifier.height(48.dp)) {
+                Icon(Icons.Filled.Add, contentDescription = null)
+                Spacer(Modifier.width(4.dp))
+                Text("Stok")
+            }
+        }
+
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            if (filtered.isEmpty()) {
+                item {
+                    EmptyState(
+                        title = if (search.isNotBlank()) "Saprotan tidak ditemukan" else "Belum ada saprotan",
+                        subtitle = if (search.isNotBlank()) "Coba kata kunci lain." else "Tap \"+ Stok\" untuk menambah pupuk, pestisida, atau benih.",
+                        icon = "📦",
+                    )
+                }
+            }
+            itemsIndexed(filtered, key = { _, item -> item.idOf() }) { index, row ->
+                val stok = row.num("stok")
+                val minimum = row.num("stokMin")
+                val menipis = minimum > 0 && stok <= minimum
+                Surface(
+                    shape = groupedShape(index, filtered.size, outer = 24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Inventory2,
+                            contentDescription = null,
+                            tint = if (menipis) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(row.text("nama"), fontWeight = FontWeight.SemiBold)
+                            Text(
+                                "${row.text("kategori").ifEmpty { "Lainnya" }} · ${row.text("satuan")}",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                "Stok ${row.num("stok")} ${row.text("satuan")}" +
+                                    if (minimum > 0) " · min ${row.num("stokMin")}" else "",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (menipis) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (row.num("harga") > 0) {
+                                Text(formatRupiah(row.num("harga")), style = MaterialTheme.typography.labelSmall)
+                            }
+                        }
+                        IconButton(onClick = { editId = row.idOf(); showForm = true }) {
+                            Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { deleteId = row.idOf() }) {
+                            Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showForm) {
+        SaprotanFormDialog(
+            repo = repo,
+            editId = editId,
+            onDismiss = { showForm = false },
+        )
+    }
+    deleteId?.let { id ->
+        val row = remember(id) { repo.saprotanById(id) }
+        ConfirmDialog(
+            title = "Hapus Saprotan?",
+            message = "Hapus \"${row?.text("nama") ?: "item ini"}\" dari daftar stok?",
+            confirmText = "Hapus",
+            onConfirm = {
+                repo.deleteSaprotan(id)
+                deleteId = null
+            },
+            onDismiss = { deleteId = null },
+        )
+    }
+}
+
+@Composable
+private fun SaprotanFormDialog(
+    repo: TanikuRepository,
+    editId: Long?,
+    onDismiss: () -> Unit,
+) {
+    val existing = remember(editId) { editId?.let { repo.saprotanById(it) } }
+    var nama by rememberSaveable { mutableStateOf(existing?.text("nama") ?: "") }
+    var kategori by rememberSaveable { mutableStateOf(existing?.text("kategori") ?: "Pupuk") }
+    var satuan by rememberSaveable { mutableStateOf(existing?.text("satuan") ?: "kg") }
+    var stok by rememberSaveable { mutableStateOf(existing?.num("stok")?.toString() ?: "") }
+    var stokMin by rememberSaveable { mutableStateOf(existing?.num("stokMin")?.toString() ?: "") }
+    var harga by rememberSaveable { mutableStateOf(existing?.num("harga")?.toString() ?: "") }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    FormDialog(title = if (editId == null) "Tambah Saprotan" else "Edit Saprotan", onDismiss = onDismiss) {
+        LabeledField("Nama *", nama, { nama = it }, placeholder = "Contoh: Pupuk Urea")
+        Spacer(Modifier.height(8.dp))
+        SelectField(
+            "Kategori",
+            KATEGORI_SAPROTAN.map { it to it },
+            kategori,
+            { kategori = it },
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LabeledField("Satuan *", satuan, { satuan = it }, modifier = Modifier.weight(1f), placeholder = "kg / liter")
+            LabeledField("Harga", harga, { harga = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LabeledField("Stok", stok, { stok = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
+            LabeledField("Stok minimum", stokMin, { stokMin = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
+        }
+        if (error != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+        }
+        DialogActions(
+            onCancel = onDismiss,
+            onSubmit = {
+                val message = repo.saveSaprotan(
+                    editId = editId,
+                    nama = nama,
+                    kategori = kategori,
+                    satuan = satuan,
+                    stok = stok.toDoubleOrNull() ?: 0.0,
+                    stokMin = stokMin.toDoubleOrNull() ?: 0.0,
+                    harga = harga.toDoubleOrNull() ?: 0.0,
+                )
+                if (message == null) onDismiss() else error = message
+            },
+        )
+    }
+}

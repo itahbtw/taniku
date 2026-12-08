@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Agriculture
-import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
@@ -40,7 +40,7 @@ val NAV_ITEMS = listOf(
     NavItem("lahan", "Lahan", Icons.Filled.Grass),
     NavItem("aktivitas", "Aktivitas", Icons.Filled.EditNote),
     NavItem("panen", "Panen", Icons.Filled.Agriculture),
-    NavItem("laporan", "Laporan", Icons.Filled.BarChart),
+    NavItem("saprotan", "Saprotan", Icons.Filled.Inventory2),
 )
 
 @Composable

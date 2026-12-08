@@ -8,7 +8,8 @@ object Collections {
     const val MUSIM = "musimTanam"
     const val AKTIVITAS = "aktivitas"
     const val PANEN = "panen"
-    val ALL = listOf(LAHAN, MUSIM, AKTIVITAS, PANEN)
+    const val SAPROTAN = "saprotan"
+    val ALL = listOf(LAHAN, MUSIM, AKTIVITAS, PANEN, SAPROTAN)
 }
 
 fun emptyData(): JSONObject = JSONObject().apply {

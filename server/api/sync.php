@@ -207,7 +207,7 @@ function validate_penjualan($value): void
 function validate_change(array $change, int $newU): array
 {
     $key = (string) ($change['key'] ?? '');
-    if (!in_array($key, ['lahan', 'musimTanam', 'aktivitas', 'panen'], true)) {
+    if (!in_array($key, ['lahan', 'musimTanam', 'aktivitas', 'panen', 'saprotan'], true)) {
         fail('Jenis data tidak valid', 400, 'INVALID_CHANGE');
     }
     $id = (int) ($change['id'] ?? 0);

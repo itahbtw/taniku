@@ -45,7 +45,7 @@
       const DATA_SAVED_AT_KEY = "taniku_data_saved_at";
       const SEED_VERSION_KEY = "taniku_seed_version";
       const SEED_VERSION = 10;
-      const COLLECTIONS = ["lahan", "musimTanam", "aktivitas", "panen"];
+      const COLLECTIONS = ["lahan", "musimTanam", "aktivitas", "panen", "saprotan"];
 
       // Alamat API. Bisa dioverride lewat ?api=... (dipakai WebView Android)
       // atau browserWindow.TANIKU_API_BASE sebelum skrip ini dijalankan.
@@ -76,7 +76,7 @@
         auth: null, // { token, email, userId }
         authMode: "login",
         authBusy: false,
-        search: { lahan: "", aktivitas: "", panen: "" },
+        search: { lahan: "", aktivitas: "", panen: "", saprotan: "" },
         lahanFilter: { lokasi: "", komoditas: "", luasMin: "", luasMax: "" },
         dateFilter: {
           aktivitas: { from: "", to: "" },
@@ -105,7 +105,7 @@
           return Number.isFinite(n) ? n : 0;
         };
         const toText = (v) => (v == null ? "" : String(v));
-        ["lahan", "musimTanam", "aktivitas", "panen"].forEach((k) => {
+        COLLECTIONS.forEach((k) => {
           data[k] = Array.isArray(src[k]) ? src[k].filter(isObject) : [];
         });
         data.lahan.forEach((l) => {
@@ -162,6 +162,16 @@
           } else {
             delete p.penjualan;
           }
+        });
+        data.saprotan.forEach((s) => {
+          s.id = toNumber(s.id);
+          s.nama = toText(s.nama);
+          s.kategori = toText(s.kategori);
+          s.satuan = toText(s.satuan);
+          s.stok = toNumber(s.stok);
+          s.stokMin = toNumber(s.stokMin);
+          s.harga = toNumber(s.harga);
+          s.catatan = toText(s.catatan);
         });
         return data;
       }
@@ -1549,7 +1559,7 @@
         state.savedData = clone(state.data);
         state.base = { version: 0, data: emptyData(), meta: {} };
         state.selectedMusimId = null;
-        state.search = { lahan: "", aktivitas: "", panen: "" };
+        state.search = { lahan: "", aktivitas: "", panen: "", saprotan: "" };
         state.filterLahan = { aktivitas: null, panen: null };
         state.dateFilter = {
           aktivitas: { from: "", to: "" },
@@ -1905,6 +1915,7 @@
         if (key === "lahan") renderLahan();
         if (key === "aktivitas") renderAktivitas();
         if (key === "panen") renderPanen();
+        if (key === "saprotan") renderSaprotan();
       }
 
       function clearSearch(key) {
@@ -1919,6 +1930,7 @@
         if (key === "lahan") renderLahan();
         if (key === "aktivitas") renderAktivitas();
         if (key === "panen") renderPanen();
+        if (key === "saprotan") renderSaprotan();
       }
 
       function setDateFilter(key, part, value) {
@@ -2311,6 +2323,7 @@
         if (page === "aktivitas") renderAktivitas();
         if (page === "panen") renderPanen();
         if (page === "laporan") renderLaporan();
+        if (page === "saprotan") renderSaprotan();
       }
 
       // ============ RENDER: HOME ============
@@ -2366,7 +2379,7 @@
               </div>
             </div>
           </div>
-          <div class="musim-tile">
+          <div class="musim-tile musim-tile-click" role="button" tabindex="0" onclick="navigate('laporan')" onkeydown="if (event.key === 'Enter') navigate('laporan')">
             <div class="musim-tile-label">Biaya</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9-1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V7h2z"/></svg>
@@ -2376,7 +2389,7 @@
               </div>
             </div>
           </div>
-          <div class="musim-tile">
+          <div class="musim-tile musim-tile-click" role="button" tabindex="0" onclick="navigate('laporan')" onkeydown="if (event.key === 'Enter') navigate('laporan')">
             <div class="musim-tile-label">Panen</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 12c.93 0 1.78.28 2.5.76V8c0-1.1-.9-2-2-2h-6.29l-1.06-1.06 1.41-1.41-.71-.71-3.53 3.53.71.71 1.41-1.41L13 6.71V9c0 1.1-.9 2-2 2h-.54A5.98 5.98 0 0 1 12 15c0 .34-.04.67-.09 1h3.14c.25-2.25 2.14-4 4.45-4z"/><path d="M19.5 13c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5 3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5zm0 5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM4 9h5c0-1.1-.9-2-2-2H4c-.55 0-1 .45-1 1s.45 1 1 1zm5.83 4.82-.18-.47.93-.35a4.92 4.92 0 0 0-2.31-2.43l-.4.89-.46-.21.4-.9C7.26 10.13 6.64 10 6 10c-.53 0-1.04.11-1.52.26l.34.91-.47.18-.35-.93a4.92 4.92 0 0 0-2.43 2.31l.89.4-.21.46-.9-.4C1.13 13.74 1 14.36 1 15c0 .53.11 1.04.26 1.52l.91-.34.18.47-.93.35a4.92 4.92 0 0 0 2.31 2.43l.4-.89.46.21-.4.9c.55.22 1.17.35 1.81.35.53 0 1.04-.11 1.52-.26l-.34-.91.47-.18.35.93a4.92 4.92 0 0 0 2.43-2.31l-.89-.4.21-.46.9.4c.22-.55.35-1.17.35-1.81 0-.53-.11-1.04-.26-1.52l-.91.34zm-2.68 3.95c-1.53.63-3.29-.09-3.92-1.62-.63-1.53.09-3.29 1.62-3.92 1.53-.63 3.29.09 3.92 1.62.64 1.53-.09 3.29-1.62 3.92z"/></svg>
@@ -2386,7 +2399,7 @@
               </div>
             </div>
           </div>
-          <div class="musim-tile">
+          <div class="musim-tile musim-tile-click" role="button" tabindex="0" onclick="navigate('laporan')" onkeydown="if (event.key === 'Enter') navigate('laporan')">
             <div class="musim-tile-label">Penjualan</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12 1.2-2.18h7.45c.75 0 1.41-.41 1.75-1.03L21.7 5H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
@@ -2396,7 +2409,7 @@
               </div>
             </div>
           </div>
-          <div class="musim-tile">
+          <div class="musim-tile musim-tile-click" role="button" tabindex="0" onclick="navigate('laporan')" onkeydown="if (event.key === 'Enter') navigate('laporan')">
             <div class="musim-tile-label">${laba >= 0 ? "Laba" : "Rugi"}</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${laba >= 0 ? "m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" : "m16 18 2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6z"}"/></svg>
@@ -2701,6 +2714,131 @@
       </div>`;
           })
           .join("");
+      }
+
+      // ============ RENDER: SAPROTAN ============
+      function getSaprotanList() {
+        return Array.isArray(state.data.saprotan) ? state.data.saprotan : [];
+      }
+
+      function renderSaprotan() {
+        const el = document.getElementById("saprotanList");
+        if (!el) return;
+        const q = state.search.saprotan;
+        let list = getSaprotanList();
+        if (q) {
+          list = list.filter((s) =>
+            [s.nama, s.kategori, s.satuan].join(" ").toLowerCase().includes(q),
+          );
+        }
+        if (!list.length) {
+          el.innerHTML = q
+            ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Saprotan tidak ditemukan.</div></div>`
+            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Stok" untuk menambah.</div></div>`;
+          return;
+        }
+        el.innerHTML = list
+          .map((s) => {
+            const stok = Number(s.stok) || 0;
+            const min = Number(s.stokMin) || 0;
+            const menipis = min > 0 && stok <= min;
+            return `<div class="card" style="margin-bottom:2px;">
+              <div style="display:flex;align-items:flex-start;gap:8px;">
+                <div style="flex:1;min-width:0;">
+                  <div class="card-title">${escapeHtml(s.nama || "-")}</div>
+                  <div class="card-sub">${escapeHtml(s.kategori || "Lainnya")} · ${escapeHtml(s.satuan || "")}</div>
+                  <div class="card-sub" style="margin-top:4px;${menipis ? "color:var(--danger);font-weight:700;" : ""}">
+                    Stok ${stok.toLocaleString("id-ID")} ${escapeHtml(s.satuan || "")}${min > 0 ? ` · min ${min.toLocaleString("id-ID")}` : ""}
+                  </div>
+                  ${Number(s.harga) > 0 ? `<div class="card-sub">${formatRupiah(Number(s.harga))}</div>` : ""}
+                </div>
+                <div style="display:flex;gap:2px;">
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="openSaprotanModal(${s.id})">Edit</button>
+                  <button type="button" class="btn btn-ghost btn-sm" onclick="deleteSaprotanWeb(${s.id})">Hapus</button>
+                </div>
+              </div>
+            </div>`;
+          })
+          .join("");
+      }
+
+      function openSaprotanModal(id) {
+        const row = id ? getSaprotanList().find((s) => s.id === id) : null;
+        const kategori = ["Pupuk", "Pestisida", "Benih", "Alat", "Lainnya"];
+        openModal(
+          row ? "Edit Saprotan" : "Tambah Saprotan",
+          `<form onsubmit="saveSaprotanWeb(event, ${row ? row.id : "null"})">
+            <label class="auth-field">Nama *
+              <input class="form-input" name="nama" required value="${escapeHtml(row ? row.nama : "")}" placeholder="Contoh: Pupuk Urea" />
+            </label>
+            <div class="form-row">
+              <label class="auth-field">Kategori
+                <select class="form-select" name="kategori">
+                  ${kategori.map((k) => `<option ${row && row.kategori === k ? "selected" : ""}>${k}</option>`).join("")}
+                </select>
+              </label>
+              <label class="auth-field">Satuan *
+                <input class="form-input" name="satuan" required value="${escapeHtml(row ? row.satuan : "kg")}" placeholder="kg / liter" />
+              </label>
+            </div>
+            <div class="form-row">
+              <label class="auth-field">Stok
+                <input class="form-input" name="stok" type="number" min="0" step="any" value="${row ? Number(row.stok) || 0 : 0}" />
+              </label>
+              <label class="auth-field">Stok minimum
+                <input class="form-input" name="stokMin" type="number" min="0" step="any" value="${row ? Number(row.stokMin) || 0 : 0}" />
+              </label>
+            </div>
+            <label class="auth-field">Harga rata-rata
+              <input class="form-input" name="harga" type="number" min="0" step="any" value="${row ? Number(row.harga) || 0 : 0}" />
+            </label>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-top:12px;">Simpan</button>
+          </form>`,
+        );
+      }
+
+      function saveSaprotanWeb(event, id) {
+        event.preventDefault();
+        const fd = new FormData(event.target);
+        const nama = String(fd.get("nama") || "").trim();
+        const satuan = String(fd.get("satuan") || "").trim();
+        if (!nama || !satuan) {
+          showToast("Lengkapi nama dan satuan", "error");
+          return;
+        }
+        const row = {
+          kategori: String(fd.get("kategori") || "").trim(),
+          satuan,
+          stok: Math.max(0, Number(fd.get("stok")) || 0),
+          stokMin: Math.max(0, Number(fd.get("stokMin")) || 0),
+          harga: Math.max(0, Number(fd.get("harga")) || 0),
+        };
+        if (id) {
+          const existing = getSaprotanList().find((s) => s.id === id);
+          if (existing) Object.assign(existing, row, { nama });
+        } else {
+          state.data.saprotan.push({ id: nextId("saprotan"), nama, ...row });
+        }
+        saveData();
+        closeModal();
+        renderSaprotan();
+        showToast("Saprotan tersimpan", "success");
+      }
+
+      function deleteSaprotanWeb(id) {
+        const row = getSaprotanList().find((s) => s.id === id);
+        if (!row) return;
+        confirmAction({
+          title: "Hapus Saprotan?",
+          message: `Hapus "${row.nama}" dari daftar stok?`,
+          confirmText: "Hapus",
+          onConfirm() {
+            state.data.saprotan = getSaprotanList().filter((s) => s.id !== id);
+            saveData();
+            renderSaprotan();
+            showToast("Saprotan dihapus", "success");
+          },
+        });
       }
 
       // ============ RENDER: AKTIVITAS ============
@@ -4887,6 +5025,9 @@
       // Expose for onclick
       browserWindow.navigate = navigate;
       browserWindow.openLahanModal = openLahanModal;
+      browserWindow.openSaprotanModal = openSaprotanModal;
+      browserWindow.saveSaprotanWeb = saveSaprotanWeb;
+      browserWindow.deleteSaprotanWeb = deleteSaprotanWeb;
       browserWindow.saveLahan = saveLahan;
       browserWindow.editLahan = editLahan;
       browserWindow.deleteLahan = deleteLahan;

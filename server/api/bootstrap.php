@@ -406,6 +406,7 @@ function empty_payload(): array
             'musimTanam' => [],
             'aktivitas' => [],
             'panen' => [],
+            'saprotan' => [],
         ],
         'meta' => [],
     ];

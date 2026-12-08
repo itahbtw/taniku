@@ -110,6 +110,7 @@ import com.taniku.app.ui.screens.HomeScreen
 import com.taniku.app.ui.screens.LahanScreen
 import com.taniku.app.ui.screens.LaporanScreen
 import com.taniku.app.ui.screens.PanenScreen
+import com.taniku.app.ui.screens.SaprotanScreen
 import com.taniku.app.ui.theme.TanikuTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -296,6 +297,7 @@ private fun MainScaffold(
                         "lahan" -> LahanScreen(repo, state)
                         "aktivitas" -> AktivitasScreen(repo, state)
                         "panen" -> PanenScreen(repo, state)
+                        "saprotan" -> SaprotanScreen(repo, state)
                         "laporan" -> LaporanScreen(repo, state)
                     }
                 }

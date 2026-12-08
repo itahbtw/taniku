@@ -79,7 +79,7 @@ def main():
             session,
             "return [...document.querySelectorAll('.nav-item')].map(n => n.dataset.page);",
         )
-        assert pages == ["home", "lahan", "aktivitas", "panen", "laporan"], pages
+        assert pages == ["home", "lahan", "aktivitas", "panen", "saprotan"], pages
         checks.append("nav 5 item")
 
         js(session, "document.querySelector('.nav-item[data-page=lahan]').click(); return true;")

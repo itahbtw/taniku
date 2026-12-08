@@ -123,6 +123,7 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
                 metrics = heroMetrics,
                 onSwitch = { showSwitcher = true },
                 onKelolaLahan = { onNavigate("lahan") },
+                onOpenLaporan = { onNavigate("laporan") },
             )
             }
         }

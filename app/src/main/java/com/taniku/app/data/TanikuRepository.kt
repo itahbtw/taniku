@@ -943,6 +943,10 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     fun panenList(): List<JSONObject> = data.optJSONArray(Collections.PANEN)?.objects() ?: emptyList()
 
+    fun saprotanList(): List<JSONObject> = data.optJSONArray(Collections.SAPROTAN)?.objects() ?: emptyList()
+
+    fun saprotanById(id: Long): JSONObject? = saprotanList().find { it.idOf() == id }
+
     fun lahanById(id: Long): JSONObject? = lahanById(data, id)
 
     fun musimById(id: Long): JSONObject? = musimById(data, id)
@@ -1037,6 +1041,60 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         resetSelectedMusim(musimIds)
         saveData()
         return null
+    }
+
+    // ============ CRUD SAPROTAN ============
+
+    fun saveSaprotan(
+        editId: Long?,
+        nama: String,
+        kategori: String,
+        satuan: String,
+        stok: Double,
+        stokMin: Double,
+        harga: Double,
+    ): String? {
+        val cleanNama = nama.trim()
+        val cleanSatuan = satuan.trim()
+        if (cleanNama.isEmpty() || cleanSatuan.isEmpty() || !stok.isFinite() || stok < 0 ||
+            !stokMin.isFinite() || stokMin < 0 || !harga.isFinite() || harga < 0
+        ) {
+            return "Lengkapi data dengan benar"
+        }
+        if (saprotanList().any {
+                it.idOf() != (editId ?: 0L) && it.text("nama").lowercase() == cleanNama.lowercase()
+            }
+        ) {
+            return "Nama saprotan sudah ada"
+        }
+        if (editId != null) {
+            val row = saprotanById(editId) ?: return "Saprotan tidak ditemukan"
+            row.put("nama", cleanNama)
+            row.put("kategori", kategori.trim())
+            row.put("satuan", cleanSatuan)
+            row.putNumber("stok", stok)
+            row.putNumber("stokMin", stokMin)
+            row.putNumber("harga", harga)
+        } else {
+            data.getJSONArray(Collections.SAPROTAN).put(
+                JSONObject().apply {
+                    put("id", nextId(Collections.SAPROTAN))
+                    put("nama", cleanNama)
+                    put("kategori", kategori.trim())
+                    put("satuan", cleanSatuan)
+                    putNumber("stok", stok)
+                    putNumber("stokMin", stokMin)
+                    putNumber("harga", harga)
+                },
+            )
+        }
+        saveData()
+        return null
+    }
+
+    fun deleteSaprotan(id: Long) {
+        removeRows(Collections.SAPROTAN) { it.idOf() == id }
+        saveData()
     }
 
     // ============ CRUD MUSIM ============
