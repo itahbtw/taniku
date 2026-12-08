@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json" />
     <title>Taniku · Catatan Usahatani</title>
     <link rel="stylesheet" href="styles.css?v=51" />
-    <link rel="stylesheet" href="styles-app.css?v=4" />
+    <link rel="stylesheet" href="styles-app.css?v=5" />
     <link rel="stylesheet" href="styles-expressive.css?v=2" />
   </head>
   <body>
@@ -246,6 +246,7 @@
                 <input class="form-input header-search" id="searchSaprotan" type="search" placeholder="Cari saprotan..." oninput="setSearch('saprotan', this.value)">
                 <button type="button" class="search-clear" aria-label="Hapus pencarian" onclick="clearSearch('saprotan')">×</button>
               </div>
+              <button id="saprotanFilterBtn" class="btn btn-outline btn-sm" onclick="openSaprotanFilter()">Filter</button>
               <button class="btn btn-primary btn-sm" onclick="openSaprotanModal()">+ Stok</button>
             </div>
           </div>
@@ -296,7 +297,7 @@
 
     <script src="lib/web-utils.js?v=1"></script>
     <script src="lib/backup-crypto.js?v=1"></script>
-    <script src="app.js?v=74"></script>
+    <script src="app.js?v=75"></script>
     <script>
       if (
         "serviceWorker" in navigator &&

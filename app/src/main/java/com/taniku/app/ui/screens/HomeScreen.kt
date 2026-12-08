@@ -82,7 +82,12 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 @Composable
-fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> Unit) {
+fun HomeScreen(
+    repo: TanikuRepository,
+    state: UiState,
+    onNavigate: (String) -> Unit,
+    onOpenLaporan: (String) -> Unit,
+) {
     val revision = state.revision
     val musim = remember(revision) { repo.activeMusim() }
     val history = remember(revision) { buildCombinedHistory(repo.data) }
@@ -123,7 +128,7 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
                 metrics = heroMetrics,
                 onSwitch = { showSwitcher = true },
                 onKelolaLahan = { onNavigate("lahan") },
-                onOpenLaporan = { onNavigate("laporan") },
+                onOpenLaporan = onOpenLaporan,
             )
             }
         }

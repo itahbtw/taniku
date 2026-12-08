@@ -169,6 +169,7 @@ private fun MainScaffold(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf("home") }
+    var laporanFocus by rememberSaveable { mutableStateOf("semua") }
     val saveableStateHolder = rememberSaveableStateHolder()
 
     fun navigate(target: String) {
@@ -293,12 +294,20 @@ private fun MainScaffold(
             Crossfade(targetState = page, animationSpec = tween(180), label = "halaman") { current ->
                 saveableStateHolder.SaveableStateProvider(current) {
                     when (current) {
-                        "home" -> HomeScreen(repo, state, ::navigate)
+                        "home" -> HomeScreen(
+                            repo,
+                            state,
+                            ::navigate,
+                            onOpenLaporan = {
+                                laporanFocus = it
+                                navigate("laporan")
+                            },
+                        )
                         "lahan" -> LahanScreen(repo, state)
                         "aktivitas" -> AktivitasScreen(repo, state)
                         "panen" -> PanenScreen(repo, state)
                         "saprotan" -> SaprotanScreen(repo, state)
-                        "laporan" -> LaporanScreen(repo, state)
+                        "laporan" -> LaporanScreen(repo, state, laporanFocus)
                     }
                 }
             }

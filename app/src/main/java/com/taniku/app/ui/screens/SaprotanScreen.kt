@@ -56,16 +56,28 @@ private val KATEGORI_SAPROTAN = listOf("Pupuk", "Pestisida", "Benih", "Alat", "L
 fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
+    var filterKategori by rememberSaveable { mutableStateOf("") }
+    var filterMenipis by rememberSaveable { mutableStateOf(false) }
+    var showFilter by remember { mutableStateOf(false) }
     var showForm by remember { mutableStateOf(false) }
     var editId by remember { mutableStateOf<Long?>(null) }
     var deleteId by remember { mutableStateOf<Long?>(null) }
 
     val all = remember(revision) { repo.saprotanList() }
-    val filtered = remember(revision, search) {
+    val kategoriList = remember(revision) {
+        all.map { it.text("kategori").trim() }.filter { it.isNotEmpty() }.distinct().sorted()
+    }
+    val hasFilter = filterKategori.isNotEmpty() || filterMenipis
+    val filtered = remember(revision, search, filterKategori, filterMenipis) {
         val q = search.trim().lowercase()
-        if (q.isEmpty()) all else all.filter {
-            listOf(it.text("nama"), it.text("kategori"), it.text("satuan"))
+        all.filter { row ->
+            val cocokCari = q.isEmpty() || listOf(row.text("nama"), row.text("kategori"), row.text("satuan"))
                 .joinToString(" ").lowercase().contains(q)
+            val cocokKategori = filterKategori.isEmpty() ||
+                row.text("kategori").equals(filterKategori, ignoreCase = true)
+            val cocokMenipis = !filterMenipis ||
+                (row.num("stokMin") > 0 && row.num("stok") <= row.num("stokMin"))
+            cocokCari && cocokKategori && cocokMenipis
         }
     }
 
@@ -82,6 +94,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                 placeholder = "Cari saprotan...",
                 modifier = Modifier.weight(1f),
             )
+            com.taniku.app.ui.components.FilterButton(active = hasFilter, onClick = { showFilter = true })
             Button(onClick = { editId = null; showForm = true }, modifier = Modifier.height(48.dp)) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
@@ -148,6 +161,30 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
         }
     }
 
+    if (showFilter) {
+        FormDialog(title = "Filter Saprotan", onDismiss = { showFilter = false }) {
+            SelectField(
+                "Kategori",
+                listOf("" to "Semua kategori") + kategoriList.map { it to it },
+                filterKategori,
+                { filterKategori = it },
+            )
+            Spacer(Modifier.height(10.dp))
+            androidx.compose.material3.FilterChip(
+                selected = filterMenipis,
+                onClick = { filterMenipis = !filterMenipis },
+                label = { Text("Hanya stok menipis") },
+            )
+            Spacer(Modifier.height(8.dp))
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    filterKategori = ""
+                    filterMenipis = false
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Reset filter") }
+        }
+    }
     if (showForm) {
         SaprotanFormDialog(
             repo = repo,

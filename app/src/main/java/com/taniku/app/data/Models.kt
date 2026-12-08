@@ -344,5 +344,15 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
         }
     }
 
+    data.optJSONArray(Collections.SAPROTAN)?.objects()?.forEach { s ->
+        items += HistoryItem(
+            "saprotan",
+            s.text("updatedAt").ifEmpty { s.text("createdAt") }.ifEmpty { today() }.take(10),
+            "Saprotan",
+            s.text("nama") + " · stok " + jsNumber(s.num("stok")) + " " + s.text("satuan"),
+            null,
+        )
+    }
+
     return items.sortedByDescending { it.tanggal }
 }

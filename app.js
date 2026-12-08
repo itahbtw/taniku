@@ -78,6 +78,7 @@
         authBusy: false,
         search: { lahan: "", aktivitas: "", panen: "", saprotan: "" },
         lahanFilter: { lokasi: "", komoditas: "", luasMin: "", luasMax: "" },
+        saprotanFilter: { kategori: "", menipis: false },
         dateFilter: {
           aktivitas: { from: "", to: "" },
           panen: { from: "", to: "" },
@@ -2442,6 +2443,7 @@
         panen: "🌾",
         jual: "💰",
         lahan: "🌱",
+        saprotan: "📦",
       };
       function renderHistoryItem(item) {
         const amountClass = item.type === "jual" ? "income" : "expense";
@@ -2532,6 +2534,16 @@
               amount: null,
             });
           }
+        });
+
+        (state.data.saprotan || []).forEach((s) => {
+          items.push({
+            type: "saprotan",
+            tanggal: String(s.updatedAt || s.createdAt || today()).slice(0, 10),
+            title: "Saprotan",
+            subtitle: (s.nama || "-") + " · stok " + (Number(s.stok) || 0) + " " + (s.satuan || ""),
+            amount: null,
+          });
         });
 
         // Sort desc by tanggal
@@ -2725,11 +2737,30 @@
         const el = document.getElementById("saprotanList");
         if (!el) return;
         const q = state.search.saprotan;
+        const f = state.saprotanFilter;
         let list = getSaprotanList();
         if (q) {
           list = list.filter((s) =>
             [s.nama, s.kategori, s.satuan].join(" ").toLowerCase().includes(q),
           );
+        }
+        if (f.kategori) {
+          list = list.filter(
+            (s) => String(s.kategori || "").toLowerCase() === f.kategori.toLowerCase(),
+          );
+        }
+        if (f.menipis) {
+          list = list.filter(
+            (s) => Number(s.stokMin) > 0 && Number(s.stok) <= Number(s.stokMin),
+          );
+        }
+        const filterBtn = document.getElementById("saprotanFilterBtn");
+        if (filterBtn) {
+          const aktif = !!f.kategori || !!f.menipis;
+          filterBtn.classList.toggle("has-filter", aktif);
+          filterBtn.classList.toggle("btn-primary", aktif);
+          filterBtn.classList.toggle("btn-outline", !aktif);
+          filterBtn.setAttribute("aria-label", aktif ? "Filter aktif" : "Filter");
         }
         if (!list.length) {
           el.innerHTML = q
@@ -2815,9 +2846,12 @@
         };
         if (id) {
           const existing = getSaprotanList().find((s) => s.id === id);
-          if (existing) Object.assign(existing, row, { nama });
+          if (existing) Object.assign(existing, row, { nama, updatedAt: today() });
         } else {
-          state.data.saprotan.push({ id: nextId("saprotan"), nama, ...row });
+          state.data.saprotan.push({
+            id: nextId("saprotan"), nama, ...row,
+            createdAt: today(), updatedAt: today(),
+          });
         }
         saveData();
         closeModal();
@@ -2839,6 +2873,45 @@
             showToast("Saprotan dihapus", "success");
           },
         });
+      }
+
+      function openSaprotanFilter() {
+        const f = state.saprotanFilter;
+        const kategori = Array.from(
+          new Set(getSaprotanList().map((s) => String(s.kategori || "").trim()).filter(Boolean)),
+        ).sort((a, b) => a.localeCompare(b));
+        openModal(
+          "Filter Saprotan",
+          `
+    <div class="form-group">
+      <label class="form-label">Kategori</label>
+      <select class="form-select" id="saprotanFilterKategori">
+        <option value="">Semua kategori</option>
+        ${kategori.map((k) => `<option value="${escapeHtml(k)}" ${f.kategori === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
+      </select>
+    </div>
+    <label class="auth-field" style="display:flex;align-items:center;gap:8px;">
+      <input type="checkbox" id="saprotanFilterMenipis" ${f.menipis ? "checked" : ""} />
+      Hanya stok menipis
+    </label>
+    <button type="button" class="btn btn-outline" style="width:100%;margin-top:12px;" onclick="resetSaprotanFilter()">Reset filter</button>
+    <button type="button" class="btn btn-primary" style="width:100%;margin-top:8px;" onclick="applySaprotanFilter()">Terapkan</button>`,
+        );
+      }
+
+      function applySaprotanFilter() {
+        state.saprotanFilter = {
+          kategori: document.getElementById("saprotanFilterKategori")?.value || "",
+          menipis: !!document.getElementById("saprotanFilterMenipis")?.checked,
+        };
+        closeModal();
+        renderSaprotan();
+      }
+
+      function resetSaprotanFilter() {
+        state.saprotanFilter = { kategori: "", menipis: false };
+        closeModal();
+        renderSaprotan();
       }
 
       // ============ RENDER: AKTIVITAS ============
@@ -3024,16 +3097,12 @@
 
       // ============ RENDER: LAPORAN ============
       function renderLaporan() {
-        const allMusim = state.data.musimTanam.filter((m) =>
-          getLahanList().some((l) => l.id === m.lahanId),
-        );
         const el = document.getElementById("laporanPrintArea");
-        if (allMusim.length === 0) {
+        const musim = getActiveMusim();
+        if (!musim) {
           el.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada musim tanam untuk dilaporkan.</div></div>`;
           return;
         }
-        const selectedId = el._selectedMusimId || allMusim[0].id;
-        const musim = allMusim.find((m) => m.id === selectedId) || allMusim[0];
         const lahan = getLahanById(musim.lahanId);
         const { biaya, pendapatan, laba } = hitungLabaRugi(musim.id);
         const aktivitas = getAktivitasForMusim(musim.id);
@@ -3062,22 +3131,8 @@
           biayaByKat[a.kategori] = (biayaByKat[a.kategori] || 0) + a.nominal;
         });
 
-        el._selectedMusimId = musim.id;
-
         el.innerHTML = `
     <div class="card">
-      <div class="form-group no-print">
-        <label class="form-label">Pilih Musim Tanam</label>
-        <select class="form-select" onchange="document.getElementById('laporanPrintArea')._selectedMusimId = parseInt(this.value); renderLaporan();">
-          ${allMusim
-            .map((m) => {
-              const l = getLahanById(m.lahanId);
-              return `<option value="${m.id}" ${m.id === musim.id ? "selected" : ""}>${escapeHtml(m.komoditas)} · ${l ? escapeHtml(l.nama) : "-"} (${m.status === "aktif" ? "Aktif" : "Selesai"})</option>`;
-            })
-            .join("")}
-        </select>
-      </div>
-
       <div style="text-align:center; padding:12px 0; border-bottom:2px solid var(--text); margin-bottom:14px;">
         <div style="font-size:18px; font-weight:700;">LAPORAN LABA-RUGI</div>
         <div style="font-size:14px; font-weight:600; margin-top:4px;">${escapeHtml(musim.komoditas)} · ${lahan ? escapeHtml(lahan.nama) : "-"}</div>
@@ -5028,6 +5083,9 @@
       browserWindow.openSaprotanModal = openSaprotanModal;
       browserWindow.saveSaprotanWeb = saveSaprotanWeb;
       browserWindow.deleteSaprotanWeb = deleteSaprotanWeb;
+      browserWindow.openSaprotanFilter = openSaprotanFilter;
+      browserWindow.applySaprotanFilter = applySaprotanFilter;
+      browserWindow.resetSaprotanFilter = resetSaprotanFilter;
       browserWindow.saveLahan = saveLahan;
       browserWindow.editLahan = editLahan;
       browserWindow.deleteLahan = deleteLahan;

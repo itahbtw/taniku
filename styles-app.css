@@ -494,3 +494,10 @@ html[data-theme="dark"] .btn-tonal-warning {
   border-color: var(--primary) !important;
   color: var(--card) !important;
 }
+
+.history-saprotan .history-icon {
+  background: rgba(0, 137, 123, 0.12);
+}
+.history-saprotan .list-item-amount {
+  color: var(--text-muted);
+}

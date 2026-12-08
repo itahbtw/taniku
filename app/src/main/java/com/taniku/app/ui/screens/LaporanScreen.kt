@@ -71,18 +71,14 @@ private val CHART_COLORS_LIGHT = listOf(
 )
 
 @Composable
-fun LaporanScreen(repo: TanikuRepository, state: UiState) {
+fun LaporanScreen(repo: TanikuRepository, state: UiState, focus: String = "semua") {
     val revision = state.revision
-    val allMusim = remember(revision) {
-        repo.musimList().filter { m -> repo.lahanList().any { it.idOf() == m.optLong("lahanId") } }
-    }
-    if (allMusim.isEmpty()) {
+    val musim = remember(revision) { repo.activeMusim() }
+    if (musim == null) {
         EmptyState("Belum ada musim tanam untuk dilaporkan", "Tambahkan lahan dan musim tanam dulu.", "📊")
         return
     }
 
-    var selectedId by rememberSaveable { mutableStateOf(0L) }
-    val musim = allMusim.find { it.idOf() == selectedId } ?: allMusim.first()
     val musimId = musim.idOf()
     val lahan = repo.lahanById(musim.optLong("lahanId"))
 
@@ -123,16 +119,20 @@ fun LaporanScreen(repo: TanikuRepository, state: UiState) {
             .padding(16.dp),
     ) {
         PageTitle("Laporan", Modifier.padding(start = 4.dp, bottom = 8.dp))
-        SelectField(
-            "Pilih Musim Tanam",
-            allMusim.map {
-                val l = repo.lahanById(it.optLong("lahanId"))
-                it.idOf().toString() to "${it.text("komoditas")} · ${l?.text("nama") ?: "-"} (${if (it.text("status") == "aktif") "Aktif" else "Selesai"})"
-            },
-            musimId.toString(),
-            { selectedId = it.toLongOrNull() ?: 0L },
-        )
-        Spacer(Modifier.height(12.dp))
+        if (focus != "semua") {
+            Text(
+                "Fokus: " + when (focus) {
+                    "biaya" -> "Biaya"
+                    "panen" -> "Panen"
+                    "penjualan" -> "Penjualan"
+                    "laba" -> "Laba/Rugi"
+                    else -> focus
+                },
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(start = 4.dp, bottom = 8.dp),
+            )
+        }
 
         Surface(
             shape = MaterialTheme.shapes.large,

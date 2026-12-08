@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Agriculture
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Grass
+import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.SwapHoriz
@@ -71,7 +72,7 @@ internal fun MusimHero(
     metrics: HeroMetrics?,
     onSwitch: () -> Unit,
     onKelolaLahan: () -> Unit,
-    onOpenLaporan: () -> Unit,
+    onOpenLaporan: (String) -> Unit,
 ) {
     if (musim == null) {
         Surface(
@@ -130,7 +131,7 @@ internal fun MusimHero(
                     sub = "${metrics.jumlahAktivitas} aktivitas",
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(6.dp),
-                    onClick = onOpenLaporan,
+                    onClick = { onOpenLaporan("biaya") },
                 )
                 StatTile(
                     label = "Panen",
@@ -139,7 +140,7 @@ internal fun MusimHero(
                     sub = "${metrics.jumlahPanen} catatan",
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(6.dp),
-                    onClick = onOpenLaporan,
+                    onClick = { onOpenLaporan("panen") },
                     valueColor = MaterialTheme.colorScheme.primary,
                 )
             }
@@ -151,7 +152,7 @@ internal fun MusimHero(
                     sub = "${metrics.jumlahPembeli} pembeli",
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(6.dp, 6.dp, 6.dp, 28.dp),
-                    onClick = onOpenLaporan,
+                    onClick = { onOpenLaporan("penjualan") },
                 )
                 StatTile(
                     label = if (metrics.laba >= 0) "Laba" else "Rugi",
@@ -160,7 +161,7 @@ internal fun MusimHero(
                     sub = margin,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(6.dp, 6.dp, 28.dp, 6.dp),
-                    onClick = onOpenLaporan,
+                    onClick = { onOpenLaporan("laba") },
                     valueColor = if (metrics.laba >= 0) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -370,6 +371,7 @@ internal fun HistoryRowModern(item: HistoryItem, shape: Shape) {
         "panen" -> Icons.Filled.Agriculture to MaterialTheme.colorScheme.tertiary
         "jual" -> Icons.Filled.Payments to MaterialTheme.colorScheme.primary
         "lahan" -> Icons.Filled.Grass to MaterialTheme.colorScheme.secondary
+        "saprotan" -> Icons.Filled.Inventory2 to MaterialTheme.colorScheme.tertiary
         else -> Icons.Filled.EditNote to MaterialTheme.colorScheme.error
     }
     Surface(

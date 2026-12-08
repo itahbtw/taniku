@@ -1075,6 +1075,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             row.putNumber("stok", stok)
             row.putNumber("stokMin", stokMin)
             row.putNumber("harga", harga)
+            row.put("updatedAt", today())
         } else {
             data.getJSONArray(Collections.SAPROTAN).put(
                 JSONObject().apply {
@@ -1085,6 +1086,8 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     putNumber("stok", stok)
                     putNumber("stokMin", stokMin)
                     putNumber("harga", harga)
+                    put("createdAt", today())
+                    put("updatedAt", today())
                 },
             )
         }
