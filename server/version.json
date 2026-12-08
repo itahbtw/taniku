@@ -2,10 +2,11 @@
   "versionCode": 20505,
   "versionName": "2.5.5",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.5/taniku-2.5.5.apk",
-  "notes": "Bantuan & FAQ, langkah awal, teks besar, dan kontras tinggi.",
+  "notes": "Rilis Taniku 2.5.5.",
   "changes": [
-    "Menu Bantuan & FAQ ditambahkan di APK dan web.",
-    "Panduan langkah awal untuk pengguna baru.",
-    "Opsi teks besar dan kontras tinggi di pengaturan tema."
-  ]
+  "feat(beta): bantuan, onboarding, teks besar, dan kontras tinggi",
+  "build: gunakan Android SDK Platform 37.2",
+  "docs: tambah panduan tugas tester",
+  "build(release): jadikan pre-release beta sebagai default"
+]
 }

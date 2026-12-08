@@ -1,9 +1,12 @@
 {
-  "versionCode": 20504,
-  "versionName": "2.5.4",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.4/taniku-2.5.4.apk",
-  "notes": "Rilis Taniku 2.5.4.",
+  "versionCode": 20505,
+  "versionName": "2.5.5",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.5/taniku-2.5.5.apk",
+  "notes": "Rilis Taniku 2.5.5.",
   "changes": [
-  "feat(filter): indikator di dalam tombol dan ringkasan filter Lahan"
+  "feat(beta): bantuan, onboarding, teks besar, dan kontras tinggi",
+  "build: gunakan Android SDK Platform 37.2",
+  "docs: tambah panduan tugas tester",
+  "build(release): jadikan pre-release beta sebagai default"
 ]
 }
