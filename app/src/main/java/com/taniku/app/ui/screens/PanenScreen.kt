@@ -33,9 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.FilledTonalIconButton
+import com.taniku.app.ui.components.FilterButton
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.groupedShape
 import androidx.compose.runtime.getValue
@@ -124,14 +122,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
                 placeholder = "Cari panen...",
                 modifier = Modifier.weight(1f),
             )
-            BadgedBox(badge = { if (hasFilter) Badge() }) {
-                FilledTonalIconButton(onClick = { showFilter = true }, modifier = Modifier.size(52.dp)) {
-                    Icon(
-                        Icons.Filled.FilterList,
-                        contentDescription = if (hasFilter) "Filter aktif" else "Filter",
-                    )
-                }
-            }
+            FilterButton(active = hasFilter, onClick = { showFilter = true })
             Button(
                 onClick = { editId = null; showForm = true },
                 modifier = Modifier.height(52.dp),

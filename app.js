@@ -2595,6 +2595,19 @@
           filterBtn.classList.toggle("btn-outline", !filterActive);
           filterBtn.setAttribute("aria-label", filterActive ? "Filter aktif" : "Filter");
         }
+        const info = document.getElementById("lahanFilterInfo");
+        if (info) {
+          const chips = [
+            f.lokasi ? escapeHtml(f.lokasi) : "",
+            f.komoditas ? escapeHtml(f.komoditas) : "",
+            f.luasMin !== "" || f.luasMax !== ""
+              ? `${f.luasMin !== "" ? f.luasMin : "0"}–${f.luasMax !== "" ? f.luasMax : "∞"} m²`
+              : "",
+          ].filter(Boolean).map((c) => `<span class="chip">${c}</span>`).join(" ");
+          info.innerHTML = filterActive
+            ? `<div class="filter-info">Menampilkan ${chips} ${lahanList.length} dari ${getLahanList().length} <button type="button" onclick="resetLahanFilter()">Hapus</button></div>`
+            : "";
+        }
         const el = document.getElementById("lahanList");
         if (lahanList.length === 0) {
           const filtered = query || f.lokasi || f.komoditas || f.luasMin !== "" || f.luasMax !== "";

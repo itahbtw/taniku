@@ -36,9 +36,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import androidx.compose.material3.FilledTonalIconButton
+import com.taniku.app.ui.components.FilterButton
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.groupedShape
 import androidx.compose.runtime.getValue
@@ -121,14 +119,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                 placeholder = "Cari lahan...",
                 modifier = Modifier.weight(1f),
             )
-            BadgedBox(badge = { if (hasFilter) Badge() }) {
-                FilledTonalIconButton(onClick = { showFilter = true }, modifier = Modifier.size(52.dp)) {
-                    Icon(
-                        Icons.Filled.FilterList,
-                        contentDescription = if (hasFilter) "Filter aktif" else "Filter",
-                    )
-                }
-            }
+            FilterButton(active = hasFilter, onClick = { showFilter = true })
             Button(
                 onClick = { editId = null; showForm = true },
                 modifier = Modifier.height(52.dp),
@@ -136,6 +127,40 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
                 Text("Lahan")
+            }
+        }
+
+        if (hasFilter) {
+            val luasTeks = when {
+                filterLuasMin.isNotEmpty() && filterLuasMax.isNotEmpty() -> "$filterLuasMin–$filterLuasMax m²"
+                filterLuasMin.isNotEmpty() -> "≥ $filterLuasMin m²"
+                filterLuasMax.isNotEmpty() -> "≤ $filterLuasMax m²"
+                else -> ""
+            }
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Menampilkan", style = MaterialTheme.typography.bodySmall)
+                if (filterLokasi.isNotEmpty()) {
+                    Spacer(Modifier.width(4.dp))
+                    Chip(filterLokasi)
+                }
+                if (filterKomoditas.isNotEmpty()) {
+                    Spacer(Modifier.width(4.dp))
+                    Chip(filterKomoditas)
+                }
+                if (luasTeks.isNotEmpty()) {
+                    Spacer(Modifier.width(4.dp))
+                    Chip(luasTeks)
+                }
+                Text(" ${filtered.size} dari ${all.size}", style = MaterialTheme.typography.bodySmall)
+                TextButton(onClick = {
+                    filterLokasi = ""
+                    filterKomoditas = ""
+                    filterLuasMin = ""
+                    filterLuasMax = ""
+                }) { Text("Hapus") }
             }
         }
 

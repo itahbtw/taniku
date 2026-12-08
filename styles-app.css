@@ -490,16 +490,7 @@ html[data-theme="dark"] .btn-tonal-warning {
   color: var(--primary);
 }
 .btn.has-filter {
-  position: relative;
-}
-.btn.has-filter::after {
-  content: "";
-  position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--warning);
-  box-shadow: 0 0 0 2px var(--bg);
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--card) !important;
 }

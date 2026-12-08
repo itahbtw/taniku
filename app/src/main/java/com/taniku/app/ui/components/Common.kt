@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -34,6 +35,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -404,6 +407,21 @@ fun DialogActions(
         ) { Text("Batal") }
         Button(onClick = onSubmit, enabled = enabled, modifier = Modifier.weight(1f)) {
             Text(submitLabel)
+        }
+    }
+}
+
+/** Tombol filter dengan status aktif yang tetap berada di dalam lingkaran. */
+@Composable
+fun FilterButton(active: Boolean, onClick: () -> Unit) {
+    val description = if (active) "Filter aktif" else "Filter"
+    if (active) {
+        FilledIconButton(onClick = onClick, modifier = Modifier.size(52.dp)) {
+            Icon(Icons.Filled.FilterList, contentDescription = description)
+        }
+    } else {
+        FilledTonalIconButton(onClick = onClick, modifier = Modifier.size(52.dp)) {
+            Icon(Icons.Filled.FilterList, contentDescription = description)
         }
     }
 }
