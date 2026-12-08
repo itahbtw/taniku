@@ -36,6 +36,8 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilledTonalIconButton
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.groupedShape
@@ -102,8 +104,9 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
             matchSearch && matchLokasi && matchKomoditas && matchLuas
         }
     }
-    val isFiltering = search.isNotEmpty() || filterLokasi.isNotEmpty() || filterKomoditas.isNotEmpty() ||
+    val hasFilter = filterLokasi.isNotEmpty() || filterKomoditas.isNotEmpty() ||
         filterLuasMin.isNotEmpty() || filterLuasMax.isNotEmpty()
+    val isFiltering = search.isNotEmpty() || hasFilter
 
     Column(Modifier.fillMaxSize()) {
         PageTitle("Lahan")
@@ -118,8 +121,13 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                 placeholder = "Cari lahan...",
                 modifier = Modifier.weight(1f),
             )
-            FilledTonalIconButton(onClick = { showFilter = true }, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Filled.FilterList, contentDescription = "Filter")
+            BadgedBox(badge = { if (hasFilter) Badge() }) {
+                FilledTonalIconButton(onClick = { showFilter = true }, modifier = Modifier.size(52.dp)) {
+                    Icon(
+                        Icons.Filled.FilterList,
+                        contentDescription = if (hasFilter) "Filter aktif" else "Filter",
+                    )
+                }
             }
             Button(
                 onClick = { editId = null; showForm = true },

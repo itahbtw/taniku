@@ -1863,6 +1863,20 @@
         if (key === "panen") renderPanen();
       }
 
+      function clearSearch(key) {
+        state.search[key] = "";
+        const input = document.getElementById(
+          "search" + key.charAt(0).toUpperCase() + key.slice(1),
+        );
+        if (input) {
+          input.value = "";
+          input.focus();
+        }
+        if (key === "lahan") renderLahan();
+        if (key === "aktivitas") renderAktivitas();
+        if (key === "panen") renderPanen();
+      }
+
       function setDateFilter(key, part, value) {
         state.dateFilter[key][part] = value || "";
         state.listLimit[key] = 50;
@@ -2120,6 +2134,7 @@
           btn.textContent = "Filter";
           btn.classList.toggle("btn-primary", aktif);
           btn.classList.toggle("btn-outline", !aktif);
+          btn.classList.toggle("has-filter", aktif);
           btn.setAttribute("aria-label", aktif ? "Filter aktif" : "Filter");
         }
         const info = document.getElementById(infoId);
@@ -2571,6 +2586,14 @@
         }
         if (f.luasMax !== "") {
           lahanList = lahanList.filter((l) => Number(l.luas) <= Number(f.luasMax));
+        }
+        const filterActive = !!(f.lokasi || f.komoditas || f.luasMin !== "" || f.luasMax !== "");
+        const filterBtn = document.getElementById("lahanFilterBtn");
+        if (filterBtn) {
+          filterBtn.classList.toggle("has-filter", filterActive);
+          filterBtn.classList.toggle("btn-primary", filterActive);
+          filterBtn.classList.toggle("btn-outline", !filterActive);
+          filterBtn.setAttribute("aria-label", filterActive ? "Filter aktif" : "Filter");
         }
         const el = document.getElementById("lahanList");
         if (lahanList.length === 0) {
@@ -4792,6 +4815,7 @@
       browserWindow.jalankanKonfirmasi = jalankanKonfirmasi;
       browserWindow.renderLaporan = renderLaporan;
       browserWindow.setSearch = setSearch;
+      browserWindow.clearSearch = clearSearch;
       browserWindow.setDateFilter = setDateFilter;
       browserWindow.resetListFilter = resetListFilter;
       browserWindow.showMoreList = showMoreList;

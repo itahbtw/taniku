@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json" />
     <title>Taniku · Catatan Usahatani</title>
     <link rel="stylesheet" href="styles.css?v=51" />
-    <link rel="stylesheet" href="styles-app.css?v=2" />
+    <link rel="stylesheet" href="styles-app.css?v=3" />
     <link rel="stylesheet" href="styles-expressive.css?v=1" />
   </head>
   <body>
@@ -170,8 +170,11 @@
           <h1 class="page-title">Lahan</h1>
           <div class="page-header">
             <div style="display:flex; gap:6px; flex:1;">
-              <input class="form-input header-search" id="searchLahan" type="search" placeholder="Cari lahan..." oninput="setSearch('lahan', this.value)">
-              <button class="btn btn-outline btn-sm" onclick="openLahanListFilter()">Filter</button>
+              <div class="search-wrap">
+                <input class="form-input header-search" id="searchLahan" type="search" placeholder="Cari lahan..." oninput="setSearch('lahan', this.value)">
+                <button type="button" class="search-clear" aria-label="Hapus pencarian" onclick="clearSearch('lahan')">×</button>
+              </div>
+              <button id="lahanFilterBtn" class="btn btn-outline btn-sm" onclick="openLahanListFilter()">Filter</button>
             </div>
             <button class="btn btn-primary btn-sm btn-add-compact" onclick="openLahanModal()">
               + Lahan
@@ -185,7 +188,10 @@
           <h1 class="page-title">Aktivitas</h1>
           <div class="page-header">
             <div style="display: flex; gap: 6px; flex:1;">
-              <input class="form-input header-search" id="searchAktivitas" type="search" placeholder="Cari aktivitas..." oninput="setSearch('aktivitas', this.value)">
+              <div class="search-wrap">
+                <input class="form-input header-search" id="searchAktivitas" type="search" placeholder="Cari aktivitas..." oninput="setSearch('aktivitas', this.value)">
+                <button type="button" class="search-clear" aria-label="Hapus pencarian" onclick="clearSearch('aktivitas')">×</button>
+              </div>
               <button
                 id="aktivitasFilterBtn"
                 class="btn btn-outline btn-sm"
@@ -210,7 +216,10 @@
           <h1 class="page-title">Panen</h1>
           <div class="page-header">
             <div style="display: flex; gap: 6px; flex:1;">
-              <input class="form-input header-search" id="searchPanen" type="search" placeholder="Cari panen..." oninput="setSearch('panen', this.value)">
+              <div class="search-wrap">
+                <input class="form-input header-search" id="searchPanen" type="search" placeholder="Cari panen..." oninput="setSearch('panen', this.value)">
+                <button type="button" class="search-clear" aria-label="Hapus pencarian" onclick="clearSearch('panen')">×</button>
+              </div>
               <button
                 id="panenFilterBtn"
                 class="btn btn-outline btn-sm"
@@ -271,7 +280,7 @@
 
     <script src="lib/web-utils.js?v=1"></script>
     <script src="lib/backup-crypto.js?v=1"></script>
-    <script src="app.js?v=69"></script>
+    <script src="app.js?v=70"></script>
     <script>
       if (
         "serviceWorker" in navigator &&

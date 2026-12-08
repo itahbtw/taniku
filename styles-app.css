@@ -453,3 +453,53 @@ html[data-theme="dark"] .btn-tonal-warning {
 .quick-actions.floating-actions {
   box-shadow: none !important;
 }
+
+/* Tombol hapus isi pencarian dan indikator filter aktif. */
+.search-wrap {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.search-wrap .header-search {
+  width: 100%;
+  padding-right: 42px !important;
+}
+.search-clear {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: 20px;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+.search-wrap:has(.header-search:not(:placeholder-shown)) .search-clear {
+  display: flex;
+}
+.search-clear:hover {
+  background: var(--primary-bg);
+  color: var(--primary);
+}
+.btn.has-filter {
+  position: relative;
+}
+.btn.has-filter::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+  box-shadow: 0 0 0 2px var(--bg);
+}

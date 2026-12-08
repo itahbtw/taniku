@@ -32,6 +32,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilledTonalIconButton
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.groupedShape
@@ -101,6 +103,8 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
     }
     var limit by rememberSaveable { mutableStateOf(50) }
     val visible = filtered.take(limit)
+    val hasFilter = filterLahanId != 0L || filterKomoditas.isNotEmpty() ||
+        dateFrom.isNotEmpty() || dateTo.isNotEmpty()
 
     Column(Modifier.fillMaxSize()) {
         PageTitle("Aktivitas")
@@ -115,8 +119,13 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                 placeholder = "Cari aktivitas...",
                 modifier = Modifier.weight(1f),
             )
-            FilledTonalIconButton(onClick = { showFilter = true }, modifier = Modifier.size(52.dp)) {
-                Icon(Icons.Filled.FilterList, contentDescription = "Filter")
+            BadgedBox(badge = { if (hasFilter) Badge() }) {
+                FilledTonalIconButton(onClick = { showFilter = true }, modifier = Modifier.size(52.dp)) {
+                    Icon(
+                        Icons.Filled.FilterList,
+                        contentDescription = if (hasFilter) "Filter aktif" else "Filter",
+                    )
+                }
             }
             Button(
                 onClick = { editId = null; showForm = true },
