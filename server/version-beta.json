@@ -1,9 +1,9 @@
 {
-  "versionCode": 20502,
-  "versionName": "2.5.2",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.2/taniku-2.5.2.apk",
-  "notes": "Rilis Taniku 2.5.2.",
+  "versionCode": 20503,
+  "versionName": "2.5.3",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.3/taniku-2.5.3.apk",
+  "notes": "Rilis Taniku 2.5.3.",
   "changes": [
-  "feat(update): tampilkan changelog saat update tersedia"
+  "feat(filter): indikator filter aktif dan hapus pencarian"
 ]
 }

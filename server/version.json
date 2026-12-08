@@ -2,9 +2,8 @@
   "versionCode": 20503,
   "versionName": "2.5.3",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.3/taniku-2.5.3.apk",
-  "notes": "Indikator filter aktif dan tombol hapus pencarian.",
+  "notes": "Rilis Taniku 2.5.3.",
   "changes": [
-    "Tombol filter menampilkan indikator saat filter aktif.",
-    "Kolom pencarian punya tombol x untuk menghapus isi dengan cepat."
-  ]
+  "feat(filter): indikator filter aktif dan hapus pencarian"
+]
 }
