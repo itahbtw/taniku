@@ -82,6 +82,11 @@ Workflow `.github/workflows/release.yml` akan:
 3. menolak APK yang masih memakai debug key,
 4. meng-upload satu file: `taniku-<versi>.apk`.
 
+Pre-release adalah default. Isi versi dengan suffix, misalnya
+`2.6.0-beta.1`, dan isi `version_code` di bawah versi stabil berikutnya
+(misalnya `20599` untuk stabil `2.6.0` = `20600`). Pre-release tidak mengubah
+`version.json`; hanya `version-beta.json` yang diperbarui.
+
 Setelah release jadi, perbarui `server/version.json` agar fitur cek update
 menunjuk ke versi tersebut, lalu jalankan workflow **Deploy Taniku ke
 alwaysdata**.

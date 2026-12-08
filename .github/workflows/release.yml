@@ -14,7 +14,7 @@ on:
       prerelease:
         description: "Tandai sebagai pre-release dan jangan ubah version.json."
         type: boolean
-        default: false
+        default: true
   push:
     tags:
       - 'v*'
@@ -40,6 +40,10 @@ jobs:
           fi
           if [ -z "$VERSION" ] || [ "$VERSION" = "main" ]; then
             echo "::error::Isi versi rilis, mis. 2.5.0 atau 2.5.0-beta.1"
+            exit 1
+          fi
+          if [ "${{ inputs.prerelease }}" = "true" ] && [[ "$VERSION" != *-* ]]; then
+            echo "::error::Versi pre-release harus memakai suffix, mis. 2.6.0-beta.1"
             exit 1
           fi
           if [ -n "${{ inputs.version_code }}" ]; then
