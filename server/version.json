@@ -1,11 +1,10 @@
 {
-  "versionCode": 20505,
-  "versionName": "2.5.5",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.5/taniku-2.5.5.apk",
-  "notes": "Bantuan & FAQ, langkah awal, teks besar, dan kontras tinggi.",
+  "versionCode": 20504,
+  "versionName": "2.5.4",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.4/taniku-2.5.4.apk",
+  "notes": "Indikator filter di dalam tombol dan ringkasan filter di Lahan.",
   "changes": [
-    "Menu Bantuan & FAQ ditambahkan di APK dan web.",
-    "Panduan langkah awal untuk pengguna baru.",
-    "Opsi teks besar dan kontras tinggi di pengaturan tema."
+    "Indikator filter aktif kini memenuhi tombol, bukan titik di luar lingkaran.",
+    "Halaman Lahan menampilkan ringkasan filter aktif di bawah kolom pencarian."
   ]
 }
