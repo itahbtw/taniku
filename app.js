@@ -25,7 +25,7 @@
       const THEME_KEY = "taniku_theme";
       const PALETTE_KEY = "taniku_palette";
       const PALETTES = [
-        { key: "green", label: "Hijau Taniku", group: "Warna", swatch: "#256b2c" },
+        { key: "green", label: "Hijau", group: "Warna", swatch: "#256b2c" },
         { key: "blue", label: "Biru", group: "Warna", swatch: "#1e6fd9" },
         { key: "teal", label: "Teal", group: "Warna", swatch: "#00897b" },
         { key: "orange", label: "Oranye", group: "Warna", swatch: "#e0701a" },

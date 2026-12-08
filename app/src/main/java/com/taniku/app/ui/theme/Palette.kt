@@ -31,7 +31,7 @@ fun ThemePalette.spec(): PaletteSpec = when (this) {
         "Warna wallpaper (Monet)", PaletteGroup.DINAMIS,
         note = "Mengikuti wallpaper, Android 12 ke atas",
     )
-    ThemePalette.HIJAU -> PaletteSpec("Hijau Taniku", PaletteGroup.WARNA)
+    ThemePalette.HIJAU -> PaletteSpec("Hijau", PaletteGroup.WARNA)
     ThemePalette.BIRU -> PaletteSpec("Biru", PaletteGroup.WARNA, seed = Color(0xFF1E6FD9))
     ThemePalette.TEAL -> PaletteSpec("Teal", PaletteGroup.WARNA, seed = Color(0xFF00897B))
     ThemePalette.ORANYE -> PaletteSpec("Oranye", PaletteGroup.WARNA, seed = Color(0xFFE0701A))

@@ -80,6 +80,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.taniku.app.R
 import com.taniku.app.TanikuViewModel
+import com.taniku.app.BuildConfig
 import com.taniku.app.data.BackupException
 import com.taniku.app.data.BackupPreview
 import com.taniku.app.data.ThemeMode
@@ -97,6 +98,7 @@ import com.taniku.app.ui.components.MenuSheet
 import com.taniku.app.ui.components.ResetPasswordDialog
 import com.taniku.app.ui.components.SyncConflictDialog
 import com.taniku.app.ui.components.UpdateDialog
+import com.taniku.app.ui.components.UpdateSheet
 import com.taniku.app.ui.components.VerifyEmailDialog
 import com.taniku.app.ui.components.WelcomeDialog
 import com.taniku.app.ui.components.openUrl
@@ -172,6 +174,7 @@ private fun MainScaffold(
 
     var menuOpen by remember { mutableStateOf(false) }
     var themeOpen by remember { mutableStateOf(false) }
+    var updateOpen by remember { mutableStateOf(false) }
     var accountOpen by remember { mutableStateOf(false) }
     var aboutOpen by remember { mutableStateOf(false) }
     var authOpen by remember { mutableStateOf(false) }
@@ -354,8 +357,7 @@ private fun MainScaffold(
             onExport = { pendingExport = true },
             onImport = { importLauncher.launch(arrayOf("*/*")) },
             onOpenTheme = { themeOpen = true },
-            onToggleBeta = { repo.setBetaChannel(!state.betaChannel) },
-            onCheckUpdate = { repo.checkForUpdate(silent = false) },
+            onCheckUpdate = { updateOpen = true },
             onOpenAbout = { aboutOpen = true },
             onLogout = { repo.logout() },
         )
@@ -367,6 +369,18 @@ private fun MainScaffold(
             onMode = { repo.setThemeMode(it) },
             onPalette = { repo.setThemePalette(it) },
             onDismiss = { themeOpen = false },
+        )
+    }
+    if (updateOpen) {
+        UpdateSheet(
+            versionName = BuildConfig.VERSION_NAME,
+            betaChannel = state.betaChannel,
+            onBeta = { repo.setBetaChannel(it) },
+            onCheck = {
+                updateOpen = false
+                repo.checkForUpdate(silent = false)
+            },
+            onDismiss = { updateOpen = false },
         )
     }
     if (accountOpen && state.auth != null) {

@@ -214,7 +214,6 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         store.remove(StorageKeys.UPDATE_NOTIFIED)
         store.remove(StorageKeys.UPDATE_CHECK)
         _uiState.update { it.copy(betaChannel = enabled) }
-        checkForUpdate(silent = false)
     }
 
     // ============ PERSISTENSI ============

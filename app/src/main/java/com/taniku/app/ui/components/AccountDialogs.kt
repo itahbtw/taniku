@@ -41,7 +41,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Science
 import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.clip
 import androidx.compose.runtime.getValue
@@ -307,7 +306,6 @@ fun MenuSheet(
     onExport: () -> Unit,
     onImport: () -> Unit,
     onOpenTheme: () -> Unit,
-    onToggleBeta: () -> Unit,
     onCheckUpdate: () -> Unit,
     onOpenAbout: () -> Unit,
     onLogout: () -> Unit,
@@ -340,11 +338,6 @@ fun MenuSheet(
                     onDismiss()
                     onOpenTheme()
                 },
-                MenuEntry(
-                    Icons.Filled.Science,
-                    "Ikut beta",
-                    if (state.betaChannel) "Aktif · versi uji coba" else "Nonaktif · hanya versi stabil",
-                ) { onToggleBeta() },
             ),
         )
         add(
