@@ -1,10 +1,10 @@
 {
-  "versionCode": 20506,
-  "versionName": "2.5.6-beta.1",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.6-beta.1/taniku-2.5.6-beta.1.apk",
-  "notes": "Rilis Taniku 2.5.6-beta.1.",
+  "versionCode": 20507,
+  "versionName": "2.6.0-beta.1",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.1/taniku-2.6.0-beta.1.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.1.",
   "changes": [
-  "Delete TESTING.md",
-  "fix(ui): perbaiki FAQ, pertahankan filter, dan tambah AMOLED"
+  "feat(onboarding): tur berpanduan dan rapikan tema",
+  "docs: gabungkan kredit foto ke README"
 ]
 }
