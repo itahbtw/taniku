@@ -2,9 +2,8 @@
   "versionCode": 20504,
   "versionName": "2.5.4",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.4/taniku-2.5.4.apk",
-  "notes": "Indikator filter di dalam tombol dan ringkasan filter di Lahan.",
+  "notes": "Rilis Taniku 2.5.4.",
   "changes": [
-    "Indikator filter aktif kini memenuhi tombol, bukan titik di luar lingkaran.",
-    "Halaman Lahan menampilkan ringkasan filter aktif di bawah kolom pencarian."
-  ]
+  "feat(filter): indikator di dalam tombol dan ringkasan filter Lahan"
+]
 }
