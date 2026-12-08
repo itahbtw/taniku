@@ -239,17 +239,11 @@ body:has(#page-home:not(.hidden)) .app-main {
 
 
 
-/* Opsi tampilan web. */
-html.text-large {
-  font-size: 112.5%;
-}
-html.high-contrast {
-  --text: #000000;
-  --text-muted: #202020;
-  --border: #000000;
-}
-html[data-theme="dark"].high-contrast {
-  --text: #ffffff;
-  --text-muted: #e6e6e6;
-  --border: #ffffff;
+
+
+/* AMOLED: hitam pekat untuk layar OLED. */
+html.amoled {
+  --bg: #000000;
+  --card: #070907;
+  --border: #1b221b;
 }

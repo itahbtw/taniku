@@ -37,7 +37,7 @@ class MainActivity : ComponentActivity() {
         // aplikasi dibuka dalam mode gelap.
         val store = LocalStore(this)
         val dark = when (store.get("taniku_theme")) {
-            "dark" -> true
+            "dark", "amoled" -> true
             "light" -> false
             else -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES

@@ -2,7 +2,7 @@ package com.taniku.app.data
 
 enum class SyncPhase { IDLE, SYNCING, OK, ERROR, OFFLINE }
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 
 enum class ToastType { INFO, SUCCESS, ERROR }
 

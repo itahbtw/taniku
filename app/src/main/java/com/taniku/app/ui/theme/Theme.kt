@@ -117,13 +117,16 @@ fun TanikuTheme(
     palette: ThemePalette = ThemePalette.HIJAU,
     largeText: Boolean = false,
     highContrast: Boolean = false,
+    amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val scheme = remember(palette, darkTheme) { colorSchemeFor(palette, darkTheme, context) }
-    val finalScheme = remember(scheme, highContrast, darkTheme) {
-        if (highContrast) scheme.withHighContrast(darkTheme) else scheme
+    val finalScheme = remember(scheme, highContrast, darkTheme, amoled) {
+        var result = if (highContrast) scheme.withHighContrast(darkTheme) else scheme
+        if (amoled) result = result.withAmoled()
+        result
     }
     val chart = if (palette.spec().colorBlindSafe) ChartColorsSafe else ChartColorsDefault
     val fontScale = density.fontScale * if (largeText) 1.15f else 1f
@@ -139,6 +142,16 @@ fun TanikuTheme(
         )
     }
 }
+
+private fun ColorScheme.withAmoled(): ColorScheme = copy(
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF070907),
+    surfaceContainer = Color(0xFF0B0E0B),
+    surfaceContainerHigh = Color(0xFF111411),
+    surfaceContainerHighest = Color(0xFF171B17),
+)
 
 private fun ColorScheme.withHighContrast(dark: Boolean): ColorScheme {
     val foreground = if (dark) Color.White else Color.Black

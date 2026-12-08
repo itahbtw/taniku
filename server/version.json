@@ -1,12 +1,13 @@
 {
-  "versionCode": 20505,
-  "versionName": "2.5.5",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.5/taniku-2.5.5.apk",
-  "notes": "Rilis Taniku 2.5.5.",
+  "versionCode": 20506,
+  "versionName": "2.5.6",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.6/taniku-2.5.6.apk",
+  "notes": "Perbaikan FAQ, filter yang tersimpan, dan mode AMOLED.",
   "changes": [
-  "feat(beta): bantuan, onboarding, teks besar, dan kontras tinggi",
-  "build: gunakan Android SDK Platform 37.2",
-  "docs: tambah panduan tugas tester",
-  "build(release): jadikan pre-release beta sebagai default"
-]
+    "Force close saat membuka Bantuan & FAQ diperbaiki.",
+    "Langkah awal tampil di dialog bantuan.",
+    "Pilihan teks besar dan kontras tinggi dihapus dari pengaturan tema.",
+    "Pencarian dan filter tidak ter-reset saat pindah halaman.",
+    "Mode AMOLED ditambahkan ke pengaturan tema."
+  ]
 }

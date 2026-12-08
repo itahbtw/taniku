@@ -4520,7 +4520,7 @@
 
       function preferredTheme() {
         const saved = kvGet(THEME_KEY);
-        if (saved === "dark" || saved === "light") return saved;
+        if (saved === "dark" || saved === "light" || saved === "amoled") return saved;
         if (
           browserWindow.matchMedia &&
           browserWindow.matchMedia("(prefers-color-scheme: dark)").matches
@@ -4531,10 +4531,12 @@
       }
 
       function applyTheme(theme) {
-        const dark = theme === "dark";
+        const amoled = theme === "amoled";
+        const dark = theme === "dark" || amoled;
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        document.documentElement.classList.toggle("amoled", amoled);
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute("content", dark ? "#121814" : "#2e7d32");
+        if (meta) meta.setAttribute("content", amoled ? "#000000" : dark ? "#121814" : "#2e7d32");
         const button = document.getElementById("themeButton");
         if (button) {
           const label = dark ? "Kembali ke mode terang" : "Aktifkan mode gelap";
@@ -4607,19 +4609,13 @@
           ["system", "Ikuti sistem"],
           ["light", "Terang"],
           ["dark", "Gelap"],
+          ["amoled", "AMOLED"],
         ]
           .map(
             ([key, label]) =>
               `<button type="button" class="btn ${mode === key ? "btn-primary" : "btn-outline"}" onclick="setThemeModeWeb('${key}')">${label}</button>`,
           )
           .join("")}
-      </div>
-    </div>
-    <div class="theme-section" style="margin-top:16px;">
-      <div class="theme-caption">Tampilan</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button type="button" class="btn ${kvGet(LARGE_TEXT_KEY) === "1" ? "btn-primary" : "btn-outline"}" onclick="toggleDisplayOption('${LARGE_TEXT_KEY}')">Teks besar</button>
-        <button type="button" class="btn ${kvGet(HIGH_CONTRAST_KEY) === "1" ? "btn-primary" : "btn-outline"}" onclick="toggleDisplayOption('${HIGH_CONTRAST_KEY}')">Kontras tinggi</button>
       </div>
     </div>
     ${groups
@@ -4660,7 +4656,6 @@
         }
         document.body.classList.toggle("in-app", isApp());
         applyPalette(kvGet(PALETTE_KEY) || "green");
-        applyDisplayOptions();
         applyTheme(preferredTheme());
         if (browserWindow.matchMedia && !kvGet(THEME_KEY)) {
           const query = browserWindow.matchMedia("(prefers-color-scheme: dark)");
@@ -4905,7 +4900,6 @@
       browserWindow.openThemeSheet = openThemeSheet;
       browserWindow.pilihPalette = pilihPalette;
       browserWindow.setThemeModeWeb = setThemeModeWeb;
-      browserWindow.toggleDisplayOption = toggleDisplayOption;
       browserWindow.openVerificationModal = openVerificationModal;
       browserWindow.resendVerification = resendVerification;
       browserWindow.afterVerify = afterVerify;

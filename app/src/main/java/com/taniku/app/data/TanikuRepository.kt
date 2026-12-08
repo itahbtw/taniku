@@ -118,6 +118,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 betaChannel = store.get(StorageKeys.BETA) == "1",
                 themeMode = when (theme) {
                     "dark" -> ThemeMode.DARK
+                    "amoled" -> ThemeMode.AMOLED
                     "light" -> ThemeMode.LIGHT
                     else -> ThemeMode.SYSTEM
                 },
@@ -198,7 +199,12 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     // ============ THEME ============
 
     fun setThemeMode(mode: ThemeMode) {
-        store.set(StorageKeys.THEME, if (mode == ThemeMode.SYSTEM) "" else if (mode == ThemeMode.DARK) "dark" else "light")
+        store.set(StorageKeys.THEME, when (mode) {
+            ThemeMode.SYSTEM -> ""
+            ThemeMode.DARK -> "dark"
+            ThemeMode.AMOLED -> "amoled"
+            ThemeMode.LIGHT -> "light"
+        })
         _uiState.update { it.copy(themeMode = mode) }
     }
 

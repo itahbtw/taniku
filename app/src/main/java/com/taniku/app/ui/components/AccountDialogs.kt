@@ -40,7 +40,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.clip
@@ -345,7 +345,7 @@ fun MenuSheet(
         add(
             listOf(
                 MenuEntry(Icons.Filled.SystemUpdate, "Cek update aplikasi") { onDismiss(); onCheckUpdate() },
-                MenuEntry(Icons.Filled.HelpOutline, "Bantuan & FAQ", "Panduan singkat pemakaian") {
+                MenuEntry(Icons.AutoMirrored.Filled.HelpOutline, "Bantuan & FAQ", "Panduan singkat pemakaian") {
                     onDismiss()
                     onOpenHelp()
                 },
