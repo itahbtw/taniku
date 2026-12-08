@@ -1163,22 +1163,51 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             putNumber("nominal", nominal)
             put("catatan", fields.optString("catatan").trim())
         }
-        if (editId != null) {
+        val target = if (editId != null) {
             val existing = aktivitasById(editId) ?: return "Aktivitas tidak ditemukan"
+            applySaprotanForActivity(existing, +1)
             clean.keys().asSequence().forEach { key -> existing.put(key, clean.opt(key)) }
+            existing
         } else {
-            data.getJSONArray(Collections.AKTIVITAS).put(
-                JSONObject().put("id", nextId(Collections.AKTIVITAS)).apply {
-                    clean.keys().asSequence().forEach { key -> put(key, clean.opt(key)) }
-                },
-            )
+            JSONObject().put("id", nextId(Collections.AKTIVITAS)).apply {
+                clean.keys().asSequence().forEach { key -> put(key, clean.opt(key)) }
+            }.also { data.getJSONArray(Collections.AKTIVITAS).put(it) }
+        }
+        target.remove("saprotanId")
+        target.remove("saprotanJumlah")
+        val sarana = target.text("sarana")
+        if (sarana.isNotEmpty() && jumlah > 0) {
+            val match = saprotanList().find {
+                it.text("nama").equals(sarana, ignoreCase = true) &&
+                    it.text("satuan").equals(satuan, ignoreCase = true)
+            }
+            if (match != null) {
+                match.putNumber("stok", (match.num("stok") - jumlah).coerceAtLeast(0.0))
+                match.put("updatedAt", today())
+                target.put("saprotanId", match.idOf())
+                target.putNumber("saprotanJumlah", jumlah)
+                toast(
+                    "Stok ${match.text("nama")} dikurangi ${jsNumber(jumlah)} ${match.text("satuan")}",
+                    ToastType.SUCCESS,
+                )
+            }
         }
         saveData()
         return null
     }
 
+    private fun applySaprotanForActivity(record: JSONObject, sign: Int) {
+        val saprotanId = record.optLong("saprotanId", 0L)
+        val jumlah = toNumber(record.opt("saprotanJumlah"))
+        if (saprotanId <= 0 || jumlah <= 0) return
+        val row = saprotanById(saprotanId) ?: return
+        row.putNumber("stok", (row.num("stok") + sign * jumlah).coerceAtLeast(0.0))
+        row.put("updatedAt", today())
+    }
+
     fun deleteAktivitas(id: Long) {
         val record = aktivitasById(id) ?: return
+        applySaprotanForActivity(record, +1)
         removeRows(Collections.AKTIVITAS, { it.idOf() == id })
         undoKey = Collections.AKTIVITAS
         undoRecord = record.deepCopy()
@@ -1265,7 +1294,10 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         undoKey = null
         undoRecord = null
         val list = data.optJSONArray(key) ?: JSONArray()
-        if (!list.objects().any { it.idOf() == record.idOf() }) list.put(record)
+        if (!list.objects().any { it.idOf() == record.idOf() }) {
+            list.put(record)
+            if (key == Collections.AKTIVITAS) applySaprotanForActivity(record, -1)
+        }
         saveData()
         toast("Data dipulihkan", ToastType.SUCCESS)
     }

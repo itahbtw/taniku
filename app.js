@@ -3857,6 +3857,16 @@
         }
       }
 
+      function applySaprotanForActivity(record, sign) {
+        const id = Number(record && record.saprotanId) || 0;
+        const jumlah = Number(record && record.saprotanJumlah) || 0;
+        if (!id || jumlah <= 0) return;
+        const row = getSaprotanList().find((s) => s.id === id);
+        if (!row) return;
+        row.stok = Math.max(0, (Number(row.stok) || 0) + sign * jumlah);
+        row.updatedAt = today();
+      }
+
       function saveAktivitas(e, editId) {
         e.preventDefault();
         const fd = new FormData(e.target);
@@ -3897,15 +3907,38 @@
           showToast("Tanggal tidak boleh masa depan", "error");
           return;
         }
+        let target;
         if (editId) {
           const a = state.data.aktivitas.find((x) => x.id === editId);
           if (!a) {
             showToast("Aktivitas tidak ditemukan", "error");
             return;
           }
+          applySaprotanForActivity(a, 1);
           Object.assign(a, data);
+          target = a;
         } else {
-          state.data.aktivitas.push({ id: nextId("aktivitas"), ...data });
+          target = { id: nextId("aktivitas"), ...data };
+          state.data.aktivitas.push(target);
+        }
+        delete target.saprotanId;
+        delete target.saprotanJumlah;
+        if (data.sarana && data.jumlah > 0) {
+          const match = getSaprotanList().find(
+            (s) =>
+              String(s.nama || "").toLowerCase() === data.sarana.toLowerCase() &&
+              String(s.satuan || "").toLowerCase() === data.satuan.toLowerCase(),
+          );
+          if (match) {
+            match.stok = Math.max(0, (Number(match.stok) || 0) - data.jumlah);
+            match.updatedAt = today();
+            target.saprotanId = match.id;
+            target.saprotanJumlah = data.jumlah;
+            showToast(
+              "Stok " + match.nama + " dikurangi " + data.jumlah + " " + match.satuan,
+              "success",
+            );
+          }
         }
         const musim = getMusimById(data.musimId);
         const diLuarMusim =
@@ -3916,6 +3949,7 @@
         closeModal();
         renderHome();
         renderAktivitas();
+        renderSaprotan();
         renderLaporan();
         showToast(
           editId ? "Aktivitas diperbarui" : "Aktivitas tersimpan",
@@ -3948,22 +3982,26 @@
           confirmText: "Hapus Aktivitas",
           onConfirm() {
             const backup = clone(a);
+            applySaprotanForActivity(a, 1);
             state.data.aktivitas = state.data.aktivitas.filter(
               (x) => x.id !== id,
             );
             saveData();
             renderHome();
             renderAktivitas();
+            renderSaprotan();
             renderLaporan();
             showToast("Aktivitas dihapus", "success", {
               label: "Urungkan",
               callback() {
                 if (!state.data.aktivitas.some((x) => x.id === backup.id)) {
                   state.data.aktivitas.push(backup);
+                  applySaprotanForActivity(backup, -1);
                 }
                 saveData();
                 renderHome();
                 renderAktivitas();
+                renderSaprotan();
                 renderLaporan();
                 showToast("Aktivitas dipulihkan", "success");
               },

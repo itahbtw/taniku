@@ -36,7 +36,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.UiState
+import com.taniku.app.data.formatAngka
 import com.taniku.app.data.formatRupiah
+import com.taniku.app.data.jsNumber
 import com.taniku.app.data.idOf
 import com.taniku.app.data.num
 import com.taniku.app.data.text
@@ -95,7 +97,11 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                 modifier = Modifier.weight(1f),
             )
             com.taniku.app.ui.components.FilterButton(active = hasFilter, onClick = { showFilter = true })
-            Button(onClick = { editId = null; showForm = true }, modifier = Modifier.height(48.dp)) {
+            Button(
+                onClick = { editId = null; showForm = true },
+                modifier = Modifier.height(52.dp),
+                contentPadding = PaddingValues(horizontal = 18.dp),
+            ) {
                 Icon(Icons.Filled.Add, contentDescription = null)
                 Spacer(Modifier.width(4.dp))
                 Text("Stok")
@@ -140,8 +146,8 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                "Stok ${row.num("stok")} ${row.text("satuan")}" +
-                                    if (minimum > 0) " · min ${row.num("stokMin")}" else "",
+                                "Stok ${formatAngka(row.num("stok"))} ${row.text("satuan")}" +
+                                    if (minimum > 0) " · min ${formatAngka(row.num("stokMin"))}" else "",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (menipis) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -217,9 +223,9 @@ private fun SaprotanFormDialog(
     var nama by rememberSaveable { mutableStateOf(existing?.text("nama") ?: "") }
     var kategori by rememberSaveable { mutableStateOf(existing?.text("kategori") ?: "Pupuk") }
     var satuan by rememberSaveable { mutableStateOf(existing?.text("satuan") ?: "kg") }
-    var stok by rememberSaveable { mutableStateOf(existing?.num("stok")?.toString() ?: "") }
-    var stokMin by rememberSaveable { mutableStateOf(existing?.num("stokMin")?.toString() ?: "") }
-    var harga by rememberSaveable { mutableStateOf(existing?.num("harga")?.toString() ?: "") }
+    var stok by rememberSaveable { mutableStateOf(existing?.num("stok")?.let { jsNumber(it) } ?: "") }
+    var stokMin by rememberSaveable { mutableStateOf(existing?.num("stokMin")?.let { jsNumber(it) } ?: "") }
+    var harga by rememberSaveable { mutableStateOf(existing?.num("harga")?.let { jsNumber(it) } ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
 
     FormDialog(title = if (editId == null) "Tambah Saprotan" else "Edit Saprotan", onDismiss = onDismiss) {
