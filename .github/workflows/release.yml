@@ -113,6 +113,7 @@ jobs:
           generate_release_notes: true
           draft: false
           prerelease: ${{ inputs.prerelease || false }}
+          make_latest: ${{ inputs.prerelease == true && 'false' || 'true' }}
 
       - name: Perbarui version.json
         if: ${{ inputs.prerelease != true }}
