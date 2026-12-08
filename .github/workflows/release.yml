@@ -4,9 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Versi rilis (mis. 1.1.0). Kosongkan untuk memakai nama tag."
+        description: "Versi rilis (mis. 2.5.0 atau 2.5.0-beta.1)."
         required: false
-        default: "1.1.0"
+        default: ""
+      version_code:
+        description: "versionCode opsional (mis. 20499 untuk pre-release)."
+        required: false
+        default: ""
+      prerelease:
+        description: "Tandai sebagai pre-release dan jangan ubah version.json."
+        type: boolean
+        default: false
   push:
     tags:
       - 'v*'
@@ -28,7 +36,13 @@ jobs:
           if [ -z "$VERSION" ]; then
             VERSION="${GITHUB_REF_NAME#v}"
           fi
-          if [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+          if [ -z "$VERSION" ] || [ "$VERSION" = "main" ]; then
+            echo "::error::Isi versi rilis, mis. 2.5.0 atau 2.5.0-beta.1"
+            exit 1
+          fi
+          if [ -n "${{ inputs.version_code }}" ]; then
+            CODE="${{ inputs.version_code }}"
+          elif [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)([-+].*)?$ ]]; then
             MAJOR="${BASH_REMATCH[1]}"
             MINOR="${BASH_REMATCH[2]}"
             PATCH="${BASH_REMATCH[3]}"
@@ -98,9 +112,10 @@ jobs:
             dist/taniku-*.apk
           generate_release_notes: true
           draft: false
-          prerelease: false
+          prerelease: ${{ inputs.prerelease || false }}
 
       - name: Perbarui version.json
+        if: ${{ inputs.prerelease != true }}
         run: |
           git fetch origin main
           git checkout main
