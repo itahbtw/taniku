@@ -31,11 +31,11 @@ class AppBarsTest {
             }
         }
 
-        listOf("Home", "Lahan", "Aktivitas", "Panen", "Laporan").forEach {
+        listOf("Home", "Lahan", "Aktivitas", "Panen", "Saprotan").forEach {
             compose.onNodeWithText(it).assertIsDisplayed()
         }
-        compose.onNodeWithText("Laporan").performClick()
-        assertEquals("laporan", dipilih)
+        compose.onNodeWithText("Saprotan").performClick()
+        assertEquals("saprotan", dipilih)
     }
 
     @Test
