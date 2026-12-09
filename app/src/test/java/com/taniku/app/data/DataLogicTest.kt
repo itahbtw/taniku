@@ -255,6 +255,20 @@ class DataLogicTest {
         assertEquals("Dihapus", byId[2]!!.rec.getString("nama"))
     }
 
+    // ============ STOK SAPROTAN ============
+
+    @Test
+    fun `pemakaian saprotan harus berada dalam stok tersedia`() {
+        assertTrue(stokCukupUntukPemakaian(10.0, 10.0))
+        assertTrue(stokCukupUntukPemakaian(10.0, 4.5))
+        assertTrue(!stokCukupUntukPemakaian(10.0, 10.1))
+        assertTrue(!stokCukupUntukPemakaian(0.0, 0.1))
+        assertTrue(!stokCukupUntukPemakaian(-1.0, 1.0))
+        assertTrue(!stokCukupUntukPemakaian(Double.NaN, 1.0))
+        assertTrue(!stokCukupUntukPemakaian(10.0, Double.POSITIVE_INFINITY))
+        assertTrue(!stokCukupUntukPemakaian(10.0, 0.0))
+    }
+
     // ============ PENJUALAN ============
 
     private fun panenBaru(vararg pairs: Pair<String, Any?>): JSONObject = row(
