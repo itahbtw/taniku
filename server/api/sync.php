@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/record-validation.php';
 
 $user = require_user();
 if (empty($user['email_verified_at'])) {
@@ -231,7 +232,7 @@ function validate_change(array $change, int $newU): array
                 fail('Format tanggal tidak valid', 400, 'INVALID_DATE');
             }
         } elseif (in_array($field, ['luas', 'jumlah', 'nominal', 'kuantitas', 'hargaSatuan'], true)) {
-            if (!is_numeric($value) || (float) $value < 0) {
+            if (!taniku_finite_number($value) || (float) $value < 0) {
                 fail('Angka tidak valid', 400, 'INVALID_NUMBER');
             }
         } elseif ($field === 'penjualan') {
@@ -239,6 +240,11 @@ function validate_change(array $change, int $newU): array
         } elseif (is_string($value) && strlen($value) > 500) {
             fail('Teks terlalu panjang', 400, 'TOO_LONG');
         }
+    }
+
+    $recordError = taniku_record_validation_error($key, $rec);
+    if ($recordError !== null) {
+        fail($recordError['message'], 400, $recordError['code']);
     }
 
     return ['uid' => $uid, 'key' => $key, 'id' => $id, 'd' => $d, 'rec' => $rec];
