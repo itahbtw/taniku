@@ -20,8 +20,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Agriculture
-import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Grass
+import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.ShoppingCart
@@ -377,9 +378,9 @@ internal fun HistoryRowModern(item: HistoryItem, shape: Shape) {
     val (icon, tint) = when (item.type) {
         "panen" -> Icons.Filled.Agriculture to MaterialTheme.colorScheme.tertiary
         "jual" -> Icons.Filled.Payments to MaterialTheme.colorScheme.primary
-        "lahan" -> Icons.Filled.Grass to MaterialTheme.colorScheme.onSurfaceVariant
+        "lahan" -> Icons.Filled.Landscape to MaterialTheme.colorScheme.onSurfaceVariant
         "saprotan" -> Icons.Filled.Inventory2 to MaterialTheme.colorScheme.secondary
-        else -> Icons.Filled.EditNote to MaterialTheme.colorScheme.error
+        else -> Icons.Filled.Description to MaterialTheme.colorScheme.error
     }
     Surface(
         shape = shape,
