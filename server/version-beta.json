@@ -1,9 +1,9 @@
 {
-  "versionCode": 20511,
-  "versionName": "2.6.0-beta.5",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.5/taniku-2.6.0-beta.5.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.5.",
+  "versionCode": 20512,
+  "versionName": "2.6.0-beta.6",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.6/taniku-2.6.0-beta.6.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.6.",
   "changes": [
-  "fix(ui): rapikan laporan dan saprotan"
+  "style(nav): ikon outlined dan warna saprotan"
 ]
 }
