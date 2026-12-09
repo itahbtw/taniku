@@ -63,8 +63,8 @@ function taniku_record_validation_error(string $key, array $record): ?array
                 return ['code' => 'INVALID_SALE', 'message' => 'Data penjualan tidak valid'];
             }
 
-            $buyer = trim((string) ($sale['pembeli'] ?? ''));
-            if ($buyer === '') {
+            $buyer = $sale['pembeli'] ?? null;
+            if (!is_string($buyer) || trim($buyer) === '') {
                 return ['code' => 'INVALID_SALE', 'message' => 'Nama pembeli wajib diisi'];
             }
 
@@ -97,7 +97,7 @@ function taniku_record_validation_error(string $key, array $record): ?array
     $legacyDate = (string) ($record['tglJual'] ?? '');
     $legacyPrice = $record['hargaSatuan'] ?? 0;
     if ($legacyDate !== '' || (taniku_finite_number($legacyPrice) && (float) $legacyPrice > 0)) {
-        if (trim((string) ($record['pembeli'] ?? '')) === '') {
+        if (!is_string($record['pembeli'] ?? null) || trim($record['pembeli']) === '') {
             return ['code' => 'INVALID_SALE', 'message' => 'Nama pembeli wajib diisi'];
         }
         if (!taniku_valid_iso_date($legacyDate) || $legacyDate < $harvestDate) {
