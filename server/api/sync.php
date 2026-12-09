@@ -228,7 +228,7 @@ function validate_change(array $change, int $newU): array
     foreach ($rec as $field => $value) {
         $field = (string) $field;
         if (in_array($field, ['tanggal', 'tglMulai', 'tglSelesai', 'tglPanen', 'tglJual'], true)) {
-            if ($value !== null && $value !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $value)) {
+            if ($value !== null && $value !== '' && !taniku_valid_iso_date($value)) {
                 fail('Format tanggal tidak valid', 400, 'INVALID_DATE');
             }
         } elseif (in_array($field, ['luas', 'jumlah', 'nominal', 'kuantitas', 'hargaSatuan'], true)) {
