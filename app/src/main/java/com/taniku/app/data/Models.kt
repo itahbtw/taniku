@@ -108,6 +108,37 @@ fun stokCukupUntukPemakaian(stokTersedia: Double, jumlah: Double): Boolean =
     stokTersedia.isFinite() && jumlah.isFinite() && stokTersedia >= 0.0 && jumlah > 0.0 &&
         jumlah <= stokTersedia + 1e-9
 
+/** Mencatat mutasi stok agar penambahan, pengurangan, dan koreksi manual dapat diaudit. */
+fun catatMutasiSaprotan(
+    saprotan: JSONObject,
+    perubahan: Double,
+    tanggal: String,
+    sumber: String,
+    catatan: String = "",
+) {
+    if (!perubahan.isFinite() || perubahan == 0.0) return
+    val riwayat = saprotan.optJSONArray("riwayatStok") ?: JSONArray().also {
+        saprotan.put("riwayatStok", it)
+    }
+    riwayat.put(JSONObject().apply {
+        put("id", nextId("mutasiSaprotan"))
+        put("tanggal", tanggal)
+        put("jenis", if (perubahan > 0) "masuk" else "keluar")
+        putNumber("jumlah", kotlin.math.abs(perubahan))
+        putNumber("stokAkhir", saprotan.num("stok"))
+        put("sumber", sumber)
+        put("catatan", catatan)
+    })
+}
+
+/** Stok perlu diisi ulang bila habis atau sudah menyentuh batas minimum positif. */
+fun stokPerluDiisi(saprotan: JSONObject): Boolean {
+    val stok = saprotan.num("stok")
+    val minimum = saprotan.num("stokMin")
+    return stok.isFinite() && minimum.isFinite() && stok <= 0.0 ||
+        (stok.isFinite() && minimum.isFinite() && minimum > 0.0 && stok <= minimum)
+}
+
 /** True bila stok masih dirujuk oleh aktivitas sehingga penghapusannya akan memutus riwayat pemakaian. */
 fun saprotanMasihDipakai(saprotanId: Long, aktivitas: JSONArray): Boolean =
     saprotanId > 0 && aktivitas.objects().any { row ->
