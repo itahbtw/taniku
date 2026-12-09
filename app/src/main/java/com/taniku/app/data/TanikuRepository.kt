@@ -1152,6 +1152,21 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         if (!nominal.isFinite() || nominal <= 0) return "Biaya harus > 0"
         if (tanggal > today()) return "Tanggal tidak boleh masa depan"
 
+        val previous = editId?.let { aktivitasById(it) }
+        if (editId != null && previous == null) return "Aktivitas tidak ditemukan"
+        val requestedSaprotan = if (fields.optString("sarana").trim().isNotEmpty() && jumlah > 0) {
+            saprotanList().find {
+                it.text("nama").equals(fields.optString("sarana").trim(), ignoreCase = true) &&
+                    it.text("satuan").equals(satuan, ignoreCase = true)
+            }
+        } else null
+        if (requestedSaprotan != null) {
+            val previousUsage = if (previous?.optLong("saprotanId") == requestedSaprotan.idOf()) previous.num("saprotanJumlah") else 0.0
+            val available = requestedSaprotan.num("stok") + previousUsage
+            if (!stokCukupUntukPemakaian(available, jumlah)) {
+                return "Stok " + requestedSaprotan.text("nama") + " tidak cukup. Tersedia " + jsNumber(available) + " " + requestedSaprotan.text("satuan") + "."
+            }
+        }
         val clean = JSONObject().apply {
             put("musimId", fields.optLong("musimId"))
             put("tanggal", tanggal)
@@ -1164,7 +1179,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             put("catatan", fields.optString("catatan").trim())
         }
         val target = if (editId != null) {
-            val existing = aktivitasById(editId) ?: return "Aktivitas tidak ditemukan"
+            val existing = previous!!
             applySaprotanForActivity(existing, +1)
             clean.keys().asSequence().forEach { key -> existing.put(key, clean.opt(key)) }
             existing
@@ -1182,7 +1197,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     it.text("satuan").equals(satuan, ignoreCase = true)
             }
             if (match != null) {
-                match.putNumber("stok", (match.num("stok") - jumlah).coerceAtLeast(0.0))
+                match.putNumber("stok", (match.num("stok") - jumlah)))
                 match.put("updatedAt", today())
                 target.put("saprotanId", match.idOf())
                 target.putNumber("saprotanJumlah", jumlah)
