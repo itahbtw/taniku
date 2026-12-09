@@ -1197,7 +1197,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     it.text("satuan").equals(satuan, ignoreCase = true)
             }
             if (match != null) {
-                match.putNumber("stok", (match.num("stok") - jumlah)))
+                match.putNumber("stok", match.num("stok") - jumlah)
                 match.put("updatedAt", today())
                 target.put("saprotanId", match.idOf())
                 target.putNumber("saprotanJumlah", jumlah)
