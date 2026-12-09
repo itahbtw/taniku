@@ -30,6 +30,9 @@ jobs:
       - name: Lint PHP
         run: find server/api -maxdepth 1 -name '*.php' -exec php -l {} \;
 
+      - name: Uji validasi record
+        run: php tests/record-validation.test.php
+
       - name: Analisis statis PHP
         run: |
           curl -sSL -o /tmp/phpstan.phar \
