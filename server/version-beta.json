@@ -1,9 +1,9 @@
 {
-  "versionCode": 20510,
-  "versionName": "2.6.0-beta.4",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.4/taniku-2.6.0-beta.4.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.4.",
+  "versionCode": 20511,
+  "versionName": "2.6.0-beta.5",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.5/taniku-2.6.0-beta.5.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.5.",
   "changes": [
-  "feat(saprotan): potong stok otomatis dari aktivitas"
+  "fix(ui): rapikan laporan dan saprotan"
 ]
 }
