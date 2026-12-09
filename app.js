@@ -2540,9 +2540,10 @@
           items.push({
             type: "saprotan",
             tanggal: String(s.updatedAt || s.createdAt || today()).slice(0, 10),
-            title: "Saprotan",
-            subtitle: (s.nama || "-") + " · stok " + (Number(s.stok) || 0) + " " + (s.satuan || ""),
+            title: s.nama || "Saprotan",
+            subtitle: "Saprotan" + (s.kategori ? " · " + s.kategori : ""),
             amount: null,
+            detail: (Number(s.stok) || 0) + " " + (s.satuan || ""),
           });
         });
 

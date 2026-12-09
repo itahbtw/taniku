@@ -332,13 +332,20 @@ internal fun MusimHeroTile(
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Grass,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(32.dp),
-                    )
-                    Spacer(Modifier.width(10.dp))
+                    Box(
+                        Modifier
+                            .size(32.dp)
+                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.Grass,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(6.dp))
                     Column {
                         Text(
                             komoditas,
@@ -371,7 +378,7 @@ internal fun HistoryRowModern(item: HistoryItem, shape: Shape) {
         "panen" -> Icons.Filled.Agriculture to MaterialTheme.colorScheme.tertiary
         "jual" -> Icons.Filled.Payments to MaterialTheme.colorScheme.primary
         "lahan" -> Icons.Filled.Grass to MaterialTheme.colorScheme.secondary
-        "saprotan" -> Icons.Filled.Inventory2 to MaterialTheme.colorScheme.tertiary
+        "saprotan" -> Icons.Filled.Inventory2 to Color(0xFF00897B)
         else -> Icons.Filled.EditNote to MaterialTheme.colorScheme.error
     }
     Surface(

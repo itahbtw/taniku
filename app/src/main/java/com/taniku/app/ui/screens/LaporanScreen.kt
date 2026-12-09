@@ -17,8 +17,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Print
 import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -71,11 +73,23 @@ private val CHART_COLORS_LIGHT = listOf(
 )
 
 @Composable
-fun LaporanScreen(repo: TanikuRepository, state: UiState, focus: String = "semua") {
+fun LaporanScreen(
+    repo: TanikuRepository,
+    state: UiState,
+    focus: String = "semua",
+    onBack: () -> Unit = {},
+) {
     val revision = state.revision
     val musim = remember(revision) { repo.activeMusim() }
     if (musim == null) {
-        EmptyState("Belum ada musim tanam untuk dilaporkan", "Tambahkan lahan dan musim tanam dulu.", "📊")
+        Column(Modifier.fillMaxSize().padding(16.dp)) {
+            LaporanHeader(onBack)
+            EmptyState(
+                "Belum ada musim tanam aktif",
+                "Mulai musim tanam dari Home atau menu Lahan untuk melihat laporan.",
+                "📊",
+            )
+        }
         return
     }
 
@@ -118,7 +132,7 @@ fun LaporanScreen(repo: TanikuRepository, state: UiState, focus: String = "semua
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
-        PageTitle("Laporan", Modifier.padding(start = 4.dp, bottom = 8.dp))
+        LaporanHeader(onBack)
         if (focus != "semua") {
             Text(
                 "Fokus: " + when (focus) {
@@ -241,6 +255,19 @@ fun LaporanScreen(repo: TanikuRepository, state: UiState, focus: String = "semua
             Text("Cetak Laporan")
         }
         Spacer(Modifier.height(24.dp))
+    }
+}
+
+@Composable
+private fun LaporanHeader(onBack: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onBack) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali ke Home")
+        }
+        PageTitle("Laporan", Modifier.padding(start = 2.dp))
     }
 }
 

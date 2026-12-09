@@ -348,9 +348,10 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
         items += HistoryItem(
             "saprotan",
             s.text("updatedAt").ifEmpty { s.text("createdAt") }.ifEmpty { today() }.take(10),
-            "Saprotan",
-            s.text("nama") + " · stok " + jsNumber(s.num("stok")) + " " + s.text("satuan"),
+            s.text("nama").ifEmpty { "Saprotan" },
+            "Saprotan" + s.text("kategori").let { if (it.isNotEmpty()) " · $it" else "" },
             null,
+            detail = jsNumber(s.num("stok")) + " " + s.text("satuan"),
         )
     }
 

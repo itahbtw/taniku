@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -123,7 +124,12 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                 modifier = Modifier.height(52.dp),
                 contentPadding = PaddingValues(horizontal = 18.dp),
             ) {
-                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
+                Icon(
+                    Icons.Filled.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                )
+                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                 Text("Catat")
             }
         }

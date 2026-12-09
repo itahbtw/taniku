@@ -285,7 +285,10 @@ private fun MainScaffold(
             )
         },
         bottomBar = {
-            FloatingNavBar(current = page, onSelect = ::navigate)
+            FloatingNavBar(
+                current = if (page == "laporan") "home" else page,
+                onSelect = ::navigate,
+            )
         },
         snackbarHost = { SnackbarHost(snackbar) },
         containerColor = MaterialTheme.colorScheme.background,
@@ -307,7 +310,12 @@ private fun MainScaffold(
                         "aktivitas" -> AktivitasScreen(repo, state)
                         "panen" -> PanenScreen(repo, state)
                         "saprotan" -> SaprotanScreen(repo, state)
-                        "laporan" -> LaporanScreen(repo, state, laporanFocus)
+                        "laporan" -> LaporanScreen(
+                            repo,
+                            state,
+                            laporanFocus,
+                            onBack = { page = "home" },
+                        )
                     }
                 }
             }

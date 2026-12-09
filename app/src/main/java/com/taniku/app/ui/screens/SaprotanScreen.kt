@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -59,7 +60,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
     var filterKategori by rememberSaveable { mutableStateOf("") }
-    var filterMenipis by rememberSaveable { mutableStateOf(false) }
+    var filterStok by rememberSaveable { mutableStateOf("") }
     var showFilter by remember { mutableStateOf(false) }
     var showForm by remember { mutableStateOf(false) }
     var editId by remember { mutableStateOf<Long?>(null) }
@@ -69,17 +70,22 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
     val kategoriList = remember(revision) {
         all.map { it.text("kategori").trim() }.filter { it.isNotEmpty() }.distinct().sorted()
     }
-    val hasFilter = filterKategori.isNotEmpty() || filterMenipis
-    val filtered = remember(revision, search, filterKategori, filterMenipis) {
+    val hasFilter = filterKategori.isNotEmpty() || filterStok.isNotEmpty()
+    val filtered = remember(revision, search, filterKategori, filterStok) {
         val q = search.trim().lowercase()
         all.filter { row ->
             val cocokCari = q.isEmpty() || listOf(row.text("nama"), row.text("kategori"), row.text("satuan"))
                 .joinToString(" ").lowercase().contains(q)
             val cocokKategori = filterKategori.isEmpty() ||
                 row.text("kategori").equals(filterKategori, ignoreCase = true)
-            val cocokMenipis = !filterMenipis ||
-                (row.num("stokMin") > 0 && row.num("stok") <= row.num("stokMin"))
-            cocokCari && cocokKategori && cocokMenipis
+            val habis = row.num("stok") <= 0
+            val menipis = !habis && row.num("stokMin") > 0 && row.num("stok") <= row.num("stokMin")
+            val cocokStok = when (filterStok) {
+                "menipis" -> menipis
+                "habis" -> habis
+                else -> true
+            }
+            cocokCari && cocokKategori && cocokStok
         }
     }
 
@@ -102,9 +108,34 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                 modifier = Modifier.height(52.dp),
                 contentPadding = PaddingValues(horizontal = 18.dp),
             ) {
-                Icon(Icons.Filled.Add, contentDescription = null)
-                Spacer(Modifier.width(4.dp))
+                Icon(
+                    Icons.Filled.Add,
+                    contentDescription = null,
+                    modifier = Modifier.size(androidx.compose.material3.ButtonDefaults.IconSize),
+                )
+                Spacer(Modifier.width(androidx.compose.material3.ButtonDefaults.IconSpacing))
                 Text("Stok")
+            }
+        }
+
+        if (hasFilter) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text("Menampilkan", style = MaterialTheme.typography.bodySmall)
+                if (filterKategori.isNotEmpty()) {
+                    Spacer(Modifier.width(4.dp))
+                    com.taniku.app.ui.components.Chip(filterKategori)
+                }
+                if (filterStok.isNotEmpty()) {
+                    Spacer(Modifier.width(4.dp))
+                    com.taniku.app.ui.components.Chip(if (filterStok == "habis") "Habis" else "Menipis")
+                }
+                Text(" ${filtered.size} dari ${all.size}", style = MaterialTheme.typography.bodySmall)
+                androidx.compose.material3.TextButton(
+                    onClick = { filterKategori = ""; filterStok = "" },
+                ) { Text("Hapus") }
             }
         }
 
@@ -176,16 +207,17 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                 { filterKategori = it },
             )
             Spacer(Modifier.height(10.dp))
-            androidx.compose.material3.FilterChip(
-                selected = filterMenipis,
-                onClick = { filterMenipis = !filterMenipis },
-                label = { Text("Hanya stok menipis") },
+            SelectField(
+                "Status stok",
+                listOf("" to "Semua", "menipis" to "Menipis", "habis" to "Habis"),
+                filterStok,
+                { filterStok = it },
             )
             Spacer(Modifier.height(8.dp))
             androidx.compose.material3.TextButton(
                 onClick = {
                     filterKategori = ""
-                    filterMenipis = false
+                    filterStok = ""
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Reset filter") }
