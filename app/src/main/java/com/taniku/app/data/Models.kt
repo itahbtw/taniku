@@ -100,6 +100,14 @@ fun normalizeDataShape(input: JSONObject?): JSONObject {
     return data
 }
 
+/**
+ * True bila jumlah pemakaian tidak melebihi stok yang tersedia.
+ * Nilai non-finite dan negatif selalu ditolak.
+ */
+fun stokCukupUntukPemakaian(stokTersedia: Double, jumlah: Double): Boolean =
+    stokTersedia.isFinite() && jumlah.isFinite() && stokTersedia >= 0.0 && jumlah > 0.0 &&
+        jumlah <= stokTersedia + 1e-9
+
 // ============ PENJUALAN (multi-pembeli) ============
 
 /** Daftar penjualan sebuah panen; data lama satu pembeli tetap terbaca. */
