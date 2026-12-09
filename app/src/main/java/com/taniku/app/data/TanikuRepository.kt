@@ -1096,6 +1096,10 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     fun deleteSaprotan(id: Long) {
+        if (saprotanMasihDipakai(id, data.optJSONArray(Collections.AKTIVITAS) ?: JSONArray())) {
+            toast("Saprotan masih dipakai aktivitas. Hapus atau ubah riwayat pemakaiannya terlebih dahulu.", ToastType.ERROR)
+            return
+        }
         removeRows(Collections.SAPROTAN) { it.idOf() == id }
         saveData()
     }
