@@ -555,4 +555,16 @@ class DataLogicTest {
         val result = adoptOfflineChanges(snapshot, emptyData(), JSONObject(), BaseState(1, emptyData(), JSONObject()), 7, SystemTime)
         assertEquals(0, result.applied)
     }
+
+    @Test
+    fun `saprotan yang dipakai aktivitas tidak boleh dianggap tidak terpakai`() {
+        val aktivitas = JSONArray()
+            .put(row("id" to 1, "saprotanId" to 7, "saprotanJumlah" to 2.5))
+            .put(row("id" to 2, "saprotanId" to 8, "saprotanJumlah" to 0))
+        assertTrue(saprotanMasihDipakai(7, aktivitas))
+        assertTrue(!saprotanMasihDipakai(8, aktivitas))
+        assertTrue(!saprotanMasihDipakai(9, aktivitas))
+        assertTrue(!saprotanMasihDipakai(0, aktivitas))
+    }
+
 }
