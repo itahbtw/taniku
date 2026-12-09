@@ -557,6 +557,29 @@ class DataLogicTest {
     }
 
     @Test
+    fun `stok minimum mendeteksi stok habis dan menipis`() {
+        assertTrue(stokPerluDiisi(row("stok" to 0, "stokMin" to 0)))
+        assertTrue(stokPerluDiisi(row("stok" to 3, "stokMin" to 5)))
+        assertTrue(!stokPerluDiisi(row("stok" to 6, "stokMin" to 5)))
+        assertTrue(!stokPerluDiisi(row("stok" to 3, "stokMin" to 0)))
+    }
+
+    @Test
+    fun `mutasi saprotan mencatat arah jumlah dan stok akhir`() {
+        val saprotan = row("stok" to 8)
+        catatMutasiSaprotan(saprotan, 5.0, "2026-12-09", "Stok awal")
+        saprotan.put("stok", 6)
+        catatMutasiSaprotan(saprotan, -2.0, "2026-12-10", "Pemakaian aktivitas")
+        val history = saprotan.getJSONArray("riwayatStok")
+        assertEquals(2, history.length())
+        assertEquals("masuk", history.getJSONObject(0).getString("jenis"))
+        assertEquals(5.0, history.getJSONObject(0).getDouble("jumlah"), 0.0)
+        assertEquals("keluar", history.getJSONObject(1).getString("jenis"))
+        assertEquals(2.0, history.getJSONObject(1).getDouble("jumlah"), 0.0)
+        assertEquals(6.0, history.getJSONObject(1).getDouble("stokAkhir"), 0.0)
+    }
+
+    @Test
     fun `saprotan yang dipakai aktivitas tidak boleh dianggap tidak terpakai`() {
         val aktivitas = JSONArray()
             .put(row("id" to 1, "saprotanId" to 7, "saprotanJumlah" to 2.5))
