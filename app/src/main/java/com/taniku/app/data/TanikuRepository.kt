@@ -1190,10 +1190,27 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     "Stok ${match.text("nama")} dikurangi ${jsNumber(jumlah)} ${match.text("satuan")}",
                     ToastType.SUCCESS,
                 )
+            } else if (!bolehTanpaSaprotan(sarana)) {
+                val namaAda = saprotanList().firstOrNull {
+                    it.text("nama").equals(sarana, ignoreCase = true)
+                }
+                toast(
+                    if (namaAda != null) {
+                        "Satuan $satuan tidak cocok dengan stok ${namaAda.text("nama")} (${namaAda.text("satuan")})"
+                    } else {
+                        "Sarana \"$sarana\" belum ada di stok Saprotan"
+                    },
+                    ToastType.INFO,
+                )
             }
         }
         saveData()
         return null
+    }
+
+    private fun bolehTanpaSaprotan(nama: String): Boolean {
+        val n = nama.trim().lowercase()
+        return n == "air" || n.startsWith("air ") || n.contains("tenaga kerja") || n == "tenaga"
     }
 
     private fun applySaprotanForActivity(record: JSONObject, sign: Int) {

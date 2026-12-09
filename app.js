@@ -3858,6 +3858,11 @@
         }
       }
 
+      function bolehTanpaSaprotan(nama) {
+        const n = String(nama || "").trim().toLowerCase();
+        return n === "air" || n.startsWith("air ") || n.includes("tenaga kerja") || n === "tenaga";
+      }
+
       function applySaprotanForActivity(record, sign) {
         const id = Number(record && record.saprotanId) || 0;
         const jumlah = Number(record && record.saprotanJumlah) || 0;
@@ -3938,6 +3943,16 @@
             showToast(
               "Stok " + match.nama + " dikurangi " + data.jumlah + " " + match.satuan,
               "success",
+            );
+          } else if (!bolehTanpaSaprotan(data.sarana)) {
+            const namaAda = getSaprotanList().find(
+              (s) => String(s.nama || "").toLowerCase() === data.sarana.toLowerCase(),
+            );
+            showToast(
+              namaAda
+                ? "Satuan " + data.satuan + " tidak cocok dengan stok " + namaAda.nama + " (" + namaAda.satuan + ")"
+                : 'Sarana "' + data.sarana + '" belum ada di stok Saprotan',
+              "error",
             );
           }
         }

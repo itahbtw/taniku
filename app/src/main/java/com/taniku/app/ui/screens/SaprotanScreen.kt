@@ -162,13 +162,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.Inventory2,
-                            contentDescription = null,
-                            tint = if (menipis) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                        )
-                        Spacer(Modifier.width(12.dp))
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
                             Text(row.text("nama"), fontWeight = FontWeight.SemiBold)
                             Text(
