@@ -68,6 +68,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
     var showForm by remember { mutableStateOf(false) }
     var editId by remember { mutableStateOf<Long?>(null) }
     var deleteId by remember { mutableStateOf<Long?>(null) }
+    var expandedHistoryId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val all = remember(revision) { repo.saprotanList() }
     val kategoriList = remember(revision) {
@@ -200,6 +201,33 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                             )
                             if (row.num("harga") > 0) {
                                 Text(formatRupiah(row.num("harga")), style = MaterialTheme.typography.labelSmall)
+                            }
+                            val riwayat = row.optJSONArray("riwayatStok")
+                            if (riwayat != null && riwayat.length() > 0) {
+                                androidx.compose.material3.TextButton(
+                                    onClick = {
+                                        expandedHistoryId = if (expandedHistoryId == row.idOf()) null else row.idOf()
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 0.dp, vertical = 0.dp),
+                                ) {
+                                    Text(if (expandedHistoryId == row.idOf()) "Tutup riwayat" else "Riwayat stok (${riwayat.length()})")
+                                }
+                                if (expandedHistoryId == row.idOf()) {
+                                    for (i in (0 until riwayat.length()).toList().asReversed().take(5)) {
+                                        val mutasi = riwayat.optJSONObject(i) ?: continue
+                                        val masuk = mutasi.text("jenis") == "masuk"
+                                        Text(
+                                            (if (masuk) "+ " else "− ") +
+                                                formatAngka(mutasi.num("jumlah")) + " " + row.text("satuan") +
+                                                " · " + mutasi.text("sumber") + " · " + mutasi.text("tanggal"),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = if (masuk) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                                        )
+                                    }
+                                    if (riwayat.length() > 5) {
+                                        Text("Menampilkan 5 mutasi terbaru", style = MaterialTheme.typography.labelSmall)
+                                    }
+                                }
                             }
                         }
                         IconButton(onClick = { editId = row.idOf(); showForm = true }) {
