@@ -68,6 +68,7 @@ import com.taniku.app.data.formatRupiah
 import com.taniku.app.data.formatTanggal
 import com.taniku.app.data.hitungLabaRugi
 import com.taniku.app.data.salesOf
+import com.taniku.app.data.stokPerluDiisi
 import com.taniku.app.data.text
 import com.taniku.app.data.totalPanenForMusim
 import com.taniku.app.ui.components.AktivitasFormDialog
@@ -91,6 +92,7 @@ fun HomeScreen(
     val revision = state.revision
     val musim = remember(revision) { repo.activeMusim() }
     val history = remember(revision) { buildCombinedHistory(repo.data) }
+    val stokMenipis = remember(revision) { repo.saprotanList().filter(::stokPerluDiisi) }
 
     var showSwitcher by remember { mutableStateOf(false) }
     var musimFormLahanId by remember { mutableStateOf<Long?>(null) }
@@ -130,6 +132,36 @@ fun HomeScreen(
                 onKelolaLahan = { onNavigate("lahan") },
                 onOpenLaporan = onOpenLaporan,
             )
+            }
+        }
+
+        if (stokMenipis.isNotEmpty()) {
+            item {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = RoundedCornerShape(20.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp)
+                        .clickable { onNavigate("saprotan") },
+                ) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(
+                            "${stokMenipis.size} stok perlu diperhatikan",
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        Text(
+                            stokMenipis.take(3).joinToString(" · ") { it.text("nama") } +
+                                if (stokMenipis.size > 3) " · +${stokMenipis.size - 3} lainnya" else "",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                        Text(
+                            "Buka daftar saprotan",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    }
+                }
             }
         }
 
