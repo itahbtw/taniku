@@ -1069,6 +1069,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         }
         if (editId != null) {
             val row = saprotanById(editId) ?: return "Saprotan tidak ditemukan"
+            val perubahan = stok - row.num("stok")
             row.put("nama", cleanNama)
             row.put("kategori", kategori.trim())
             row.put("satuan", cleanSatuan)
@@ -1076,20 +1077,21 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             row.putNumber("stokMin", stokMin)
             row.putNumber("harga", harga)
             row.put("updatedAt", today())
+            catatMutasiSaprotan(row, perubahan, today(), "Penyesuaian manual")
         } else {
-            data.getJSONArray(Collections.SAPROTAN).put(
-                JSONObject().apply {
-                    put("id", nextId(Collections.SAPROTAN))
-                    put("nama", cleanNama)
-                    put("kategori", kategori.trim())
-                    put("satuan", cleanSatuan)
-                    putNumber("stok", stok)
-                    putNumber("stokMin", stokMin)
-                    putNumber("harga", harga)
-                    put("createdAt", today())
-                    put("updatedAt", today())
-                },
-            )
+            val row = JSONObject().apply {
+                put("id", nextId(Collections.SAPROTAN))
+                put("nama", cleanNama)
+                put("kategori", kategori.trim())
+                put("satuan", cleanSatuan)
+                putNumber("stok", stok)
+                putNumber("stokMin", stokMin)
+                putNumber("harga", harga)
+                put("createdAt", today())
+                put("updatedAt", today())
+            }
+            if (stok > 0.0) catatMutasiSaprotan(row, stok, today(), "Stok awal")
+            data.getJSONArray(Collections.SAPROTAN).put(row)
         }
         saveData()
         return null
@@ -1203,6 +1205,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             if (match != null) {
                 match.putNumber("stok", match.num("stok") - jumlah)
                 match.put("updatedAt", today())
+                catatMutasiSaprotan(match, -jumlah, tanggal, "Pemakaian aktivitas", jenis)
                 target.put("saprotanId", match.idOf())
                 target.putNumber("saprotanJumlah", jumlah)
                 toast(
@@ -1237,8 +1240,16 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         val jumlah = toNumber(record.opt("saprotanJumlah"))
         if (saprotanId <= 0 || jumlah <= 0) return
         val row = saprotanById(saprotanId) ?: return
-        row.putNumber("stok", (row.num("stok") + sign * jumlah).coerceAtLeast(0.0))
+        val perubahan = sign * jumlah
+        row.putNumber("stok", (row.num("stok") + perubahan).coerceAtLeast(0.0))
         row.put("updatedAt", today())
+        catatMutasiSaprotan(
+            row,
+            perubahan,
+            today(),
+            if (sign > 0) "Pengembalian pemakaian" else "Pemakaian aktivitas",
+            record.text("jenis"),
+        )
     }
 
     fun deleteAktivitas(id: Long) {
