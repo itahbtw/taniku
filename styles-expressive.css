@@ -238,12 +238,3 @@ body:has(#page-home:not(.hidden)) .app-main {
 }
 
 
-
-
-
-/* AMOLED: hitam pekat untuk layar OLED. */
-html.amoled {
-  --bg: #000000;
-  --card: #070907;
-  --border: #1b221b;
-}

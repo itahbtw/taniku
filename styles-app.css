@@ -494,29 +494,3 @@ html[data-theme="dark"] .btn-tonal-warning {
   border-color: var(--primary) !important;
   color: var(--card) !important;
 }
-
-:root,
-html[data-theme="dark"] {
-  --saprotan-color: color-mix(in srgb, var(--primary) 55%, var(--warning));
-}
-.history-saprotan .history-icon {
-  background: color-mix(in srgb, var(--saprotan-color) 16%, transparent);
-  color: var(--saprotan-color);
-}
-.history-saprotan .list-item-amount {
-  color: var(--saprotan-color);
-}
-
-.saprotan-bar {
-  height: 6px;
-  margin-top: 8px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--border);
-}
-.saprotan-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  transition: width 240ms ease;
-}
