@@ -108,6 +108,12 @@ fun stokCukupUntukPemakaian(stokTersedia: Double, jumlah: Double): Boolean =
     stokTersedia.isFinite() && jumlah.isFinite() && stokTersedia >= 0.0 && jumlah > 0.0 &&
         jumlah <= stokTersedia + 1e-9
 
+/** True bila stok masih dirujuk oleh aktivitas sehingga penghapusannya akan memutus riwayat pemakaian. */
+fun saprotanMasihDipakai(saprotanId: Long, aktivitas: JSONArray): Boolean =
+    saprotanId > 0 && aktivitas.objects().any { row ->
+        row.optLong("saprotanId", 0L) == saprotanId && toNumber(row.opt("saprotanJumlah")) > 0.0
+    }
+
 // ============ PENJUALAN (multi-pembeli) ============
 
 /** Daftar penjualan sebuah panen; data lama satu pembeli tetap terbaca. */
