@@ -16,6 +16,11 @@ import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Agriculture
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Grass
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,14 +38,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.taniku.app.R
 
-data class NavItem(val route: String, val label: String, val icon: ImageVector)
+/** Ikon garis untuk tab tidak aktif dan ikon penuh untuk tab aktif, sesuai pola Material 3. */
+data class NavItem(
+    val route: String,
+    val label: String,
+    val icon: ImageVector,
+    val selectedIcon: ImageVector,
+)
 
 val NAV_ITEMS = listOf(
-    NavItem("home", "Home", Icons.Filled.Home),
-    NavItem("lahan", "Lahan", Icons.Filled.Grass),
-    NavItem("aktivitas", "Aktivitas", Icons.Filled.EditNote),
-    NavItem("panen", "Panen", Icons.Filled.Agriculture),
-    NavItem("saprotan", "Saprotan", Icons.Filled.Inventory2),
+    NavItem("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
+    NavItem("lahan", "Lahan", Icons.Outlined.Grass, Icons.Filled.Grass),
+    NavItem("aktivitas", "Aktivitas", Icons.Outlined.EditNote, Icons.Filled.EditNote),
+    NavItem("panen", "Panen", Icons.Outlined.Agriculture, Icons.Filled.Agriculture),
+    NavItem("saprotan", "Saprotan", Icons.Outlined.Inventory2, Icons.Filled.Inventory2),
 )
 
 @Composable
@@ -92,7 +103,11 @@ fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
                 selected = current == item.route,
                 onClick = { onSelect(item.route) },
                 icon = {
-                    Icon(item.icon, contentDescription = null, modifier = Modifier.size(22.dp))
+                    Icon(
+                        if (current == item.route) item.selectedIcon else item.icon,
+                        contentDescription = null,
+                        modifier = Modifier.size(22.dp),
+                    )
                 },
                 label = { Text(item.label) },
                 colors = NavigationBarItemDefaults.colors(
