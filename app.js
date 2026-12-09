@@ -2774,6 +2774,7 @@
             const stok = Number(s.stok) || 0;
             const min = Number(s.stokMin) || 0;
             const menipis = min > 0 && stok <= min;
+            const sisa = min > 0 ? Math.min(100, (stok / min) * 100) : stok > 0 ? 100 : 0;
             return `<div class="card" style="margin-bottom:2px;">
               <div style="display:flex;align-items:flex-start;gap:8px;">
                 <div style="flex:1;min-width:0;">
@@ -2782,6 +2783,7 @@
                   <div class="card-sub" style="margin-top:4px;${menipis ? "color:var(--danger);font-weight:700;" : ""}">
                     Stok ${stok.toLocaleString("id-ID")} ${escapeHtml(s.satuan || "")}${min > 0 ? ` · min ${min.toLocaleString("id-ID")}` : ""}
                   </div>
+                  <div class="saprotan-bar" aria-hidden="true"><span style="width:${sisa}%;background:${menipis || stok <= 0 ? "var(--danger)" : "var(--primary)"};"></span></div>
                   ${Number(s.harga) > 0 ? `<div class="card-sub">${formatRupiah(Number(s.harga))}</div>` : ""}
                 </div>
                 <div style="display:flex;gap:2px;">

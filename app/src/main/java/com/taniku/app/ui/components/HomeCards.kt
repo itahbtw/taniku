@@ -377,8 +377,8 @@ internal fun HistoryRowModern(item: HistoryItem, shape: Shape) {
     val (icon, tint) = when (item.type) {
         "panen" -> Icons.Filled.Agriculture to MaterialTheme.colorScheme.tertiary
         "jual" -> Icons.Filled.Payments to MaterialTheme.colorScheme.primary
-        "lahan" -> Icons.Filled.Grass to MaterialTheme.colorScheme.secondary
-        "saprotan" -> Icons.Filled.Inventory2 to MaterialTheme.colorScheme.onSurfaceVariant
+        "lahan" -> Icons.Filled.Grass to MaterialTheme.colorScheme.onSurfaceVariant
+        "saprotan" -> Icons.Filled.Inventory2 to MaterialTheme.colorScheme.secondary
         else -> Icons.Filled.EditNote to MaterialTheme.colorScheme.error
     }
     Surface(

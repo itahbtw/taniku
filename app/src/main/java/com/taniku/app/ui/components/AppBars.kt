@@ -11,16 +11,16 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Agriculture
-import androidx.compose.material.icons.filled.EditNote
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Inventory2
-import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.Agriculture
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Grass
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Inventory2
+import androidx.compose.material.icons.outlined.Landscape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,8 +48,8 @@ data class NavItem(
 
 val NAV_ITEMS = listOf(
     NavItem("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
-    NavItem("lahan", "Lahan", Icons.Outlined.Grass, Icons.Filled.Grass),
-    NavItem("aktivitas", "Aktivitas", Icons.Outlined.EditNote, Icons.Filled.EditNote),
+    NavItem("lahan", "Lahan", Icons.Outlined.Landscape, Icons.Filled.Landscape),
+    NavItem("aktivitas", "Aktivitas", Icons.Outlined.Description, Icons.Filled.Description),
     NavItem("panen", "Panen", Icons.Outlined.Agriculture, Icons.Filled.Agriculture),
     NavItem("saprotan", "Saprotan", Icons.Outlined.Inventory2, Icons.Filled.Inventory2),
 )

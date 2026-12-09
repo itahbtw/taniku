@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -175,6 +178,25 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                                     if (minimum > 0) " · min ${formatAngka(row.num("stokMin"))}" else "",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (menipis) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Spacer(Modifier.height(6.dp))
+                            val sisa = when {
+                                minimum > 0 -> (stok / minimum).coerceIn(0.0, 1.0).toFloat()
+                                stok > 0 -> 1f
+                                else -> 0f
+                            }
+                            LinearProgressIndicator(
+                                progress = { sisa },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(6.dp)
+                                    .clip(RoundedCornerShape(999.dp)),
+                                color = if (menipis || stok <= 0) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
+                                trackColor = MaterialTheme.colorScheme.surfaceVariant,
                             )
                             if (row.num("harga") > 0) {
                                 Text(formatRupiah(row.num("harga")), style = MaterialTheme.typography.labelSmall)
