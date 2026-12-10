@@ -179,7 +179,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                 ) {
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
+                            Row(verticalAlignment = Alignment.Top) {
                                 Text(
                                     a.text("jenis"),
                                     style = MaterialTheme.typography.bodyMedium,
