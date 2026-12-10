@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -34,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
 import com.taniku.app.ui.components.FilterButton
+import com.taniku.app.ui.components.RowIconButton
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.groupedShape
 import androidx.compose.runtime.getValue
@@ -190,7 +192,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Text(
@@ -207,12 +209,18 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            Text(
-                                formatRupiah(total),
-                                style = MaterialTheme.typography.bodySmall,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    formatRupiah(total),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Row(Modifier.offset(x = 8.dp)) {
+                                    RowIconButton(Icons.Filled.Edit, "Edit panen") { editId = p.idOf(); showForm = true }
+                                    RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = p.idOf() }
+                                }
+                            }
                         }
                         Spacer(Modifier.height(6.dp))
                         LinearProgressIndicator(
@@ -235,13 +243,22 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
                             )
                         } else {
                             sales.take(2).forEach { s ->
-                                Text(
-                                    (if (s.text("pembeli").isNotEmpty()) s.text("pembeli") + " · " else "") +
+                                Column(Modifier.padding(vertical = 1.dp)) {
+                                    if (s.text("pembeli").isNotEmpty()) {
+                                        Text(
+                                            s.text("pembeli"),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontWeight = FontWeight.Medium,
+                                            maxLines = 2,
+                                        )
+                                    }
+                                    Text(
                                         "${formatTanggal(s.text("tglJual"))} · ${formatAngka(s.optDouble("kuantitasJual", 0.0))} ${p.text("satuan")} × ${formatRupiah(s.optDouble("hargaSatuan", 0.0))}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                )
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                    )
+                                }
                             }
                             if (sales.size > 2) {
                                 Text(
@@ -249,14 +266,6 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
-                            }
-                        }
-                        Row(horizontalArrangement = Arrangement.End, modifier = Modifier.fillMaxWidth()) {
-                            IconButton(onClick = { editId = p.idOf(); showForm = true }) {
-                                Icon(Icons.Filled.Edit, contentDescription = "Edit panen", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            IconButton(onClick = { deleteId = p.idOf() }) {
-                                Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
                     }
