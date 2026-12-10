@@ -1,9 +1,18 @@
 {
-  "versionCode": 20506,
-  "versionName": "2.5.6",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.6/taniku-2.5.6.apk",
-  "notes": "Rilis Taniku 2.5.6.",
+  "versionCode": 20513,
+  "versionName": "2.5.13",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.13/taniku-2.5.13.apk",
+  "notes": "Rilis Taniku 2.5.13.",
   "changes": [
+  "fix(ui): sejajarkan nominal dan rapikan aksi kartu",
+  "style(web): samakan ukuran tombol ikon aksi",
+  "style(web): bentuk berkelompok kartu Aktivitas dan Panen",
+  "style(web): hapus border riwayat Home",
+  "style(web): samakan ikon musim, FAB, dan radius kartu",
+  "style(web): perbaiki warna ikon dan radius toolbar",
+  "style(web): samakan warna dan desain ikon",
+  "style(web): rapikan kartu berkelompok dan aksi cepat",
+  "feat(web): samakan ikon, FAB, dan padding dengan 2.5.6",
   "revert(web): kembalikan website ke tampilan v2.5.4"
 ]
 }
