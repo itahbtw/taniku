@@ -759,3 +759,9 @@ html[data-theme="dark"] .btn-tonal-warning {
 #panenList > .card:last-child {
   border-radius: 6px 6px 24px 24px !important;
 }
+
+/* Riwayat Home tanpa border tipis, sama seperti kartu berkelompok di APK. */
+#recentAktivitas .history-item {
+  border: 0 !important;
+  box-shadow: none !important;
+}
