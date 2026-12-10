@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -225,8 +226,10 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            RowIconButton(Icons.Filled.Edit, "Edit") { editId = id; showForm = true }
-                            RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = id }
+                            Row(Modifier.offset(x = 8.dp)) {
+                                RowIconButton(Icons.Filled.Edit, "Edit") { editId = id; showForm = true }
+                                RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = id }
+                            }
                         }
                         if (aktif != null) {
                             Spacer(Modifier.height(8.dp))

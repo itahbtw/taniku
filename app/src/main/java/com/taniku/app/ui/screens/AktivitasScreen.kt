@@ -183,7 +183,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -213,11 +213,11 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                         Column(horizontalAlignment = Alignment.End) {
                             Text(
                                 formatRupiah(a.num("nominal")),
-                                style = MaterialTheme.typography.bodySmall,
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = MaterialTheme.colorScheme.error,
                             )
-                            Row {
+                            Row(Modifier.offset(x = 8.dp)) {
                                 RowIconButton(Icons.Filled.Edit, "Edit") { editId = a.idOf(); showForm = true }
                                 RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = a.idOf() }
                             }
