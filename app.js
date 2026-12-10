@@ -2636,8 +2636,8 @@
             <div class="card-sub" style="margin-top:4px;">${musim.length} musim · ${aktivitasCount} aktivitas · ${panenCount} panen</div>
           </div>
           <div style="display:flex; gap:4px;">
-            <button class="btn-ghost btn-sm icon-btn" onclick="editLahan(${l.id})" title="Edit" aria-label="Edit">✏️</button>
-            <button class="btn-ghost btn-sm icon-btn" onclick="deleteLahan(${l.id})" title="Hapus" aria-label="Hapus">🗑️</button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="editLahan(${l.id})" title="Edit" aria-label="Edit"><span class="action-icon" style="--icon:url('img/icons/filled-edit.svg')"></span></button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="deleteLahan(${l.id})" title="Hapus" aria-label="Hapus"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
           </div>
         </div>
         ${
@@ -2718,8 +2718,8 @@
         <div class="list-item-side">
           <div class="list-item-amount expense">${formatRupiah(a.nominal)}</div>
           <div class="list-item-actions">
-            <button class="btn-ghost btn-sm icon-btn" onclick="editAktivitas(${a.id})" title="Edit" aria-label="Edit">✏️</button>
-            <button class="btn-ghost btn-sm icon-btn" onclick="deleteAktivitas(${a.id})" title="Hapus" aria-label="Hapus">🗑️</button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="editAktivitas(${a.id})" title="Edit" aria-label="Edit"><span class="action-icon" style="--icon:url('img/icons/filled-edit.svg')"></span></button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="deleteAktivitas(${a.id})" title="Hapus" aria-label="Hapus"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
           </div>
         </div>
       </div>`;
@@ -2828,8 +2828,8 @@
         <div class="list-item-side">
           <div class="list-item-amount income">${formatRupiah(total)}</div>
           <div class="list-item-actions">
-            <button class="btn-ghost btn-sm icon-btn" onclick="editPanen(${p.id})" title="Edit panen & penjualan" aria-label="Edit panen">✏️</button>
-            <button class="btn-ghost btn-sm icon-btn" onclick="deletePanen(${p.id})" title="Hapus" aria-label="Hapus">🗑️</button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="editPanen(${p.id})" title="Edit panen & penjualan" aria-label="Edit panen"><span class="action-icon" style="--icon:url('img/icons/filled-edit.svg')"></span></button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="deletePanen(${p.id})" title="Hapus" aria-label="Hapus"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
           </div>
         </div>
       </div>`;

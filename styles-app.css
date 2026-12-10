@@ -675,3 +675,34 @@ html[data-theme="dark"] .btn-tonal-warning {
 .search-clear {
   border-radius: 50% !important;
 }
+
+/* Warna ikon nav harus menang atas aturan lama. */
+.bottom-nav .nav-icon-pair .nav-icon {
+  background-color: var(--text-muted) !important;
+}
+.bottom-nav .nav-item.active .nav-icon-pair .nav-icon {
+  background-color: var(--primary) !important;
+}
+
+/* Tombol toolbar tetap pill, termasuk aturan ID lama. */
+#page-lahan .page-header .btn,
+#page-lahan .page-header .btn-sm,
+#page-aktivitas .page-header .btn,
+#page-aktivitas .page-header .btn-sm,
+#page-panen .page-header .btn,
+#page-panen .page-header .btn-sm {
+  border-radius: 999px !important;
+}
+
+/* Aksi edit/hapus memakai ikon Material, bukan emoji. */
+.action-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background-color: var(--text-muted) !important;
+  -webkit-mask: var(--icon) center / 20px 20px no-repeat;
+  mask: var(--icon) center / 20px 20px no-repeat;
+}
+.icon-btn:hover .action-icon {
+  background-color: var(--primary) !important;
+}
