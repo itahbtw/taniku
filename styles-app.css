@@ -765,3 +765,22 @@ html[data-theme="dark"] .btn-tonal-warning {
   border: 0 !important;
   box-shadow: none !important;
 }
+
+/* Kartu daftar Aktivitas/Panen memakai bentuk berkelompok. */
+#aktivitasList > .list-item,
+#panenList > .list-item {
+  margin-bottom: 2px !important;
+  border-radius: 6px !important;
+}
+#aktivitasList > .list-item:first-child,
+#panenList > .list-item:first-child {
+  border-radius: 24px 24px 6px 6px !important;
+}
+#aktivitasList > .list-item:last-child,
+#panenList > .list-item:last-child {
+  border-radius: 6px 6px 24px 24px !important;
+}
+#aktivitasList > .list-item:only-child,
+#panenList > .list-item:only-child {
+  border-radius: 24px !important;
+}
