@@ -53,6 +53,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,16 +141,11 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
         }
 
         item {
-            Row(Modifier.padding(top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "Riwayat",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = { onNavigate("aktivitas") }) {
-                    Text("Semua catatan")
-                }
-            }
+            Text(
+                "Riwayat",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 10.dp, bottom = 6.dp),
+            )
         }
         if (history.isEmpty()) {
             item {
