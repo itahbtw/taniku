@@ -2850,7 +2850,8 @@
           el.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada musim tanam untuk dilaporkan.</div></div>`;
           return;
         }
-        const selectedId = el._selectedMusimId || allMusim[0].id;
+        const selectedId =
+          Number(kvGet("taniku_report_musim")) || el._selectedMusimId || allMusim[0].id;
         const musim = allMusim.find((m) => m.id === selectedId) || allMusim[0];
         const lahan = getLahanById(musim.lahanId);
         const { biaya, pendapatan, laba } = hitungLabaRugi(musim.id);
@@ -2881,12 +2882,13 @@
         });
 
         el._selectedMusimId = musim.id;
+        kvSet("taniku_report_musim", String(musim.id));
 
         el.innerHTML = `
     <div class="card">
       <div class="form-group no-print">
         <label class="form-label">Pilih Musim Tanam</label>
-        <select class="form-select" onchange="document.getElementById('laporanPrintArea')._selectedMusimId = parseInt(this.value); renderLaporan();">
+        <select class="form-select" onchange="document.getElementById('laporanPrintArea')._selectedMusimId = parseInt(this.value); kvSet('taniku_report_musim', this.value); renderLaporan();">
           ${allMusim
             .map((m) => {
               const l = getLahanById(m.lahanId);
@@ -3235,6 +3237,13 @@
       }
 
       // ============ MODAL: LAHAN ============
+      function toggleHomeFab() {
+        const actions = document.getElementById("homeFabActions");
+        const fab = document.getElementById("homeFab");
+        if (actions) actions.classList.toggle("hidden");
+        if (fab) fab.classList.toggle("open");
+      }
+
       function openLahanModal(editId = null) {
         const l = editId ? getLahanById(editId) : null;
         openModal(
@@ -4801,6 +4810,7 @@
       // Expose for onclick
       browserWindow.navigate = navigate;
       browserWindow.openLahanModal = openLahanModal;
+      browserWindow.toggleHomeFab = toggleHomeFab;
       browserWindow.saveLahan = saveLahan;
       browserWindow.editLahan = editLahan;
       browserWindow.deleteLahan = deleteLahan;

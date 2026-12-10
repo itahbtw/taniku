@@ -26,13 +26,14 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
         run: |
-          mkdir -p deploy/api deploy/img/komoditas deploy/.well-known deploy/lib
+          mkdir -p deploy/api deploy/img/komoditas deploy/img/icons deploy/.well-known deploy/lib
           cp index.html styles.css styles-app.css styles-expressive.css app.js chart.umd.min.js \
              favicon.svg favicon.png icon-192.png icon-512.png \
              manifest.json sw.js deploy/
           cp lib/*.js deploy/lib/
           cp .well-known/assetlinks.json deploy/.well-known/
           cp img/komoditas/*.jpg deploy/img/komoditas/
+          cp img/icons/*.svg deploy/img/icons/
           cp server/version.json server/version-beta.json deploy/
           cp server/api/*.php server/api/.htaccess deploy/api/
           rm -f deploy/api/config.php

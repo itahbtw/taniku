@@ -494,3 +494,93 @@ html[data-theme="dark"] .btn-tonal-warning {
   border-color: var(--primary) !important;
   color: var(--card) !important;
 }
+
+/* Ikon nav: outlined saat tidak aktif, filled saat aktif. */
+.nav-icon-pair {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.nav-icon-pair .nav-icon {
+  position: absolute;
+  inset: 0;
+  width: 22px;
+  height: 22px;
+}
+.nav-icon-pair .nav-icon-filled {
+  display: none;
+}
+.nav-item.active .nav-icon-pair .nav-icon-filled {
+  display: block;
+}
+.nav-item.active .nav-icon-pair .nav-icon-outlined {
+  display: none;
+}
+
+/* Tanpa latar belakang di balik ikon riwayat. */
+.history-icon,
+.history-aktivitas .history-icon,
+.history-panen .history-icon,
+.history-jual .history-icon,
+.history-lahan .history-icon,
+.history-saprotan .history-icon {
+  background: transparent !important;
+}
+
+/* Padding inti disamakan dengan APK. */
+.card,
+.history-item,
+.list-item,
+.metric-card {
+  padding: 16px !important;
+}
+.page-header {
+  padding: 8px 0 !important;
+}
+
+/* FAB tunggal Home dengan aksi cepat. */
+.home-fab-root {
+  position: fixed;
+  right: 16px;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.home-fab-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.home-fab-actions.hidden {
+  display: none;
+}
+.home-fab-action {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+}
+.home-fab {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--primary);
+  color: var(--card);
+  font-size: 28px;
+  line-height: 1;
+  box-shadow: var(--shadow-lg);
+}
+.home-fab span {
+  display: inline-block;
+  transition: transform 200ms ease;
+}
+.home-fab.open span {
+  transform: rotate(45deg);
+}
