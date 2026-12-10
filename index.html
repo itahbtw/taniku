@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json" />
     <title>Taniku · Catatan Usahatani</title>
     <link rel="stylesheet" href="styles.css?v=51" />
-    <link rel="stylesheet" href="styles-app.css?v=8" />
+    <link rel="stylesheet" href="styles-app.css?v=9" />
     <link rel="stylesheet" href="styles-expressive.css?v=1" />
   </head>
   <body>
@@ -157,9 +157,9 @@
           <div id="recentAktivitas" class="history-scroll"></div>
           <div class="home-fab-root">
             <div id="homeFabActions" class="home-fab-actions hidden">
-              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openLahanModal()"><img src="img/icons/filled-landscape.svg" alt="">Lahan</button>
-              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openAktivitasModal()"><img src="img/icons/filled-description.svg" alt="">Aktivitas</button>
-              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openPanenModal()"><img src="img/icons/filled-agriculture.svg" alt="">Panen</button>
+              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openLahanModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-landscape.svg')"></span>Lahan</button>
+              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openAktivitasModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-description.svg')"></span>Aktivitas</button>
+              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openPanenModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-agriculture.svg')"></span>Panen</button>
             </div>
             <button type="button" class="home-fab" id="homeFab" aria-label="Catat cepat" onclick="toggleHomeFab()">
               <span>+</span>
@@ -298,7 +298,7 @@
 
     <script src="lib/web-utils.js?v=1"></script>
     <script src="lib/backup-crypto.js?v=1"></script>
-    <script src="app.js?v=74"></script>
+    <script src="app.js?v=75"></script>
     <script>
       if (
         "serviceWorker" in navigator &&

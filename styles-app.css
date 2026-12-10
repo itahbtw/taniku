@@ -706,3 +706,56 @@ html[data-theme="dark"] .btn-tonal-warning {
 .icon-btn:hover .action-icon {
   background-color: var(--primary) !important;
 }
+
+/* Ikon mask mengikuti warna teks/tema. */
+.icon-mask {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* FAB utama bulat dan ikon aksi ikut warna tema. */
+.home-fab {
+  border-radius: 999px !important;
+}
+.home-fab-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fab-action-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background-color: var(--primary);
+  -webkit-mask: var(--icon) center / 20px 20px no-repeat;
+  mask: var(--icon) center / 20px 20px no-repeat;
+}
+
+/* Radius kartu berkelompok harus menang atas aturan !important lama. */
+#activeMusimCard .musim-tile {
+  padding: 16px !important;
+  border-radius: 6px !important;
+}
+#activeMusimCard .musim-tile:first-child {
+  border-radius: 28px 28px 6px 6px !important;
+}
+#activeMusimCard .musim-tile:nth-child(4) {
+  border-radius: 6px 6px 6px 28px !important;
+}
+#activeMusimCard .musim-tile:nth-child(5) {
+  border-radius: 6px 6px 28px 6px !important;
+}
+#recentAktivitas .history-item:first-child,
+#lahanList > .card:first-child,
+#aktivitasList > .card:first-child,
+#panenList > .card:first-child {
+  border-radius: 24px 24px 6px 6px !important;
+}
+#recentAktivitas .history-item:last-child,
+#lahanList > .card:last-child,
+#aktivitasList > .card:last-child,
+#panenList > .card:last-child {
+  border-radius: 6px 6px 24px 24px !important;
+}
