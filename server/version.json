@@ -1,10 +1,12 @@
 {
-  "versionCode": 20504,
-  "versionName": "2.5.4",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.4/taniku-2.5.4.apk",
-  "notes": "Indikator filter di dalam tombol dan ringkasan filter di Lahan.",
+  "versionCode": 20506,
+  "versionName": "2.5.6",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.6/taniku-2.5.6.apk",
+  "notes": "Rilis maintenance jalur 2.5.",
   "changes": [
-    "Indikator filter aktif kini memenuhi tombol, bukan titik di luar lingkaran.",
-    "Halaman Lahan menampilkan ringkasan filter aktif di bawah kolom pencarian."
+    "Ikon navigasi bawah outlined/filled dan ikon Home disamakan.",
+    "Padding kartu dan daftar dinormalisasi.",
+    "Tombol cepat Home menjadi satu FAB untuk Lahan, Aktivitas, dan Panen.",
+    "Pilihan musim di Laporan tersimpan saat aplikasi ditutup."
   ]
 }
