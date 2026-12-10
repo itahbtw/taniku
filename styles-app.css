@@ -584,3 +584,59 @@ html[data-theme="dark"] .btn-tonal-warning {
 .home-fab.open span {
   transform: rotate(45deg);
 }
+
+/* Paritas kartu berkelompok dengan APK. */
+.app-main {
+  padding: 16px !important;
+}
+#activeMusimCard .musim-grid {
+  gap: 2px;
+}
+#activeMusimCard .musim-tile {
+  border-radius: 6px;
+}
+#activeMusimCard .musim-tile:first-child {
+  border-radius: 28px 28px 6px 6px;
+}
+#activeMusimCard .musim-tile:nth-child(4) {
+  border-radius: 6px 6px 6px 28px;
+}
+#activeMusimCard .musim-tile:nth-child(5) {
+  border-radius: 6px 6px 28px 6px;
+}
+
+#recentAktivitas .history-item,
+#lahanList > .card,
+#aktivitasList > .card,
+#panenList > .card {
+  margin-bottom: 2px !important;
+  border-radius: 6px !important;
+}
+#recentAktivitas .history-item:first-child,
+#lahanList > .card:first-child,
+#aktivitasList > .card:first-child,
+#panenList > .card:first-child {
+  border-radius: 24px 24px 6px 6px !important;
+}
+#recentAktivitas .history-item:last-child,
+#lahanList > .card:last-child,
+#aktivitasList > .card:last-child,
+#panenList > .card:last-child {
+  border-radius: 6px 6px 24px 24px !important;
+}
+#recentAktivitas .history-item:only-child,
+#lahanList > .card:only-child,
+#aktivitasList > .card:only-child,
+#panenList > .card:only-child {
+  border-radius: 24px !important;
+}
+
+.home-fab-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-fab-action img {
+  width: 20px;
+  height: 20px;
+}
