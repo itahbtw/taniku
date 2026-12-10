@@ -954,6 +954,12 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         return aktifList.find { it.idOf() == activeMusimId } ?: aktifList.first()
     }
 
+    fun reportMusimId(): Long? = store.get(StorageKeys.REPORT_MUSIM)?.toLongOrNull()
+
+    fun setReportMusimId(musimId: Long) {
+        store.set(StorageKeys.REPORT_MUSIM, musimId.toString())
+    }
+
     fun selectMusim(musimId: Long?) {
         activeMusimId = musimId
         if (musimId == null) store.remove(StorageKeys.ACTIVE_MUSIM) else store.set(StorageKeys.ACTIVE_MUSIM, musimId.toString())

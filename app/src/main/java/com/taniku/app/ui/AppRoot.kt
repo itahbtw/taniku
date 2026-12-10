@@ -58,6 +58,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -161,6 +162,7 @@ private fun MainScaffold(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf("home") }
+    val saveableStateHolder = rememberSaveableStateHolder()
 
     fun navigate(target: String) {
         if (target == page) return
@@ -281,12 +283,14 @@ private fun MainScaffold(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             Crossfade(targetState = page, animationSpec = tween(180), label = "halaman") { current ->
-                when (current) {
-                    "home" -> HomeScreen(repo, state, ::navigate)
-                    "lahan" -> LahanScreen(repo, state)
-                    "aktivitas" -> AktivitasScreen(repo, state)
-                    "panen" -> PanenScreen(repo, state)
-                    "laporan" -> LaporanScreen(repo, state)
+                saveableStateHolder.SaveableStateProvider(current) {
+                    when (current) {
+                        "home" -> HomeScreen(repo, state, ::navigate)
+                        "lahan" -> LahanScreen(repo, state)
+                        "aktivitas" -> AktivitasScreen(repo, state)
+                        "panen" -> PanenScreen(repo, state)
+                        "laporan" -> LaporanScreen(repo, state)
+                    }
                 }
             }
         }

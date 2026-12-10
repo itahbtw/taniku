@@ -81,7 +81,7 @@ fun LaporanScreen(repo: TanikuRepository, state: UiState) {
         return
     }
 
-    var selectedId by rememberSaveable { mutableStateOf(0L) }
+    var selectedId by rememberSaveable { mutableStateOf(repo.reportMusimId() ?: 0L) }
     val musim = allMusim.find { it.idOf() == selectedId } ?: allMusim.first()
     val musimId = musim.idOf()
     val lahan = repo.lahanById(musim.optLong("lahanId"))
@@ -130,7 +130,10 @@ fun LaporanScreen(repo: TanikuRepository, state: UiState) {
                 it.idOf().toString() to "${it.text("komoditas")} · ${l?.text("nama") ?: "-"} (${if (it.text("status") == "aktif") "Aktif" else "Selesai"})"
             },
             musimId.toString(),
-            { selectedId = it.toLongOrNull() ?: 0L },
+            {
+                selectedId = it.toLongOrNull() ?: 0L
+                if (selectedId > 0) repo.setReportMusimId(selectedId)
+            },
         )
         Spacer(Modifier.height(12.dp))
 

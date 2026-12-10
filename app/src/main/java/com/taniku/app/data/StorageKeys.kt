@@ -9,6 +9,7 @@ internal object StorageKeys {
     const val DEVICE_ID = "taniku_device_id"
     const val TIME_OFFSET = "taniku_time_offset"
     const val ACTIVE_MUSIM = "taniku_active_musim"
+    const val REPORT_MUSIM = "taniku_report_musim"
     const val BETA = "taniku_beta_channel"
     const val UPDATE_CHECK = "taniku_update_check"
     const val UPDATE_NOTIFIED = "taniku_update_notified"
