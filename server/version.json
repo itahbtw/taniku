@@ -2,11 +2,8 @@
   "versionCode": 20506,
   "versionName": "2.5.6",
   "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.6/taniku-2.5.6.apk",
-  "notes": "Rilis maintenance jalur 2.5.",
+  "notes": "Rilis Taniku 2.5.6.",
   "changes": [
-    "Ikon navigasi bawah outlined/filled dan ikon Home disamakan.",
-    "Padding kartu dan daftar dinormalisasi.",
-    "Tombol cepat Home menjadi satu FAB untuk Lahan, Aktivitas, dan Panen.",
-    "Pilihan musim di Laporan tersimpan saat aplikasi ditutup."
-  ]
+  "revert(web): kembalikan website ke tampilan v2.5.4"
+]
 }
