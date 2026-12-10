@@ -47,6 +47,7 @@ import com.taniku.app.data.idOf
 import com.taniku.app.data.num
 import com.taniku.app.data.text
 import com.taniku.app.ui.components.ConfirmDialog
+import com.taniku.app.ui.components.RowIconButton
 import com.taniku.app.ui.components.DialogActions
 import com.taniku.app.ui.components.EmptyState
 import com.taniku.app.ui.components.FormDialog
@@ -202,12 +203,8 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                                 Text(formatRupiah(row.num("harga")), style = MaterialTheme.typography.labelSmall)
                             }
                         }
-                        IconButton(onClick = { editId = row.idOf(); showForm = true }) {
-                            Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        IconButton(onClick = { deleteId = row.idOf() }) {
-                            Icon(Icons.Filled.Delete, contentDescription = "Hapus", tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                        RowIconButton(Icons.Filled.Edit, "Edit") { editId = row.idOf(); showForm = true }
+                        RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = row.idOf() }
                     }
                 }
             }
