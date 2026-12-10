@@ -2381,10 +2381,10 @@
       }
 
       const HISTORY_ICONS = {
-        aktivitas: "🧾",
-        panen: "🌾",
-        jual: "💰",
-        lahan: "🌱",
+        aktivitas: "description",
+        panen: "agriculture",
+        jual: "payments",
+        lahan: "landscape",
       };
       function renderHistoryItem(item) {
         const amountClass = item.type === "jual" ? "income" : "expense";
@@ -2396,7 +2396,7 @@
               : `<div class="list-item-amount">-</div>`;
         return `
         <div class="history-item history-${item.type}">
-          <span class="history-icon" aria-hidden="true">${HISTORY_ICONS[item.type] || "•"}</span>
+          <span class="history-icon" style="--icon:url('img/icons/filled-${HISTORY_ICONS[item.type] || "description"}.svg')" aria-hidden="true"></span>
           <div class="list-item-main">
             <div class="list-item-title">${escapeHtml(item.title)}</div>
             <div class="list-item-sub">${formatTanggal(item.tanggal)} · ${escapeHtml(item.subtitle || "-")}</div>

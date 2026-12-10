@@ -13,7 +13,7 @@
     <link rel="manifest" href="manifest.json" />
     <title>Taniku · Catatan Usahatani</title>
     <link rel="stylesheet" href="styles.css?v=51" />
-    <link rel="stylesheet" href="styles-app.css?v=6" />
+    <link rel="stylesheet" href="styles-app.css?v=7" />
     <link rel="stylesheet" href="styles-expressive.css?v=1" />
   </head>
   <body>
@@ -259,32 +259,32 @@
           onclick="navigate('home')"
         >
           <span class="nav-icon-pair">
-            <img class="nav-icon nav-icon-filled" src="img/icons/filled-home.svg" alt="" aria-hidden="true">
-            <img class="nav-icon nav-icon-outlined" src="img/icons/outlined-home.svg" alt="" aria-hidden="true">
+            <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-home.svg')"></span>
+            <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-home.svg')"></span>
           </span><span>Home</span>
         </button>
         <button class="nav-item" data-page="lahan" onclick="navigate('lahan')">
           <span class="nav-icon-pair">
-            <img class="nav-icon nav-icon-filled" src="img/icons/filled-landscape.svg" alt="" aria-hidden="true">
-            <img class="nav-icon nav-icon-outlined" src="img/icons/outlined-landscape.svg" alt="" aria-hidden="true">
+            <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-landscape.svg')"></span>
+            <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-landscape.svg')"></span>
           </span><span>Lahan</span>
         </button>
         <button class="nav-item" data-page="aktivitas" onclick="navigate('aktivitas')">
           <span class="nav-icon-pair">
-            <img class="nav-icon nav-icon-filled" src="img/icons/filled-description.svg" alt="" aria-hidden="true">
-            <img class="nav-icon nav-icon-outlined" src="img/icons/outlined-description.svg" alt="" aria-hidden="true">
+            <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-description.svg')"></span>
+            <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-description.svg')"></span>
           </span><span>Aktivitas</span>
         </button>
         <button class="nav-item" data-page="panen" onclick="navigate('panen')">
           <span class="nav-icon-pair">
-            <img class="nav-icon nav-icon-filled" src="img/icons/filled-agriculture.svg" alt="" aria-hidden="true">
-            <img class="nav-icon nav-icon-outlined" src="img/icons/outlined-agriculture.svg" alt="" aria-hidden="true">
+            <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-agriculture.svg')"></span>
+            <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-agriculture.svg')"></span>
           </span><span>Panen</span>
         </button>
         <button class="nav-item" data-page="laporan" onclick="navigate('laporan')">
           <span class="nav-icon-pair">
-            <img class="nav-icon nav-icon-filled" src="img/icons/filled-bar_chart.svg" alt="" aria-hidden="true">
-            <img class="nav-icon nav-icon-outlined" src="img/icons/outlined-bar_chart.svg" alt="" aria-hidden="true">
+            <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-bar_chart.svg')"></span>
+            <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-bar_chart.svg')"></span>
           </span><span>Laporan</span>
         </button>
       </nav>
@@ -298,7 +298,7 @@
 
     <script src="lib/web-utils.js?v=1"></script>
     <script src="lib/backup-crypto.js?v=1"></script>
-    <script src="app.js?v=72"></script>
+    <script src="app.js?v=73"></script>
     <script>
       if (
         "serviceWorker" in navigator &&
