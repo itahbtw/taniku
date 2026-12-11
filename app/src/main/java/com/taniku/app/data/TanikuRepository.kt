@@ -1056,6 +1056,32 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     fun saprotanLinkedCount(id: Long): Int =
         aktivitasAll().count { it.optLong("saprotanId") == id }
 
+    /** Stok masuk/keluar/atur ala kasir: menyesuaikan stok dasar terhadap pemakaian tercatat. */
+    fun adjustSaprotanStock(id: Long, mode: String, qty: Double): String? {
+        if (!qty.isFinite() || qty <= 0) return "Jumlah harus > 0"
+        val row = saprotanById(id) ?: return "Saprotan tidak ditemukan"
+        val usage = saprotanUsage(id)
+        val dasar = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
+            row.num("stokDasar")
+        } else {
+            row.num("stok")
+        }
+        val baru = when (mode) {
+            "kurang" -> (dasar - qty).coerceAtLeast(usage)
+            "atur" -> qty + usage
+            else -> dasar + qty
+        }
+        row.putNumber("stokDasar", baru)
+        row.putNumber("stok", baru)
+        row.put("updatedAt", today())
+        saveData()
+        toast(
+            "Stok ${row.text("nama")} diperbarui: ${jsNumber(stokEfektifSaprotan(data, row))} ${row.text("satuan")}",
+            ToastType.SUCCESS,
+        )
+        return null
+    }
+
     fun lahanById(id: Long): JSONObject? = lahanById(data, id)
 
     fun musimById(id: Long): JSONObject? = musimById(data, id)

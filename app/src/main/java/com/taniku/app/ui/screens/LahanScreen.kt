@@ -212,11 +212,11 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                     Column(Modifier.padding(16.dp)) {
                         Row(verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                Row(verticalAlignment = Alignment.Top) {
                                     Text(
                                         lahan.text("nama"),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
                                     )
                                     if (lahan.optBoolean("contoh", false)) {
                                         Spacer(Modifier.width(6.dp))
@@ -224,19 +224,34 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                     }
                                 }
                                 Text(
-                                    "${formatAngka(lahan.num("luas"))} m² · ${lahan.text("lokasi")}",
+                                    lahan.text("lokasi").ifEmpty { "-" },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
                                 )
                                 Text(
-                                    "${musim.size} musim · $aktivitasCount aktivitas · $panenCount panen",
+                                    "$aktivitasCount aktivitas · $panenCount panen",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
                                 )
                             }
-                            Row(Modifier.offset(x = 8.dp)) {
-                                RowIconButton(Icons.Filled.Edit, "Edit") { editId = id; showForm = true }
-                                RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = id }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    "${formatAngka(lahan.num("luas"))} m²",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    "${musim.size} musim",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                Row(Modifier.offset(x = 8.dp)) {
+                                    RowIconButton(Icons.Filled.Edit, "Edit") { editId = id; showForm = true }
+                                    RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = id }
+                                }
                             }
                         }
                         if (aktif != null) {

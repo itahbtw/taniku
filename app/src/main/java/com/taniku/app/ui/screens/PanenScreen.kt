@@ -223,7 +223,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                     Text(
                                         musim?.text("komoditas") ?: "Panen",
                                         style = MaterialTheme.typography.bodyMedium,
-                                        fontWeight = FontWeight.SemiBold,
+                                        fontWeight = FontWeight.Medium,
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Chip(status, statusColor)

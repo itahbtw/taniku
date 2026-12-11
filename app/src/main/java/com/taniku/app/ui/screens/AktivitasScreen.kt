@@ -213,19 +213,26 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                                 }
                             }
                             Text(
-                                buildString {
-                                    append(formatTanggal(a.text("tanggal"))).append(" · ")
-                                    append(lahan?.text("nama") ?: "-")
-                                    if (a.text("sarana").isNotEmpty()) append(" · ").append(a.text("sarana"))
-                                    val jumlah = a.num("jumlah")
-                                    if (jumlah != 0.0) append(" · ").append(jsNumber(jumlah)).append(" ").append(a.text("satuan"))
-                                    if (a.optLong("saprotanId") > 0) append(" · dari stok")
-                                    if (a.text("catatan").isNotEmpty()) append(" · ").append(a.text("catatan"))
-                                },
+                                "${formatTanggal(a.text("tanggal"))} · ${lahan?.text("nama") ?: "-"}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
+                                maxLines = 1,
                             )
+                            val detail = buildList {
+                                if (a.text("sarana").isNotEmpty()) add(a.text("sarana"))
+                                val jumlah = a.num("jumlah")
+                                if (jumlah != 0.0) add("${jsNumber(jumlah)} ${a.text("satuan")}")
+                                if (a.optLong("saprotanId") > 0) add("dari stok")
+                                if (a.text("catatan").isNotEmpty()) add(a.text("catatan"))
+                            }.joinToString(" · ")
+                            if (detail.isNotEmpty()) {
+                                Text(
+                                    detail,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                )
+                            }
                         }
                         Column(horizontalAlignment = Alignment.End) {
                             if (a.num("nominal") > 0 || a.optLong("saprotanId") == 0L) {
