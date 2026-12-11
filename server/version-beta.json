@@ -1,9 +1,9 @@
 {
-  "versionCode": 20519,
-  "versionName": "2.6.0-beta.13",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.13/taniku-2.6.0-beta.13.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.13.",
+  "versionCode": 20520,
+  "versionName": "2.6.0-beta.14",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.14/taniku-2.6.0-beta.14.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.14.",
   "changes": [
-  "style(ui): samakan tampilan Home beta dengan versi stabil"
+  "feat(saprotan): form aktivitas terhubung stok dan tombol ke atas di Laporan"
 ]
 }
