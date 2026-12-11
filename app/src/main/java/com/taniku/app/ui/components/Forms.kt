@@ -54,7 +54,7 @@ private val JENIS_AKTIVITAS = listOf(
 private val KATEGORI_BIAYA = listOf(
     "Benih", "Pupuk", "Pestisida", "Tenaga kerja", "Alat", "Transportasi", "Lainnya",
 )
-private val SATUAN_AKTIVITAS = listOf("kg", "pokok", "biji", "liter", "hari", "kali", "unit", "ton")
+private val SATUAN_AKTIVITAS = listOf("kg", "batang", "biji", "liter", "hari", "kali", "unit", "ton")
 
 // ============ FORM LAHAN ============
 
