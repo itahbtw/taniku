@@ -693,4 +693,29 @@ class DataLogicTest {
         assertEquals(6.0, stokEfektifSaprotan(normalized, saprotan), 0.0)
     }
 
+    @Test
+    fun `hitungLabaRugi memasukkan nilai pemakaian saprotan ke biaya`() {
+        val d = data(
+            "saprotan" to JSONArray().put(
+                row("id" to 7, "nama" to "Pestisida X", "satuan" to "liter", "stok" to 2, "stokMin" to 0, "harga" to 50000),
+            ),
+            "aktivitas" to JSONArray().put(
+                row("id" to 1, "musimId" to 9, "nominal" to 20000, "saprotanId" to 7, "saprotanJumlah" to 1),
+            ),
+            "panen" to JSONArray().put(
+                row(
+                    "id" to 3, "musimId" to 9, "kuantitas" to 10, "satuan" to "kg",
+                    "penjualan" to JSONArray().put(
+                        row("id" to 31, "panenId" to 3, "kuantitasJual" to 10, "hargaSatuan" to 20000),
+                    ),
+                ),
+            ),
+        )
+        val (biaya, pendapatan, laba) = hitungLabaRugi(d, 9)
+        // Tunai/upah 20.000 + terpakai 1 liter dari harga 2 liter Rp100.000 = 50.000
+        assertEquals(70000.0, biaya, 0.0)
+        assertEquals(200000.0, pendapatan, 0.0)
+        assertEquals(130000.0, laba, 0.0)
+    }
+
 }

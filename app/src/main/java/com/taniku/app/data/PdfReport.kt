@@ -148,8 +148,8 @@ object PdfReport {
         }
         drawRow("Total Biaya", formatRupiah(model.totalBiaya), bodyBold, bodyBold)
         if (model.nilaiSaprotan > 0) {
-            drawRow("Nilai pemakaian saprotan (estimasi)", formatRupiah(model.nilaiSaprotan))
-            drawRow("  (bukan pengeluaran tunai periode ini)", "", muted)
+            drawRow("Termasuk pemakaian saprotan", formatRupiah(model.nilaiSaprotan))
+            drawRow("  (sudah termasuk Total Biaya di atas)", "", muted)
         }
         y += 24f
 

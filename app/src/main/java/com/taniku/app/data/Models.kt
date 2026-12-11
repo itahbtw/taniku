@@ -261,9 +261,21 @@ fun lahanById(data: JSONObject, id: Long): JSONObject? =
     data.optJSONArray(Collections.LAHAN)?.objects()?.find { it.idOf() == id }
 
 fun hitungLabaRugi(data: JSONObject, musimId: Long): Triple<Double, Double, Double> {
+    val sapById = data.optJSONArray(Collections.SAPROTAN)?.objects()
+        ?.associateBy { it.idOf() } ?: emptyMap()
     val biaya = data.optJSONArray(Collections.AKTIVITAS)?.objects()
         ?.filter { toNumber(it.opt("musimId")).toLong() == musimId }
-        ?.sumOf { it.num("nominal") } ?: 0.0
+        ?.sumOf { a ->
+            // Biaya tunai/upah + nilai stok Saprotan yang terpakai
+            // (mis. harga 2 liter Rp100.000, terpakai 1 liter -> biaya Rp50.000).
+            val sid = a.optLong("saprotanId")
+            val nilaiStok = if (sid > 0) {
+                a.num("saprotanJumlah") * (sapById[sid]?.num("harga") ?: 0.0)
+            } else {
+                0.0
+            }
+            a.num("nominal") + nilaiStok
+        } ?: 0.0
     val pendapatan = data.optJSONArray(Collections.PANEN)?.objects()
         ?.filter { toNumber(it.opt("musimId")).toLong() == musimId }
         ?.sumOf { pendapatanOf(it) } ?: 0.0

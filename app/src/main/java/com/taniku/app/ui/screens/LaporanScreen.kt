@@ -122,11 +122,20 @@ fun LaporanScreen(
     }
     val biayaByKategori = remember(revision, musimId) {
         val map = LinkedHashMap<String, Double>()
-        aktivitas.forEach { a -> map[a.text("kategori")] = (map[a.text("kategori")] ?: 0.0) + a.optDouble("nominal", 0.0) }
+        aktivitas.forEach { a ->
+            val sid = a.optLong("saprotanId")
+            val nilaiStok = if (sid > 0) {
+                a.num("saprotanJumlah") * (repo.saprotanById(sid)?.num("harga") ?: 0.0)
+            } else {
+                0.0
+            }
+            val total = a.optDouble("nominal", 0.0) + nilaiStok
+            map[a.text("kategori")] = (map[a.text("kategori")] ?: 0.0) + total
+        }
         map
     }
 
-    // Nilai ekonomi pemakaian stok (informasi di luar laba tunai):
+    // Komponen nilai pemakaian stok di dalam Total Biaya:
     // jumlah terpakai dari aktivitas tertaut x harga beli item Saprotan.
     val nilaiSaprotan = remember(revision, musimId) {
         aktivitas.sumOf { a ->
@@ -209,9 +218,9 @@ fun LaporanScreen(
                 LaporanRow("Total Biaya", formatRupiah(biaya), bold = true, valueColor = MaterialTheme.colorScheme.error)
                 if (nilaiSaprotan > 0) {
                     Spacer(Modifier.height(8.dp))
-                    LaporanRow("Nilai pemakaian saprotan (estimasi)", formatRupiah(nilaiSaprotan))
+                    LaporanRow("Termasuk pemakaian saprotan", formatRupiah(nilaiSaprotan))
                     Text(
-                        "Dari stok tercatat x harga beli item — bukan pengeluaran tunai periode ini, tidak mengurangi laba di bawah.",
+                        "Sudah termasuk dalam Total Biaya di atas, dihitung dari stok terpakai x harga beli item.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 4.dp, top = 2.dp),
