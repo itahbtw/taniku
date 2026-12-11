@@ -1,9 +1,9 @@
 {
-  "versionCode": 20531,
-  "versionName": "2.6.0-beta.25",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.25/taniku-2.6.0-beta.25.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.25.",
+  "versionCode": 20532,
+  "versionName": "2.6.0-beta.26",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.26/taniku-2.6.0-beta.26.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.26.",
   "changes": [
-  "feat(ui): teks lebih besar, target sentuh 44dp, dan Mode Lapangan"
+  "fix(ui): label ukuran teks Sedang menjadi Normal"
 ]
 }
