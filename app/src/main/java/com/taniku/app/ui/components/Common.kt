@@ -66,7 +66,35 @@ import java.util.Locale
 
 // ============ FORMAT ============
 
-fun parseNumber(text: String): Double = text.trim().replace(",", ".").toDoubleOrNull() ?: 0.0
+/**
+ * Baca angka format Indonesia: titik = pemisah ribuan, koma = desimal.
+ * "150.000" -> 150000, "1,5" -> 1.5, "1.234,56" -> 1234.56. Nilai non-finite
+ * (teks "NaN"/"Infinity") dianggap tidak valid.
+ */
+fun parseNumberOrNull(text: String): Double? {
+    var s = text.trim().replace("\u00A0", "").replace(" ", "")
+    if (s.isEmpty()) return null
+    val negative = s.startsWith("-")
+    if (negative) s = s.drop(1)
+    val hasComma = ',' in s
+    val hasDot = '.' in s
+    val normalized = when {
+        hasComma && hasDot -> s.replace(".", "").replace(",", ".")
+        hasComma -> s.replace(",", ".")
+        hasDot -> {
+            val parts = s.split(".")
+            val thousandPattern = parts.size > 1 &&
+                parts[0].isNotEmpty() && parts[0].all(Char::isDigit) &&
+                parts.drop(1).all { it.length == 3 && it.all(Char::isDigit) }
+            if (thousandPattern) parts.joinToString("") else s
+        }
+        else -> s
+    }
+    val value = (if (negative) "-$normalized" else normalized).toDoubleOrNull() ?: return null
+    return value.takeIf { it.isFinite() }
+}
+
+fun parseNumber(text: String): Double = parseNumberOrNull(text) ?: 0.0
 
 // ============ KOMPONEN UMUM ============
 
@@ -367,6 +395,7 @@ fun ConfirmDialog(
     confirmText: String = "Ya, Lanjutkan",
     cancelText: String = "Batal",
     danger: Boolean = true,
+    confirmEnabled: Boolean = true,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -376,6 +405,7 @@ fun ConfirmDialog(
         text = { Text(message) },
         confirmButton = {
             Button(
+                enabled = confirmEnabled,
                 onClick = {
                     onDismiss()
                     onConfirm()

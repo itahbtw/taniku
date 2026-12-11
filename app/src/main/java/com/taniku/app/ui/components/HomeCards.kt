@@ -57,7 +57,7 @@ import java.util.Locale
 
 internal data class HeroMetrics(
     val biaya: Double,
-    val panen: Double,
+    val panenLabel: String,
     val pendapatan: Double,
     val laba: Double,
     val jumlahAktivitas: Int,
@@ -134,7 +134,7 @@ internal fun MusimHero(
                 StatTile(
                     label = "Panen",
                     icon = Icons.Filled.Agriculture,
-                    value = "${formatAngka(metrics.panen)} kg",
+                    value = metrics.panenLabel,
                     sub = "${metrics.jumlahPanen} catatan",
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(6.dp),

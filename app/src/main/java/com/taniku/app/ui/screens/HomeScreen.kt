@@ -78,7 +78,7 @@ import com.taniku.app.data.formatTanggal
 import com.taniku.app.data.hitungLabaRugi
 import com.taniku.app.data.salesOf
 import com.taniku.app.data.text
-import com.taniku.app.data.totalPanenForMusim
+import com.taniku.app.data.panenTotalLabel
 import com.taniku.app.ui.components.AktivitasFormDialog
 import com.taniku.app.ui.components.LahanFormDialog
 import com.taniku.app.ui.components.HeroMetrics
@@ -97,12 +97,12 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
     val musim = remember(revision) { repo.activeMusim() }
     val history = remember(revision) { buildCombinedHistory(repo.data) }
 
-    var showSwitcher by remember { mutableStateOf(false) }
-    var musimFormLahanId by remember { mutableStateOf<Long?>(null) }
-    var showAktivitasForm by remember { mutableStateOf(false) }
-    var showPanenForm by remember { mutableStateOf(false) }
-    var quickOpen by remember { mutableStateOf(false) }
-    var showLahanForm by remember { mutableStateOf(false) }
+    var showSwitcher by rememberSaveable { mutableStateOf(false) }
+    var musimFormLahanId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showAktivitasForm by rememberSaveable { mutableStateOf(false) }
+    var showPanenForm by rememberSaveable { mutableStateOf(false) }
+    var quickOpen by rememberSaveable { mutableStateOf(false) }
+    var showLahanForm by rememberSaveable { mutableStateOf(false) }
 
     val musimId = musim?.optLong("id")
     val heroMetrics = remember(revision, musimId) {
@@ -111,7 +111,7 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
             val panenList = repo.panenForMusim(id)
             HeroMetrics(
                 biaya = biaya,
-                panen = totalPanenForMusim(repo.data, id),
+                panenLabel = panenTotalLabel(repo.data, id),
                 pendapatan = pendapatan,
                 laba = laba,
                 jumlahAktivitas = repo.aktivitasForMusim(id).size,

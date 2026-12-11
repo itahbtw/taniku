@@ -63,10 +63,12 @@ import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.UiState
 import com.taniku.app.data.text
 
-fun openUrl(context: Context, url: String) {
-    try {
+fun openUrl(context: Context, url: String): Boolean {
+    return try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        true
     } catch (e: Exception) {
+        false
     }
 }
 
@@ -142,8 +144,8 @@ fun AuthDialog(
                     "login" -> repo.login(email, password)
                     "register" -> repo.register(email, password, confirmation, name)
                     "forgot" -> {
-                        repo.forgotPassword(email)
-                        mode = "login"
+                        // Kembali ke login hanya bila request benar-benar terkirim.
+                        repo.forgotPassword(email) { mode = "login" }
                     }
                 }
             },
@@ -490,20 +492,23 @@ private fun AccountSettingsDialog(
         ToastBanner(state.toast)
         Text("Ganti kata sandi", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(6.dp))
-        LabeledField("Kata sandi lama", oldPassword, { oldPassword = it }, keyboardType = KeyboardType.Password)
+        PasswordField("Kata sandi lama", oldPassword, { oldPassword = it })
         Spacer(Modifier.height(6.dp))
-        LabeledField("Kata sandi baru", newPassword, { newPassword = it }, keyboardType = KeyboardType.Password)
+        PasswordField("Kata sandi baru", newPassword, { newPassword = it })
         Spacer(Modifier.height(6.dp))
-        LabeledField("Konfirmasi kata sandi baru", confirmPassword, { confirmPassword = it }, keyboardType = KeyboardType.Password)
+        PasswordField("Konfirmasi kata sandi baru", confirmPassword, { confirmPassword = it })
         Spacer(Modifier.height(6.dp))
         Button(
             onClick = {
-                repo.changePassword(oldPassword, newPassword, confirmPassword)
-                oldPassword = ""
-                newPassword = ""
-                confirmPassword = ""
+                // Field hanya dibersihkan bila server menerima perubahan.
+                repo.changePassword(oldPassword, newPassword, confirmPassword) {
+                    oldPassword = ""
+                    newPassword = ""
+                    confirmPassword = ""
+                }
             },
-            enabled = oldPassword.isNotEmpty() && newPassword.isNotEmpty(),
+            enabled = !state.busy && oldPassword.isNotEmpty() &&
+                newPassword.length >= 8 && newPassword == confirmPassword,
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Simpan Kata Sandi") }
 
@@ -512,15 +517,16 @@ private fun AccountSettingsDialog(
         Spacer(Modifier.height(6.dp))
         LabeledField("Email baru", newEmail, { newEmail = it }, keyboardType = KeyboardType.Email, placeholder = "nama@email.com")
         Spacer(Modifier.height(6.dp))
-        LabeledField("Kata sandi saat ini", emailPassword, { emailPassword = it }, keyboardType = KeyboardType.Password)
+        PasswordField("Kata sandi saat ini", emailPassword, { emailPassword = it })
         Spacer(Modifier.height(6.dp))
         androidx.compose.material3.OutlinedButton(
             onClick = {
-                repo.changeEmail(newEmail, emailPassword)
-                newEmail = ""
-                emailPassword = ""
+                repo.changeEmail(newEmail, emailPassword) {
+                    newEmail = ""
+                    emailPassword = ""
+                }
             },
-            enabled = newEmail.isNotBlank() && emailPassword.isNotEmpty(),
+            enabled = !state.busy && newEmail.isNotBlank() && emailPassword.isNotEmpty(),
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Kirim Verifikasi") }
 
@@ -574,7 +580,7 @@ private fun DeleteAccountDialog(
             style = MaterialTheme.typography.bodySmall,
         )
         Spacer(Modifier.height(10.dp))
-        LabeledField("Kata sandi", password, { password = it }, keyboardType = KeyboardType.Password)
+        PasswordField("Kata sandi", password, { password = it })
         Spacer(Modifier.height(8.dp))
         LabeledField("Ketik \"hapus akun\" untuk konfirmasi", confirmation, { confirmation = it })
         Spacer(Modifier.height(10.dp))

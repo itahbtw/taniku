@@ -3,6 +3,7 @@ package com.taniku.app.ui.components
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -23,6 +24,8 @@ fun BackupPasswordDialog(
     message: String,
     onConfirm: (String) -> Unit,
     onDismiss: () -> Unit,
+    error: String? = null,
+    onErrorChange: () -> Unit = {},
 ) {
     var password by rememberSaveable { mutableStateOf("") }
     AlertDialog(
@@ -34,11 +37,19 @@ fun BackupPasswordDialog(
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it },
+                    onValueChange = { password = it; onErrorChange() },
                     label = { Text("Kata sandi (opsional)") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                 )
+                if (error != null) {
+                    Text(
+                        error,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                        style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
             }
         },
         confirmButton = {
