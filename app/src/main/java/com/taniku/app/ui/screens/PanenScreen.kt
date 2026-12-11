@@ -143,12 +143,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                 modifier = Modifier.height(52.dp),
                 contentPadding = PaddingValues(horizontal = 18.dp),
             ) {
-                Icon(
-                    Icons.Filled.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(ButtonDefaults.IconSize),
-                )
-                Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
                 Text("Catat")
             }
         }

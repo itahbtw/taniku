@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -125,12 +126,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                 modifier = Modifier.height(52.dp),
                 contentPadding = PaddingValues(horizontal = 18.dp),
             ) {
-                Icon(
-                    Icons.Filled.Add,
-                    contentDescription = null,
-                    modifier = Modifier.size(androidx.compose.material3.ButtonDefaults.IconSize),
-                )
-                Spacer(Modifier.width(androidx.compose.material3.ButtonDefaults.IconSpacing))
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
                 Text("Stok")
             }
         }
@@ -180,9 +176,16 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.Top,
+                    ) {
                         Column(Modifier.weight(1f)) {
-                            Text(row.text("nama"), fontWeight = FontWeight.SemiBold)
+                            Text(
+                                row.text("nama"),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                            )
                             Text(
                                 "${row.text("kategori").ifEmpty { "Lainnya" }} · ${row.text("satuan")}",
                                 style = MaterialTheme.typography.bodySmall,
@@ -217,8 +220,12 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 Text(formatRupiah(row.num("harga")), style = MaterialTheme.typography.labelSmall)
                             }
                         }
-                        RowIconButton(Icons.Filled.Edit, "Edit") { editId = row.idOf(); showForm = true }
-                        RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = row.idOf() }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Row(Modifier.offset(x = 8.dp)) {
+                                RowIconButton(Icons.Filled.Edit, "Edit") { editId = row.idOf(); showForm = true }
+                                RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = row.idOf() }
+                            }
+                        }
                     }
                 }
             }

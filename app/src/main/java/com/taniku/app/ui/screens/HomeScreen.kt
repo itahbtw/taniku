@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.Grass
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.material3.Button
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -72,6 +71,7 @@ import com.taniku.app.data.salesOf
 import com.taniku.app.data.text
 import com.taniku.app.data.panenTotalLabel
 import com.taniku.app.ui.components.AktivitasFormDialog
+import com.taniku.app.ui.components.LahanFormDialog
 import com.taniku.app.ui.components.HeroMetrics
 import com.taniku.app.ui.components.HistoryRowModern
 import com.taniku.app.ui.components.MusimHero
@@ -86,6 +86,15 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import java.text.SimpleDateFormat
 import java.util.Locale
 import com.taniku.app.ui.components.BackToTopButton
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Landscape
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.ui.draw.rotate
 
 @Composable
 fun HomeScreen(
@@ -103,6 +112,8 @@ fun HomeScreen(
     var musimFormLahanId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showAktivitasForm by rememberSaveable { mutableStateOf(false) }
     var showPanenForm by rememberSaveable { mutableStateOf(false) }
+    var quickOpen by rememberSaveable { mutableStateOf(false) }
+    var showLahanForm by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex >= 2 } }
@@ -147,16 +158,11 @@ fun HomeScreen(
         }
 
         item {
-            Row(Modifier.padding(top = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "Riwayat",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                TextButton(onClick = { onNavigate("aktivitas") }) {
-                    Text("Semua catatan")
-                }
-            }
+            Text(
+                "Riwayat",
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 10.dp, bottom = 6.dp),
+            )
         }
         if (history.isEmpty()) {
             item {
@@ -195,23 +201,43 @@ fun HomeScreen(
             modifier = Modifier.align(Alignment.BottomCenter),
             onClick = { scope.launch { listState.animateScrollToItem(0) } },
         )
-        }
-        // Aksi cepat selalu terlihat, berapa pun panjang riwayat.
-        Surface(
-            color = MaterialTheme.colorScheme.background,
-            modifier = Modifier.fillMaxWidth(),
+        Column(
+            Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            horizontalAlignment = Alignment.End,
         ) {
-            Row(
-                Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Button(onClick = { showAktivitasForm = true }, modifier = Modifier.weight(1f)) {
-                    Text("+ Aktivitas")
-                }
-                FilledTonalButton(onClick = { showPanenForm = true }, modifier = Modifier.weight(1f)) {
-                    Text("+ Panen")
+            AnimatedVisibility(visible = quickOpen) {
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ExtendedFloatingActionButton(
+                        onClick = { quickOpen = false; showLahanForm = true },
+                        icon = { Icon(Icons.Filled.Landscape, contentDescription = null) },
+                        text = { Text("Lahan") },
+                    )
+                    ExtendedFloatingActionButton(
+                        onClick = { quickOpen = false; showAktivitasForm = true },
+                        icon = { Icon(Icons.Filled.Description, contentDescription = null) },
+                        text = { Text("Aktivitas") },
+                    )
+                    ExtendedFloatingActionButton(
+                        onClick = { quickOpen = false; showPanenForm = true },
+                        icon = { Icon(Icons.Filled.Agriculture, contentDescription = null) },
+                        text = { Text("Panen") },
+                    )
                 }
             }
+            Spacer(Modifier.height(10.dp))
+            val fabRotation by animateFloatAsState(
+                targetValue = if (quickOpen) 45f else 0f,
+                animationSpec = tween(200),
+                label = "fab-rotate",
+            )
+            FloatingActionButton(onClick = { quickOpen = !quickOpen }) {
+                Icon(
+                    Icons.Filled.Add,
+                    contentDescription = if (quickOpen) "Tutup aksi cepat" else "Catat cepat",
+                    modifier = Modifier.rotate(fabRotation),
+                )
+            }
+        }
         }
     }
 
@@ -224,6 +250,9 @@ fun HomeScreen(
     }
     musimFormLahanId?.let { lahanId ->
         MusimFormDialog(repo, lahanId, onDismiss = { musimFormLahanId = null })
+    }
+    if (showLahanForm) {
+        LahanFormDialog(repo, null, onDismiss = { showLahanForm = false })
     }
     if (showAktivitasForm) {
         AktivitasFormDialog(

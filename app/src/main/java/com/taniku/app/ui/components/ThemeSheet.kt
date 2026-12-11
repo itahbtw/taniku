@@ -78,7 +78,7 @@ fun ThemeSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(
-                        ThemeMode.SYSTEM to "Sistem",
+                        ThemeMode.SYSTEM to "Ikuti sistem",
                         ThemeMode.LIGHT to "Terang",
                         ThemeMode.DARK to "Gelap",
                         ThemeMode.AMOLED to "AMOLED",
