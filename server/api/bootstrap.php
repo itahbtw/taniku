@@ -472,6 +472,7 @@ function empty_payload(): array
             'musimTanam' => [],
             'aktivitas' => [],
             'panen' => [],
+            'saprotan' => [],
         ],
         'meta' => new stdClass(),
     ];

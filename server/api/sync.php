@@ -67,7 +67,7 @@ function push_changes(int $userId): void
     if (!is_array($changes) && isset($body['payload']) && is_array($body['payload'])) {
         $old = $body['payload'];
         $changes = [];
-        foreach (['lahan', 'musimTanam', 'aktivitas', 'panen'] as $key) {
+        foreach (['lahan', 'musimTanam', 'aktivitas', 'panen', 'saprotan'] as $key) {
             foreach (($old['data'][$key] ?? []) as $rec) {
                 if (!is_array($rec) || !isset($rec['id'])) {
                     continue;
@@ -301,7 +301,7 @@ function valid_ymd(string $value): bool
 function validate_change(array $change, int $newU): array
 {
     $key = $change['key'] ?? '';
-    if (!is_string($key) || !in_array($key, ['lahan', 'musimTanam', 'aktivitas', 'panen'], true)) {
+    if (!is_string($key) || !in_array($key, ['lahan', 'musimTanam', 'aktivitas', 'panen', 'saprotan'], true)) {
         fail('Jenis data tidak valid', 400, 'INVALID_CHANGE');
     }
     $idRaw = $change['id'] ?? 0;
