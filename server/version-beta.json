@@ -1,10 +1,9 @@
 {
-  "versionCode": 20534,
-  "versionName": "2.6.0-beta.28",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.28/taniku-2.6.0-beta.28.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.28.",
+  "versionCode": 20535,
+  "versionName": "2.6.0-beta.29",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.29/taniku-2.6.0-beta.29.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.29.",
   "changes": [
-  "fix(ui): tinggi kartu musim mengikuti skala font dan label Mode Lapangan dipendekkan",
-  "fix(ui): kartu musim aktif tumbuh mengikuti teks besar dan tombol Mode Lapangan dipendekkan"
+  "feat(saprotan): picker aktivitas hanya menampilkan item relevan dengan jenis"
 ]
 }
