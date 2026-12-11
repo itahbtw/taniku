@@ -233,20 +233,6 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    formatRupiah(total),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                                Row(Modifier.offset(x = 8.dp)) {
-                                    RowIconButton(Icons.Filled.Edit, "Edit panen") { editId = p.idOf(); showForm = true }
-                                    RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = p.idOf() }
-                                }
-                            }
-                        }
                         Spacer(Modifier.height(6.dp))
                         LinearProgressIndicator(
                             progress = { persen.toFloat() },
@@ -265,6 +251,20 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    formatRupiah(total),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Row(Modifier.offset(x = 8.dp)) {
+                                    RowIconButton(Icons.Filled.Edit, "Edit panen") { editId = p.idOf(); showForm = true }
+                                    RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = p.idOf() }
+                                }
+                            }
+                        }
                         if (sales.isEmpty()) {
                             Text(
                                 "Belum ada pembeli",

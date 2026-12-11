@@ -215,27 +215,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 },
                                 maxLines = 2,
                             )
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            if (row.num("harga") > 0) {
-                                Text(
-                                    formatRupiah(row.num("harga")),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                                Text(
-                                    "/${row.text("satuan")}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Row(Modifier.offset(x = 8.dp)) {
-                                RowIconButton(Icons.Filled.Edit, "Edit") { editId = row.idOf(); showForm = true }
-                                RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = row.idOf() }
-                            }
-                        }
-                    }
                             Spacer(Modifier.height(6.dp))
                             // Bar = sisa stok terhadap stok awal (kapasitas),
                             // bukan terhadap minimum, agar penipisan terlihat.
@@ -268,6 +247,27 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            if (row.num("harga") > 0) {
+                                Text(
+                                    formatRupiah(row.num("harga")),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(
+                                    "/${row.text("satuan")}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Row(Modifier.offset(x = 8.dp)) {
+                                RowIconButton(Icons.Filled.Edit, "Edit") { editId = row.idOf(); showForm = true }
+                                RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = row.idOf() }
+                            }
+                        }
+                    }
                     }
                 }
             }
