@@ -96,6 +96,7 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.ui.draw.rotate
 import androidx.compose.material.icons.filled.Inventory2
+import com.taniku.app.ui.components.coachTarget
 
 @Composable
 fun HomeScreen(
@@ -237,7 +238,10 @@ fun HomeScreen(
                 animationSpec = tween(200),
                 label = "fab-rotate",
             )
-            FloatingActionButton(onClick = { quickOpen = !quickOpen }) {
+            FloatingActionButton(
+                onClick = { quickOpen = !quickOpen },
+                modifier = Modifier.coachTarget("fab"),
+            ) {
                 Icon(
                     Icons.Filled.Add,
                     contentDescription = if (quickOpen) "Tutup aksi cepat" else "Catat cepat",

@@ -80,7 +80,7 @@ internal fun MusimHero(
         Surface(
             shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.primaryContainer,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().coachTarget("hero"),
         ) {
             Column(
                 Modifier.padding(24.dp),
@@ -134,6 +134,7 @@ internal fun MusimHero(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(6.dp),
                     onClick = { onOpenLaporan("biaya") },
+                    coachKey = "statBiaya",
                 )
                 StatTile(
                     label = "Panen",
@@ -194,11 +195,14 @@ internal fun StatTile(
     actionIcon: ImageVector? = null,
     sub2: String? = null,
     valueColor: Color = MaterialTheme.colorScheme.onSurface,
+    coachKey: String? = null,
 ) {
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.clip(shape).let { if (onClick != null) it.clickable(onClick = onClick) else it },
+        modifier = modifier.clip(shape)
+            .let { if (coachKey != null) it.coachTarget(coachKey) else it }
+            .let { if (onClick != null) it.clickable(onClick = onClick) else it },
     ) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -276,7 +280,7 @@ internal fun MusimHeroTile(
         onClick = onSwitch,
         shape = RoundedCornerShape(28.dp, 28.dp, 6.dp, 6.dp),
         color = surface,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().coachTarget("hero"),
     ) {
         val heroHeight = (112 * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)).dp
         BoxWithConstraints(Modifier.fillMaxWidth().height(heroHeight)) {

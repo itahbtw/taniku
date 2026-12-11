@@ -82,7 +82,7 @@ fun TanikuHeader(
             OfflineBadge()
         }
         Spacer(Modifier.weight(1f))
-        IconButton(onClick = onMenu) {
+        IconButton(onClick = onMenu, modifier = Modifier.coachTarget("menu")) {
             Icon(
                 Icons.Filled.MoreVert,
                 contentDescription = "Menu",
@@ -100,6 +100,7 @@ fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
     ) {
         NAV_ITEMS.forEach { item ->
             NavigationBarItem(
+                modifier = if (item.route == "saprotan") Modifier.coachTarget("navSaprotan") else Modifier,
                 selected = current == item.route,
                 onClick = { onSelect(item.route) },
                 icon = {

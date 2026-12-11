@@ -98,7 +98,7 @@ import com.taniku.app.ui.components.AuthDialog
 import com.taniku.app.ui.components.BackupPasswordDialog
 import com.taniku.app.ui.components.ConfirmDialog
 import com.taniku.app.ui.components.MenuSheet
-import com.taniku.app.ui.components.OnboardingDialog
+import com.taniku.app.ui.components.CoachMarkTour
 import com.taniku.app.ui.components.ResetPasswordDialog
 import com.taniku.app.ui.components.SyncConflictDialog
 import com.taniku.app.ui.components.UpdateDialog
@@ -341,7 +341,7 @@ private fun MainScaffold(
         )
     }
     if (state.showOnboarding) {
-        OnboardingDialog(onFinish = { repo.finishOnboarding() })
+        CoachMarkTour(onFinish = { repo.finishOnboarding() })
     }
     if (authOpen) {
         AuthDialog(
