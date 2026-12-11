@@ -54,7 +54,6 @@ import com.taniku.app.ui.components.EmptyState
 import com.taniku.app.ui.components.FormDialog
 import com.taniku.app.ui.components.LabeledField
 import org.json.JSONObject
-import androidx.compose.material3.FilterChip
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.SearchField
 import com.taniku.app.ui.components.SelectField
@@ -81,8 +80,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
     var showForm by rememberSaveable { mutableStateOf(false) }
     var editId by rememberSaveable { mutableStateOf<Long?>(null) }
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var adjustId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var adjustMode by rememberSaveable { mutableStateOf("tambah") }
 
     val all = remember(revision) { repo.saprotanList() }
     val kategoriList = remember(revision) {
@@ -268,21 +265,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 8.dp),
-                            ) {
-                                androidx.compose.material3.OutlinedButton(
-                                    onClick = { adjustId = row.idOf(); adjustMode = "tambah" },
-                                    modifier = Modifier.weight(1f),
-                                ) { Text("+ Stok masuk") }
-                                androidx.compose.material3.OutlinedButton(
-                                    onClick = { adjustId = row.idOf(); adjustMode = "kurang" },
-                                    modifier = Modifier.weight(1f),
-                                ) { Text("Kurangi stok") }
-                            }
                     }
                 }
             }
@@ -319,18 +301,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("Reset filter") }
-        }
-    }
-    adjustId?.let { id ->
-        val row = repo.saprotanById(id)
-        if (row != null) {
-            SaprotanAdjustDialog(
-                repo = repo,
-                row = row,
-                mode = adjustMode,
-                onModeChange = { adjustMode = it },
-                onDismiss = { adjustId = null },
-            )
         }
     }
     if (showForm) {
@@ -411,80 +381,6 @@ private fun SaprotanFormDialog(
                     stokMin = parseNumberOrNull(stokMin) ?: 0.0,
                     harga = parseNumberOrNull(harga) ?: 0.0,
                 )
-                if (message == null) onDismiss() else error = message
-            },
-        )
-    }
-}
-
-@Composable
-private fun SaprotanAdjustDialog(
-    repo: com.taniku.app.data.TanikuRepository,
-    row: org.json.JSONObject,
-    mode: String,
-    onModeChange: (String) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var jumlah by rememberSaveable { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-    FormDialog(title = "Sesuaikan Stok — ${row.text("nama")}", onDismiss = onDismiss) {
-        Text(
-            "Stok saat ini: ${jsNumber(repo.stokEfektif(row))} ${row.text("satuan")}",
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = mode == "tambah",
-                onClick = { onModeChange("tambah") },
-                label = { Text("Stok masuk") },
-            )
-            FilterChip(
-                selected = mode == "kurang",
-                onClick = { onModeChange("kurang") },
-                label = { Text("Stok keluar") },
-            )
-            FilterChip(
-                selected = mode == "atur",
-                onClick = { onModeChange("atur") },
-                label = { Text("Atur ke angka") },
-            )
-        }
-        Spacer(Modifier.height(8.dp))
-        LabeledField(
-            "Jumlah (${row.text("satuan")})",
-            jumlah,
-            { jumlah = it },
-            keyboardType = androidx.compose.ui.text.input.KeyboardType.Decimal,
-        )
-        Text(
-            when (mode) {
-                "kurang" -> "Stok dasar dikurangi jumlah ini (tidak bisa di bawah total pemakaian tercatat)."
-                "atur" -> "Stok efektif akan menjadi angka ini."
-                else -> "Stok dasar ditambah jumlah ini."
-            },
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
-        )
-        if (error != null) {
-            Text(
-                error!!,
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-        }
-        DialogActions(
-            onCancel = onDismiss,
-            onSubmit = {
-                val qty = parseNumberOrNull(jumlah)
-                val message = if (qty == null || qty <= 0) {
-                    "Jumlah harus lebih dari 0"
-                } else {
-                    repo.adjustSaprotanStock(row.idOf(), mode, qty)
-                }
                 if (message == null) onDismiss() else error = message
             },
         )
