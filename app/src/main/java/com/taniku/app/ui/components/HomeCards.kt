@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +55,7 @@ import com.taniku.app.data.formatTanggal
 import com.taniku.app.data.text
 import java.text.SimpleDateFormat
 import java.util.Locale
+import androidx.compose.ui.platform.LocalDensity
 
 internal data class HeroMetrics(
     val biaya: Double,
@@ -278,7 +278,8 @@ internal fun MusimHeroTile(
         color = surface,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = 112.dp)) {
+        val heroHeight = (112 * LocalDensity.current.fontScale.coerceIn(1f, 1.5f)).dp
+        BoxWithConstraints(Modifier.fillMaxWidth().height(heroHeight)) {
             if (foto != null) {
                 Image(
                     painterResource(foto),
