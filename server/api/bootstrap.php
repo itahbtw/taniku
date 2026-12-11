@@ -72,7 +72,12 @@ function json_out(array $data, int $status = 200): never
     header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     header('Pragma: no-cache');
     $data['serverTime'] = time();
-    echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    $encoded = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($encoded === false) {
+        http_response_code(500);
+        $encoded = '{"ok":false,"code":"SERVER_ERROR","message":"Gagal membuat respons"}';
+    }
+    echo $encoded;
     exit;
 }
 
@@ -83,7 +88,14 @@ function fail(string $message, int $status = 400, string $code = 'ERROR'): never
 
 function read_json(): array
 {
-    $raw = file_get_contents('php://input');
+    // Baca dengan batas agar body raksasa (termasuk chunked tanpa
+    // Content-Length) tidak dimuat seluruhnya ke memori.
+    $cap = (int) (config()['max_payload_bytes'] ?? 2097152) + 1024 * 1024;
+    $handle = fopen('php://input', 'r');
+    $raw = $handle !== false ? stream_get_contents($handle, $cap + 1) : false;
+    if (is_string($raw) && strlen($raw) > $cap) {
+        fail('Data terlalu besar', 413, 'PAYLOAD_TOO_LARGE');
+    }
     if ($raw === false || $raw === '') {
         return [];
     }
@@ -103,11 +115,11 @@ function db(): PDO
     $cfg = config();
     $dsn = sprintf(
         'mysql:host=%s;dbname=%s;charset=utf8mb4',
-        $cfg['db_host'],
-        $cfg['db_name']
+        $cfg['db_host'] ?? 'localhost',
+        $cfg['db_name'] ?? ''
     );
     try {
-        $pdo = new PDO($dsn, $cfg['db_user'], $cfg['db_pass'], [
+        $pdo = new PDO($dsn, $cfg['db_user'] ?? '', $cfg['db_pass'] ?? '', [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             PDO::ATTR_EMULATE_PREPARES => false,
@@ -121,37 +133,47 @@ function db(): PDO
 function rate_limit(string $action, int $limit, int $windowSeconds): void
 {
     $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
-    $key = substr($action . ':' . $ip, 0, 191);
+    rate_limit_key($action . ':' . $ip, $limit, $windowSeconds);
+}
+
+function rate_limit_key(string $keyFull, int $limit, int $windowSeconds): void
+{
+    $key = substr($keyFull, 0, 191);
     $pdo = db();
+    $now = time();
+    $cutoff = $now - $windowSeconds;
+    // Satu statement atomik: hit baru di jendela baru, selain itu tambah hit.
     $pdo->prepare(
         'INSERT INTO rate_limits (k, hits, window_start) VALUES (?, 1, ?)
-         ON DUPLICATE KEY UPDATE hits = hits + 1'
-    )->execute([$key, time()]);
+         ON DUPLICATE KEY UPDATE
+           hits = IF(window_start < ?, 1, hits + 1),
+           window_start = IF(window_start < ?, ?, window_start)'
+    )->execute([$key, $now, $cutoff, $cutoff, $now]);
     $stmt = $pdo->prepare('SELECT hits, window_start FROM rate_limits WHERE k = ?');
     $stmt->execute([$key]);
     $row = $stmt->fetch();
-    if ($row && time() - (int) $row['window_start'] > $windowSeconds) {
-        $pdo->prepare('UPDATE rate_limits SET hits = 1, window_start = ? WHERE k = ?')
-            ->execute([time(), $key]);
+    if (!$row) {
         return;
     }
-    if ($row && (int) $row['hits'] > $limit) {
+    if ((int) $row['hits'] > $limit) {
         fail('Terlalu banyak percobaan. Coba lagi nanti.', 429, 'RATE_LIMITED');
     }
-    // Bersihkan rate_limits lama secara berkala.
-    try {
-        $pdo->exec('DELETE FROM rate_limits WHERE window_start < ' . (time() - 7 * 86400));
-    } catch (Throwable $e) {}
+    // Pembersihan hanya saat jendela baru dimulai, bukan setiap request.
+    if ((int) $row['hits'] === 1) {
+        try {
+            $pdo->exec('DELETE FROM rate_limits WHERE window_start < ' . ($now - 7 * 86400));
+        } catch (Throwable $e) {}
+    }
 }
 
-function send_security_email(string $email, string $title, string $body): void
+function send_security_email(string $email, string $title, string $body, bool $fatal = true): bool
 {
     $html = '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto">'
         . '<h2 style="color:#1b5e20">' . htmlspecialchars($title, ENT_QUOTES, 'UTF-8') . '</h2>'
         . '<p>' . htmlspecialchars($body, ENT_QUOTES, 'UTF-8') . '</p>'
         . '<p style="color:#757575;font-size:12px">Jika ini bukan kamu, segera ganti kata sandi.</p>'
         . '</div>';
-    smtp_send($email, $title, $html);
+    return smtp_send($email, $title, $html, $fatal);
 }
 
 function bearer_token(): ?string
@@ -201,32 +223,46 @@ function issue_refresh_token(int $userId, string $accessToken): string
 
 function refresh_access_token(string $refreshToken): ?array
 {
-    $stmt = db()->prepare(
-        'SELECT s.id AS session_id, s.user_id, u.email, u.name, u.email_verified_at
-         FROM sessions s JOIN users u ON u.id = s.user_id
-         WHERE s.refresh_hash = ? AND s.refresh_expires > NOW()
-         AND u.deleted_at IS NULL'
-    );
-    $stmt->execute([token_hash($refreshToken)]);
-    $row = $stmt->fetch();
-    if (!$row) {
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        // Kunci baris sesi: refresh bersamaan dengan token yang sama hanya
+        // bisa berhasil sekali; yang kedua menemukan token sudah terrotasi.
+        $stmt = $pdo->prepare(
+            'SELECT s.id AS session_id, s.user_id, u.email, u.name, u.email_verified_at
+             FROM sessions s JOIN users u ON u.id = s.user_id
+             WHERE s.refresh_hash = ? AND s.refresh_expires > ? AND u.deleted_at IS NULL
+             FOR UPDATE'
+        );
+        $stmt->execute([token_hash($refreshToken), date('Y-m-d H:i:s')]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            $pdo->rollBack();
+            return null;
+        }
+        $userId = (int) $row['user_id'];
+        // Cabut sesi lama sepenuhnya (access token lama ikut mati), lalu
+        // terbitkan pasangan token baru. Refresh token ikut dirotasi.
+        $pdo->prepare('DELETE FROM sessions WHERE id = ?')
+            ->execute([(int) $row['session_id']]);
+        $access = issue_token($userId);
+        $newRefresh = issue_refresh_token($userId, $access);
+        $pdo->commit();
+        return [
+            'ok' => true,
+            'token' => $access,
+            'refreshToken' => $newRefresh,
+            'userId' => $userId,
+            'email' => $row['email'],
+            'name' => $row['name'],
+        ];
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        error_log('taniku refresh failed: ' . $e->getMessage());
         return null;
     }
-    $access = issue_token((int) $row['user_id']);
-    // Link refresh token to new session
-    db()->prepare('UPDATE sessions SET refresh_hash = ?, refresh_expires = ? WHERE token_hash = ?')
-        ->execute([token_hash($refreshToken), date('Y-m-d H:i:s', time() + 60 * 60 * 24 * 90), token_hash($access)]);
-    // Remove refresh from old session
-    db()->prepare('UPDATE sessions SET refresh_hash = NULL, refresh_expires = NULL WHERE id = ?')
-        ->execute([(int) $row['session_id']]);
-    return [
-        'ok' => true,
-        'token' => $access,
-        'refreshToken' => $refreshToken,
-        'userId' => (int) $row['user_id'],
-        'email' => $row['email'],
-        'name' => $row['name'],
-    ];
 }
 
 function verification_token(): string
@@ -234,11 +270,15 @@ function verification_token(): string
     return bin2hex(random_bytes(32));
 }
 
-function smtp_send(string $to, string $subject, string $html): void
+function smtp_send(string $to, string $subject, string $html, bool $fatal = true): bool
 {
     $cfg = config();
     if (empty($cfg['smtp_host']) || empty($cfg['smtp_user']) || empty($cfg['smtp_pass'])) {
-        fail('SMTP belum dikonfigurasi', 500, 'SMTP_NOT_CONFIGURED');
+        error_log('taniku smtp: belum dikonfigurasi');
+        if ($fatal) {
+            fail('Email tidak dapat dikirim saat ini', 500, 'SMTP_NOT_CONFIGURED');
+        }
+        return false;
     }
     $host = (string) $cfg['smtp_host'];
     $port = (int) ($cfg['smtp_port'] ?? 587);
@@ -252,8 +292,14 @@ function smtp_send(string $to, string $subject, string $html): void
         15
     );
     if (!$socket) {
-        fail('Gagal terhubung ke SMTP: ' . $errstr, 500, 'SMTP_CONNECT_ERROR');
+        error_log('taniku smtp connect failed: ' . $errstr);
+        if ($fatal) {
+            fail('Email tidak dapat dikirim saat ini', 500, 'SMTP_CONNECT_ERROR');
+        }
+        return false;
     }
+    // Mode non-fatal memakai exception untuk menghentikan aliran SMTP.
+    try {
     stream_set_timeout($socket, 20);
 
     $read = static function () use ($socket): string {
@@ -269,11 +315,15 @@ function smtp_send(string $to, string $subject, string $html): void
     $send = static function (string $command) use ($socket): void {
         fwrite($socket, $command . "\r\n");
     };
-    $expect = static function (string $code, string $label) use ($read, $socket): void {
+    $expect = static function (string $code, string $label) use ($read, $socket, $fatal): void {
         $response = $read();
         if (strpos($response, $code) !== 0) {
             fclose($socket);
-            fail('SMTP gagal pada ' . $label . ': ' . trim($response), 500, 'SMTP_ERROR');
+            error_log('taniku smtp ' . $label . ' failed: ' . trim($response));
+            if ($fatal) {
+                fail('Email tidak dapat dikirim saat ini', 500, 'SMTP_ERROR');
+            }
+            throw new RuntimeException('smtp ' . $label);
         }
     };
 
@@ -284,7 +334,11 @@ function smtp_send(string $to, string $subject, string $html): void
     $expect('220', 'STARTTLS');
     if (!stream_socket_enable_crypto($socket, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)) {
         fclose($socket);
-        fail('Gagal mengaktifkan TLS SMTP', 500, 'SMTP_TLS_ERROR');
+        error_log('taniku smtp TLS failed');
+        if ($fatal) {
+            fail('Email tidak dapat dikirim saat ini', 500, 'SMTP_TLS_ERROR');
+        }
+        throw new RuntimeException('smtp tls');
     }
     $send('EHLO taniku.alwaysdata.net');
     $expect('250', 'EHLO TLS');
@@ -315,6 +369,11 @@ function smtp_send(string $to, string $subject, string $html): void
     $expect('250', 'pengiriman');
     $send('QUIT');
     fclose($socket);
+    } catch (RuntimeException $e) {
+        error_log('taniku smtp nonfatal failure: ' . $e->getMessage());
+        return false;
+    }
+    return true;
 }
 
 function send_password_reset_email(string $email, string $token): void
@@ -359,9 +418,13 @@ function auth_user(): ?array
     if ($token === null) {
         return null;
     }
-    db()->exec('DELETE FROM users WHERE delete_after IS NOT NULL AND delete_after < NOW()');
+    if (random_int(1, 100) === 1) {
+        try {
+            db()->exec('DELETE FROM users WHERE delete_after IS NOT NULL AND delete_after < NOW()');
+        } catch (Throwable $e) {}
+    }
     $stmt = db()->prepare(
-        'SELECT s.id AS session_id, s.user_id, u.email, u.name, s.token_expires, u.email_verified_at
+        'SELECT s.id AS session_id, s.user_id, u.email, u.name, s.token_expires, s.last_used_at, u.email_verified_at
          FROM sessions s JOIN users u ON u.id = s.user_id
          WHERE s.token_hash = ? AND u.deleted_at IS NULL'
     );
@@ -370,9 +433,12 @@ function auth_user(): ?array
     if (!$row || strtotime((string) $row['token_expires']) < time()) {
         return null;
     }
-    // Update last_used_at
-    db()->prepare('UPDATE sessions SET last_used_at = NOW() WHERE id = ?')
-        ->execute([(int) $row['session_id']]);
+    // Update last_used_at paling banyak sekali per jam, bukan setiap request.
+    $lastUsed = (int) strtotime((string) ($row['last_used_at'] ?? ''));
+    if ($lastUsed < time() - 3600) {
+        db()->prepare('UPDATE sessions SET last_used_at = NOW() WHERE id = ?')
+            ->execute([(int) $row['session_id']]);
+    }
     return [
         'id' => (int) $row['user_id'],
         'email' => $row['email'],
@@ -407,7 +473,7 @@ function empty_payload(): array
             'aktivitas' => [],
             'panen' => [],
         ],
-        'meta' => [],
+        'meta' => new stdClass(),
     ];
 }
 
