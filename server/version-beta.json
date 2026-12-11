@@ -1,9 +1,10 @@
 {
-  "versionCode": 20513,
-  "versionName": "2.5.13",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.13/taniku-2.5.13.apk",
-  "notes": "Rilis Taniku 2.5.13.",
+  "versionCode": 20516,
+  "versionName": "2.5.16",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.16/taniku-2.5.16.apk",
+  "notes": "Rilis Taniku 2.5.16.",
   "changes": [
+  "fix(ui): ratakan nominal Aktivitas dan padding aksi",
   "fix(ui): sejajarkan nominal dan rapikan aksi kartu",
   "style(web): samakan ukuran tombol ikon aksi",
   "style(web): bentuk berkelompok kartu Aktivitas dan Panen",
