@@ -1,9 +1,12 @@
 {
-  "versionCode": 20525,
-  "versionName": "2.6.0-beta.19",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.19/taniku-2.6.0-beta.19.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.19.",
+  "versionCode": 20529,
+  "versionName": "2.6.0-beta.23",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.23/taniku-2.6.0-beta.23.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.23.",
   "changes": [
-  "fix(saprotan): hapus tombol stok masuk/keluar dari kartu"
+  "fix(laporan): nilai pemakaian saprotan masuk ke biaya produksi",
+  "feat(laporan): nilai pemakaian saprotan dan nominal Rp0 untuk semua aktivitas",
+  "feat(home): aksi Saprotan di tombol + Catat cepat",
+  "fix(satuan): bibit dihitung per batang, bukan pokok"
 ]
 }
