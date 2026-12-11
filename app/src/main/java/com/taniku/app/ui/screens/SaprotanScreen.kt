@@ -56,19 +56,25 @@ import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.SearchField
 import com.taniku.app.ui.components.SelectField
 import com.taniku.app.ui.components.groupedShape
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.taniku.app.ui.components.BackToTopButton
 
 private val KATEGORI_SAPROTAN = listOf("Pupuk", "Pestisida", "Benih", "Alat", "Lainnya")
 
 @Composable
-fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
+fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
     var filterKategori by rememberSaveable { mutableStateOf("") }
     var filterStok by rememberSaveable { mutableStateOf("") }
-    var showFilter by remember { mutableStateOf(false) }
-    var showForm by remember { mutableStateOf(false) }
-    var editId by remember { mutableStateOf<Long?>(null) }
-    var deleteId by remember { mutableStateOf<Long?>(null) }
+    var showFilter by rememberSaveable { mutableStateOf(false) }
+    var showForm by rememberSaveable { mutableStateOf(false) }
+    var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val all = remember(revision) { repo.saprotanList() }
     val kategoriList = remember(revision) {
@@ -93,6 +99,11 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
         }
     }
 
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex >= 2 } }
+
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         PageTitle("Saprotan")
         Row(
@@ -144,8 +155,9 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
         }
 
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (filtered.isEmpty()) {
@@ -209,6 +221,13 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState) {
                 }
             }
         }
+    }
+        BackToTopButton(
+            visible = showBackToTop,
+            lifted = snackbarVisible,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onClick = { scope.launch { listState.animateScrollToItem(0) } },
+        )
     }
 
     if (showFilter) {

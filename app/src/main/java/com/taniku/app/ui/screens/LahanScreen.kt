@@ -2,6 +2,7 @@ package com.taniku.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -66,9 +67,14 @@ import com.taniku.app.ui.components.FormDialog
 import com.taniku.app.ui.components.LahanFormDialog
 import com.taniku.app.ui.components.MusimFormDialog
 import com.taniku.app.ui.components.SelectField
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.taniku.app.ui.components.BackToTopButton
 
 @Composable
-fun LahanScreen(repo: TanikuRepository, state: UiState) {
+fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
     var filterLokasi by rememberSaveable { mutableStateOf("") }
@@ -109,6 +115,11 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
         filterLuasMin.isNotEmpty() || filterLuasMax.isNotEmpty()
     val isFiltering = search.isNotEmpty() || hasFilter
 
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex >= 2 } }
+
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         PageTitle("Lahan")
         Row(
@@ -173,8 +184,9 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
         }
 
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (filtered.isEmpty()) {
@@ -275,6 +287,13 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                 }
             }
         }
+    }
+        BackToTopButton(
+            visible = showBackToTop,
+            lifted = snackbarVisible,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onClick = { scope.launch { listState.animateScrollToItem(0) } },
+        )
     }
 
     if (showForm) {

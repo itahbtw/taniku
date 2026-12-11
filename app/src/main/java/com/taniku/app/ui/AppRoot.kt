@@ -55,6 +55,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -167,6 +168,7 @@ private fun MainScaffold(
 ) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
+    val snackbarVisible by remember { derivedStateOf { snackbar.currentSnackbarData != null } }
     val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf("home") }
     var laporanFocus by rememberSaveable { mutableStateOf("semua") }
@@ -308,11 +310,12 @@ private fun MainScaffold(
                                 laporanFocus = it
                                 navigate("laporan")
                             },
+                            snackbarVisible = snackbarVisible,
                         )
-                        "lahan" -> LahanScreen(repo, state)
-                        "aktivitas" -> AktivitasScreen(repo, state)
-                        "panen" -> PanenScreen(repo, state)
-                        "saprotan" -> SaprotanScreen(repo, state)
+                        "lahan" -> LahanScreen(repo, state, snackbarVisible = snackbarVisible)
+                        "aktivitas" -> AktivitasScreen(repo, state, snackbarVisible = snackbarVisible)
+                        "panen" -> PanenScreen(repo, state, snackbarVisible = snackbarVisible)
+                        "saprotan" -> SaprotanScreen(repo, state, snackbarVisible = snackbarVisible)
                         "laporan" -> LaporanScreen(
                             repo,
                             state,

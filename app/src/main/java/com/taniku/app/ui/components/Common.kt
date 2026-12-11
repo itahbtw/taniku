@@ -63,6 +63,14 @@ import androidx.compose.ui.window.DialogProperties
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.ExtendedFloatingActionButton
 
 // ============ FORMAT ============
 
@@ -438,6 +446,34 @@ fun DialogActions(
         ) { Text("Batal") }
         Button(onClick = onSubmit, enabled = enabled, modifier = Modifier.weight(1f)) {
             Text(submitLabel)
+        }
+    }
+}
+
+/** Tombol pill "Ke atas" di tengah bawah; naik saat Snackbar tampil. */
+@Composable
+fun BackToTopButton(
+    visible: Boolean,
+    lifted: Boolean = false,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val bottomPadding by animateDpAsState(
+        targetValue = if (lifted) 84.dp else 16.dp,
+        label = "back-to-top-padding",
+    )
+    Box(modifier) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn() + slideInVertically(initialOffsetY = { it / 2 }),
+            exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
+            modifier = Modifier.padding(bottom = bottomPadding),
+        ) {
+            ExtendedFloatingActionButton(onClick = onClick) {
+                Icon(Icons.Filled.KeyboardArrowUp, contentDescription = null)
+                Spacer(Modifier.width(6.dp))
+                Text("Ke atas")
+            }
         }
     }
 }
