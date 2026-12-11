@@ -177,10 +177,8 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(
-                        Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.Top,
-                    ) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    Row(verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             Text(
                                 row.text("nama"),
@@ -198,6 +196,14 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (menipis) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            Row(Modifier.offset(x = 8.dp)) {
+                                RowIconButton(Icons.Filled.Edit, "Edit") { editId = row.idOf(); showForm = true }
+                                RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = row.idOf() }
+                            }
+                        }
+                    }
                             Spacer(Modifier.height(6.dp))
                             // Bar = sisa stok terhadap stok awal (kapasitas),
                             // bukan terhadap minimum, agar penipisan terlihat.
@@ -213,6 +219,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                             }
                             LinearProgressIndicator(
                                 progress = { sisa },
+                                drawStopIndicator = {},
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(6.dp)
@@ -227,13 +234,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                             if (row.num("harga") > 0) {
                                 Text(formatRupiah(row.num("harga")), style = MaterialTheme.typography.labelSmall)
                             }
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Row(Modifier.offset(x = 8.dp)) {
-                                RowIconButton(Icons.Filled.Edit, "Edit") { editId = row.idOf(); showForm = true }
-                                RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = row.idOf() }
-                            }
-                        }
                     }
                 }
             }
