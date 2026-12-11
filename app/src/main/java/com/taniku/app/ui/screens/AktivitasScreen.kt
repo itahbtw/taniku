@@ -72,10 +72,10 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
     var filterKomoditas by rememberSaveable { mutableStateOf("") }
     var dateFrom by rememberSaveable { mutableStateOf("") }
     var dateTo by rememberSaveable { mutableStateOf("") }
-    var showFilter by remember { mutableStateOf(false) }
-    var showForm by remember { mutableStateOf(false) }
-    var editId by remember { mutableStateOf<Long?>(null) }
-    var deleteId by remember { mutableStateOf<Long?>(null) }
+    var showFilter by rememberSaveable { mutableStateOf(false) }
+    var showForm by rememberSaveable { mutableStateOf(false) }
+    var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val semua = remember(revision) { repo.aktivitasAll() }
     val lahanList = remember(revision) { repo.lahanList() }
@@ -96,6 +96,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
             val matchSearch = query.isEmpty() || listOf(
                 a.text("jenis"), a.text("sarana"), a.text("catatan"), formatTanggal(a.text("tanggal")),
                 musim?.text("komoditas") ?: "",
+                repo.lahanById(musim?.optLong("lahanId") ?: 0L)?.text("nama") ?: "",
             ).joinToString(" ").lowercase().contains(query)
             val matchDate = (dateFrom.isEmpty() || a.text("tanggal") >= dateFrom) &&
                 (dateTo.isEmpty() || a.text("tanggal") <= dateTo)
@@ -136,15 +137,15 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
             }
         }
 
-        if (filterLahan != null || filterKomoditas.isNotEmpty() || dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
+        if (hasFilter) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Menampilkan", style = MaterialTheme.typography.bodySmall)
-                if (filterLahan != null) {
+                if (filterLahanId != 0L) {
                     Spacer(Modifier.width(4.dp))
-                    Chip(filterLahan.text("nama"))
+                    Chip(filterLahan?.text("nama") ?: "Lahan terhapus")
                 }
                 if (filterKomoditas.isNotEmpty()) {
                     Spacer(Modifier.width(4.dp))
@@ -168,14 +169,22 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
         ) {
             if (filtered.isEmpty()) {
                 item {
-                    EmptyState(
-                        "Belum ada aktivitas tercatat",
-                        "Tap \"+ Catat\" untuk mulai.",
-                        "📝",
-                    )
+                    if (search.isNotEmpty() || hasFilter) {
+                        EmptyState(
+                            title = "Tidak ada aktivitas yang cocok",
+                            subtitle = "Coba ubah pencarian atau filter.",
+                            icon = "🔍",
+                        )
+                    } else {
+                        EmptyState(
+                            "Belum ada aktivitas tercatat",
+                            "Tap \"+ Catat\" untuk mulai.",
+                            "📝",
+                        )
+                    }
                 }
             }
-            itemsIndexed(visible, key = { _, item -> item.idOf() }) { index, a ->
+            itemsIndexed(visible, key = { index, item -> item.idOf().takeIf { it != 0L } ?: "idx-$index" }) { index, a ->
                 val musim = repo.musimById(a.optLong("musimId"))
                 val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
                 Surface(
@@ -251,8 +260,13 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
         )
     }
     if (showFilter) {
-        val lahanOptions = remember(revision) {
-            listOf(0L to "Semua lahan") + lahanList.map { it.idOf() to it.text("nama") }
+        val lahanOptions = remember(revision, filterLahanId) {
+            val base = listOf(0L to "Semua lahan") + lahanList.map { it.idOf() to it.text("nama") }
+            if (filterLahanId != 0L && filterLahan == null) {
+                base + (filterLahanId to "Lahan terhapus")
+            } else {
+                base
+            }
         }
         FormDialog(title = "Filter Aktivitas", onDismiss = { showFilter = false }) {
             SelectField(
@@ -270,8 +284,14 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DateField("Dari tanggal", dateFrom, { dateFrom = it }, modifier = Modifier.weight(1f))
-                DateField("Sampai tanggal", dateTo, { dateTo = it }, modifier = Modifier.weight(1f))
+                DateField("Dari tanggal", dateFrom, { value ->
+                    dateFrom = value
+                    if (dateTo.isNotEmpty() && value > dateTo) dateTo = value
+                }, modifier = Modifier.weight(1f))
+                DateField("Sampai tanggal", dateTo, { value ->
+                    dateTo = value
+                    if (dateFrom.isNotEmpty() && dateFrom > value) dateFrom = value
+                }, modifier = Modifier.weight(1f))
             }
             TextButton(
                 onClick = {

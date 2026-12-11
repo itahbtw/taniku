@@ -235,6 +235,29 @@ fun totalPanenForMusim(data: JSONObject, musimId: Long): Double =
         ?.filter { toNumber(it.opt("musimId")).toLong() == musimId }
         ?.sumOf { it.num("kuantitas") } ?: 0.0
 
+/** Total panen yang aman ditampilkan: tidak mencampur satuan secara mentah. */
+fun panenTotalLabel(data: JSONObject, musimId: Long): String {
+    val rows = data.optJSONArray(Collections.PANEN)?.objects()
+        ?.filter { toNumber(it.opt("musimId")).toLong() == musimId }
+        ?: return "0 kg"
+    if (rows.isEmpty()) return "0 kg"
+    val bySatuan = LinkedHashMap<String, Double>()
+    rows.forEach { row ->
+        val satuan = row.text("satuan").trim().ifEmpty { "kg" }
+        bySatuan[satuan] = (bySatuan[satuan] ?: 0.0) + row.num("kuantitas")
+    }
+    if (bySatuan.size == 1) {
+        val (satuan, total) = bySatuan.entries.first()
+        return "${formatAngka(total)} $satuan"
+    }
+    val konversi = mapOf("kg" to 1.0, "kuintal" to 100.0, "ton" to 1000.0)
+    if (bySatuan.keys.all { it.lowercase() in konversi }) {
+        val totalKg = bySatuan.entries.sumOf { (s, v) -> v * (konversi[s.lowercase()] ?: 1.0) }
+        return "${formatAngka(totalKg)} kg"
+    }
+    return bySatuan.entries.joinToString(" • ") { (s, v) -> "${formatAngka(v)} $s" }
+}
+
 fun formatTanggal(s: String?): String {
     if (s.isNullOrBlank()) return "-"
     val parts = s.take(10).split("-")

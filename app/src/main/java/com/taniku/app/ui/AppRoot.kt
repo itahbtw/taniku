@@ -182,18 +182,19 @@ private fun MainScaffold(
         page = "home"
     }
 
-    var menuOpen by remember { mutableStateOf(false) }
-    var themeOpen by remember { mutableStateOf(false) }
-    var updateOpen by remember { mutableStateOf(false) }
-    var accountOpen by remember { mutableStateOf(false) }
-    var aboutOpen by remember { mutableStateOf(false) }
-    var helpOpen by remember { mutableStateOf(false) }
-    var authOpen by remember { mutableStateOf(false) }
-    var authMessage by remember { mutableStateOf<String?>(null) }
+    var menuOpen by rememberSaveable { mutableStateOf(false) }
+    var themeOpen by rememberSaveable { mutableStateOf(false) }
+    var updateOpen by rememberSaveable { mutableStateOf(false) }
+    var accountOpen by rememberSaveable { mutableStateOf(false) }
+    var aboutOpen by rememberSaveable { mutableStateOf(false) }
+    var helpOpen by rememberSaveable { mutableStateOf(false) }
+    var authOpen by rememberSaveable { mutableStateOf(false) }
+    var authMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingImport by remember { mutableStateOf<Triple<String, BackupPreview, String>?>(null) }
-    var pendingImportRaw by remember { mutableStateOf<String?>(null) }
-    var pendingExport by remember { mutableStateOf(false) }
-    var backupPassword by remember { mutableStateOf("") }
+    var pendingImportRaw by rememberSaveable { mutableStateOf<String?>(null) }
+    var backupError by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingExport by rememberSaveable { mutableStateOf(false) }
+    var backupPassword by rememberSaveable { mutableStateOf("") }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
@@ -203,7 +204,9 @@ private fun MainScaffold(
             try {
                 val content = repo.exportBackup(backupPassword)
                 withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri)?.use { it.write(content.toByteArray()) }
+                    val stream = context.contentResolver.openOutputStream(uri)
+                        ?: throw java.io.IOException("Tidak dapat membuka file tujuan")
+                    stream.use { it.write(content.toByteArray()) }
                 }
                 repo.message("Cadangan tersimpan", ToastType.SUCCESS)
             } catch (e: Exception) {
@@ -432,8 +435,11 @@ private fun MainScaffold(
             notes = update.notes,
             changes = update.changes,
             onDownload = {
-                openUrl(context, update.apkUrl)
-                repo.dismissUpdate()
+                if (openUrl(context, update.apkUrl)) {
+                    repo.dismissUpdate()
+                } else {
+                    repo.message("Tidak dapat membuka tautan unduhan", ToastType.ERROR)
+                }
             },
             onDismiss = { repo.dismissUpdate() },
         )
@@ -457,15 +463,19 @@ private fun MainScaffold(
         BackupPasswordDialog(
             title = "Pulihkan Cadangan",
             message = "Masukkan kata sandi cadangan jika file terkunci.",
+            error = backupError,
+            onErrorChange = { backupError = null },
             onConfirm = { password ->
                 try {
                     pendingImport = Triple(raw, repo.inspectBackup(raw, password), password)
                     pendingImportRaw = null
+                    backupError = null
                 } catch (e: BackupException) {
-                    repo.message(e.message ?: "File cadangan tidak valid", ToastType.ERROR)
+                    // Snackbar berada di belakang dialog modal; tampilkan di dialog.
+                    backupError = e.message ?: "File cadangan tidak valid"
                 }
             },
-            onDismiss = { pendingImportRaw = null },
+            onDismiss = { pendingImportRaw = null; backupError = null },
         )
     }
     pendingImport?.let { (raw, preview, password) ->

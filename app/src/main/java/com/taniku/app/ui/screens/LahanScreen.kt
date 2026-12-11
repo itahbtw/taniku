@@ -39,6 +39,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
 import com.taniku.app.ui.components.FilterButton
 import com.taniku.app.ui.components.RowIconButton
+import com.taniku.app.ui.components.parseNumberOrNull
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.groupedShape
 import androidx.compose.runtime.getValue
@@ -74,12 +75,12 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
     var filterKomoditas by rememberSaveable { mutableStateOf("") }
     var filterLuasMin by rememberSaveable { mutableStateOf("") }
     var filterLuasMax by rememberSaveable { mutableStateOf("") }
-    var showFilter by remember { mutableStateOf(false) }
-    var editId by remember { mutableStateOf<Long?>(null) }
-    var showForm by remember { mutableStateOf(false) }
-    var musimLahanId by remember { mutableStateOf<Long?>(null) }
-    var deleteId by remember { mutableStateOf<Long?>(null) }
-    var closeMusimId by remember { mutableStateOf<Long?>(null) }
+    var showFilter by rememberSaveable { mutableStateOf(false) }
+    var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showForm by rememberSaveable { mutableStateOf(false) }
+    var musimLahanId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var closeMusimId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val all = remember(revision) { repo.lahanList() }
     val komoditasList = remember(revision) {
@@ -98,8 +99,8 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                 lahan.text("lokasi").lowercase().contains(filterLokasi.lowercase())
             val matchKomoditas = filterKomoditas.isEmpty() ||
                 komoditasLahan.any { it.equals(filterKomoditas, ignoreCase = true) }
-            val min = filterLuasMin.toDoubleOrNull()
-            val max = filterLuasMax.toDoubleOrNull()
+            val min = parseNumberOrNull(filterLuasMin)
+            val max = parseNumberOrNull(filterLuasMax)
             val matchLuas = (min == null || lahan.num("luas") >= min) && (max == null || lahan.num("luas") <= max)
             matchSearch && matchLokasi && matchKomoditas && matchLuas
         }
@@ -185,7 +186,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
                     )
                 }
             }
-            itemsIndexed(filtered, key = { _, item -> item.idOf() }) { index, lahan ->
+            itemsIndexed(filtered, key = { index, item -> item.idOf().takeIf { it != 0L } ?: "idx-$index" }) { index, lahan ->
                 val id = lahan.idOf()
                 val musim = remember(revision, id) { repo.lahanMusim(id) }
                 val aktif = musim.find { it.text("status") == "aktif" }
@@ -293,15 +294,21 @@ fun LahanScreen(repo: TanikuRepository, state: UiState) {
             if (aktivitas > 0) add("$aktivitas aktivitas")
             if (panen > 0) add("$panen data panen")
         }
+        val adaMusimAktif = musimList.any { it.optString("status") == "aktif" }
         val pesan = if (ikutan.isEmpty()) {
             "Hapus lahan \"${lahan?.text("nama")}\"? Tindakan ini tidak bisa dibatalkan."
         } else {
             "Hapus lahan \"${lahan?.text("nama")}\" beserta ${ikutan.joinToString(", ")}? Tindakan ini tidak bisa dibatalkan."
+        } + if (adaMusimAktif) {
+            "\n\nTutup musim tanam yang masih aktif terlebih dahulu sebelum menghapus lahan ini."
+        } else {
+            ""
         }
         ConfirmDialog(
             title = "Hapus Lahan?",
             message = pesan,
             confirmText = "Hapus Lahan",
+            confirmEnabled = !adaMusimAktif,
             onConfirm = {
                 val error = repo.deleteLahan(id)
                 if (error != null) {

@@ -56,6 +56,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private var syncQueued = false
     private var syncGeneration = 0L
     private var authBusy = false
+    private var accountBusy = false
     private var foreground = true
     private var initialized = false
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
@@ -807,6 +808,8 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     fun resendVerification(email: String) {
+        if (accountBusy) return
+        accountBusy = true
         scope.launch {
             try {
                 val response = withContext(Dispatchers.IO) {
@@ -819,11 +822,16 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 toast(response.optString("message", "Email verifikasi dikirim ulang"), ToastType.SUCCESS)
             } catch (e: ApiException) {
                 toast(e.message ?: "Gagal mengirim ulang", ToastType.ERROR)
+            } finally {
+                accountBusy = false
             }
         }
     }
 
-    fun forgotPassword(email: String) {
+    fun forgotPassword(email: String, onSuccess: () -> Unit = {}) {
+        if (accountBusy) return
+        accountBusy = true
+        setBusy(true)
         scope.launch {
             try {
                 val response = withContext(Dispatchers.IO) {
@@ -834,8 +842,12 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     )
                 }
                 toast(response.optString("message", "Tautan reset dikirim"), ToastType.SUCCESS)
+                onSuccess()
             } catch (e: ApiException) {
                 toast(e.message ?: "Gagal mengirim tautan", ToastType.ERROR)
+            } finally {
+                accountBusy = false
+                setBusy(false)
             }
         }
     }
@@ -884,6 +896,8 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     fun logoutAllDevices() {
+        if (accountBusy) return
+        accountBusy = true
         scope.launch {
             try {
                 val response = withContext(Dispatchers.IO) {
@@ -893,11 +907,15 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 toast(response.optString("message", "Semua perangkat dikeluarkan"), ToastType.SUCCESS)
             } catch (e: ApiException) {
                 toast(e.message ?: "Gagal", ToastType.ERROR)
+            } finally {
+                accountBusy = false
             }
         }
     }
 
     fun deleteAccount(password: String, confirmation: String) {
+        if (accountBusy) return
+        accountBusy = true
         scope.launch {
             try {
                 val response = withContext(Dispatchers.IO) {
@@ -913,11 +931,16 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 toast(response.optString("message", "Akun dihapus"), ToastType.SUCCESS)
             } catch (e: ApiException) {
                 toast(e.message ?: "Gagal menghapus akun", ToastType.ERROR)
+            } finally {
+                accountBusy = false
             }
         }
     }
 
-    fun changePassword(current: String, newPassword: String, confirmation: String) {
+    fun changePassword(current: String, newPassword: String, confirmation: String, onSuccess: () -> Unit = {}) {
+        if (accountBusy) return
+        accountBusy = true
+        setBusy(true)
         scope.launch {
             try {
                 val response = withContext(Dispatchers.IO) {
@@ -931,13 +954,20 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     )
                 }
                 toast(response.optString("message", "Kata sandi diperbarui"), ToastType.SUCCESS)
+                onSuccess()
             } catch (e: ApiException) {
                 toast(e.message ?: "Gagal memperbarui kata sandi", ToastType.ERROR)
+            } finally {
+                accountBusy = false
+                setBusy(false)
             }
         }
     }
 
-    fun changeEmail(newEmail: String, password: String) {
+    fun changeEmail(newEmail: String, password: String, onSuccess: () -> Unit = {}) {
+        if (accountBusy) return
+        accountBusy = true
+        setBusy(true)
         scope.launch {
             try {
                 val response = withContext(Dispatchers.IO) {
@@ -958,8 +988,12 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 }
                 _uiState.update { it.copy(pendingVerificationEmail = email) }
                 toast(response.optString("message", "Email diperbarui"), ToastType.SUCCESS)
+                onSuccess()
             } catch (e: ApiException) {
                 toast(e.message ?: "Gagal mengubah email", ToastType.ERROR)
+            } finally {
+                accountBusy = false
+                setBusy(false)
             }
         }
     }
@@ -1511,6 +1545,22 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         }
         val normalized = normalizeDataShape(json.optJSONObject("data"))
         val importedMeta = json.optJSONObject("meta")?.deepCopy() ?: JSONObject()
+
+        // ID hilang/duplikat pada file lama diperbaiki agar tidak bentrok
+        // (kunci LazyColumn dan metadata sync mengandalkan ID unik).
+        Collections.ALL.forEach { key ->
+            val rows = normalized.optJSONArray(key)?.objects() ?: return@forEach
+            var maxId = rows.maxOf { it.idOf() }
+            val seen = mutableSetOf<Long>()
+            rows.forEach { row ->
+                val id = row.idOf()
+                if (id == 0L || !seen.add(id)) {
+                    maxId += 1
+                    row.put("id", maxId)
+                    seen.add(maxId)
+                }
+            }
+        }
 
         // Lengkapi metadata yang tidak ada di file lama.
         Collections.ALL.forEach { key ->

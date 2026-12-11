@@ -76,10 +76,10 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
     var filterKomoditas by rememberSaveable { mutableStateOf("") }
     var dateFrom by rememberSaveable { mutableStateOf("") }
     var dateTo by rememberSaveable { mutableStateOf("") }
-    var showFilter by remember { mutableStateOf(false) }
-    var showForm by remember { mutableStateOf(false) }
-    var editId by remember { mutableStateOf<Long?>(null) }
-    var deleteId by remember { mutableStateOf<Long?>(null) }
+    var showFilter by rememberSaveable { mutableStateOf(false) }
+    var showForm by rememberSaveable { mutableStateOf(false) }
+    var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val semua = remember(revision) { repo.panenAll() }
     val lahanList = remember(revision) { repo.lahanList() }
@@ -98,6 +98,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
             val matchSearch = query.isEmpty() || buildString {
                 append(p.text("satuan")).append(' ').append(formatTanggal(p.text("tglPanen")))
                 append(' ').append(musim?.text("komoditas") ?: "")
+                append(' ').append(repo.lahanById(musim?.optLong("lahanId") ?: 0L)?.text("nama") ?: "")
                 salesOf(p).forEach { s ->
                     append(' ').append(s.text("pembeli")).append(' ').append(formatTanggal(s.text("tglJual")))
                 }
@@ -141,15 +142,15 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
             }
         }
 
-        if (filterLahan != null || filterKomoditas.isNotEmpty() || dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
+        if (hasFilter) {
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Menampilkan", style = MaterialTheme.typography.bodySmall)
-                if (filterLahan != null) {
+                if (filterLahanId != 0L) {
                     Spacer(Modifier.width(4.dp))
-                    Chip(filterLahan.text("nama"))
+                    Chip(filterLahan?.text("nama") ?: "Lahan terhapus")
                 }
                 if (filterKomoditas.isNotEmpty()) {
                     Spacer(Modifier.width(4.dp))
@@ -170,9 +171,19 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (filtered.isEmpty()) {
-                item { EmptyState("Belum ada panen tercatat", "Tap \"+ Catat\" untuk mulai.", "🌾") }
+                item {
+                    if (search.isNotEmpty() || hasFilter) {
+                        EmptyState(
+                            title = "Tidak ada panen yang cocok",
+                            subtitle = "Coba ubah pencarian atau filter.",
+                            icon = "🔍",
+                        )
+                    } else {
+                        EmptyState("Belum ada panen tercatat", "Tap \"+ Catat\" untuk mulai.", "🌾")
+                    }
+                }
             }
-            itemsIndexed(visible, key = { _, item -> item.idOf() }) { index, p ->
+            itemsIndexed(visible, key = { index, item -> item.idOf().takeIf { it != 0L } ?: "idx-$index" }) { index, p ->
                 val musim = repo.musimById(p.optLong("musimId"))
                 val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
                 val sales = salesOf(p)
@@ -304,8 +315,13 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
         )
     }
     if (showFilter) {
-        val lahanOptions = remember(revision) {
-            listOf(0L to "Semua lahan") + lahanList.map { it.idOf() to it.text("nama") }
+        val lahanOptions = remember(revision, filterLahanId) {
+            val base = listOf(0L to "Semua lahan") + lahanList.map { it.idOf() to it.text("nama") }
+            if (filterLahanId != 0L && filterLahan == null) {
+                base + (filterLahanId to "Lahan terhapus")
+            } else {
+                base
+            }
         }
         FormDialog(title = "Filter Panen", onDismiss = { showFilter = false }) {
             SelectField(
@@ -323,8 +339,14 @@ fun PanenScreen(repo: TanikuRepository, state: UiState) {
             )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DateField("Dari tanggal", dateFrom, { dateFrom = it }, modifier = Modifier.weight(1f))
-                DateField("Sampai tanggal", dateTo, { dateTo = it }, modifier = Modifier.weight(1f))
+                DateField("Dari tanggal", dateFrom, { value ->
+                    dateFrom = value
+                    if (dateTo.isNotEmpty() && value > dateTo) dateTo = value
+                }, modifier = Modifier.weight(1f))
+                DateField("Sampai tanggal", dateTo, { value ->
+                    dateTo = value
+                    if (dateFrom.isNotEmpty() && dateFrom > value) dateFrom = value
+                }, modifier = Modifier.weight(1f))
             }
             TextButton(
                 onClick = {

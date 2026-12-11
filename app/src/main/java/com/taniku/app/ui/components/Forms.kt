@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -341,6 +342,32 @@ fun AktivitasFormDialog(
 
 // ============ FORM PANEN & PENJUALAN ============
 
+private val saleRowSaver = androidx.compose.runtime.saveable.Saver<
+    androidx.compose.runtime.snapshots.SnapshotStateList<SaleRow>,
+    List<Any>
+>(
+    save = { rows ->
+        rows.flatMap { listOf<Any>(it.key, it.id ?: 0L, it.pembeli, it.tglJual, it.kuantitasJual, it.hargaSatuan) }
+    },
+    restore = { saved ->
+        mutableStateListOf<SaleRow>().apply {
+            saved.chunked(6).forEach { chunk ->
+                val idValue = chunk.getOrNull(1) as? Long ?: 0L
+                add(
+                    SaleRow(
+                        key = chunk.getOrNull(0) as? Long ?: 0L,
+                        id = idValue.takeIf { it != 0L },
+                        pembeli = chunk.getOrNull(2) as? String ?: "",
+                        tglJual = chunk.getOrNull(3) as? String ?: "",
+                        kuantitasJual = chunk.getOrNull(4) as? String ?: "",
+                        hargaSatuan = chunk.getOrNull(5) as? String ?: "",
+                    ),
+                )
+            }
+        }
+    },
+)
+
 private data class SaleRow(
     val key: Long,
     val id: Long?,
@@ -410,7 +437,7 @@ fun PanenFormDialog(
     }
     var satuan by rememberSaveable { mutableStateOf(existing?.text("satuan") ?: satuanOptions.first()) }
     var sudahDijual by rememberSaveable { mutableStateOf(hasExistingSales) }
-    val rows = remember {
+    val rows = rememberSaveable(inputs = arrayOf(editId), saver = saleRowSaver) {
         mutableStateListOf<SaleRow>().apply {
             existingSales.forEachIndexed { index, sale ->
                 add(
