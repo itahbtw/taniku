@@ -2314,7 +2314,7 @@
               <span class="musim-hero-switch" aria-hidden="true">⇄</span>
             </div>
             <div class="musim-hero-main">
-              <svg class="musim-hero-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20H2v-2h5.75A8.032 8.032 0 0 0 2 12.26c.64-.16 1.31-.26 2-.26 4.42 0 8 3.58 8 8zm10-7.74c-.64-.16-1.31-.26-2-.26-2.93 0-5.48 1.58-6.88 3.93a9.82 9.82 0 0 1 .87 4.07h8v-2h-5.75A8.061 8.061 0 0 1 22 12.26zm-6.36-1.24a10.03 10.03 0 0 1 4.09-5C15.44 6.16 12 9.67 12 14v.02c.95-1.27 2.2-2.3 3.64-3zm-4.22-2.17A8.527 8.527 0 0 0 6.7 4C8.14 5.86 9 8.18 9 10.71c0 .21-.03.41-.04.61.43.24.83.52 1.22.82a9.91 9.91 0 0 1 1.24-3.29z"/></svg>
+              <span class="musim-hero-icon icon-mask" style="--icon:url('img/icons/filled-landscape.svg')" aria-hidden="true"></span>
               <div class="musim-hero-values">
                 <div class="musim-hero-name">${escapeHtml(musim.komoditas)}</div>
                 <div class="musim-hero-lahan">${lahan ? escapeHtml(lahan.nama) : "?"}</div>
@@ -2381,10 +2381,10 @@
       }
 
       const HISTORY_ICONS = {
-        aktivitas: "🧾",
-        panen: "🌾",
-        jual: "💰",
-        lahan: "🌱",
+        aktivitas: "description",
+        panen: "agriculture",
+        jual: "payments",
+        lahan: "landscape",
       };
       function renderHistoryItem(item) {
         const amountClass = item.type === "jual" ? "income" : "expense";
@@ -2396,7 +2396,7 @@
               : `<div class="list-item-amount">-</div>`;
         return `
         <div class="history-item history-${item.type}">
-          <span class="history-icon" aria-hidden="true">${HISTORY_ICONS[item.type] || "•"}</span>
+          <span class="history-icon" style="--icon:url('img/icons/filled-${HISTORY_ICONS[item.type] || "description"}.svg')" aria-hidden="true"></span>
           <div class="list-item-main">
             <div class="list-item-title">${escapeHtml(item.title)}</div>
             <div class="list-item-sub">${formatTanggal(item.tanggal)} · ${escapeHtml(item.subtitle || "-")}</div>
@@ -2636,8 +2636,8 @@
             <div class="card-sub" style="margin-top:4px;">${musim.length} musim · ${aktivitasCount} aktivitas · ${panenCount} panen</div>
           </div>
           <div style="display:flex; gap:4px;">
-            <button class="btn-ghost btn-sm icon-btn" onclick="editLahan(${l.id})" title="Edit" aria-label="Edit">✏️</button>
-            <button class="btn-ghost btn-sm icon-btn" onclick="deleteLahan(${l.id})" title="Hapus" aria-label="Hapus">🗑️</button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="editLahan(${l.id})" title="Edit" aria-label="Edit"><span class="action-icon" style="--icon:url('img/icons/filled-edit.svg')"></span></button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="deleteLahan(${l.id})" title="Hapus" aria-label="Hapus"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
           </div>
         </div>
         ${
@@ -2718,8 +2718,8 @@
         <div class="list-item-side">
           <div class="list-item-amount expense">${formatRupiah(a.nominal)}</div>
           <div class="list-item-actions">
-            <button class="btn-ghost btn-sm icon-btn" onclick="editAktivitas(${a.id})" title="Edit" aria-label="Edit">✏️</button>
-            <button class="btn-ghost btn-sm icon-btn" onclick="deleteAktivitas(${a.id})" title="Hapus" aria-label="Hapus">🗑️</button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="editAktivitas(${a.id})" title="Edit" aria-label="Edit"><span class="action-icon" style="--icon:url('img/icons/filled-edit.svg')"></span></button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="deleteAktivitas(${a.id})" title="Hapus" aria-label="Hapus"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
           </div>
         </div>
       </div>`;
@@ -2828,8 +2828,8 @@
         <div class="list-item-side">
           <div class="list-item-amount income">${formatRupiah(total)}</div>
           <div class="list-item-actions">
-            <button class="btn-ghost btn-sm icon-btn" onclick="editPanen(${p.id})" title="Edit panen & penjualan" aria-label="Edit panen">✏️</button>
-            <button class="btn-ghost btn-sm icon-btn" onclick="deletePanen(${p.id})" title="Hapus" aria-label="Hapus">🗑️</button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="editPanen(${p.id})" title="Edit panen & penjualan" aria-label="Edit panen"><span class="action-icon" style="--icon:url('img/icons/filled-edit.svg')"></span></button>
+            <button class="btn-ghost btn-sm icon-btn" onclick="deletePanen(${p.id})" title="Hapus" aria-label="Hapus"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
           </div>
         </div>
       </div>`;
@@ -2850,7 +2850,8 @@
           el.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada musim tanam untuk dilaporkan.</div></div>`;
           return;
         }
-        const selectedId = el._selectedMusimId || allMusim[0].id;
+        const selectedId =
+          Number(kvGet("taniku_report_musim")) || el._selectedMusimId || allMusim[0].id;
         const musim = allMusim.find((m) => m.id === selectedId) || allMusim[0];
         const lahan = getLahanById(musim.lahanId);
         const { biaya, pendapatan, laba } = hitungLabaRugi(musim.id);
@@ -2881,12 +2882,13 @@
         });
 
         el._selectedMusimId = musim.id;
+        kvSet("taniku_report_musim", String(musim.id));
 
         el.innerHTML = `
     <div class="card">
       <div class="form-group no-print">
         <label class="form-label">Pilih Musim Tanam</label>
-        <select class="form-select" onchange="document.getElementById('laporanPrintArea')._selectedMusimId = parseInt(this.value); renderLaporan();">
+        <select class="form-select" onchange="document.getElementById('laporanPrintArea')._selectedMusimId = parseInt(this.value); kvSet('taniku_report_musim', this.value); renderLaporan();">
           ${allMusim
             .map((m) => {
               const l = getLahanById(m.lahanId);
@@ -3235,6 +3237,13 @@
       }
 
       // ============ MODAL: LAHAN ============
+      function toggleHomeFab() {
+        const actions = document.getElementById("homeFabActions");
+        const fab = document.getElementById("homeFab");
+        if (actions) actions.classList.toggle("hidden");
+        if (fab) fab.classList.toggle("open");
+      }
+
       function openLahanModal(editId = null) {
         const l = editId ? getLahanById(editId) : null;
         openModal(
@@ -4801,6 +4810,7 @@
       // Expose for onclick
       browserWindow.navigate = navigate;
       browserWindow.openLahanModal = openLahanModal;
+      browserWindow.toggleHomeFab = toggleHomeFab;
       browserWindow.saveLahan = saveLahan;
       browserWindow.editLahan = editLahan;
       browserWindow.deleteLahan = deleteLahan;

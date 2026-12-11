@@ -494,3 +494,293 @@ html[data-theme="dark"] .btn-tonal-warning {
   border-color: var(--primary) !important;
   color: var(--card) !important;
 }
+
+/* Ikon nav: outlined saat tidak aktif, filled saat aktif. */
+.nav-icon-pair {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.nav-icon-pair .nav-icon {
+  position: absolute;
+  inset: 0;
+  width: 22px;
+  height: 22px;
+  background-color: var(--text-muted) !important;
+  -webkit-mask: var(--icon) center / 22px 22px no-repeat;
+  mask: var(--icon) center / 22px 22px no-repeat;
+}
+.nav-item.active .nav-icon-pair .nav-icon {
+  background-color: var(--primary) !important;
+}
+.nav-icon-pair .nav-icon-filled {
+  display: none;
+}
+.nav-item.active .nav-icon-pair .nav-icon-filled {
+  display: block;
+}
+.nav-item.active .nav-icon-pair .nav-icon-outlined {
+  display: none;
+}
+
+/* Tanpa latar belakang di balik ikon riwayat. */
+.history-icon,
+.history-aktivitas .history-icon,
+.history-panen .history-icon,
+.history-jual .history-icon,
+.history-lahan .history-icon,
+.history-saprotan .history-icon {
+  background: transparent !important;
+}
+
+/* Padding inti disamakan dengan APK. */
+.card,
+.history-item,
+.list-item,
+.metric-card {
+  padding: 16px !important;
+}
+.page-header {
+  padding: 8px 0 !important;
+}
+
+/* FAB tunggal Home dengan aksi cepat. */
+.home-fab-root {
+  position: fixed;
+  right: 16px;
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.home-fab-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.home-fab-actions.hidden {
+  display: none;
+}
+.home-fab-action {
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--text);
+  font-weight: 700;
+  box-shadow: var(--shadow-lg);
+}
+.home-fab {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: var(--primary);
+  color: var(--card);
+  font-size: 28px;
+  line-height: 1;
+  box-shadow: var(--shadow-lg);
+}
+.home-fab span {
+  display: inline-block;
+  transition: transform 200ms ease;
+}
+.home-fab.open span {
+  transform: rotate(45deg);
+}
+
+/* Paritas kartu berkelompok dengan APK. */
+.app-main {
+  padding: 16px !important;
+}
+#activeMusimCard .musim-grid {
+  gap: 2px;
+}
+#activeMusimCard .musim-tile {
+  border-radius: 6px;
+}
+#activeMusimCard .musim-tile:first-child {
+  border-radius: 28px 28px 6px 6px;
+}
+#activeMusimCard .musim-tile:nth-child(4) {
+  border-radius: 6px 6px 6px 28px;
+}
+#activeMusimCard .musim-tile:nth-child(5) {
+  border-radius: 6px 6px 28px 6px;
+}
+
+#recentAktivitas .history-item,
+#lahanList > .card,
+#aktivitasList > .card,
+#panenList > .card {
+  margin-bottom: 2px !important;
+  border-radius: 6px !important;
+}
+#recentAktivitas .history-item:first-child,
+#lahanList > .card:first-child,
+#aktivitasList > .card:first-child,
+#panenList > .card:first-child {
+  border-radius: 24px 24px 6px 6px !important;
+}
+#recentAktivitas .history-item:last-child,
+#lahanList > .card:last-child,
+#aktivitasList > .card:last-child,
+#panenList > .card:last-child {
+  border-radius: 6px 6px 24px 24px !important;
+}
+#recentAktivitas .history-item:only-child,
+#lahanList > .card:only-child,
+#aktivitasList > .card:only-child,
+#panenList > .card:only-child {
+  border-radius: 24px !important;
+}
+
+.home-fab-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-fab-action img {
+  width: 20px;
+  height: 20px;
+}
+
+/* Ikon riwayat mengikuti ikon Material dan warna jenis catatan. */
+.history-item .history-icon {
+  background-color: var(--text-muted) !important;
+  -webkit-mask: var(--icon) center / 22px 22px no-repeat;
+  mask: var(--icon) center / 22px 22px no-repeat;
+}
+.history-aktivitas .history-icon {
+  background-color: var(--danger) !important;
+}
+.history-panen .history-icon {
+  background-color: var(--warning) !important;
+}
+.history-jual .history-icon {
+  background-color: var(--primary) !important;
+}
+.history-lahan .history-icon {
+  background-color: var(--text-muted) !important;
+}
+
+/* Radius toolbar dan tombol aksi konsisten. */
+.page-header .btn,
+.page-header .btn-sm,
+.header-search {
+  border-radius: 999px !important;
+}
+.search-clear {
+  border-radius: 50% !important;
+}
+
+/* Warna ikon nav harus menang atas aturan lama. */
+.bottom-nav .nav-icon-pair .nav-icon {
+  background-color: var(--text-muted) !important;
+}
+.bottom-nav .nav-item.active .nav-icon-pair .nav-icon {
+  background-color: var(--primary) !important;
+}
+
+/* Tombol toolbar tetap pill, termasuk aturan ID lama. */
+#page-lahan .page-header .btn,
+#page-lahan .page-header .btn-sm,
+#page-aktivitas .page-header .btn,
+#page-aktivitas .page-header .btn-sm,
+#page-panen .page-header .btn,
+#page-panen .page-header .btn-sm {
+  border-radius: 999px !important;
+}
+
+/* Aksi edit/hapus memakai ikon Material, bukan emoji. */
+.action-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background-color: var(--text-muted) !important;
+  -webkit-mask: var(--icon) center / 20px 20px no-repeat;
+  mask: var(--icon) center / 20px 20px no-repeat;
+}
+.icon-btn:hover .action-icon {
+  background-color: var(--primary) !important;
+}
+
+/* Ikon mask mengikuti warna teks/tema. */
+.icon-mask {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* FAB utama bulat dan ikon aksi ikut warna tema. */
+.home-fab {
+  border-radius: 999px !important;
+}
+.home-fab-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.fab-action-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  background-color: var(--primary);
+  -webkit-mask: var(--icon) center / 20px 20px no-repeat;
+  mask: var(--icon) center / 20px 20px no-repeat;
+}
+
+/* Radius kartu berkelompok harus menang atas aturan !important lama. */
+#activeMusimCard .musim-tile {
+  padding: 16px !important;
+  border-radius: 6px !important;
+}
+#activeMusimCard .musim-tile:first-child {
+  border-radius: 28px 28px 6px 6px !important;
+}
+#activeMusimCard .musim-tile:nth-child(4) {
+  border-radius: 6px 6px 6px 28px !important;
+}
+#activeMusimCard .musim-tile:nth-child(5) {
+  border-radius: 6px 6px 28px 6px !important;
+}
+#recentAktivitas .history-item:first-child,
+#lahanList > .card:first-child,
+#aktivitasList > .card:first-child,
+#panenList > .card:first-child {
+  border-radius: 24px 24px 6px 6px !important;
+}
+#recentAktivitas .history-item:last-child,
+#lahanList > .card:last-child,
+#aktivitasList > .card:last-child,
+#panenList > .card:last-child {
+  border-radius: 6px 6px 24px 24px !important;
+}
+
+/* Riwayat Home tanpa border tipis, sama seperti kartu berkelompok di APK. */
+#recentAktivitas .history-item {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Kartu daftar Aktivitas/Panen memakai bentuk berkelompok. */
+#aktivitasList > .list-item,
+#panenList > .list-item {
+  margin-bottom: 2px !important;
+  border-radius: 6px !important;
+}
+#aktivitasList > .list-item:first-child,
+#panenList > .list-item:first-child {
+  border-radius: 24px 24px 6px 6px !important;
+}
+#aktivitasList > .list-item:last-child,
+#panenList > .list-item:last-child {
+  border-radius: 6px 6px 24px 24px !important;
+}
+#aktivitasList > .list-item:only-child,
+#panenList > .list-item:only-child {
+  border-radius: 24px !important;
+}
