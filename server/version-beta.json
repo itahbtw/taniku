@@ -1,9 +1,9 @@
 {
-  "versionCode": 20539,
-  "versionName": "2.6.0-beta.33",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.33/taniku-2.6.0-beta.33.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.33.",
+  "versionCode": 20540,
+  "versionName": "2.6.0-beta.34",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.34/taniku-2.6.0-beta.34.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.34.",
   "changes": [
-  "fix(ui): hapus kalimat penjelasan di bawah Ukuran Teks"
+  "fix(audit): pagination PDF, notifikasi update terpadu, persistensi atomik, teks bantuan terbaru"
 ]
 }
