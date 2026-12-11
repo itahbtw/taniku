@@ -55,6 +55,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -160,6 +161,7 @@ private fun MainScaffold(
 ) {
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
+    val snackbarVisible by remember { derivedStateOf { snackbar.currentSnackbarData != null } }
     val scope = rememberCoroutineScope()
     var page by rememberSaveable { mutableStateOf("home") }
     val saveableStateHolder = rememberSaveableStateHolder()
@@ -288,10 +290,10 @@ private fun MainScaffold(
             Crossfade(targetState = page, animationSpec = tween(180), label = "halaman") { current ->
                 saveableStateHolder.SaveableStateProvider(current) {
                     when (current) {
-                        "home" -> HomeScreen(repo, state, ::navigate)
-                        "lahan" -> LahanScreen(repo, state)
-                        "aktivitas" -> AktivitasScreen(repo, state)
-                        "panen" -> PanenScreen(repo, state)
+                        "home" -> HomeScreen(repo, state, ::navigate, snackbarVisible = snackbarVisible)
+                        "lahan" -> LahanScreen(repo, state, snackbarVisible = snackbarVisible)
+                        "aktivitas" -> AktivitasScreen(repo, state, snackbarVisible = snackbarVisible)
+                        "panen" -> PanenScreen(repo, state, snackbarVisible = snackbarVisible)
                         "laporan" -> LaporanScreen(repo, state)
                     }
                 }

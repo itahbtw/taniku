@@ -88,11 +88,21 @@ import com.taniku.app.ui.components.MusimFormDialog
 import com.taniku.app.ui.components.MusimSwitcherDialog
 import com.taniku.app.ui.components.PanenFormDialog
 import com.taniku.app.ui.components.komoditasFotoRes
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.lazy.rememberLazyListState
 import java.text.SimpleDateFormat
 import java.util.Locale
+import com.taniku.app.ui.components.BackToTopButton
 
 @Composable
-fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> Unit) {
+fun HomeScreen(
+    repo: TanikuRepository,
+    state: UiState,
+    onNavigate: (String) -> Unit,
+    snackbarVisible: Boolean = false,
+) {
     val revision = state.revision
     val musim = remember(revision) { repo.activeMusim() }
     val history = remember(revision) { buildCombinedHistory(repo.data) }
@@ -103,6 +113,9 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
     var showPanenForm by rememberSaveable { mutableStateOf(false) }
     var quickOpen by rememberSaveable { mutableStateOf(false) }
     var showLahanForm by rememberSaveable { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex >= 2 } }
 
     val musimId = musim?.optLong("id")
     val heroMetrics = remember(revision, musimId) {
@@ -124,6 +137,7 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -178,6 +192,12 @@ fun HomeScreen(repo: TanikuRepository, state: UiState, onNavigate: (String) -> U
         }
 
         }
+        BackToTopButton(
+            visible = showBackToTop,
+            lifted = snackbarVisible,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onClick = { scope.launch { listState.animateScrollToItem(0) } },
+        )
         Column(
             Modifier.align(Alignment.BottomEnd).padding(16.dp),
             horizontalAlignment = Alignment.End,

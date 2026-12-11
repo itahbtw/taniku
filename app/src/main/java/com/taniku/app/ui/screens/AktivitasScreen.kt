@@ -2,6 +2,7 @@ package com.taniku.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -62,9 +63,14 @@ import com.taniku.app.ui.components.DateField
 import com.taniku.app.ui.components.EmptyState
 import com.taniku.app.ui.components.FormDialog
 import com.taniku.app.ui.components.SelectField
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.taniku.app.ui.components.BackToTopButton
 
 @Composable
-fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
+fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
     var filterLahanId by rememberSaveable { mutableStateOf(0L) }
@@ -107,6 +113,11 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
     val hasFilter = filterLahanId != 0L || filterKomoditas.isNotEmpty() ||
         dateFrom.isNotEmpty() || dateTo.isNotEmpty()
 
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex >= 2 } }
+
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
         PageTitle("Aktivitas")
         Row(
@@ -157,6 +168,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
         }
 
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -238,6 +250,13 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState) {
                 }
             }
         }
+    }
+        BackToTopButton(
+            visible = showBackToTop,
+            lifted = snackbarVisible,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onClick = { scope.launch { listState.animateScrollToItem(0) } },
+        )
     }
 
     if (showForm) {
