@@ -8,6 +8,7 @@ import com.taniku.app.BuildConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +23,7 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Sumber kebenaran aplikasi: data lokal, metadata sinkron per field, sesi akun,
@@ -55,6 +57,10 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private var syncTimer: Job? = null
     private var syncQueued = false
     private var syncGeneration = 0L
+    private val persistScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
+    private val envelopeScheduled = AtomicBoolean(false)
+    private val snapshotScheduled = AtomicBoolean(false)
+    @Volatile private var loadComplete = false
     private var authBusy = false
     private var accountBusy = false
     private var foreground = true
@@ -91,8 +97,10 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         if (initialized) return
         initialized = true
         scope.launch {
-            withContext(Dispatchers.IO) { store.migrateLegacyPrefs() }
-            loadEverything()
+            withContext(Dispatchers.IO) {
+                store.migrateLegacyPrefs()
+                loadEverything()
+            }
         }
     }
 
@@ -109,6 +117,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         meta = loadMeta(data)
         savedData = data.deepCopy()
         base = loadBase()
+        loadComplete = true
         activeMusimId = store.get(StorageKeys.ACTIVE_MUSIM)?.toLongOrNull()
 
         val adopted = adoptLegacySnapshot()
@@ -267,7 +276,19 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private fun metaKey() = "taniku_meta_v1$suffix"
     private fun baseKey() = "taniku_sync_base_v1$suffix"
 
+    /** Envelope atomik {data, meta, base} dalam satu file; null bila format lama/rusak. */
+    private fun loadEnvelope(): JSONObject? {
+        val raw = store.get(storageKey()) ?: return null
+        return try {
+            val json = JSONObject(raw)
+            if (json.has("data") && json.has("meta") && json.has("base")) json else null
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     private fun loadData(): JSONObject {
+        loadEnvelope()?.optJSONObject("data")?.let { return normalizeDataShape(it) }
         val raw = store.get(storageKey())
         if (raw != null) {
             return try {
@@ -284,7 +305,8 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private fun loadMeta(loaded: JSONObject): JSONObject {
         var result = JSONObject()
         try {
-            store.get(metaKey())?.let { result = JSONObject(it) }
+            val rawMeta = loadEnvelope()?.optJSONObject("meta")?.toString() ?: store.get(metaKey())
+            rawMeta?.let { result = JSONObject(it) }
         } catch (e: Exception) {
         }
         var added = false
@@ -308,11 +330,26 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 }
             }
         }
-        if (added || store.get(metaKey()) == null) store.set(metaKey(), result.toString())
+        if (added || store.get(metaKey()) == null) {
+            val envNow = loadEnvelope()
+            if (envNow != null) {
+                envNow.put("meta", result)
+                store.set(storageKey(), envNow.toString())
+            } else {
+                store.set(metaKey(), result.toString())
+            }
+        }
         return result
     }
 
     private fun loadBase(): BaseState {
+        loadEnvelope()?.optJSONObject("base")?.let { json ->
+            return BaseState(
+                version = json.optInt("version", 0),
+                data = json.optJSONObject("data") ?: emptyData(),
+                meta = json.optJSONObject("meta") ?: JSONObject(),
+            )
+        }
         val raw = store.get(baseKey()) ?: return BaseState()
         return try {
             val json = JSONObject(raw)
@@ -326,36 +363,74 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    private fun persistData() = store.set(storageKey(), data.toString())
+    private fun baseJsonString(): String = JSONObject().apply {
+        put("version", base.version)
+        put("data", base.data)
+        put("meta", base.meta)
+    }.toString()
 
-    private fun persistMeta() = store.set(metaKey(), meta.toString())
+    private fun persistData() {
+        if (loadComplete) enqueueEnvelope() else store.set(storageKey(), data.toString())
+    }
 
-    private fun persistBase() = store.set(
-        baseKey(),
-        JSONObject().apply {
-            put("version", base.version)
-            put("data", base.data)
-            put("meta", base.meta)
-        }.toString(),
-    )
+    private fun persistMeta() {
+        if (loadComplete) enqueueEnvelope() else store.set(metaKey(), meta.toString())
+    }
+
+    private fun persistBase() {
+        if (loadComplete) enqueueEnvelope() else store.set(baseKey(), baseJsonString())
+    }
+
+    /** Satu penulisan atomik data+meta+base; digabung bila dipanggil beruntun. */
+    private fun enqueueEnvelope() {
+        if (!envelopeScheduled.compareAndSet(false, true)) return
+        val key = storageKey()
+        val content = JSONObject().apply {
+            put("v", 1)
+            put("data", data)
+            put("meta", meta)
+            put("base", JSONObject().apply {
+                put("version", base.version)
+                put("data", base.data)
+                put("meta", base.meta)
+            })
+        }.toString()
+        persistScope.launch {
+            envelopeScheduled.set(false)
+            try {
+                store.set(key, content)
+            } catch (e: Exception) {
+            }
+        }
+    }
 
     private fun persistSnapshot() {
-        try {
-            store.set(
-                StorageKeys.OFFLINE_SNAPSHOT,
-                JSONObject().apply {
-                    put("data", data)
-                    put("meta", meta)
-                    put("auth", auth?.toJson() ?: JSONObject.NULL)
-                    put("base", JSONObject().apply {
-                        put("version", base.version)
-                        put("data", base.data)
-                        put("meta", base.meta)
-                    })
-                    put("savedAt", System.currentTimeMillis())
-                }.toString(),
-            )
+        val content = try {
+            JSONObject().apply {
+                put("data", data)
+                put("meta", meta)
+                put("auth", auth?.toJson() ?: JSONObject.NULL)
+                put("base", JSONObject().apply {
+                    put("version", base.version)
+                    put("data", base.data)
+                    put("meta", base.meta)
+                })
+                put("savedAt", System.currentTimeMillis())
+            }.toString()
         } catch (e: Exception) {
+            return
+        }
+        if (!loadComplete) {
+            store.set(StorageKeys.OFFLINE_SNAPSHOT, content)
+            return
+        }
+        if (!snapshotScheduled.compareAndSet(false, true)) return
+        persistScope.launch {
+            snapshotScheduled.set(false)
+            try {
+                store.set(StorageKeys.OFFLINE_SNAPSHOT, content)
+            } catch (e: Exception) {
+            }
         }
     }
 
@@ -670,7 +745,9 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         savedData = data.deepCopy()
         persistData()
         persistMeta()
-        store.set(StorageKeys.DATA_SAVED_AT, System.currentTimeMillis().toString())
+        persistScope.launch {
+            store.set(StorageKeys.DATA_SAVED_AT, System.currentTimeMillis().toString())
+        }
         persistSnapshot()
         scheduleSync()
         bump()
@@ -694,6 +771,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     private fun activateAccount(newAuth: Auth) {
+        loadComplete = false
         val wasGuest = auth == null
         val guestSuffix = suffix
         auth = newAuth
@@ -706,6 +784,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         meta = loadMeta(data)
         savedData = data.deepCopy()
         base = loadBase()
+        loadComplete = true
         activeMusimId = null
         store.remove(StorageKeys.ACTIVE_MUSIM)
         _uiState.update {

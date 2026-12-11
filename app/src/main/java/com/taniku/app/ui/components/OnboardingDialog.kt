@@ -22,12 +22,17 @@ private val ONBOARDING_STEPS = listOf(
     OnboardingStep(
         "🏠",
         "Home",
-        "Di Home kamu melihat musim aktif, biaya, panen, penjualan, dan laba. Tombol + Aktivitas dan + Panen ada di bawah untuk mencatat cepat.",
+        "Di Home kamu melihat musim aktif, biaya, panen, penjualan, dan laba. Tombol + di kanan bawah membuka aksi cepat Lahan, Aktivitas, Panen, dan Saprotan. Tombol Ke atas di tengah bawah membawamu kembali ke atas daftar.",
     ),
     OnboardingStep(
         "🌱",
         "Lahan & musim",
         "Buka tab Lahan untuk menambah lahan, membuat musim tanam, memilih komoditas, dan menutup musim yang sudah selesai.",
+    ),
+    OnboardingStep(
+        "📦",
+        "Saprotan",
+        "Catat stok pupuk, pestisida, benih/bibit, dan alat di tab Saprotan. Stok berkurang otomatis saat dipakai di aktivitas, dan nilainya masuk biaya produksi di Laporan. Bibit cabai/tomat dihitung per batang.",
     ),
     OnboardingStep(
         "🔎",
@@ -37,12 +42,12 @@ private val ONBOARDING_STEPS = listOf(
     OnboardingStep(
         "📊",
         "Laporan",
-        "Tab Laporan merangkum biaya, panen, penjualan, dan laba. Kamu juga bisa mencetak laporan dari sini.",
+        "Laporan merangkum pendapatan dan biaya produksi — termasuk nilai stok Saprotan yang terpakai — dari musim aktif. Ketuk kartu Biaya, Panen, Penjualan, atau Laba di Home untuk langsung membuka fokusnya, dan cetak laporan PDF dari tombol bawah.",
     ),
     OnboardingStep(
         "☰",
         "Menu",
-        "Menu kanan atas berisi akun, sinkron, cadangan, tema, bantuan, update, dan pilihan beta. Cadangkan data sebelum berganti perangkat.",
+        "Menu kanan atas berisi akun, sinkron, cadangan, tema, bantuan, update, dan pilihan beta. Di Tema & warna ada Ukuran teks dan Kontras untuk bacaan yang nyaman di bawah matahari. Cadangkan data sebelum berganti perangkat.",
     ),
 )
 

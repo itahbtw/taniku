@@ -11,9 +11,19 @@ import androidx.compose.ui.unit.dp
 
 private val FAQ = listOf(
     "Mulai dari mana?" to
-        "Buka menu Lahan, tambahkan lahan, lalu buat musim tanam. Setelah itu aktivitas dan panen bisa dicatat dari Home.",
+        "Buka menu Lahan, tambahkan lahan, lalu buat musim tanam. Setelah itu aktivitas, panen, dan stok saprotan bisa dicatat dari Home dan tab Saprotan.",
     "Apa itu musim aktif?" to
-        "Musim yang dipakai untuk kartu ringkasan di Home. Kamu bisa menggantinya dengan menekan kartu Musim aktif.",
+        "Musim yang dipakai untuk kartu ringkasan di Home. Kamu bisa menggantinya dengan menekan kartu Musim aktif. Ketuk kartu Biaya, Panen, Penjualan, atau Laba untuk langsung membuka Laporan dengan fokusnya.",
+    "Apa itu Saprotan?" to
+        "Stok sarana produksi — pupuk, pestisida, benih/bibit, dan alat — yang tercatat di tab Saprotan. Setiap item punya kategori, stok, stok minimum, dan harga beli per satuan.",
+    "Kenapa stok berkurang sendiri?" to
+        "Stok berkurang otomatis saat dipakai di aktivitas yang tertaut (pemilih Saprotan di form aktivitas hanya menampilkan item yang relevan dengan jenisnya). Stok juga bisa dikoreksi lewat tombol pensil, misalnya karena rusak saat penyimpanan.",
+    "Benih atau bibit, satuannya apa?" to
+        "Cabai dan tomat ditanam dari bibit (disemai dulu, lalu dipindah), dihitung per batang. Padi dan jagung dari benih per kg. Bawang merah konvensional dari umbi bibit per kg.",
+    "Kenapa biaya aktivitas Rp0 tapi tetap ada biayanya di Laporan?" to
+        "Aktivitas yang memakai stok Saprotan hanya mencatat upah tenaga kerja (boleh Rp0 bila dikerjakan sendiri). Nilai barang yang terpakai tetap dihitung sebagai biaya produksi di Laporan dari harga beli per item — misalnya terpakai 1 liter dari harga 2 liter Rp100.000, biayanya Rp50.000.",
+    "Teks terlalu kecil dibaca di kebun?" to
+        "Buka Menu, pilih Tema & warna. Atur Ukuran teks ke Besar dan Kontras ke Tinggi — teks membesar dan warna teks menjadi lebih kontras untuk dibaca di bawah matahari.",
     "Kenapa data tidak sinkron?" to
         "Pastikan internet tersambung dan akun sudah masuk. Buka Menu lalu Sinkron sekarang. Data tetap tersimpan lokal meski sinkron gagal.",
     "Apa arti badge Offline?" to
@@ -29,7 +39,7 @@ fun HelpDialog(onDismiss: () -> Unit) {
     FormDialog(title = "Bantuan & FAQ", onDismiss = onDismiss) {
         Column {
             Text(
-                "Langkah awal: tambahkan lahan, buat musim tanam, lalu catat aktivitas dan panen dari Home.",
+                "Langkah awal: tambahkan lahan, buat musim tanam, lalu catat aktivitas, panen, dan stok saprotan.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

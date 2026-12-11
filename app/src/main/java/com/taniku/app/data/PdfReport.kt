@@ -85,6 +85,9 @@ object PdfReport {
             var remaining = text
             var lineY = y
             while (remaining.isNotEmpty()) {
+                y = lineY
+                ensureSpace(paint.textSize + 3f)
+                lineY = y
                 var cut = remaining.length
                 while (cut > 0 && paint.measureText(remaining.substring(0, cut)) > maxWidth) cut--
                 if (cut == 0) cut = 1
@@ -127,6 +130,7 @@ object PdfReport {
         y += 20f
 
         // ===== Pendapatan =====
+        ensureSpace(20f)
         canvas.drawText("PENDAPATAN", MARGIN, y, heading)
         y += 16f
         if (model.pendapatanRows.isEmpty()) {
@@ -138,6 +142,7 @@ object PdfReport {
         y += 14f
 
         // ===== Biaya =====
+        ensureSpace(20f)
         canvas.drawText("BIAYA PRODUKSI", MARGIN, y, heading)
         y += 16f
         if (model.biayaRows.isEmpty()) {

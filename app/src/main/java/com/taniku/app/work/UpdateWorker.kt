@@ -30,21 +30,33 @@ class UpdateWorker(
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        val store = LocalStore(applicationContext)
         try {
-            val beta = LocalStore(applicationContext).get(StorageKeys.BETA) == "1"
+            val beta = store.get(StorageKeys.BETA) == "1"
             val manifest = if (beta) "version-beta.json" else "version.json"
-            val notifiedKey = if (beta) "notified_beta" else "notified"
             val url = BuildConfig.SITE_URL.trimEnd('/') + "/$manifest?t=" + System.currentTimeMillis()
             val request = Request.Builder().url(url).build()
-            OkHttpClient().newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return@withContext Result.retry()
-                val body = response.body?.string() ?: return@withContext Result.retry()
-                val info = JSONObject(body)
+            CLIENT.newCall(request).execute().use { response ->
+                if (!response.isSuccessful) {
+                    // 429/5xx bersifat sementara; 4xx lain permanen.
+                    return@withContext if (response.code == 429 || response.code >= 500) {
+                        Result.retry()
+                    } else {
+                        Result.failure()
+                    }
+                }
+                val body = response.body?.string() ?: return@withContext Result.failure()
+                val info = try {
+                    JSONObject(body)
+                } catch (e: Exception) {
+                    return@withContext Result.failure()
+                }
                 val latest = info.optInt("versionCode", 0)
                 if (latest <= BuildConfig.VERSION_CODE) return@withContext Result.success()
 
-                val prefs = applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                if (prefs.getInt(notifiedKey, 0) >= latest) {
+                // Kunci notifikasi yang sama dengan aplikasi (bukan prefs terpisah).
+                val notified = store.get(StorageKeys.UPDATE_NOTIFIED)?.toIntOrNull() ?: 0
+                if (notified >= latest) {
                     return@withContext Result.success()
                 }
                 if (!canNotify()) return@withContext Result.success()
@@ -53,11 +65,13 @@ class UpdateWorker(
                     info.optString("versionName", latest.toString()),
                     info.optString("apkUrl", BuildConfig.APK_URL),
                 )
-                prefs.edit().putInt(notifiedKey, latest).apply()
+                store.set(StorageKeys.UPDATE_NOTIFIED, latest.toString())
                 Result.success()
             }
-        } catch (e: Exception) {
+        } catch (e: java.io.IOException) {
             Result.retry()
+        } catch (e: Exception) {
+            Result.failure()
         }
     }
 
@@ -98,6 +112,10 @@ class UpdateWorker(
     private companion object {
         const val CHANNEL = "taniku-update"
         const val NOTIFICATION_ID = 1001
-        const val PREFS = "taniku_update_worker"
+        val CLIENT: OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+            .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+            .callTimeout(30, java.util.concurrent.TimeUnit.SECONDS)
+            .build()
     }
 }
