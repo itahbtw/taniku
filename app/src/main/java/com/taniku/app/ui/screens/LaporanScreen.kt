@@ -59,6 +59,7 @@ import com.taniku.app.data.formatRupiah
 import com.taniku.app.data.formatTanggal
 import com.taniku.app.data.hitungLabaRugi
 import com.taniku.app.data.idOf
+import com.taniku.app.data.num
 import com.taniku.app.data.pendapatanOf
 import com.taniku.app.data.salesOf
 import com.taniku.app.data.text
@@ -123,6 +124,19 @@ fun LaporanScreen(
         val map = LinkedHashMap<String, Double>()
         aktivitas.forEach { a -> map[a.text("kategori")] = (map[a.text("kategori")] ?: 0.0) + a.optDouble("nominal", 0.0) }
         map
+    }
+
+    // Nilai ekonomi pemakaian stok (informasi di luar laba tunai):
+    // jumlah terpakai dari aktivitas tertaut x harga beli item Saprotan.
+    val nilaiSaprotan = remember(revision, musimId) {
+        aktivitas.sumOf { a ->
+            val sid = a.optLong("saprotanId")
+            if (sid > 0) {
+                a.num("saprotanJumlah") * (repo.saprotanById(sid)?.num("harga") ?: 0.0)
+            } else {
+                0.0
+            }
+        }
     }
 
     val context = LocalContext.current
@@ -193,6 +207,16 @@ fun LaporanScreen(
                     biayaByKategori.forEach { (kategori, value) -> LaporanRow(kategori, formatRupiah(value)) }
                 }
                 LaporanRow("Total Biaya", formatRupiah(biaya), bold = true, valueColor = MaterialTheme.colorScheme.error)
+                if (nilaiSaprotan > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    LaporanRow("Nilai pemakaian saprotan (estimasi)", formatRupiah(nilaiSaprotan))
+                    Text(
+                        "Dari stok tercatat x harga beli item — bukan pengeluaran tunai periode ini, tidak mengurangi laba di bawah.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp, top = 2.dp),
+                    )
+                }
 
                 Spacer(Modifier.height(16.dp))
                 Surface(
@@ -241,6 +265,7 @@ fun LaporanScreen(
                     totalPendapatan = pendapatan,
                     biayaRows = biayaByKategori.toList(),
                     totalBiaya = biaya,
+                    nilaiSaprotan = nilaiSaprotan,
                     laba = laba,
                 )
                 scope.launch {

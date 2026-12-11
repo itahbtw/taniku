@@ -370,9 +370,9 @@ fun AktivitasFormDialog(
         Spacer(Modifier.height(8.dp))
         LabeledField(
             label = when {
-                isTenagaKerja -> "Upah tenaga kerja (Rp) *"
+                isTenagaKerja -> "Upah tenaga kerja (Rp) — isi 0 bila tenaga sendiri"
                 saprotanCocok != null -> "Upah tenaga kerja (Rp) — opsional"
-                else -> "Biaya (Rp) *"
+                else -> "Biaya (Rp) — isi 0 bila tanpa biaya"
             },
             value = nominal,
             onValueChange = { nominal = it },

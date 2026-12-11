@@ -1290,23 +1290,11 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         if (jenis.isEmpty() || kategori.isEmpty()) return "Isi jenis dan kategori aktivitas"
         if (jumlah > 0 && satuan.isEmpty()) return "Isi satuan untuk jumlah tersebut"
         if (!jumlah.isFinite() || jumlah < 0) return "Jumlah tidak valid"
-        // Saprotan dari stok: nominal hanya upah (boleh 0). Di luar stok dan
-        // untuk tenaga kerja, nominal adalah pengeluaran tunai yang wajib.
+        // Nominal boleh 0 untuk semua aktivitas: kerja sendiri tanpa bantuan
+        // tenaga kerja bayar, atau sarana dari stok Saprotan (biaya barangnya
+        // tidak dihitung lagi di sini).
         val saranaClean = fields.optString("sarana").trim()
-        val isTenagaKerja = saranaClean.lowercase().contains("tenaga kerja") ||
-            saranaClean.lowercase() == "tenaga"
-        val matchedSaprotan = if (saranaClean.isNotEmpty() && jumlah > 0) {
-            saprotanList().find {
-                it.text("nama").equals(saranaClean, ignoreCase = true) &&
-                    it.text("satuan").equals(satuan, ignoreCase = true)
-            }
-        } else {
-            null
-        }
         if (!nominal.isFinite() || nominal < 0) return "Biaya tidak valid"
-        if (nominal == 0.0 && (isTenagaKerja || matchedSaprotan == null)) {
-            return if (isTenagaKerja) "Upah tenaga kerja harus > 0" else "Biaya harus > 0"
-        }
         if (tanggal > today()) return "Tanggal tidak boleh masa depan"
 
         val clean = JSONObject().apply {
