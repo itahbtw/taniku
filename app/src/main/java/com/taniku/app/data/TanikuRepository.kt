@@ -53,6 +53,8 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private var deviceIdValue: String = ""
     private var syncing = false
     private var syncTimer: Job? = null
+    private var syncQueued = false
+    private var syncGeneration = 0L
     private var authBusy = false
     private var foreground = true
     private var initialized = false
@@ -67,9 +69,13 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         baseUrl = BuildConfig.API_BASE_URL,
         authProvider = { auth },
         authUpdater = { updated ->
-            auth = updated
-            store.set(StorageKeys.AUTH, updated.toJson().toString())
-            _uiState.update { it.copy(auth = updated) }
+            // Abaikan pembaruan sesi akun lama yang selesai setelah pengguna
+            // berganti akun.
+            if (auth == null || auth?.userId == updated.userId) {
+                auth = updated
+                store.set(StorageKeys.AUTH, updated.toJson().toString())
+                _uiState.update { it.copy(auth = updated) }
+            }
         },
         onServerTime = { serverSeconds ->
             val offset = serverSeconds * 1000 - System.currentTimeMillis()
@@ -398,6 +404,11 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             updateSync(SyncPhase.OFFLINE, "Offline — data tersimpan di perangkat")
             return
         }
+        if (syncing) {
+            // Jangan buang permintaan ini: jalankan lagi begitu sync selesai.
+            syncQueued = true
+            return
+        }
         syncTimer?.cancel()
         syncTimer = scope.launch {
             delay(1500)
@@ -411,7 +422,10 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             if (manual) toast("Masuk dulu untuk menyinkronkan", ToastType.INFO)
             return
         }
-        if (syncing) return
+        if (syncing) {
+            syncQueued = true
+            return
+        }
         if (!isOnline()) {
             updateSync(SyncPhase.OFFLINE, "Offline — data tersimpan di perangkat")
             if (manual) toast("Offline — perubahan akan disinkronkan saat online", ToastType.INFO)
@@ -425,7 +439,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 while (true) {
                     try {
                         val remoteJson = withContext(Dispatchers.IO) {
-                            api.request("/sync.php", null, "GET")
+                            api.request("/sync.php", null, "GET", authOverride = syncAuth)
                         }
                         // Akun berganti/keluar saat sinkron berjalan: batalkan.
                         if (auth?.userId != syncAuth.userId) return@launch
@@ -439,7 +453,14 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                             val merged = mergeData(base, data, meta, remote, deviceId())
                             applyMerged(merged, remote.version, remote)
                         }
-                        val changes = computeChangesFor(data, meta, base, timeProvider)
+                        // Snapshot data/meta saat POST disusun. Edit/hapus/import
+                        // yang terjadi selama POST berlangsung tidak boleh ikut
+                        // tercatat sebagai sudah terkirim di base.
+                        val pushGeneration = syncGeneration
+                        val pushMetaOrig = meta.deepCopy()
+                        val pushData = data.deepCopy()
+                        val pushMeta = meta.deepCopy()
+                        val changes = computeChangesFor(pushData, pushMeta, base, timeProvider)
                         if (changes.isNotEmpty()) {
                             if (auth?.userId != syncAuth.userId) return@launch
                             val payload = JSONObject().apply {
@@ -451,10 +472,17 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                                 put("deviceId", deviceId())
                             }
                             val response = withContext(Dispatchers.IO) {
-                                api.request("/sync.php", payload, "POST")
+                                api.request("/sync.php", payload, "POST", authOverride = syncAuth)
                             }
                             if (auth?.userId != syncAuth.userId) return@launch
-                            applyPushed(changes, response)
+                            if (syncGeneration != pushGeneration) {
+                                // Data lokal diganti (import/ambil-server) saat POST
+                                // berjalan; base sudah dipegang operasi itu. Sinkron
+                                // ulang dari GET agar tidak menimpa base baru.
+                                scheduleSync()
+                                return@launch
+                            }
+                            applyPushed(changes, response, pushData, pushMetaOrig, pushMeta)
                         }
                         updateSync(SyncPhase.OK, "Tersinkron ${jamSekarang()}")
                         if (manual) toast("Sinkronisasi selesai", ToastType.SUCCESS)
@@ -490,6 +518,10 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 }
             } finally {
                 syncing = false
+                if (syncQueued) {
+                    syncQueued = false
+                    scheduleSync()
+                }
             }
         }
     }
@@ -510,7 +542,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         scope.launch {
             try {
                 val remoteJson = withContext(Dispatchers.IO) {
-                    api.request("/sync.php", null, "GET")
+                    api.request("/sync.php", null, "GET", authOverride = syncAuth)
                 }
                 if (auth?.userId != syncAuth.userId) return@launch
                 val remote = RemoteState(
@@ -530,6 +562,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     }
 
     private fun applyMerged(merged: MergeResult, version: Int, remote: RemoteState) {
+        syncGeneration++
         data = normalizeDataShape(merged.data)
         meta = merged.meta
         savedData = data.deepCopy()
@@ -557,10 +590,26 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         bump(selectedMusimId = kept)
     }
 
-    private fun applyPushed(changes: List<Change>, response: JSONObject) {
+    private fun applyPushed(
+        changes: List<Change>,
+        response: JSONObject,
+        pushData: JSONObject,
+        pushMetaOrig: JSONObject,
+        pushMeta: JSONObject,
+    ) {
         val serverMs = if (response.has("serverTime")) response.optLong("serverTime") * 1000 else serverNow()
-        meta = markPushed(changes, meta, serverMs)
-        base = BaseState(response.optInt("version", base.version), data.deepCopy(), meta.deepCopy())
+        val pushedMeta = markPushed(changes, pushMeta, serverMs)
+        // Hanya record yang tidak diubah lokal selama POST yang meta lokalnya
+        // disamakan dengan keadaan terkirim. Record yang diedit/dihapus saat
+        // POST mempertahankan metadata lokalnya agar terkirim pada sync berikut.
+        changes.forEach { change ->
+            val live = meta.optJSONObject(change.uid)
+            val orig = pushMetaOrig.optJSONObject(change.uid)
+            if (stableStringify(live) == stableStringify(orig)) {
+                pushedMeta.optJSONObject(change.uid)?.let { meta.put(change.uid, it.deepCopy()) }
+            }
+        }
+        base = BaseState(response.optInt("version", base.version), pushData.deepCopy(), pushedMeta.deepCopy())
         persistMeta()
         persistBase()
         persistSnapshot()
@@ -599,10 +648,29 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     // ============ AKUN ============
 
+    /** Pindahkan data tamu (termasuk hasil impor cadangan) ke key akun baru. */
+    private fun migrateGuestDataTo(userId: Long, guestSuffix: String) {
+        val target = "_$userId"
+        val pairs = listOf(
+            "taniku_v1$guestSuffix" to "taniku_v1$target",
+            "taniku_meta_v1$guestSuffix" to "taniku_meta_v1$target",
+            "taniku_sync_base_v1$guestSuffix" to "taniku_sync_base_v1$target",
+        )
+        // Hanya bila akun ini belum pernah dipakai di perangkat ini.
+        if (store.get(pairs.first().second) != null) return
+        pairs.forEach { (src, dst) ->
+            store.get(src)?.let { store.set(dst, it) }
+        }
+    }
+
     private fun activateAccount(newAuth: Auth) {
+        val wasGuest = auth == null
+        val guestSuffix = suffix
         auth = newAuth
         store.set(StorageKeys.AUTH, newAuth.toJson().toString())
         store.remove(StorageKeys.AUTH_SKIP)
+        if (wasGuest) migrateGuestDataTo(newAuth.userId, guestSuffix)
+        syncGeneration++
         setAccountKeys(newAuth.userId)
         data = loadData()
         meta = loadMeta(data)
@@ -966,7 +1034,22 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         bump(selectedMusimId = musimId)
     }
 
-    fun nextId(key: String): Long = nextId(key, data)
+    fun nextId(key: String): Long {
+        // Lantai ID dari tombstone (meta) dan base server: dua perangkat yang
+        // belum saling melihat record baru tidak boleh sama-sama mengambil
+        // maxExisting + 1 untuk record yang berbeda.
+        var floor = 0L
+        meta.keys().asSequence().forEach { uid ->
+            val parts = uid.split(":")
+            if (parts.getOrNull(0) == key) {
+                floor = maxOf(floor, parts.getOrNull(1)?.toLongOrNull() ?: 0L)
+            }
+        }
+        base.data.optJSONArray(key)?.objects()?.forEach { row ->
+            floor = maxOf(floor, row.idOf())
+        }
+        return nextId(key, data, serverNow(), floor)
+    }
 
     // ============ CRUD LAHAN ============
 
@@ -975,6 +1058,11 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         val cleanLokasi = lokasi.trim()
         if (cleanNama.isEmpty() || !luas.isFinite() || luas <= 0 || cleanLokasi.isEmpty()) {
             return "Lengkapi data dengan benar"
+        }
+        if (cleanNama.toByteArray(Charsets.UTF_8).size > 500 ||
+            cleanLokasi.toByteArray(Charsets.UTF_8).size > 500
+        ) {
+            return "Teks terlalu panjang (maksimal 500 karakter)"
         }
         if (lahanList().any { it.idOf() != (editId ?: 0L) && it.text("nama").lowercase() == cleanNama.lowercase() }) {
             return "Nama lahan sudah ada"
@@ -1020,6 +1108,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     fun saveMusim(lahanId: Long, komoditas: String, tglMulai: String): String? {
         val cleanKomoditas = komoditas.trim()
         if (cleanKomoditas.isEmpty() || tglMulai.isEmpty()) return "Lengkapi data"
+        if (cleanKomoditas.toByteArray(Charsets.UTF_8).size > 500) return "Komoditas terlalu panjang"
         if (tglMulai > today()) return "Tanggal mulai tidak boleh masa depan"
         if (musimList().any { toNumber(it.opt("lahanId")).toLong() == lahanId && it.optString("status") == "aktif" }) {
             return "Lahan sudah punya musim aktif"
@@ -1055,6 +1144,13 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     // ============ CRUD AKTIVITAS ============
 
+    /** Server menolak field teks > 500 byte; cegah record lokal meracuni batch sync. */
+    private fun rowTooLong(row: JSONObject): Boolean =
+        row.keys().asSequence().any { key ->
+            val v = row.opt(key)
+            v is String && v.toByteArray(Charsets.UTF_8).size > 500
+        }
+
     fun saveAktivitas(editId: Long?, fields: JSONObject): String? {
         val jenis = fields.optString("jenis").trim()
         val kategori = fields.optString("kategori").trim()
@@ -1064,6 +1160,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         val satuan = fields.optString("satuan").trim()
         if (jenis.isEmpty() || kategori.isEmpty()) return "Isi jenis dan kategori aktivitas"
         if (jumlah > 0 && satuan.isEmpty()) return "Isi satuan untuk jumlah tersebut"
+        if (!jumlah.isFinite() || jumlah < 0) return "Jumlah tidak valid"
         if (!nominal.isFinite() || nominal <= 0) return "Biaya harus > 0"
         if (tanggal > today()) return "Tanggal tidak boleh masa depan"
 
@@ -1078,6 +1175,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             putNumber("nominal", nominal)
             put("catatan", fields.optString("catatan").trim())
         }
+        if (rowTooLong(clean)) return "Teks terlalu panjang (maksimal 500 karakter)"
         if (editId != null) {
             val existing = aktivitasById(editId) ?: return "Aktivitas tidak ditemukan"
             clean.keys().asSequence().forEach { key -> existing.put(key, clean.opt(key)) }
@@ -1115,6 +1213,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         if (!kuantitas.isFinite() || kuantitas <= 0) return "Kuantitas harus > 0"
         if (tglPanen.isEmpty()) return "Tanggal panen wajib diisi"
         if (tglPanen > today()) return "Tanggal tidak boleh masa depan"
+        if (satuan.toByteArray(Charsets.UTF_8).size > 500) return "Satuan terlalu panjang"
 
         if (sudahDijual) {
             if (salesRows.isEmpty()) return "Tambahkan minimal satu pembeli atau hilangkan centang 'Jual sekarang'"
@@ -1124,12 +1223,16 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 if (row.optString("tglJual").isEmpty()) return "Tanggal jual wajib diisi"
                 val qty = toNumber(row.opt("kuantitasJual"))
                 val harga = toNumber(row.opt("hargaSatuan"))
-                if (qty <= 0) return "Kuantitas dijual harus > 0"
-                if (harga <= 0) return "Harga harus > 0"
+                if (!qty.isFinite() || qty <= 0) return "Kuantitas dijual harus > 0"
+                if (!harga.isFinite() || harga <= 0) return "Harga harus > 0"
+                if (row.optString("pembeli").toByteArray(Charsets.UTF_8).size > 200) {
+                    return "Nama pembeli terlalu panjang (maksimal 200 karakter)"
+                }
                 if (row.optString("tglJual") < tglPanen) return "Tanggal jual harus ≥ tanggal panen"
                 if (row.optString("tglJual") > today()) return "Tanggal jual tidak boleh masa depan"
                 totalQty += qty
             }
+            if (!totalQty.isFinite()) return "Kuantitas dijual tidak valid"
             if (totalQty > kuantitas + 1e-9) {
                 return "Total kuantitas melebihi hasil panen (${jsNumber(kuantitas)} $satuan)"
             }
@@ -1261,6 +1364,17 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         } catch (e: Exception) {
             return e.message ?: "File cadangan tidak valid"
         }
+        // Cadangan milik akun lain tidak boleh menyatu ke akun ini.
+        val backupEmail = json.optString("accountEmail").trim()
+        val currentEmail = auth?.email?.trim().orEmpty()
+        if (backupEmail.isNotBlank() && currentEmail.isBlank()) {
+            return "Cadangan ini milik akun $backupEmail. Masuk dengan akun tersebut dulu untuk memulihkannya."
+        }
+        if (backupEmail.isNotBlank() && currentEmail.isNotBlank() &&
+            !backupEmail.equals(currentEmail, ignoreCase = true)
+        ) {
+            return "Cadangan ini milik akun lain ($backupEmail), bukan akun yang sedang aktif ($currentEmail)."
+        }
         val normalized = normalizeDataShape(json.optJSONObject("data"))
         val importedMeta = json.optJSONObject("meta")?.deepCopy() ?: JSONObject()
 
@@ -1296,6 +1410,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         } else {
             BaseState()
         }
+        syncGeneration++
         persistData()
         persistMeta()
         persistBase()

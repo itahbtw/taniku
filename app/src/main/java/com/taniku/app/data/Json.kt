@@ -54,11 +54,11 @@ private fun appendStable(sb: StringBuilder, value: Any?) {
     }
 }
 
-/** Number(v) ala JavaScript. */
+/** Number(v) ala JavaScript. Nilai non-finite (NaN/Infinity) dianggap 0. */
 fun toNumber(value: Any?): Double = when (value) {
     null, JSONObject.NULL -> 0.0
-    is Number -> value.toDouble()
-    is String -> value.trim().toDoubleOrNull() ?: 0.0
+    is Number -> value.toDouble().takeIf { it.isFinite() } ?: 0.0
+    is String -> value.trim().toDoubleOrNull()?.takeIf { it.isFinite() } ?: 0.0
     is Boolean -> if (value) 1.0 else 0.0
     else -> 0.0
 }
@@ -74,8 +74,11 @@ fun toText(value: Any?): String = when (value) {
 }
 
 /** Angka yang disimpan sebagai Long bila bulat agar JSON tetap rapi. */
-fun numberForJson(d: Double): Any =
-    if (d.isFinite() && d == Math.floor(d) && kotlin.math.abs(d) < 9.0e15) d.toLong() else d
+fun numberForJson(d: Double): Any = when {
+    !d.isFinite() -> 0L
+    d == Math.floor(d) && kotlin.math.abs(d) < 9.0e15 -> d.toLong()
+    else -> d
+}
 
 fun JSONObject.putNumber(key: String, d: Double): JSONObject = put(key, numberForJson(d))
 

@@ -59,6 +59,11 @@ object BackupCrypto {
             val iv = Base64.decode(outer.getString("iv"), Base64.NO_WRAP)
             val payload = Base64.decode(outer.getString("payload"), Base64.NO_WRAP)
             val iterations = outer.optInt("iterations", ITERATIONS)
+            // Jangan percaya jumlah iterasi dari file: nilai raksasa akan
+            // membuat PBKDF2 berputar sangat lama (freeze saat membuka file).
+            if (iterations !in 1..1_000_000) {
+                throw BackupException("Jumlah iterasi cadangan tidak valid")
+            }
             val key = deriveKey(password, salt, iterations)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
