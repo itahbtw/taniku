@@ -17,11 +17,11 @@ val keystoreProperties = Properties().apply {
 val appVersionCode = (
     System.getenv("TANIKU_VERSION_CODE")
         ?: findProperty("tanikuVersionCode")?.toString()
-        ?: "20515"
+        ?: "20516"
     ).toInt()
 val appVersionName = System.getenv("TANIKU_VERSION_NAME")
     ?: findProperty("tanikuVersionName")?.toString()
-    ?: "2.5.15"
+    ?: "2.5.16"
 
 android {
     namespace = "com.taniku.app"
