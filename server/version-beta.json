@@ -1,9 +1,9 @@
 {
-  "versionCode": 20523,
-  "versionName": "2.6.0-beta.17",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.17/taniku-2.6.0-beta.17.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.17.",
+  "versionCode": 20524,
+  "versionName": "2.6.0-beta.18",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.18/taniku-2.6.0-beta.18.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.18.",
   "changes": [
-  "style(bars): samakan bar Panen dan Saprotan dan rilis beta.17"
+  "feat(ui): anatomi kartu seragam dan Saprotan ala inventaris kasir"
 ]
 }
