@@ -332,7 +332,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
 }
 
 @Composable
-private fun SaprotanFormDialog(
+internal fun SaprotanFormDialog(
     repo: TanikuRepository,
     editId: Long?,
     onDismiss: () -> Unit,

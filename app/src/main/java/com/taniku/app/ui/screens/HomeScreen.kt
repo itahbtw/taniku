@@ -95,6 +95,7 @@ import androidx.compose.material.icons.filled.Landscape
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.ui.draw.rotate
+import androidx.compose.material.icons.filled.Inventory2
 
 @Composable
 fun HomeScreen(
@@ -114,6 +115,7 @@ fun HomeScreen(
     var showPanenForm by rememberSaveable { mutableStateOf(false) }
     var quickOpen by rememberSaveable { mutableStateOf(false) }
     var showLahanForm by rememberSaveable { mutableStateOf(false) }
+    var showSaprotanForm by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val showBackToTop by remember { derivedStateOf { listState.firstVisibleItemIndex >= 2 } }
@@ -222,6 +224,11 @@ fun HomeScreen(
                         icon = { Icon(Icons.Filled.Agriculture, contentDescription = null) },
                         text = { Text("Panen") },
                     )
+                    ExtendedFloatingActionButton(
+                        onClick = { quickOpen = false; showSaprotanForm = true },
+                        icon = { Icon(Icons.Filled.Inventory2, contentDescription = null) },
+                        text = { Text("Saprotan") },
+                    )
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -250,6 +257,9 @@ fun HomeScreen(
     }
     musimFormLahanId?.let { lahanId ->
         MusimFormDialog(repo, lahanId, onDismiss = { musimFormLahanId = null })
+    }
+    if (showSaprotanForm) {
+        SaprotanFormDialog(repo, null, onDismiss = { showSaprotanForm = false })
     }
     if (showLahanForm) {
         LahanFormDialog(repo, null, onDismiss = { showLahanForm = false })
