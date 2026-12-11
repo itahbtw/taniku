@@ -1,12 +1,9 @@
 {
-  "versionCode": 20529,
-  "versionName": "2.6.0-beta.23",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.23/taniku-2.6.0-beta.23.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.23.",
+  "versionCode": 20530,
+  "versionName": "2.6.0-beta.24",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.24/taniku-2.6.0-beta.24.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.24.",
   "changes": [
-  "fix(laporan): nilai pemakaian saprotan masuk ke biaya produksi",
-  "feat(laporan): nilai pemakaian saprotan dan nominal Rp0 untuk semua aktivitas",
-  "feat(home): aksi Saprotan di tombol + Catat cepat",
-  "fix(satuan): bibit dihitung per batang, bukan pokok"
+  "fix(laporan): hapus baris redundan nilai pemakaian saprotan dan rilis beta.24"
 ]
 }
