@@ -29,6 +29,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import com.taniku.app.ui.theme.LocalChartColors
 import com.taniku.app.ui.components.PageTitle
+import com.taniku.app.ui.components.BackToTopButton
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -78,6 +80,7 @@ fun LaporanScreen(
     state: UiState,
     focus: String = "semua",
     onBack: () -> Unit = {},
+    snackbarVisible: Boolean = false,
 ) {
     val revision = state.revision
     val musim = remember(revision) { repo.activeMusim() }
@@ -125,12 +128,15 @@ fun LaporanScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var printing by remember { mutableStateOf(false) }
+    val scrollState = rememberScrollState()
+    val showBackToTop by remember { derivedStateOf { scrollState.value > 600 } }
 
+    Box(Modifier.fillMaxSize()) {
     Column(
         Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+            .verticalScroll(scrollState)
+            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
     ) {
         LaporanHeader(onBack)
         if (focus != "semua") {
@@ -255,6 +261,13 @@ fun LaporanScreen(
             Text("Cetak Laporan")
         }
         Spacer(Modifier.height(24.dp))
+    }
+        BackToTopButton(
+            visible = showBackToTop,
+            lifted = snackbarVisible,
+            modifier = Modifier.align(Alignment.BottomCenter),
+            onClick = { scope.launch { scrollState.animateScrollTo(0) } },
+        )
     }
 }
 

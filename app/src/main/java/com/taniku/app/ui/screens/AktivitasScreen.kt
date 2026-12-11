@@ -219,6 +219,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                                     if (a.text("sarana").isNotEmpty()) append(" · ").append(a.text("sarana"))
                                     val jumlah = a.num("jumlah")
                                     if (jumlah != 0.0) append(" · ").append(jsNumber(jumlah)).append(" ").append(a.text("satuan"))
+                                    if (a.optLong("saprotanId") > 0) append(" · dari stok")
                                     if (a.text("catatan").isNotEmpty()) append(" · ").append(a.text("catatan"))
                                 },
                                 style = MaterialTheme.typography.bodySmall,

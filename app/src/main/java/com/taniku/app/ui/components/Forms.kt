@@ -256,6 +256,8 @@ fun AktivitasFormDialog(
     var error by remember { mutableStateOf<String?>(null) }
 
     val saprotanList = remember { repo.saprotanList() }
+    var saprotanId by rememberSaveable { mutableStateOf(existing?.optLong("saprotanId") ?: 0L) }
+    val saprotanDipilih = saprotanList.firstOrNull { it.idOf() == saprotanId }
     val satuanEfektif = if (satuanPilihan == "Lainnya") satuanLain.trim() else satuanPilihan
     val isTenagaKerja = sarana.lowercase().contains("tenaga kerja") ||
         sarana.trim().lowercase() == "tenaga"
@@ -287,10 +289,58 @@ fun AktivitasFormDialog(
             Spacer(Modifier.height(8.dp))
             LabeledField("Tulis jenis aktivitas", jenisLain, { jenisLain = it })
         }
-        Spacer(Modifier.height(8.dp))
+        if (saprotanList.isNotEmpty()) {
+            SelectField(
+                "Saprotan (dari stok)",
+                listOf("0" to "Tidak pakai stok — tulis manual di bawah") +
+                    saprotanList.map {
+                        it.idOf().toString() to "${it.text("nama")} — stok ${jsNumber(repo.stokEfektif(it))} ${it.text("satuan")}"
+                    },
+                (saprotanDipilih?.idOf() ?: 0L).toString(),
+                { value ->
+                    val id = value.toLongOrNull() ?: 0L
+                    saprotanId = id
+                    val item = saprotanList.firstOrNull { it.idOf() == id }
+                    if (item != null) {
+                        sarana = item.text("nama")
+                        val satuanItem = item.text("satuan")
+                        if (satuanItem in SATUAN_AKTIVITAS) {
+                            satuanPilihan = satuanItem
+                        } else {
+                            satuanPilihan = "Lainnya"
+                            satuanLain = satuanItem
+                        }
+                    }
+                },
+            )
+            Spacer(Modifier.height(8.dp))
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LabeledField("Sarana (opsional)", sarana, { sarana = it }, modifier = Modifier.weight(1f), placeholder = "Pupuk Urea")
+            LabeledField(
+                "Sarana (opsional)",
+                sarana,
+                { value ->
+                    sarana = value
+                    val dipilih = saprotanList.firstOrNull { it.idOf() == saprotanId }
+                    if (dipilih != null && !value.trim().equals(dipilih.text("nama"), ignoreCase = true)) {
+                        saprotanId = 0L
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                placeholder = "Pupuk Urea",
+            )
             LabeledField("Jumlah", jumlah, { jumlah = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal)
+        }
+        if (saprotanCocok != null && !isTenagaKerja) {
+            val tersedia = repo.stokEfektif(saprotanCocok)
+            val lewat = parseNumber(jumlah) > tersedia && parseNumber(jumlah) > 0
+            Text(
+                "Stok tersedia: ${jsNumber(tersedia)} ${saprotanCocok.text("satuan")}" +
+                    if (lewat) " — jumlah melebihi stok!" else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = if (lewat) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -321,6 +321,7 @@ private fun MainScaffold(
                             state,
                             laporanFocus,
                             onBack = { page = "home" },
+                            snackbarVisible = snackbarVisible,
                         )
                     }
                 }
