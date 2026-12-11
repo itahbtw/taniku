@@ -99,7 +99,7 @@ fun ThemeSheet(
                     FilterChip(
                         selected = !largeText,
                         onClick = { onLargeText(false) },
-                        label = { Text("Sedang") },
+                        label = { Text("Normal") },
                     )
                     FilterChip(
                         selected = largeText,
