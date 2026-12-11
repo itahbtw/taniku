@@ -201,9 +201,12 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 }
                             }
                             Text(
-                                "Stok ${formatAngka(stok)} ${row.text("satuan")}" +
-                                    if (minimum > 0) " · min ${formatAngka(minimum)}" else "" +
-                                    " · " + formatTanggal(row.text("updatedAt").ifEmpty { row.text("createdAt") }.take(10)),
+                                buildString {
+                                    append("Stok ${formatAngka(stok)} ${row.text("satuan")}")
+                                    if (minimum > 0) append(" · min ${formatAngka(minimum)}")
+                                    append(" · ")
+                                    append(formatTanggal(row.text("updatedAt").ifEmpty { row.text("createdAt") }.take(10)))
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (menipis || stok <= 0) {
                                     MaterialTheme.colorScheme.error
