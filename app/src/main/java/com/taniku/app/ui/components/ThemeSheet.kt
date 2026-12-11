@@ -106,11 +106,6 @@ fun ThemeSheet(
                         label = { Text("Besar") },
                     )
                 }
-                Text(
-                    "Besar memperbesar semua teks untuk bacaan yang nyaman di bawah matahari.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionLabel("Kontras")
