@@ -232,12 +232,21 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                formatRupiah(a.num("nominal")),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.error,
-                            )
+                            if (a.num("nominal") > 0 || a.optLong("saprotanId") == 0L) {
+                                Text(
+                                    formatRupiah(a.num("nominal")),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            } else {
+                                Text(
+                                    "dari stok Saprotan",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                             Row(Modifier.offset(x = 8.dp)) {
                                 RowIconButton(Icons.Filled.Edit, "Edit") { editId = a.idOf(); showForm = true }
                                 RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = a.idOf() }

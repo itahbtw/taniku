@@ -62,6 +62,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
+import com.taniku.app.ui.components.parseNumberOrNull
 
 private val KATEGORI_SAPROTAN = listOf("Pupuk", "Pestisida", "Benih", "Alat", "Lainnya")
 
@@ -88,8 +89,9 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                 .joinToString(" ").lowercase().contains(q)
             val cocokKategori = filterKategori.isEmpty() ||
                 row.text("kategori").equals(filterKategori, ignoreCase = true)
-            val habis = row.num("stok") <= 0
-            val menipis = !habis && row.num("stokMin") > 0 && row.num("stok") <= row.num("stokMin")
+            val stokEfektif = repo.stokEfektif(row)
+            val habis = stokEfektif <= 0
+            val menipis = !habis && row.num("stokMin") > 0 && stokEfektif <= row.num("stokMin")
             val cocokStok = when (filterStok) {
                 "menipis" -> menipis
                 "habis" -> habis
@@ -163,14 +165,14 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
             if (filtered.isEmpty()) {
                 item {
                     EmptyState(
-                        title = if (search.isNotBlank()) "Saprotan tidak ditemukan" else "Belum ada saprotan",
-                        subtitle = if (search.isNotBlank()) "Coba kata kunci lain." else "Tap \"+ Stok\" untuk menambah pupuk, pestisida, atau benih.",
+                        title = if (search.isNotBlank() || hasFilter) "Saprotan tidak ditemukan" else "Belum ada saprotan",
+                        subtitle = if (search.isNotBlank() || hasFilter) "Coba ubah pencarian atau filter." else "Tap \"+ Stok\" untuk menambah pupuk, pestisida, atau benih.",
                         icon = "📦",
                     )
                 }
             }
             itemsIndexed(filtered, key = { _, item -> item.idOf() }) { index, row ->
-                val stok = row.num("stok")
+                val stok = repo.stokEfektif(row)
                 val minimum = row.num("stokMin")
                 val menipis = minimum > 0 && stok <= minimum
                 Surface(
@@ -187,7 +189,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                "Stok ${formatAngka(row.num("stok"))} ${row.text("satuan")}" +
+                                "Stok ${formatAngka(stok)} ${row.text("satuan")}" +
                                     if (minimum > 0) " · min ${formatAngka(row.num("stokMin"))}" else "",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (menipis) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
@@ -264,9 +266,15 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
     }
     deleteId?.let { id ->
         val row = remember(id) { repo.saprotanById(id) }
+        val tertaut = remember(id) { repo.saprotanLinkedCount(id) }
         ConfirmDialog(
             title = "Hapus Saprotan?",
-            message = "Hapus \"${row?.text("nama") ?: "item ini"}\" dari daftar stok?",
+            message = "Hapus \"${row?.text("nama") ?: "item ini"}\" dari daftar stok?" +
+                if (tertaut > 0) {
+                    "\n\n$tertaut aktivitas tercatat memakai saprotan ini; riwayat aktivitasnya tetap ada."
+                } else {
+                    ""
+                },
             confirmText = "Hapus",
             onConfirm = {
                 repo.deleteSaprotan(id)
@@ -287,7 +295,7 @@ private fun SaprotanFormDialog(
     var nama by rememberSaveable { mutableStateOf(existing?.text("nama") ?: "") }
     var kategori by rememberSaveable { mutableStateOf(existing?.text("kategori") ?: "Pupuk") }
     var satuan by rememberSaveable { mutableStateOf(existing?.text("satuan") ?: "kg") }
-    var stok by rememberSaveable { mutableStateOf(existing?.num("stok")?.let { jsNumber(it) } ?: "") }
+    var stok by rememberSaveable { mutableStateOf(existing?.let { repo.stokEfektif(it) }?.let { jsNumber(it) } ?: "") }
     var stokMin by rememberSaveable { mutableStateOf(existing?.num("stokMin")?.let { jsNumber(it) } ?: "") }
     var harga by rememberSaveable { mutableStateOf(existing?.num("harga")?.let { jsNumber(it) } ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
@@ -323,9 +331,9 @@ private fun SaprotanFormDialog(
                     nama = nama,
                     kategori = kategori,
                     satuan = satuan,
-                    stok = stok.toDoubleOrNull() ?: 0.0,
-                    stokMin = stokMin.toDoubleOrNull() ?: 0.0,
-                    harga = harga.toDoubleOrNull() ?: 0.0,
+                    stok = parseNumberOrNull(stok) ?: 0.0,
+                    stokMin = parseNumberOrNull(stokMin) ?: 0.0,
+                    harga = parseNumberOrNull(harga) ?: 0.0,
                 )
                 if (message == null) onDismiss() else error = message
             },

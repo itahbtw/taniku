@@ -255,6 +255,16 @@ fun AktivitasFormDialog(
     var catatan by rememberSaveable { mutableStateOf(existing?.text("catatan") ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
 
+    val saprotanList = remember { repo.saprotanList() }
+    val satuanEfektif = if (satuanPilihan == "Lainnya") satuanLain.trim() else satuanPilihan
+    val isTenagaKerja = sarana.lowercase().contains("tenaga kerja") ||
+        sarana.trim().lowercase() == "tenaga"
+    val saprotanCocok = saprotanList.firstOrNull {
+        it.text("nama").equals(sarana.trim(), ignoreCase = true) &&
+            it.text("satuan").equals(satuanEfektif, ignoreCase = true) &&
+            satuanEfektif.isNotEmpty()
+    }
+
     FormDialog(title = if (editId != null) "Edit Aktivitas" else "Catat Aktivitas", onDismiss = onDismiss) {
         SelectField(
             label = "Lahan & Musim *",
@@ -308,7 +318,25 @@ fun AktivitasFormDialog(
             LabeledField("Tulis kategori biaya", kategoriLain, { kategoriLain = it })
         }
         Spacer(Modifier.height(8.dp))
-        LabeledField("Biaya (Rp) *", nominal, { nominal = it }, keyboardType = KeyboardType.Number, placeholder = "150000")
+        LabeledField(
+            label = when {
+                isTenagaKerja -> "Upah tenaga kerja (Rp) *"
+                saprotanCocok != null -> "Upah tenaga kerja (Rp) — opsional"
+                else -> "Biaya (Rp) *"
+            },
+            value = nominal,
+            onValueChange = { nominal = it },
+            keyboardType = KeyboardType.Number,
+            placeholder = if (saprotanCocok != null && !isTenagaKerja) "0" else "150000",
+        )
+        if (saprotanCocok != null && !isTenagaKerja) {
+            Text(
+                "Sarana dari stok Saprotan — isi di sini hanya upah bila ada (boleh kosong).",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 4.dp),
+            )
+        }
         Spacer(Modifier.height(8.dp))
         LabeledField("Catatan", catatan, { catatan = it }, singleLine = false, placeholder = "Opsional")
         if (error != null) {

@@ -655,4 +655,42 @@ class DataLogicTest {
         assertEquals(1, merged.meta.getJSONObject("aktivitas:5").getInt("d"))
     }
 
+    // ============ SAPROTAN: STOK TURUNAN ============
+
+    @Test
+    fun `migrasi stokDasar menghitung stok lama ditambah pemakaian tercatat`() {
+        val input = data(
+            "aktivitas" to JSONArray()
+                .put(row("id" to 5, "musimId" to 9, "saprotanId" to 2, "saprotanJumlah" to 3))
+                .put(row("id" to 6, "musimId" to 9, "saprotanId" to 2, "saprotanJumlah" to 2)),
+            "saprotan" to JSONArray().put(
+                row("id" to 2, "nama" to "Pupuk Urea", "satuan" to "kg", "stok" to 10, "stokMin" to 1, "harga" to 2500),
+            ),
+        )
+        val normalized = normalizeDataShape(input)
+        val saprotan = normalized.getJSONArray("saprotan").getJSONObject(0)
+        assertEquals(15.0, saprotan.num("stokDasar"), 0.0)
+        assertEquals(10.0, stokEfektifSaprotan(normalized, saprotan), 0.0)
+    }
+
+    @Test
+    fun `stok efektif langsung berkurang oleh aktivitas tertaut baru`() {
+        val input = data(
+            "aktivitas" to JSONArray()
+                .put(row("id" to 5, "musimId" to 9, "saprotanId" to 2, "saprotanJumlah" to 3)),
+            "saprotan" to JSONArray().put(
+                row("id" to 2, "nama" to "Pupuk Urea", "satuan" to "kg", "stok" to 10, "stokDasar" to 13, "stokMin" to 1, "harga" to 2500),
+            ),
+        )
+        val normalized = normalizeDataShape(input)
+        val saprotan = normalized.getJSONArray("saprotan").getJSONObject(0)
+        assertEquals(13.0, saprotan.num("stokDasar"), 0.0)
+        assertEquals(10.0, stokEfektifSaprotan(normalized, saprotan), 0.0)
+
+        normalized.getJSONArray("aktivitas").put(
+            row("id" to 7, "musimId" to 9, "saprotanId" to 2, "saprotanJumlah" to 4),
+        )
+        assertEquals(6.0, stokEfektifSaprotan(normalized, saprotan), 0.0)
+    }
+
 }

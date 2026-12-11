@@ -1049,6 +1049,13 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     fun saprotanById(id: Long): JSONObject? = saprotanList().find { it.idOf() == id }
 
+    fun saprotanUsage(id: Long): Double = saprotanUsageById(data)[id] ?: 0.0
+
+    fun stokEfektif(row: JSONObject): Double = stokEfektifSaprotan(data, row)
+
+    fun saprotanLinkedCount(id: Long): Int =
+        aktivitasAll().count { it.optLong("saprotanId") == id }
+
     fun lahanById(id: Long): JSONObject? = lahanById(data, id)
 
     fun musimById(id: Long): JSONObject? = musimById(data, id)
@@ -1194,7 +1201,9 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             row.put("nama", cleanNama)
             row.put("kategori", kategori.trim())
             row.put("satuan", cleanSatuan)
-            row.putNumber("stok", stok)
+            val dasar = stok + saprotanUsage(editId)
+            row.putNumber("stok", dasar)
+            row.putNumber("stokDasar", dasar)
             row.putNumber("stokMin", stokMin)
             row.putNumber("harga", harga)
             row.put("updatedAt", today())
@@ -1206,6 +1215,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     put("kategori", kategori.trim())
                     put("satuan", cleanSatuan)
                     putNumber("stok", stok)
+                    putNumber("stokDasar", stok)
                     putNumber("stokMin", stokMin)
                     putNumber("harga", harga)
                     put("createdAt", today())
@@ -1280,14 +1290,30 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         if (jenis.isEmpty() || kategori.isEmpty()) return "Isi jenis dan kategori aktivitas"
         if (jumlah > 0 && satuan.isEmpty()) return "Isi satuan untuk jumlah tersebut"
         if (!jumlah.isFinite() || jumlah < 0) return "Jumlah tidak valid"
-        if (!nominal.isFinite() || nominal <= 0) return "Biaya harus > 0"
+        // Saprotan dari stok: nominal hanya upah (boleh 0). Di luar stok dan
+        // untuk tenaga kerja, nominal adalah pengeluaran tunai yang wajib.
+        val saranaClean = fields.optString("sarana").trim()
+        val isTenagaKerja = saranaClean.lowercase().contains("tenaga kerja") ||
+            saranaClean.lowercase() == "tenaga"
+        val matchedSaprotan = if (saranaClean.isNotEmpty() && jumlah > 0) {
+            saprotanList().find {
+                it.text("nama").equals(saranaClean, ignoreCase = true) &&
+                    it.text("satuan").equals(satuan, ignoreCase = true)
+            }
+        } else {
+            null
+        }
+        if (!nominal.isFinite() || nominal < 0) return "Biaya tidak valid"
+        if (nominal == 0.0 && (isTenagaKerja || matchedSaprotan == null)) {
+            return if (isTenagaKerja) "Upah tenaga kerja harus > 0" else "Biaya harus > 0"
+        }
         if (tanggal > today()) return "Tanggal tidak boleh masa depan"
 
         val clean = JSONObject().apply {
             put("musimId", fields.optLong("musimId"))
             put("tanggal", tanggal)
             put("jenis", jenis)
-            put("sarana", fields.optString("sarana").trim())
+            put("sarana", saranaClean)
             putNumber("jumlah", jumlah)
             put("satuan", satuan)
             put("kategori", kategori)
@@ -1297,7 +1323,6 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         if (rowTooLong(clean)) return "Teks terlalu panjang (maksimal 500 karakter)"
         val target = if (editId != null) {
             val existing = aktivitasById(editId) ?: return "Aktivitas tidak ditemukan"
-            applySaprotanForActivity(existing, +1)
             clean.keys().asSequence().forEach { key -> existing.put(key, clean.opt(key)) }
             existing
         } else {
@@ -1314,14 +1339,20 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     it.text("satuan").equals(satuan, ignoreCase = true)
             }
             if (match != null) {
-                match.putNumber("stok", (match.num("stok") - jumlah).coerceAtLeast(0.0))
-                match.put("updatedAt", today())
                 target.put("saprotanId", match.idOf())
                 target.putNumber("saprotanJumlah", jumlah)
-                toast(
-                    "Stok ${match.text("nama")} dikurangi ${jsNumber(jumlah)} ${match.text("satuan")}",
-                    ToastType.SUCCESS,
-                )
+                val sisa = stokEfektif(match)
+                if (sisa < 0) {
+                    toast(
+                        "Stok ${match.text("nama")} tidak cukup (sisa ${jsNumber(sisa)} ${match.text("satuan")}) — pemakaian tetap dicatat",
+                        ToastType.INFO,
+                    )
+                } else {
+                    toast(
+                        "Stok ${match.text("nama")} dikurangi ${jsNumber(jumlah)} ${match.text("satuan")}",
+                        ToastType.SUCCESS,
+                    )
+                }
             } else if (!bolehTanpaSaprotan(sarana)) {
                 val namaAda = saprotanList().firstOrNull {
                     it.text("nama").equals(sarana, ignoreCase = true)
@@ -1345,18 +1376,8 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         return n == "air" || n.startsWith("air ") || n.contains("tenaga kerja") || n == "tenaga"
     }
 
-    private fun applySaprotanForActivity(record: JSONObject, sign: Int) {
-        val saprotanId = record.optLong("saprotanId", 0L)
-        val jumlah = toNumber(record.opt("saprotanJumlah"))
-        if (saprotanId <= 0 || jumlah <= 0) return
-        val row = saprotanById(saprotanId) ?: return
-        row.putNumber("stok", (row.num("stok") + sign * jumlah).coerceAtLeast(0.0))
-        row.put("updatedAt", today())
-    }
-
     fun deleteAktivitas(id: Long) {
         val record = aktivitasById(id) ?: return
-        applySaprotanForActivity(record, +1)
         removeRows(Collections.AKTIVITAS, { it.idOf() == id })
         undoKey = Collections.AKTIVITAS
         undoRecord = record.deepCopy()
@@ -1450,7 +1471,6 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         val list = data.optJSONArray(key) ?: JSONArray()
         if (!list.objects().any { it.idOf() == record.idOf() }) {
             list.put(record)
-            if (key == Collections.AKTIVITAS) applySaprotanForActivity(record, -1)
         }
         saveData()
         toast("Data dipulihkan", ToastType.SUCCESS)

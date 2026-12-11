@@ -65,6 +65,25 @@ fun normalizeDataShape(input: JSONObject?): JSONObject {
         a.put("catatan", toText(a.opt("catatan")))
     }
 
+    data.optJSONArray(Collections.SAPROTAN)?.objects()?.forEach { s ->
+        s.putNumber("id", toNumber(s.opt("id")))
+        s.put("nama", toText(s.opt("nama")))
+        s.put("kategori", toText(s.opt("kategori")))
+        s.put("satuan", toText(s.opt("satuan")))
+        s.putNumber("stok", toNumber(s.opt("stok")))
+        s.putNumber("stokMin", toNumber(s.opt("stokMin")))
+        s.putNumber("harga", toNumber(s.opt("harga")))
+        // Migrasi ke stok turunan: stokDasar = stok tersimpan lama + total
+        // pemakaian dari aktivitas tertaut, agar stok efektif tidak berubah
+        // saat beralih dari model stok manual ke model turunan.
+        if (!s.has("stokDasar") || s.opt("stokDasar") == JSONObject.NULL) {
+            val terpakai = data.optJSONArray(Collections.AKTIVITAS)?.objects()
+                ?.filter { it.optLong("saprotanId") == s.idOf() }
+                ?.sumOf { toNumber(it.opt("saprotanJumlah")) } ?: 0.0
+            s.putNumber("stokDasar", s.num("stok") + terpakai)
+        }
+    }
+
     data.optJSONArray(Collections.PANEN)?.objects()?.forEach { p ->
         p.putNumber("id", toNumber(p.opt("id")))
         p.putNumber("musimId", toNumber(p.opt("musimId")))
@@ -98,6 +117,27 @@ fun normalizeDataShape(input: JSONObject?): JSONObject {
         }
     }
     return data
+}
+
+/** Total pemakaian tiap saprotan dari aktivitas yang masih tercatat. */
+fun saprotanUsageById(data: JSONObject): Map<Long, Double> =
+    data.optJSONArray(Collections.AKTIVITAS)?.objects()
+        ?.groupBy { it.optLong("saprotanId") }
+        ?.mapValues { (_, rows) -> rows.sumOf { toNumber(it.opt("saprotanJumlah")) } }
+        ?: emptyMap()
+
+/**
+ * Stok efektif = stok dasar − pemakaian aktivitas tertaut. Dengan model ini
+ * pemakaian antar perangkat tidak saling menimpa: aktivitas adalah sumber
+ * kebenaran pemakaian, bukan field stok yang diedit bersamaan.
+ */
+fun stokEfektifSaprotan(data: JSONObject, row: JSONObject): Double {
+    val dasar = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
+        row.num("stokDasar")
+    } else {
+        row.num("stok")
+    }
+    return dasar - (saprotanUsageById(data)[row.idOf()] ?: 0.0)
 }
 
 // ============ PENJUALAN (multi-pembeli) ============
