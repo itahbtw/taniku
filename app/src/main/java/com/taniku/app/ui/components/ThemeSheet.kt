@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -48,6 +49,11 @@ fun ThemeSheet(
     palette: ThemePalette,
     onMode: (ThemeMode) -> Unit,
     onPalette: (ThemePalette) -> Unit,
+    largeText: Boolean = false,
+    highContrast: Boolean = false,
+    onLargeText: (Boolean) -> Unit = {},
+    onHighContrast: (Boolean) -> Unit = {},
+    onFieldMode: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -85,6 +91,47 @@ fun ThemeSheet(
                     ).forEach { (m, label) ->
                         FilterChip(selected = mode == m, onClick = { onMode(m) }, label = { Text(label) })
                     }
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel("Ukuran teks")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = !largeText,
+                        onClick = { onLargeText(false) },
+                        label = { Text("Sedang") },
+                    )
+                    FilterChip(
+                        selected = largeText,
+                        onClick = { onLargeText(true) },
+                        label = { Text("Besar") },
+                    )
+                }
+                Text(
+                    "Besar memperbesar semua teks untuk bacaan yang nyaman di bawah matahari.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SectionLabel("Kontras")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = !highContrast,
+                        onClick = { onHighContrast(false) },
+                        label = { Text("Normal") },
+                    )
+                    FilterChip(
+                        selected = highContrast,
+                        onClick = { onHighContrast(true) },
+                        label = { Text("Tinggi") },
+                    )
+                }
+                androidx.compose.material3.OutlinedButton(
+                    onClick = onFieldMode,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Mode Lapangan: tema terang + teks besar + kontras tinggi")
                 }
             }
             groups.forEach { (group, items) ->

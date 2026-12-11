@@ -199,7 +199,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.Top) {
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 16.dp), verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.Top) {
                                 Text(

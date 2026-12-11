@@ -146,6 +146,8 @@ fun AppRoot(
     TanikuTheme(
         darkTheme = dark,
         palette = state.themePalette,
+        largeText = state.largeText,
+        highContrast = state.highContrast,
         amoled = state.themeMode == ThemeMode.AMOLED,
     ) {
         if (!state.ready) {
@@ -409,6 +411,15 @@ private fun MainScaffold(
             palette = state.themePalette,
             onMode = { repo.setThemeMode(it) },
             onPalette = { repo.setThemePalette(it) },
+            largeText = state.largeText,
+            highContrast = state.highContrast,
+            onLargeText = { repo.setLargeText(it) },
+            onHighContrast = { repo.setHighContrast(it) },
+            onFieldMode = {
+                repo.setThemeMode(ThemeMode.LIGHT)
+                repo.setLargeText(true)
+                repo.setHighContrast(true)
+            },
             onDismiss = { themeOpen = false },
         )
     }

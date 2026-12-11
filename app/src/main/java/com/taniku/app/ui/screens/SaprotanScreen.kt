@@ -179,7 +179,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.Top) {
@@ -187,7 +187,11 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                     row.text("nama"),
                                     style = MaterialTheme.typography.bodyMedium,
                                     fontWeight = FontWeight.Medium,
+                                    modifier = Modifier.weight(1f),
+                                    maxLines = 2,
                                 )
+                                Spacer(Modifier.width(6.dp))
+                                Chip(row.text("kategori").ifEmpty { "Lainnya" })
                                 if (stok <= 0) {
                                     Spacer(Modifier.width(6.dp))
                                     Chip("Habis", MaterialTheme.colorScheme.error)
@@ -198,19 +202,15 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                             }
                             Text(
                                 "Stok ${formatAngka(stok)} ${row.text("satuan")}" +
-                                    if (minimum > 0) " · min ${formatAngka(minimum)}" else "",
+                                    if (minimum > 0) " · min ${formatAngka(minimum)}" else "" +
+                                    " · " + formatTanggal(row.text("updatedAt").ifEmpty { row.text("createdAt") }.take(10)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = if (menipis || stok <= 0) {
                                     MaterialTheme.colorScheme.error
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
-                            )
-                            Text(
-                                "${row.text("kategori").ifEmpty { "Lainnya" }} · Diperbarui " +
-                                    formatTanggal(row.text("updatedAt").ifEmpty { row.text("createdAt") }.take(10)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {

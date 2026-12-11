@@ -216,7 +216,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+                    Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
                         Row(verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -272,7 +272,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         } else {
-                            sales.take(2).forEach { s ->
+sales.firstOrNull()?.let { s ->
                                 Column(Modifier.padding(vertical = 1.dp)) {
                                     if (s.text("pembeli").isNotEmpty()) {
                                         Text(
@@ -290,11 +290,11 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                     )
                                 }
                             }
-                            if (sales.size > 2) {
+                            if (sales.size > 1) {
                                 Text(
-                                    "+${sales.size - 2} pembeli lain",
+                                    "+ ${sales.size - 1} pembeli lain",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                         }
