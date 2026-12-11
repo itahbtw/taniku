@@ -53,6 +53,7 @@ import com.taniku.app.ui.components.DialogActions
 import com.taniku.app.ui.components.EmptyState
 import com.taniku.app.ui.components.FormDialog
 import com.taniku.app.ui.components.LabeledField
+import org.json.JSONObject
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.SearchField
 import com.taniku.app.ui.components.SelectField
@@ -198,9 +199,16 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 color = if (menipis) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Spacer(Modifier.height(6.dp))
+                            // Bar = sisa stok terhadap stok awal (kapasitas),
+                            // bukan terhadap minimum, agar penipisan terlihat.
+                            val dasar = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
+                                row.num("stokDasar")
+                            } else {
+                                stok
+                            }
                             val sisa = when {
+                                dasar > 0 -> (stok / dasar).coerceIn(0.0, 1.0).toFloat()
                                 minimum > 0 -> (stok / minimum).coerceIn(0.0, 1.0).toFloat()
-                                stok > 0 -> 1f
                                 else -> 0f
                             }
                             LinearProgressIndicator(
