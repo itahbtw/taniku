@@ -1,9 +1,9 @@
 {
-  "versionCode": 20521,
-  "versionName": "2.6.0-beta.15",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.15/taniku-2.6.0-beta.15.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.15.",
+  "versionCode": 20522,
+  "versionName": "2.6.0-beta.16",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.16/taniku-2.6.0-beta.16.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.16.",
   "changes": [
-  "fix(satuan): benih cabai/tomat memakai bibit per pokok, tambah biji"
+  "fix(saprotan): bar stok dari kapasitas awal dan rilis beta.16"
 ]
 }
