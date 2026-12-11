@@ -53,7 +53,6 @@ fun ThemeSheet(
     highContrast: Boolean = false,
     onLargeText: (Boolean) -> Unit = {},
     onHighContrast: (Boolean) -> Unit = {},
-    onFieldMode: () -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -127,17 +126,6 @@ fun ThemeSheet(
                         label = { Text("Tinggi") },
                     )
                 }
-                androidx.compose.material3.OutlinedButton(
-                    onClick = onFieldMode,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Mode Lapangan")
-                }
-                Text(
-                    "Tema terang + teks besar + kontras tinggi, nyaman dibaca di bawah matahari.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             groups.forEach { (group, items) ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -415,11 +415,6 @@ private fun MainScaffold(
             highContrast = state.highContrast,
             onLargeText = { repo.setLargeText(it) },
             onHighContrast = { repo.setHighContrast(it) },
-            onFieldMode = {
-                repo.setThemeMode(ThemeMode.LIGHT)
-                repo.setLargeText(true)
-                repo.setHighContrast(true)
-            },
             onDismiss = { themeOpen = false },
         )
     }
