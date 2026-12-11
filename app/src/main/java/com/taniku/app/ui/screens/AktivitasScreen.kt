@@ -216,7 +216,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                                 "${formatTanggal(a.text("tanggal"))} · ${lahan?.text("nama") ?: "-"}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
+                                maxLines = 2,
                             )
                             val detail = buildList {
                                 if (a.text("sarana").isNotEmpty()) add(a.text("sarana"))

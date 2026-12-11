@@ -131,8 +131,13 @@ fun ThemeSheet(
                     onClick = onFieldMode,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Mode Lapangan: tema terang + teks besar + kontras tinggi")
+                    Text("Mode Lapangan")
                 }
+                Text(
+                    "Tema terang + teks besar + kontras tinggi, nyaman dibaca di bawah matahari.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             groups.forEach { (group, items) ->
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

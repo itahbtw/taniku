@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -277,7 +278,7 @@ internal fun MusimHeroTile(
         color = surface,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().height(112.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth().heightIn(min = 112.dp)) {
             if (foto != null) {
                 Image(
                     painterResource(foto),

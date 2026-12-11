@@ -210,7 +210,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
-                                maxLines = 1,
+                                maxLines = 2,
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {

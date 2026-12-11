@@ -227,13 +227,13 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                     lahan.text("lokasi").ifEmpty { "-" },
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                 )
                                 Text(
                                     "$aktivitasCount aktivitas · $panenCount panen",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
+                                    maxLines = 2,
                                 )
                             }
                             Column(horizontalAlignment = Alignment.End) {
