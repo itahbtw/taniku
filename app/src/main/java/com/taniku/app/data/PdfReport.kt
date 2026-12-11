@@ -29,7 +29,6 @@ data class LaporanModel(
     val totalPendapatan: Double,
     val biayaRows: List<Pair<String, Double>>,
     val totalBiaya: Double,
-    val nilaiSaprotan: Double = 0.0,
     val laba: Double,
 )
 
@@ -147,10 +146,6 @@ object PdfReport {
             model.biayaRows.forEach { (label, value) -> drawRow(label, formatRupiah(value)) }
         }
         drawRow("Total Biaya", formatRupiah(model.totalBiaya), bodyBold, bodyBold)
-        if (model.nilaiSaprotan > 0) {
-            drawRow("Termasuk pemakaian saprotan", formatRupiah(model.nilaiSaprotan))
-            drawRow("  (sudah termasuk Total Biaya di atas)", "", muted)
-        }
         y += 24f
 
         // ===== Laba / rugi =====

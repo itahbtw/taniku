@@ -135,19 +135,6 @@ fun LaporanScreen(
         map
     }
 
-    // Komponen nilai pemakaian stok di dalam Total Biaya:
-    // jumlah terpakai dari aktivitas tertaut x harga beli item Saprotan.
-    val nilaiSaprotan = remember(revision, musimId) {
-        aktivitas.sumOf { a ->
-            val sid = a.optLong("saprotanId")
-            if (sid > 0) {
-                a.num("saprotanJumlah") * (repo.saprotanById(sid)?.num("harga") ?: 0.0)
-            } else {
-                0.0
-            }
-        }
-    }
-
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var printing by remember { mutableStateOf(false) }
@@ -216,16 +203,6 @@ fun LaporanScreen(
                     biayaByKategori.forEach { (kategori, value) -> LaporanRow(kategori, formatRupiah(value)) }
                 }
                 LaporanRow("Total Biaya", formatRupiah(biaya), bold = true, valueColor = MaterialTheme.colorScheme.error)
-                if (nilaiSaprotan > 0) {
-                    Spacer(Modifier.height(8.dp))
-                    LaporanRow("Termasuk pemakaian saprotan", formatRupiah(nilaiSaprotan))
-                    Text(
-                        "Sudah termasuk dalam Total Biaya di atas, dihitung dari stok terpakai x harga beli item.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 4.dp, top = 2.dp),
-                    )
-                }
 
                 Spacer(Modifier.height(16.dp))
                 Surface(
@@ -274,7 +251,6 @@ fun LaporanScreen(
                     totalPendapatan = pendapatan,
                     biayaRows = biayaByKategori.toList(),
                     totalBiaya = biaya,
-                    nilaiSaprotan = nilaiSaprotan,
                     laba = laba,
                 )
                 scope.launch {
