@@ -40,6 +40,7 @@ import com.taniku.app.data.formatAngka
 import com.taniku.app.data.formatRupiah
 import com.taniku.app.data.formatTanggal
 import com.taniku.app.data.idOf
+import com.taniku.app.data.saprotanUntukJenis
 import com.taniku.app.data.jsNumber
 import com.taniku.app.data.num
 import com.taniku.app.data.salesOf
@@ -261,6 +262,8 @@ fun AktivitasFormDialog(
     val satuanEfektif = if (satuanPilihan == "Lainnya") satuanLain.trim() else satuanPilihan
     val isTenagaKerja = sarana.lowercase().contains("tenaga kerja") ||
         sarana.trim().lowercase() == "tenaga"
+    val jenisEfektif = if (jenis == "Lainnya") jenisLain.trim() else jenis
+    val saprotanRelevan = saprotanUntukJenis(saprotanList, jenisEfektif)
     val saprotanCocok = saprotanList.firstOrNull {
         it.text("nama").equals(sarana.trim(), ignoreCase = true) &&
             it.text("satuan").equals(satuanEfektif, ignoreCase = true) &&
@@ -289,14 +292,18 @@ fun AktivitasFormDialog(
             Spacer(Modifier.height(8.dp))
             LabeledField("Tulis jenis aktivitas", jenisLain, { jenisLain = it })
         }
-        if (saprotanList.isNotEmpty()) {
+        if (saprotanRelevan.isNotEmpty()) {
             SelectField(
                 "Saprotan (dari stok)",
                 listOf("0" to "Tidak pakai stok — tulis manual di bawah") +
-                    saprotanList.map {
+                    saprotanRelevan.map {
                         it.idOf().toString() to "${it.text("nama")} — stok ${jsNumber(repo.stokEfektif(it))} ${it.text("satuan")}"
                     },
-                (saprotanDipilih?.idOf() ?: 0L).toString(),
+                if (saprotanRelevan.any { it.idOf() == saprotanDipilih?.idOf() }) {
+                    (saprotanDipilih?.idOf() ?: 0L).toString()
+                } else {
+                    "0"
+                },
                 { value ->
                     val id = value.toLongOrNull() ?: 0L
                     saprotanId = id
@@ -312,6 +319,16 @@ fun AktivitasFormDialog(
                         }
                     }
                 },
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+        if (saprotanRelevan.isEmpty() && saprotanList.isNotEmpty() &&
+            (jenisEfektif == "Pengairan" || jenisEfektif == "Panen")
+        ) {
+            Text(
+                "Tidak ada saprotan terkait jenis ini — tulis sarana manual di bawah.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
         }

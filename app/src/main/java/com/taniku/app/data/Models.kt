@@ -131,6 +131,22 @@ fun saprotanUsageById(data: JSONObject): Map<Long, Double> =
  * pemakaian antar perangkat tidak saling menimpa: aktivitas adalah sumber
  * kebenaran pemakaian, bukan field stok yang diedit bersamaan.
  */
+/**
+ * Item Saprotan yang relevan untuk satu jenis aktivitas. Kategori kosong
+ * berarti jenis itu tidak memakai stok (pengairan/panen manual); jenis
+ * lain/custom menampilkan semua agar tidak membatasi pencatatan manual.
+ */
+fun saprotanUntukJenis(items: List<JSONObject>, jenis: String): List<JSONObject> {
+    val kategori = when (jenis.trim()) {
+        "Pemupukan" -> setOf("pupuk")
+        "Penyemprotan", "Penyiangan" -> setOf("pestisida")
+        "Penanaman" -> setOf("benih", "alat")
+        "Pengairan", "Panen" -> return emptyList()
+        else -> return items
+    }
+    return items.filter { it.text("kategori").trim().lowercase() in kategori }
+}
+
 fun stokEfektifSaprotan(data: JSONObject, row: JSONObject): Double {
     val dasar = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
         row.num("stokDasar")

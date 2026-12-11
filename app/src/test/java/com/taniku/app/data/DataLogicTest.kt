@@ -718,4 +718,22 @@ class DataLogicTest {
         assertEquals(130000.0, laba, 0.0)
     }
 
+    @Test
+    fun `saprotanUntukJenis hanya menampilkan kategori relevan`() {
+        fun item(id: Long, kategori: String) = row("id" to id, "nama" to "Item$id", "kategori" to kategori)
+        val items = listOf(
+            item(1, "Pupuk"), item(2, "Pestisida"), item(3, "Benih"),
+            item(4, "Alat"), item(5, "Lainnya"),
+        )
+        fun ids(jenis: String) = saprotanUntukJenis(items, jenis).map { it.idOf() }
+        assertEquals(listOf(1L), ids("Pemupukan"))
+        assertEquals(listOf(2L), ids("Penyemprotan"))
+        assertEquals(listOf(2L), ids("Penyiangan"))
+        assertEquals(listOf(3L, 4L), ids("Penanaman"))
+        assertTrue(ids("Pengairan").isEmpty())
+        assertTrue(ids("Panen").isEmpty())
+        assertEquals(listOf(1L, 2L, 3L, 4L, 5L), ids("Lainnya"))
+        assertEquals(listOf(1L, 2L, 3L, 4L, 5L), ids("Jenis Bebas"))
+    }
+
 }
