@@ -1,9 +1,9 @@
 {
-  "versionCode": 20536,
-  "versionName": "2.6.0-beta.30",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.30/taniku-2.6.0-beta.30.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.30.",
+  "versionCode": 20537,
+  "versionName": "2.6.0-beta.31",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.31/taniku-2.6.0-beta.31.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.31.",
   "changes": [
-  "fix(saprotan): tanggal selalu tampil di meta stok dan rilis beta.30"
+  "style(bars): bar Panen dan Saprotan berhenti sebelum ikon pensil"
 ]
 }
