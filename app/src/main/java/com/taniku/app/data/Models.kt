@@ -129,14 +129,19 @@ fun pendapatanOf(p: JSONObject): Double =
 // Urutan kecil agar dua ID yang dibuat pada milidetik yang sama tidak bentrok.
 private var idSequence = (0..999).random()
 
-fun nextId(key: String, data: JSONObject? = null): Long {
+fun nextId(
+    key: String,
+    data: JSONObject? = null,
+    nowMs: Long = System.currentTimeMillis(),
+    floorId: Long = 0L,
+): Long {
     val arr = data?.optJSONArray(key)
     val maxExisting = if (arr != null && arr.length() > 0) {
         (0 until arr.length()).maxOf { toNumber(arr.optJSONObject(it)?.opt("id")).toLong() }
     } else 0L
     idSequence = (idSequence + 1) % 1000
-    val remoteSafeId = System.currentTimeMillis() * 1000 + idSequence
-    return kotlin.math.max(remoteSafeId, maxExisting + 1)
+    val remoteSafeId = nowMs * 1000 + idSequence
+    return listOf(remoteSafeId, maxExisting + 1, floorId + 1).max()
 }
 
 /**

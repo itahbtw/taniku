@@ -66,10 +66,11 @@ class ApiClient(
         payload: JSONObject? = null,
         method: String? = null,
         skipRefresh: Boolean = false,
+        authOverride: Auth? = null,
     ): JSONObject {
         val useMethod = method ?: if (payload != null) "POST" else "GET"
         val builder = Request.Builder().url(baseUrl.trimEnd('/') + path)
-        val auth = authProvider()
+        val auth = authOverride ?: authProvider()
         if (auth != null && auth.token.isNotEmpty()) {
             // InfinityFree membuang header Authorization, jadi pakai header custom.
             builder.header("X-Taniku-Token", auth.token)
@@ -102,7 +103,10 @@ class ApiClient(
             if (!res.isSuccessful || json.optBoolean("ok", true).not()) {
                 val code = if (json.has("code")) json.optString("code") else null
                 if (code == "UNAUTHORIZED" && !skipRefresh && auth != null) {
-                    if (refreshSession()) return request(path, payload, useMethod, skipRefresh = true)
+                    val refreshed = refreshSession(auth)
+                    if (refreshed != null) {
+                        return request(path, payload, useMethod, skipRefresh = true, authOverride = refreshed)
+                    }
                 }
                 throw ApiException(
                     json.optString("message", "Permintaan gagal (${res.code})"),
@@ -114,10 +118,12 @@ class ApiClient(
         }
     }
 
-    private fun refreshSession(): Boolean = synchronized(refreshLock) {
-        val current = authProvider() ?: return false
-        if (current.refreshToken.isEmpty()) return false
-        return try {
+    private fun refreshSession(captured: Auth): Auth? = synchronized(refreshLock) {
+        // Akun sudah berganti sejak request dimulai: hasil refresh untuk akun
+        // lama tidak boleh dipasang ke sesi yang sekarang.
+        val current = authProvider() ?: return null
+        if (current.userId != captured.userId || current.refreshToken.isEmpty()) return null
+        try {
             val response = request(
                 "/auth.php",
                 JSONObject().put("action", "refresh").put("refreshToken", current.refreshToken),
@@ -126,18 +132,24 @@ class ApiClient(
             )
             val newToken = response.optString("token")
             if (newToken.isEmpty()) {
-                false
+                null
             } else {
-                authUpdater(
-                    current.copy(
+                // Periksa lagi setelah HTTP: pengguna bisa saja berganti akun
+                // selama refresh berjalan.
+                val latest = authProvider()
+                if (latest?.userId != captured.userId) {
+                    null
+                } else {
+                    val updated = current.copy(
                         token = newToken,
                         refreshToken = response.optString("refreshToken", current.refreshToken),
-                    ),
-                )
-                true
+                    )
+                    authUpdater(updated)
+                    updated
+                }
             }
         } catch (e: ApiException) {
-            false
+            null
         }
     }
 

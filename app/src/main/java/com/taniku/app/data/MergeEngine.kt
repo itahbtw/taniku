@@ -78,6 +78,64 @@ private val MISSING = Any()
 private fun fieldValue(row: JSONObject, field: String): Any =
     if (row.has(field)) (row.opt(field) ?: JSONObject.NULL) else MISSING
 
+/** Salinan timestamp field tanpa `id` (id tidak pernah berubah antar perangkat). */
+private fun normalizedF(fields: JSONObject?): JSONObject {
+    val out = JSONObject()
+    fields?.keys()?.asSequence()?.forEach { field ->
+        if (field != "id") out.put(field, fields.opt(field))
+    }
+    return out
+}
+
+/** Gabung daftar penjualan per id: tambahan pembeli dari kedua perangkat dipertahankan. */
+private fun mergePenjualan(
+    baseArr: JSONArray?,
+    localArr: JSONArray?,
+    remoteArr: JSONArray?,
+): JSONArray {
+    fun byId(arr: JSONArray?): LinkedHashMap<String, JSONObject> {
+        val map = LinkedHashMap<String, JSONObject>()
+        arr?.objects()?.forEach { sale ->
+            val id = toText(sale.opt("id"))
+            if (id.isNotEmpty() && id != "0") map[id] = sale
+        }
+        return map
+    }
+    val baseMap = byId(baseArr)
+    val localMap = byId(localArr)
+    val remoteMap = byId(remoteArr)
+    val order = LinkedHashSet<String>()
+    order += baseMap.keys
+    order += localMap.keys
+    order += remoteMap.keys
+    val result = JSONArray()
+    order.forEach { id ->
+        val b = baseMap[id]
+        val l = localMap[id]
+        val r = remoteMap[id]
+        val chosen: JSONObject? = when {
+            l != null && r != null -> when {
+                stableStringify(l) == stableStringify(r) -> l
+                b != null && stableStringify(l) == stableStringify(b) -> r
+                b != null && stableStringify(r) == stableStringify(b) -> l
+                // Keduanya mengedit penjualan yang sama: ambil yang tanggalnya
+                // lebih baru; seri -> versi lokal (perangkat ini).
+                r.optString("tglJual") > l.optString("tglJual") -> r
+                else -> l
+            }
+            l != null -> if (b == null || stableStringify(l) != stableStringify(b)) l else null
+            r != null -> if (b == null || stableStringify(r) != stableStringify(b)) r else null
+            else -> null
+        }
+        if (chosen != null) result.put(chosen.deepCopy())
+    }
+    // Penjualan tanpa id (data sangat lama) dipertahankan dari sisi lokal.
+    if (localMap.isEmpty() && remoteMap.isEmpty()) {
+        localArr?.objects()?.forEach { result.put(it.deepCopy()) }
+    }
+    return result
+}
+
 /**
  * Port mergeData() versi web: menggabungkan data lokal dan server dengan
  * metadata per field. Perubahan field dari dua perangkat digabung; konflik
@@ -159,6 +217,11 @@ fun mergeData(
                     val lf = toNumber(localFields.opt(field))
                     val rf = toNumber(remoteFields.opt(field))
                     val value: Any = when {
+                        field == "penjualan" -> mergePenjualan(
+                            baseRow.optJSONArray(field),
+                            localRow.optJSONArray(field),
+                            remoteRow.optJSONArray(field),
+                        )
                         lf > rf -> fieldValue(localRow, field)
                         rf > lf -> fieldValue(remoteRow, field)
                         localRow.has(field) -> localRow.opt(field) ?: JSONObject.NULL
@@ -204,6 +267,43 @@ fun mergeData(
             }
         }
     }
+    // Integritas referensial: record anak yang induknya terhapus (atau tidak
+    // ada) tidak boleh hidup kembali hanya karena editnya lebih baru dari
+    // tombstone induk. Anak yatim diubah menjadi tombstone agar ikut terkirim
+    // sebagai penghapusan, bukan muncul sebagai data yang tak bisa dihapus UI.
+    fun tombstoneU(uid: String): Long = maxOf(
+        metaU(baseMeta, uid), metaU(localMeta, uid), metaU(remote.meta, uid), metaU(mergedMeta, uid),
+    )
+    val liveLahanIds = result.optJSONArray(Collections.LAHAN)?.objects()
+        ?.map { it.idOf() }?.toSet() ?: emptySet()
+    val keptMusim = JSONArray()
+    val liveMusimIds = mutableSetOf<Long>()
+    result.optJSONArray(Collections.MUSIM)?.objects()?.forEach { row ->
+        val uid = uidOf(Collections.MUSIM, row.idOf())
+        val lahanId = toNumber(row.opt("lahanId")).toLong()
+        if (lahanId in liveLahanIds) {
+            keptMusim.put(row)
+            liveMusimIds += row.idOf()
+        } else {
+            val parentU = tombstoneU(uidOf(Collections.LAHAN, lahanId))
+            mergedMeta.put(uid, tombstone(maxOf(tombstoneU(uid), parentU), row))
+        }
+    }
+    result.put(Collections.MUSIM, keptMusim)
+    listOf(Collections.AKTIVITAS, Collections.PANEN).forEach { key ->
+        val kept = JSONArray()
+        result.optJSONArray(key)?.objects()?.forEach { row ->
+            val uid = uidOf(key, row.idOf())
+            val musimId = toNumber(row.opt("musimId")).toLong()
+            if (musimId in liveMusimIds) {
+                kept.put(row)
+            } else {
+                val parentU = tombstoneU(uidOf(Collections.MUSIM, musimId))
+                mergedMeta.put(uid, tombstone(maxOf(tombstoneU(uid), parentU), row))
+            }
+        }
+        result.put(key, kept)
+    }
     return MergeResult(result, mergedMeta)
 }
 
@@ -244,7 +344,8 @@ fun computeChangesFor(
         val previous = baseMeta.optJSONObject(uid) ?: JSONObject()
         val changed = current.optLong("u", 0L) != previous.optLong("u", 0L) ||
             (current.optInt("d", 0) != 0) != (previous.optInt("d", 0) != 0) ||
-            stableStringify(current.optJSONObject("f")) != stableStringify(previous.optJSONObject("f"))
+            stableStringify(normalizedF(current.optJSONObject("f"))) !=
+                stableStringify(normalizedF(previous.optJSONObject("f")))
         if (!changed) return@forEach
 
         val parts = uid.split(":")
@@ -290,8 +391,18 @@ fun stampChanges(previous: JSONObject?, next: JSONObject, meta: JSONObject, now:
         after.forEach { (uid, row) ->
             val old = before[uid]
             if (old == null || stableStringify(old) != stableStringify(row)) {
-                val fields = JSONObject()
-                row.keys().asSequence().forEach { field ->
+                // Pertahankan timestamp field dari edit sebelumnya; hanya
+                // field yang berubah pada simpan ini yang diperbarui. Field
+                // yang dihapus ikut distempel agar penghapusannya bisa menang
+                // dalam merge per field (mis. batal semua penjualan).
+                val fields = meta.optJSONObject(uid)?.optJSONObject("f")?.deepCopy()
+                    ?: JSONObject()
+                fields.remove("id")
+                val union = LinkedHashSet<String>()
+                old?.keys()?.asSequence()?.forEach { union += it }
+                row.keys().asSequence().forEach { union += it }
+                union.forEach { field ->
+                    if (field == "id") return@forEach
                     val oldHas = old != null && old.has(field)
                     val newHas = row.has(field)
                     if (old == null || oldHas != newHas ||
@@ -311,8 +422,10 @@ fun stampChanges(previous: JSONObject?, next: JSONObject, meta: JSONObject, now:
 }
 
 /**
- * Metadata setelah perubahan berhasil dikirim: server menimpa waktu semua
- * field dengan waktu server (lihat sync.php), jadi salinan lokal disamakan.
+ * Metadata setelah perubahan berhasil dikirim. Server menyimpan timestamp
+ * per field yang dikirim klien (`f`), jadi salinan lokal mempertahankan
+ * waktu edit tiap field; hanya waktu record (`u`) yang disamakan ke waktu
+ * server agar tidak terdeteksi berubah lagi.
  */
 fun markPushed(changes: List<Change>, meta: JSONObject, serverMs: Long): JSONObject {
     val next = meta.deepCopy()
@@ -325,9 +438,11 @@ fun markPushed(changes: List<Change>, meta: JSONObject, serverMs: Long): JSONObj
                 put("f", JSONObject())
             })
         } else {
-            val fields = JSONObject()
-            change.rec.keys().asSequence().forEach { field ->
-                if (field != "id") fields.put(field, serverMs)
+            val fields = normalizedF(change.fields)
+            if (fields.length() == 0) {
+                change.rec.keys().asSequence().forEach { field ->
+                    if (field != "id") fields.put(field, serverMs)
+                }
             }
             next.put(change.uid, JSONObject().apply {
                 put("u", serverMs)

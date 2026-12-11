@@ -541,4 +541,118 @@ class DataLogicTest {
         val result = adoptOfflineChanges(snapshot, emptyData(), JSONObject(), BaseState(1, emptyData(), JSONObject()), 7, SystemTime)
         assertEquals(0, result.applied)
     }
+    // ============ REGRESI PERBAIKAN AUDIT ============
+
+    @Test
+    fun `f berisi id dari server tidak memicu push ulang`() {
+        val record = row("id" to 1, "nama" to "Kebun")
+        val d = data("lahan" to JSONArray().put(record))
+        val baseMeta = meta(
+            "lahan:1" to metaEntry(
+                2000,
+                fields = JSONObject().put("id", 2000).put("nama", 2000),
+            ),
+        )
+        val localMeta = meta(
+            "lahan:1" to metaEntry(2000, fields = JSONObject().put("nama", 2000)),
+        )
+        val now: TimeProvider = TimeProvider { 3000L }
+        val changes = computeChangesFor(d.deepCopy(), localMeta, BaseState(1, d, baseMeta), now)
+        assertEquals(0, changes.size)
+    }
+
+    @Test
+    fun `stampChanges mempertahankan timestamp lama dan menstempel field terhapus`() {
+        val meta = meta(
+            "lahan:1" to metaEntry(
+                100,
+                fields = JSONObject().put("nama", 100).put("luas", 100).put("catatan", 100),
+            ),
+        )
+        val before = data(
+            "lahan" to JSONArray().put(row("id" to 1, "nama" to "A", "luas" to 10, "catatan" to "x")),
+        )
+        val after = data(
+            "lahan" to JSONArray().put(row("id" to 1, "nama" to "B", "luas" to 10)),
+        )
+        stampChanges(before, after, meta, 200L)
+        val f = meta.getJSONObject("lahan:1").getJSONObject("f")
+        assertEquals(200L, f.getLong("nama"))
+        assertEquals(100L, f.getLong("luas"))
+        assertEquals(200L, f.getLong("catatan"))
+        assertTrue(!f.has("id"))
+    }
+
+    @Test
+    fun `merge penjualan mempertahankan pembeli baru dari dua perangkat`() {
+        fun sale(id: Long, pembeli: String) = row(
+            "id" to id,
+            "pembeli" to pembeli,
+            "tglJual" to "2026-01-02",
+            "kuantitasJual" to 5,
+            "hargaSatuan" to 1000,
+        )
+        fun panen(sales: JSONArray) = row(
+            "id" to 3, "musimId" to 9, "kuantitas" to 100, "satuan" to "kg",
+            "penjualan" to sales,
+        )
+        fun full(p: JSONObject): JSONObject = data(
+            "lahan" to JSONArray().put(row("id" to 1, "nama" to "Kebun")),
+            "musimTanam" to JSONArray().put(row("id" to 9, "lahanId" to 1, "komoditas" to "Cabai")),
+            "panen" to JSONArray().put(p),
+        )
+        val baseMeta = meta(
+            "lahan:1" to metaEntry(1000),
+            "musimTanam:9" to metaEntry(1000),
+            "panen:3" to metaEntry(1000, fields = JSONObject().put("penjualan", 1000)),
+        )
+        val base = BaseState(1, full(panen(JSONArray().put(sale(10, "Lama")))), baseMeta)
+        val localData = full(
+            panen(JSONArray().put(sale(10, "Lama")).put(sale(11, "Baru Lokal"))),
+        )
+        val localMeta = JSONObject(baseMeta.toString())
+        localMeta.getJSONObject("panen:3").put("u", 2000)
+        val remoteData = full(
+            panen(JSONArray().put(sale(10, "Lama")).put(sale(12, "Baru Remote"))),
+        )
+        val remoteMeta = JSONObject(baseMeta.toString())
+        remoteMeta.getJSONObject("panen:3").put("u", 3000)
+        val remote = RemoteState(2, "perangkat-b", remoteData, remoteMeta)
+
+        val merged = mergeData(base, localData, localMeta, remote, "perangkat-a")
+        val sales = merged.data.getJSONArray("panen").getJSONObject(0).getJSONArray("penjualan")
+        assertEquals(3, sales.length())
+        val buyers = (0 until sales.length()).map { sales.getJSONObject(it).getString("pembeli") }.toSet()
+        assertEquals(setOf("Lama", "Baru Lokal", "Baru Remote"), buyers)
+    }
+
+    @Test
+    fun `mergeData menombstone anak yatim dari induk terhapus`() {
+        val baseData = data(
+            "lahan" to JSONArray().put(row("id" to 1, "nama" to "Kebun")),
+            "musimTanam" to JSONArray().put(row("id" to 9, "lahanId" to 1, "komoditas" to "Cabai")),
+            "aktivitas" to JSONArray().put(row("id" to 5, "musimId" to 9, "jenis" to "Pupuk")),
+        )
+        val baseMeta = meta(
+            "lahan:1" to metaEntry(1000),
+            "musimTanam:9" to metaEntry(1000),
+            "aktivitas:5" to metaEntry(1000),
+        )
+        val base = BaseState(1, baseData, baseMeta)
+
+        val localMeta = JSONObject(baseMeta.toString())
+        stampChanges(baseData, emptyData(), localMeta, 2000L)
+
+        val remoteData = JSONObject(baseData.toString())
+        remoteData.getJSONArray("aktivitas").getJSONObject(0).put("catatan", "editan remote")
+        val remoteMeta = JSONObject(baseMeta.toString())
+        remoteMeta.getJSONObject("aktivitas:5").put("u", 3000)
+        val remote = RemoteState(2, "perangkat-b", remoteData, remoteMeta)
+
+        val merged = mergeData(base, emptyData(), localMeta, remote, "perangkat-a")
+        assertEquals(0, merged.data.getJSONArray("musimTanam").length())
+        assertEquals(0, merged.data.getJSONArray("aktivitas").length())
+        assertEquals(1, merged.meta.getJSONObject("aktivitas:5").getInt("d"))
+    }
+
 }

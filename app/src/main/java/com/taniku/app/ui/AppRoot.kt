@@ -486,7 +486,7 @@ private fun MainScaffold(
                 append("\nIsi: ").append(preview.lahan).append(" lahan, ").append(preview.musim)
                     .append(" musim, ").append(preview.aktivitas).append(" aktivitas, ")
                     .append(preview.panen).append(" panen.")
-                append("\n\nData akun yang sedang aktif akan diganti dengan isi cadangan.")
+                append("\n\nIsi cadangan akan digabung dengan data akun yang sedang aktif, lalu disinkronkan.")
             },
             confirmText = "Pulihkan",
             onConfirm = {

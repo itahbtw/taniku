@@ -47,14 +47,21 @@ class LocalStore(context: Context) {
     @Synchronized
     fun migrateLegacyPrefs(): Int {
         var count = 0
+        val editor = legacyPrefs.edit()
         legacyPrefs.all.forEach { (rawKey, value) ->
-            if (!rawKey.startsWith("web_") || value !is String || value.isEmpty()) return@forEach
+            if (!rawKey.startsWith("web_")) return@forEach
+            // Salinan legacy dibuang setelah migrasi: kalau dibiarkan, key yang
+            // sudah dihapus aplikasi (mis. sesi saat logout) akan dibuat ulang
+            // dari salinan beku ini pada setiap cold start.
+            editor.remove(rawKey)
+            if (value !is String || value.isEmpty()) return@forEach
             val key = rawKey.removePrefix("web_")
             if (get(key) == null) {
                 set(key, value)
                 count++
             }
         }
+        editor.apply()
         return count
     }
 }
