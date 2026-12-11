@@ -1,9 +1,9 @@
 {
-  "versionCode": 20538,
-  "versionName": "2.6.0-beta.32",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.32/taniku-2.6.0-beta.32.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.32.",
+  "versionCode": 20539,
+  "versionName": "2.6.0-beta.33",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.33/taniku-2.6.0-beta.33.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.33.",
   "changes": [
-  "fix(ui): hapus tombol Mode Lapangan dari panel Tema"
+  "fix(ui): hapus kalimat penjelasan di bawah Ukuran Teks"
 ]
 }
