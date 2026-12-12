@@ -1,9 +1,9 @@
 {
-  "versionCode": 20550,
-  "versionName": "2.6.0-beta.44",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.44/taniku-2.6.0-beta.44.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.44.",
+  "versionCode": 20551,
+  "versionName": "2.6.0-beta.45",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.45/taniku-2.6.0-beta.45.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.45.",
   "changes": [
-  "fix(aktivitas): sublabel upah dipendekkan agar kartu tidak sesak"
+  "fix(sheet): scroll konten langsung bekerja di buka sheet penuh"
 ]
 }
