@@ -58,6 +58,14 @@ private val KATEGORI_BIAYA = listOf(
 )
 private val SATUAN_AKTIVITAS = listOf("kg", "batang", "biji", "liter", "hari", "kali", "unit", "ton")
 
+/** Kategori biaya awal yang masuk akal untuk jenis aktivitas tertentu (form baru). */
+private fun kategoriDefaultUntukJenis(jenis: String): String = when (jenis) {
+    "Pemupukan" -> "Pupuk"
+    "Penyemprotan", "Penyiangan" -> "Pestisida"
+    "Penanaman" -> "Benih"
+    else -> KATEGORI_BIAYA.first()
+}
+
 // ============ FORM LAHAN ============
 
 @Composable
@@ -227,7 +235,7 @@ fun AktivitasFormDialog(
             when {
                 kategoriCustom -> "Lainnya"
                 existingKategori.isNotEmpty() -> existingKategori
-                else -> KATEGORI_BIAYA.first()
+                else -> kategoriDefaultUntukJenis(JENIS_AKTIVITAS.first())
             },
         )
     }
@@ -293,13 +301,8 @@ fun AktivitasFormDialog(
                 jenis,
                 { value ->
                     jenis = value
-                    if (existing == null) {
-                        kategori = when (value) {
-                            "Pemupukan" -> "Pupuk"
-                            "Penyemprotan", "Penyiangan" -> "Pestisida"
-                            "Penanaman" -> "Benih"
-                            else -> kategori
-                        }
+                    if (existing == null && value in listOf("Pemupukan", "Penyemprotan", "Penyiangan", "Penanaman")) {
+                        kategori = kategoriDefaultUntukJenis(value)
                     }
                 },
                 modifier = Modifier.weight(1f),
