@@ -269,6 +269,7 @@ fun AktivitasFormDialog(
     var saprotanId by rememberSaveable { mutableStateOf(existing?.optLong("saprotanId") ?: 0L) }
     val saprotanDipilih = saprotanList.firstOrNull { it.idOf() == saprotanId }
     val satuanEfektif = if (satuanPilihan == "Lainnya") satuanLain.trim() else satuanPilihan
+    val kategoriEfektif = if (kategori == "Lainnya") kategoriLain.trim() else kategori
     val isTenagaKerja = sarana.lowercase().contains("tenaga kerja") ||
         sarana.trim().lowercase() == "tenaga"
     val jenisEfektif = if (jenis == "Lainnya") jenisLain.trim() else jenis
@@ -363,13 +364,15 @@ fun AktivitasFormDialog(
             Spacer(Modifier.height(8.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LabeledField(
-                "Sarana",
-                sarana,
-                { pilihSarana(it) },
-                modifier = Modifier.weight(1f),
-                placeholder = "Pupuk Urea",
-            )
+            if (!saprotanAktif) {
+                LabeledField(
+                    "Sarana",
+                    sarana,
+                    { pilihSarana(it) },
+                    modifier = Modifier.weight(1f),
+                    placeholder = "Pupuk Urea",
+                )
+            }
             LabeledField("Jumlah", jumlah, { jumlah = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal)
         }
         if (saprotanCocok != null && !isTenagaKerja) {
@@ -396,19 +399,23 @@ fun AktivitasFormDialog(
                     modifier = Modifier.weight(1f),
                 )
             }
-            SelectField(
-                "Kategori Biaya *",
-                KATEGORI_BIAYA.map { it to it },
-                kategori,
-                { kategori = it },
-                modifier = Modifier.weight(1f),
-            )
+            if (saprotanAktif) {
+                LabeledField("Kategori Biaya *", kategoriEfektif, {}, modifier = Modifier.weight(1f), readOnly = true)
+            } else {
+                SelectField(
+                    "Kategori Biaya *",
+                    KATEGORI_BIAYA.map { it to it },
+                    kategori,
+                    { kategori = it },
+                    modifier = Modifier.weight(1f),
+                )
+            }
         }
         if (satuanPilihan == "Lainnya" && !saprotanAktif) {
             Spacer(Modifier.height(8.dp))
             LabeledField("Tulis satuan", satuanLain, { satuanLain = it }, placeholder = "mis. karung")
         }
-        if (kategori == "Lainnya") {
+        if (kategori == "Lainnya" && !saprotanAktif) {
             Spacer(Modifier.height(8.dp))
             LabeledField("Tulis kategori biaya", kategoriLain, { kategoriLain = it })
         }
@@ -426,7 +433,7 @@ fun AktivitasFormDialog(
         )
         if (saprotanCocok != null && !isTenagaKerja) {
             Text(
-                "Sarana dari stok Saprotan — isi di sini hanya upah bila ada (boleh kosong).",
+                "Hanya upah — boleh kosong bila tanpa upah.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
