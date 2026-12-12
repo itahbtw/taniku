@@ -60,7 +60,7 @@ fun ThemeSheet(
             .filter { it != ThemePalette.DINAMIS || Build.VERSION.SDK_INT >= 31 }
             .groupBy { it.spec().group }
     }
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier
