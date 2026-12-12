@@ -1,9 +1,9 @@
 {
-  "versionCode": 20541,
-  "versionName": "2.6.0-beta.35",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.35/taniku-2.6.0-beta.35.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.35.",
+  "versionCode": 20542,
+  "versionName": "2.6.0-beta.36",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.36/taniku-2.6.0-beta.36.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.36.",
   "changes": [
-  "feat(tour): ganti popup onboarding dengan Coach Marks sorotan elemen"
+  "feat(aktivitas): kartu menampilkan total biaya termasuk nilai stok terpakai"
 ]
 }
