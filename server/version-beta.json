@@ -1,9 +1,9 @@
 {
-  "versionCode": 20551,
-  "versionName": "2.6.0-beta.45",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.45/taniku-2.6.0-beta.45.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.45.",
+  "versionCode": 20552,
+  "versionName": "2.6.0-beta.46",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.46/taniku-2.6.0-beta.46.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.46.",
   "changes": [
-  "fix(sheet): scroll konten langsung bekerja di buka sheet penuh"
+  "feat(material3): samakan komponen dengan Material3 1.5"
 ]
 }
