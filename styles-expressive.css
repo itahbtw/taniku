@@ -384,10 +384,11 @@ html[data-theme="dark"] .saprotan-bar {
 .modal .form-group {
   position: relative;
   margin-bottom: 4px;
+  padding-top: 8px;
 }
 .modal .form-group .form-label {
   position: absolute;
-  top: -8px;
+  top: 0;
   left: 10px;
   background: var(--card);
   padding: 0 4px;
