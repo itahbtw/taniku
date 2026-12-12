@@ -1,13 +1,24 @@
 package com.taniku.app.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.taniku.app.BuildConfig
 
 private val FAQ = listOf(
     "Mulai dari mana?" to
@@ -25,7 +36,7 @@ private val FAQ = listOf(
     "Teks terlalu kecil dibaca di kebun?" to
         "Sesuaikan Ukuran font di Pengaturan Android (Setelan > Tampilan > Ukuran font) — aplikasi mengikutinya otomatis. Di bawah matahari terik, mode Gelap di Menu > Tema & warna juga bisa membantu.",
     "Kenapa data tidak sinkron?" to
-        "Pastikan internet tersambung dan akun sudah masuk. Buka Menu lalu Sinkron sekarang. Data tetap tersimpan lokal meski sinkron gagal.",
+        "Pastikan internet tersambung dan akun sudah masuk. Buka Menu > Akun & Sinkronisasi, lalu ketuk Sinkron sekarang. Data tetap tersimpan lokal meski sinkron gagal.",
     "Apa arti badge Offline?" to
         "Aplikasi sedang memakai data lokal. Saat koneksi kembali, perubahan akan dicoba disinkronkan lagi.",
     "Bagaimana mencadangkan data?" to
@@ -53,6 +64,52 @@ fun HelpDialog(onDismiss: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Spacer(Modifier.height(14.dp))
+            SectionTitle("Tentang Taniku")
+            Text(
+                "Taniku membantu mencatat lahan, musim tanam, aktivitas, biaya, panen, dan laporan laba-rugi usahatani cabai. Data tersinkron otomatis lewat akun.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            Surface(
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(12.dp)) {
+                    Text("Versi aplikasi", style = MaterialTheme.typography.labelSmall)
+                    Text("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", fontWeight = FontWeight.Bold)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            val context = LocalContext.current
+            AboutLink("🌐", "Website Taniku", BuildConfig.SITE_URL) { openUrl(context, it) }
+            AboutLink("💾", "Repository GitHub", "https://github.com/itahbtw/taniku") { openUrl(context, it) }
+            AboutLink("⬇️", "Unduh APK terbaru", "https://github.com/itahbtw/taniku/releases/latest") { openUrl(context, it) }
+            AboutLink("🐞", "Lapor masalah", "https://github.com/itahbtw/taniku/issues") { openUrl(context, it) }
+            AboutLink("👤", "Pengembang", "https://github.com/itahbtw") { openUrl(context, it) }
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Dibuat sebagai aplikasi pencatatan usahatani. Kode sumber tersedia di GitHub.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
+    }
+}
+
+@Composable
+private fun AboutLink(icon: String, label: String, url: String, onOpen: (String) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable { onOpen(url) }
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(icon)
+        Spacer(Modifier.width(12.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }

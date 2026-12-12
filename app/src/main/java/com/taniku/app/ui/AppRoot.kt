@@ -89,7 +89,6 @@ import com.taniku.app.data.ThemeMode
 import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.ToastType
 import com.taniku.app.data.UiState
-import com.taniku.app.ui.components.AboutDialog
 import com.taniku.app.ui.components.FloatingNavBar
 import com.taniku.app.ui.components.HelpDialog
 import com.taniku.app.ui.components.TanikuHeader
@@ -188,7 +187,6 @@ private fun MainScaffold(
     var themeOpen by rememberSaveable { mutableStateOf(false) }
     var updateOpen by rememberSaveable { mutableStateOf(false) }
     var accountOpen by rememberSaveable { mutableStateOf(false) }
-    var aboutOpen by rememberSaveable { mutableStateOf(false) }
     var helpOpen by rememberSaveable { mutableStateOf(false) }
     var authOpen by rememberSaveable { mutableStateOf(false) }
     var authMessage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -393,13 +391,11 @@ private fun MainScaffold(
             onOpenAccount = {
                 if (state.auth == null) authOpen = true else accountOpen = true
             },
-            onSync = { repo.syncNow(manual = true) },
             onExport = { pendingExport = true },
             onImport = { importLauncher.launch(arrayOf("*/*")) },
             onOpenTheme = { themeOpen = true },
             onCheckUpdate = { updateOpen = true },
             onOpenHelp = { helpOpen = true },
-            onOpenAbout = { aboutOpen = true },
             onLogout = { repo.logout() },
         )
     }
@@ -426,9 +422,6 @@ private fun MainScaffold(
     }
     if (accountOpen && state.auth != null) {
         AccountDialog(repo, state, onDismiss = { accountOpen = false })
-    }
-    if (aboutOpen) {
-        AboutDialog(onDismiss = { aboutOpen = false })
     }
     if (helpOpen) {
         HelpDialog(onDismiss = { helpOpen = false })

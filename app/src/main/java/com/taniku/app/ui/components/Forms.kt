@@ -275,6 +275,14 @@ fun AktivitasFormDialog(
     val jenisEfektif = if (jenis == "Lainnya") jenisLain.trim() else jenis
     val saprotanRelevan = saprotanUntukJenis(saprotanList, jenisEfektif)
     val saprotanAktif = saprotanId != 0L && saprotanRelevan.any { it.idOf() == saprotanId }
+    val kategoriManualTerkunci = existing == null && !saprotanAktif &&
+        (isTenagaKerja || jenisEfektif in listOf("Pemupukan", "Penyemprotan", "Penyiangan", "Penanaman"))
+    val kategoriTampil = when {
+        saprotanAktif -> kategoriEfektif
+        kategoriManualTerkunci && isTenagaKerja -> "Tenaga kerja"
+        kategoriManualTerkunci -> kategoriDefaultUntukJenis(jenisEfektif)
+        else -> kategoriEfektif
+    }
     fun pilihSarana(value: String) {
         sarana = value
         val dipilih = saprotanList.firstOrNull { it.idOf() == saprotanId }
@@ -400,8 +408,8 @@ fun AktivitasFormDialog(
                     modifier = Modifier.weight(1f),
                 )
             }
-            if (saprotanAktif) {
-                LabeledField("Kategori Biaya *", kategoriEfektif, {}, modifier = Modifier.weight(1f), readOnly = true)
+            if (saprotanAktif || kategoriManualTerkunci) {
+                LabeledField("Kategori Biaya *", kategoriTampil, {}, modifier = Modifier.weight(1f), readOnly = true)
             } else {
                 SelectField(
                     "Kategori Biaya *",
@@ -416,7 +424,7 @@ fun AktivitasFormDialog(
             Spacer(Modifier.height(4.dp))
             LabeledField("Tulis satuan", satuanLain, { satuanLain = it }, placeholder = "mis. karung")
         }
-        if (kategori == "Lainnya" && !saprotanAktif) {
+        if (kategori == "Lainnya" && !saprotanAktif && !kategoriManualTerkunci) {
             Spacer(Modifier.height(4.dp))
             LabeledField("Tulis kategori biaya", kategoriLain, { kategoriLain = it })
         }
@@ -460,7 +468,7 @@ fun AktivitasFormDialog(
                     put("sarana", sarana)
                     put("jumlah", parseNumber(jumlah))
                     put("satuan", if (satuanPilihan == "Lainnya") satuanLain.trim() else satuanPilihan)
-                    put("kategori", if (kategori == "Lainnya") kategoriLain.trim() else kategori)
+                    put("kategori", kategoriTampil)
                     put("nominal", parseNumber(nominal))
                     put("catatan", catatan)
                 }

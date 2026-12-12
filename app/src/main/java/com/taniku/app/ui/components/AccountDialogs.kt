@@ -306,13 +306,11 @@ fun MenuSheet(
     state: UiState,
     onDismiss: () -> Unit,
     onOpenAccount: () -> Unit,
-    onSync: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
     onOpenTheme: () -> Unit,
     onCheckUpdate: () -> Unit,
     onOpenHelp: () -> Unit,
-    onOpenAbout: () -> Unit,
     onLogout: () -> Unit,
 ) {
     val loggedIn = state.auth != null
@@ -324,11 +322,6 @@ fun MenuSheet(
                     "Akun & Sinkronisasi",
                     state.auth?.email ?: "Belum masuk",
                 ) { onDismiss(); onOpenAccount() },
-                MenuEntry(
-                    Icons.Filled.Refresh,
-                    "Sinkron sekarang",
-                    if (loggedIn) state.syncMessage else null,
-                ) { onDismiss(); onSync() },
             ),
         )
         add(
@@ -352,7 +345,6 @@ fun MenuSheet(
                     onDismiss()
                     onOpenHelp()
                 },
-                MenuEntry(Icons.Filled.Info, "Tentang Taniku") { onDismiss(); onOpenAbout() },
             ),
         )
         if (loggedIn) {
@@ -465,6 +457,11 @@ fun AccountDialog(repo: TanikuRepository, state: UiState, onDismiss: () -> Unit)
                 Column(Modifier.padding(12.dp)) {
                     Text("Status sinkronisasi", style = MaterialTheme.typography.labelSmall)
                     Text(state.syncMessage, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.material3.Button(
+                        onClick = { repo.syncNow(manual = true) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text("Sinkron sekarang") }
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -670,53 +667,4 @@ fun UpdateDialog(
         confirmButton = { Button(onClick = onDownload) { Text("Unduh APK") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Nanti") } },
     )
-}
-
-@Composable
-fun AboutDialog(onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    FormDialog(title = "Tentang Taniku", onDismiss = onDismiss) {
-        Text(
-            "Taniku membantu mencatat lahan, musim tanam, aktivitas, biaya, panen, dan laporan laba-rugi usahatani cabai. Data tersinkron otomatis lewat akun.",
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Spacer(Modifier.height(10.dp))
-        androidx.compose.material3.Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(12.dp)) {
-                Text("Versi aplikasi", style = MaterialTheme.typography.labelSmall)
-                Text("${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})", fontWeight = FontWeight.Bold)
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        AboutLink("🌐", "Website Taniku", BuildConfig.SITE_URL) { openUrl(context, it) }
-        AboutLink("💾", "Repository GitHub", "https://github.com/itahbtw/taniku") { openUrl(context, it) }
-        AboutLink("⬇️", "Unduh APK terbaru", "https://github.com/itahbtw/taniku/releases/latest") { openUrl(context, it) }
-        AboutLink("🐞", "Lapor masalah", "https://github.com/itahbtw/taniku/issues") { openUrl(context, it) }
-        AboutLink("👤", "Pengembang", "https://github.com/itahbtw") { openUrl(context, it) }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            "Dibuat sebagai aplikasi pencatatan usahatani. Kode sumber tersedia di GitHub.",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
-
-@Composable
-private fun AboutLink(icon: String, label: String, url: String, onOpen: (String) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clickable { onOpen(url) }
-            .padding(vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(icon)
-        Spacer(Modifier.width(12.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-    }
 }
