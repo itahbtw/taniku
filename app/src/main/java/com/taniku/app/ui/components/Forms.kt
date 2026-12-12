@@ -315,6 +315,7 @@ fun AktivitasFormDialog(
             Spacer(Modifier.height(8.dp))
             LabeledField("Tulis jenis aktivitas", jenisLain, { jenisLain = it })
         }
+        Spacer(Modifier.height(8.dp))
         if (saprotanRelevan.isNotEmpty()) {
             SelectField(
                 "Saprotan (dari stok)",
@@ -679,7 +680,7 @@ fun PanenFormDialog(
                             }
                         }
                         LabeledField("Pembeli *", row.pembeli, { rows[index] = row.copy(pembeli = it) }, placeholder = "Nama pembeli / pengepul")
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             DateField(
                                 "Tanggal Jual *", row.tglJual, { rows[index] = row.copy(tglJual = it) },
@@ -690,7 +691,7 @@ fun PanenFormDialog(
                                 modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal,
                             )
                         }
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         LabeledField(
                             "Harga per $satuan (Rp) *", row.hargaSatuan, { rows[index] = row.copy(hargaSatuan = it) },
                             keyboardType = KeyboardType.Number, placeholder = "5500",
