@@ -1,9 +1,9 @@
 {
-  "versionCode": 20555,
-  "versionName": "2.6.0-beta.49",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.49/taniku-2.6.0-beta.49.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.49.",
+  "versionCode": 20556,
+  "versionName": "2.6.0-beta.50",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.50/taniku-2.6.0-beta.50.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.50.",
   "changes": [
-  "feat(tema): panel Tema dibuka penuh lagi"
+  "fix(form): field dropdown dan tanggal selalu satu baris"
 ]
 }
