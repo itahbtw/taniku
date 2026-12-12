@@ -660,14 +660,13 @@ fun PanenFormDialog(
         }
 
         if (sudahDijual) {
-            Spacer(Modifier.height(4.dp))
             rows.forEachIndexed { index, row ->
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 ) {
-                    Column(Modifier.padding(10.dp)) {
+                    Column(Modifier.padding(start = 10.dp, end = 10.dp, top = 6.dp, bottom = 10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 "Pembeli ${index + 1}",

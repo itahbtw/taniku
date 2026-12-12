@@ -1,6 +1,8 @@
 package com.taniku.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,6 +78,7 @@ import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
@@ -151,23 +154,32 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
 
         if (hasFilter) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Menampilkan", style = MaterialTheme.typography.bodySmall)
-                if (filterLahanId != 0L) {
-                    Spacer(Modifier.width(4.dp))
-                    Chip(filterLahan?.text("nama") ?: "Lahan terhapus")
+                Text("Menampilkan", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
+                FlowRow(
+                    Modifier.weight(1f).padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    if (filterLahanId != 0L) {
+                        Chip(filterLahan?.text("nama") ?: "Lahan terhapus")
+                    }
+                    if (filterKomoditas.isNotEmpty()) {
+                        Chip(filterKomoditas)
+                    }
+                    if (dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
+                        val rentang = when {
+                            dateFrom.isNotEmpty() && dateTo.isNotEmpty() ->
+                                "${formatTanggal(dateFrom)} – ${formatTanggal(dateTo)}"
+                            dateFrom.isNotEmpty() -> "≥ ${formatTanggal(dateFrom)}"
+                            else -> "≤ ${formatTanggal(dateTo)}"
+                        }
+                        Chip(rentang)
+                    }
                 }
-                if (filterKomoditas.isNotEmpty()) {
-                    Spacer(Modifier.width(4.dp))
-                    Chip(filterKomoditas)
-                }
-                if (dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
-                    Spacer(Modifier.width(4.dp))
-                    Chip("${formatTanggal(dateFrom.ifEmpty { null })} – ${formatTanggal(dateTo.ifEmpty { null })}")
-                }
-                Text(" ${filtered.size} dari ${semua.size}", style = MaterialTheme.typography.bodySmall)
+                Text("${filtered.size} dari ${semua.size}", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
                 TextButton(onClick = { filterLahanId = 0L; filterKomoditas = ""; dateFrom = ""; dateTo = "" }) { Text("Hapus") }
             }
         }
@@ -353,20 +365,20 @@ sales.firstOrNull()?.let { s ->
                 filterLahanId.toString(),
                 { filterLahanId = it.toLongOrNull() ?: 0L },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             SelectField(
                 "Komoditas",
                 listOf("" to "Semua komoditas") + komoditasList.map { it to it },
                 filterKomoditas,
                 { filterKomoditas = it },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DateField("Dari tanggal", dateFrom, { value ->
+                DateField("Dari", dateFrom, { value ->
                     dateFrom = value
                     if (dateTo.isNotEmpty() && value > dateTo) dateTo = value
                 }, modifier = Modifier.weight(1f))
-                DateField("Sampai tanggal", dateTo, { value ->
+                DateField("Sampai", dateTo, { value ->
                     dateTo = value
                     if (dateFrom.isNotEmpty() && dateFrom > value) dateFrom = value
                 }, modifier = Modifier.weight(1f))

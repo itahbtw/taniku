@@ -1,6 +1,8 @@
 package com.taniku.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,6 +76,7 @@ import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
 
 @Composable
+@OptIn(ExperimentalLayoutApi::class)
 fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
@@ -152,23 +155,26 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                 else -> ""
             }
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("Menampilkan", style = MaterialTheme.typography.bodySmall)
-                if (filterLokasi.isNotEmpty()) {
-                    Spacer(Modifier.width(4.dp))
-                    Chip(filterLokasi)
+                Text("Menampilkan", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
+                FlowRow(
+                    Modifier.weight(1f).padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    if (filterLokasi.isNotEmpty()) {
+                        Chip(filterLokasi)
+                    }
+                    if (filterKomoditas.isNotEmpty()) {
+                        Chip(filterKomoditas)
+                    }
+                    if (luasTeks.isNotEmpty()) {
+                        Chip(luasTeks)
+                    }
                 }
-                if (filterKomoditas.isNotEmpty()) {
-                    Spacer(Modifier.width(4.dp))
-                    Chip(filterKomoditas)
-                }
-                if (luasTeks.isNotEmpty()) {
-                    Spacer(Modifier.width(4.dp))
-                    Chip(luasTeks)
-                }
-                Text(" ${filtered.size} dari ${all.size}", style = MaterialTheme.typography.bodySmall)
+                Text("${filtered.size} dari ${all.size}", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
                 TextButton(onClick = {
                     filterLokasi = ""
                     filterKomoditas = ""
@@ -258,7 +264,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                             }
                         }
                         if (aktif != null) {
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(4.dp))
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
@@ -290,7 +296,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                 }
                             }
                         } else {
-                            Spacer(Modifier.height(8.dp))
+                            Spacer(Modifier.height(4.dp))
                             OutlinedButton(
                                 onClick = { musimLahanId = id },
                                 modifier = Modifier.fillMaxWidth(),
@@ -372,14 +378,14 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
         }
         FormDialog(title = "Filter Lahan", onDismiss = { showFilter = false }) {
             SelectField("Lokasi", lokasiOptions, filterLokasi, { filterLokasi = it })
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             SelectField(
                 "Komoditas",
                 listOf("" to "Semua komoditas") + komoditasList.map { it to it },
                 filterKomoditas,
                 { filterKomoditas = it },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 com.taniku.app.ui.components.LabeledField(
                     "Min (m²)", filterLuasMin, { filterLuasMin = it },

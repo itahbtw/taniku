@@ -184,7 +184,7 @@ fun SelectField(
             enabled = enabled,
             singleLine = true,
             maxLines = 1,
-            label = { Text(label) },
+            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             trailingIcon = {
                 Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
             },
@@ -227,7 +227,7 @@ fun DateField(
             readOnly = true,
             singleLine = true,
             maxLines = 1,
-            label = { Text(label) },
+            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             trailingIcon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
         )
@@ -287,7 +287,7 @@ fun LabeledField(
         value = value,
         onValueChange = onValueChange,
         readOnly = readOnly,
-        label = { Text(label) },
+        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         placeholder = placeholder?.let { { Text(it) } },
         singleLine = singleLine,
         minLines = if (singleLine) 1 else 3,
@@ -308,7 +308,7 @@ fun PasswordField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label) },
+        label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         placeholder = placeholder?.let { { Text(it) } },
         singleLine = true,
         visualTransformation = if (visible) {
