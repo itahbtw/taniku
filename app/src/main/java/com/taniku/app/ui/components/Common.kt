@@ -533,6 +533,35 @@ fun rememberSheetContentScrollConnection(): NestedScrollConnection = remember {
     }
 }
 
+/** Bilah mode pilih-banyak: batal di kiri, jumlah terpilih, dan hapus di kanan. */
+@Composable
+fun SelectionBar(count: Int, onCancel: () -> Unit, onDelete: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onCancel) {
+                Icon(Icons.Filled.Close, contentDescription = "Batalkan pilihan")
+            }
+            Text(
+                "$count dipilih",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
+                maxLines = 1,
+            )
+            IconButton(onClick = onDelete) {
+                Icon(
+                    Icons.Filled.Delete,
+                    contentDescription = "Hapus terpilih",
+                    tint = MaterialTheme.colorScheme.error,
+                )
+            }
+        }
+    }
+}
+
 /** Tombol aksi baris dengan ukuran dan padding seragam. */
 @Composable
 fun RowIconButton(

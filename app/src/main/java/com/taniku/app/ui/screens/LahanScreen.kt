@@ -1,5 +1,10 @@
 package com.taniku.app.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.draw.clip
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,6 +45,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
 import com.taniku.app.ui.components.FilterButton
 import com.taniku.app.ui.components.RowIconButton
+import com.taniku.app.ui.components.SelectionBar
 import com.taniku.app.ui.components.parseNumberOrNull
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.groupedShape
@@ -74,6 +80,7 @@ import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
@@ -83,6 +90,9 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
     var filterLuasMax by rememberSaveable { mutableStateOf("") }
     var showFilter by rememberSaveable { mutableStateOf(false) }
     var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var showBulkDelete by remember { mutableStateOf(false) }
     var showForm by rememberSaveable { mutableStateOf(false) }
     var musimLahanId by rememberSaveable { mutableStateOf<Long?>(null) }
     var closeMusimId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -144,6 +154,14 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
         }
 
 
+        if (selectionMode) {
+            SelectionBar(
+                count = selectedIds.size,
+                onCancel = { selectionMode = false; selectedIds = emptySet() },
+                onDelete = { showBulkDelete = true },
+            )
+        }
+
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -170,11 +188,28 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                 val panenCount = remember(revision, id) {
                     repo.panenList().count { it.optLong("musimId") in musimIds }
                 }
+                val cardShape = groupedShape(index, filtered.size, outer = 24.dp)
+                val isSelected = id in selectedIds
                 Surface(
-                    onClick = { editId = id; showForm = true },
-                    shape = groupedShape(index, filtered.size, outer = 24.dp),
+                    shape = cardShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(cardShape)
+                        .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, cardShape) else Modifier)
+                        .combinedClickable(
+                            onClick = {
+                                if (selectionMode) {
+                                    selectedIds = if (isSelected) selectedIds - id else selectedIds + id
+                                } else {
+                                    editId = id; showForm = true
+                                }
+                            },
+                            onLongClick = {
+                                selectionMode = true
+                                selectedIds = selectedIds + id
+                            },
+                        ),
                 ) {
                     Column(Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.Top) {
@@ -289,6 +324,27 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
         )
     }
 
+    if (showBulkDelete) {
+        ConfirmDialog(
+            title = "Hapus item terpilih?",
+            message = "${selectedIds.size} item akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+            confirmText = "Hapus",
+            onConfirm = {
+                var firstError: String? = null
+                selectedIds.forEach { itemId ->
+                    val errorHapus = repo.deleteLahan(itemId)
+                    if (errorHapus != null && firstError == null) firstError = errorHapus
+                }
+                if (firstError != null) {
+                    repo.message(firstError, com.taniku.app.data.ToastType.ERROR)
+                }
+                selectedIds = emptySet()
+                selectionMode = false
+                showBulkDelete = false
+            },
+            onDismiss = { showBulkDelete = false },
+        )
+    }
     if (showFilter) {
         val lokasiOptions = remember(revision) {
             listOf("" to "Semua lokasi") + repo.lahanList()

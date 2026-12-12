@@ -1,5 +1,9 @@
 package com.taniku.app.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,6 +53,7 @@ import com.taniku.app.data.num
 import com.taniku.app.data.text
 import com.taniku.app.ui.components.ConfirmDialog
 import com.taniku.app.ui.components.RowIconButton
+import com.taniku.app.ui.components.SelectionBar
 import com.taniku.app.ui.components.DialogActions
 import com.taniku.app.ui.components.EmptyState
 import com.taniku.app.ui.components.FormDialog
@@ -72,6 +77,7 @@ private val KATEGORI_SAPROTAN = listOf("Pupuk", "Pestisida", "Benih", "Alat", "L
 private val SATUAN_SAPROTAN = listOf("kg", "batang", "biji", "liter", "karung", "roll", "unit", "ton", "gram")
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
@@ -80,6 +86,9 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
     var showFilter by rememberSaveable { mutableStateOf(false) }
     var showForm by rememberSaveable { mutableStateOf(false) }
     var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var showBulkDelete by remember { mutableStateOf(false) }
 
     val all = remember(revision) { repo.saprotanList() }
     val kategoriList = remember(revision) {
@@ -135,6 +144,14 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
         }
 
 
+        if (selectionMode) {
+            SelectionBar(
+                count = selectedIds.size,
+                onCancel = { selectionMode = false; selectedIds = emptySet() },
+                onDelete = { showBulkDelete = true },
+            )
+        }
+
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -154,11 +171,28 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                 val stok = repo.stokEfektif(row)
                 val minimum = row.num("stokMin")
                 val menipis = minimum > 0 && stok <= minimum
+                val cardShape = groupedShape(index, filtered.size, outer = 24.dp)
+                val isSelected = row.idOf() in selectedIds
                 Surface(
-                    onClick = { editId = row.idOf(); showForm = true },
-                    shape = groupedShape(index, filtered.size, outer = 24.dp),
+                    shape = cardShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(cardShape)
+                        .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, cardShape) else Modifier)
+                        .combinedClickable(
+                            onClick = {
+                                if (selectionMode) {
+                                    selectedIds = if (isSelected) selectedIds - row.idOf() else selectedIds + row.idOf()
+                                } else {
+                                    editId = row.idOf(); showForm = true
+                                }
+                            },
+                            onLongClick = {
+                                selectionMode = true
+                                selectedIds = selectedIds + row.idOf()
+                            },
+                        ),
                 ) {
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
@@ -248,6 +282,20 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
         )
     }
 
+    if (showBulkDelete) {
+        ConfirmDialog(
+            title = "Hapus item terpilih?",
+            message = "${selectedIds.size} item akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+            confirmText = "Hapus",
+            onConfirm = {
+                selectedIds.forEach { repo.deleteSaprotan(it) }
+                selectedIds = emptySet()
+                selectionMode = false
+                showBulkDelete = false
+            },
+            onDismiss = { showBulkDelete = false },
+        )
+    }
     if (showFilter) {
         FormDialog(title = "Filter Saprotan", onDismiss = { showFilter = false }) {
             SelectField(

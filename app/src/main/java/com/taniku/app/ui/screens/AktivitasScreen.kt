@@ -1,5 +1,10 @@
 package com.taniku.app.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.draw.clip
+
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +43,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.layout.size
 import com.taniku.app.ui.components.FilterButton
 import com.taniku.app.ui.components.RowIconButton
+import com.taniku.app.ui.components.SelectionBar
 import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.groupedShape
 import androidx.compose.runtime.getValue
@@ -72,6 +78,7 @@ import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
@@ -82,6 +89,9 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
     var showFilter by rememberSaveable { mutableStateOf(false) }
     var showForm by rememberSaveable { mutableStateOf(false) }
     var editId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
+    var showBulkDelete by remember { mutableStateOf(false) }
 
     val semua = remember(revision) { repo.aktivitasAll() }
     val saprotanById = remember(revision) { repo.saprotanList().associateBy { it.idOf() } }
@@ -145,6 +155,14 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
         }
 
 
+        if (selectionMode) {
+            SelectionBar(
+                count = selectedIds.size,
+                onCancel = { selectionMode = false; selectedIds = emptySet() },
+                onDelete = { showBulkDelete = true },
+            )
+        }
+
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -179,11 +197,28 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                     0.0
                 }
                 val totalBiaya = a.num("nominal") + nilaiStok
+                val cardShape = groupedShape(index, visible.size, outer = 24.dp)
+                val isSelected = a.idOf() in selectedIds
                 Surface(
-                    onClick = { editId = a.idOf(); showForm = true },
-                    shape = groupedShape(index, visible.size, outer = 24.dp),
+                    shape = cardShape,
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(cardShape)
+                        .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, cardShape) else Modifier)
+                        .combinedClickable(
+                            onClick = {
+                                if (selectionMode) {
+                                    selectedIds = if (isSelected) selectedIds - a.idOf() else selectedIds + a.idOf()
+                                } else {
+                                    editId = a.idOf(); showForm = true
+                                }
+                            },
+                            onLongClick = {
+                                selectionMode = true
+                                selectedIds = selectedIds + a.idOf()
+                            },
+                        ),
                 ) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
@@ -265,6 +300,20 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
 
     if (showForm) {
         AktivitasFormDialog(repo, editId, onDismiss = { showForm = false; editId = null })
+    }
+    if (showBulkDelete) {
+        ConfirmDialog(
+            title = "Hapus item terpilih?",
+            message = "${selectedIds.size} item akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+            confirmText = "Hapus",
+            onConfirm = {
+                selectedIds.forEach { repo.deleteAktivitas(it) }
+                selectedIds = emptySet()
+                selectionMode = false
+                showBulkDelete = false
+            },
+            onDismiss = { showBulkDelete = false },
+        )
     }
     if (showFilter) {
         val lahanOptions = remember(revision, filterLahanId) {
