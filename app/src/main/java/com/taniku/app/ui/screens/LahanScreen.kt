@@ -1,8 +1,6 @@
 package com.taniku.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,7 +74,6 @@ import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
 
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
 fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
@@ -147,42 +144,6 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
             }
         }
 
-        if (hasFilter) {
-            val luasTeks = when {
-                filterLuasMin.isNotEmpty() && filterLuasMax.isNotEmpty() -> "$filterLuasMin–$filterLuasMax m²"
-                filterLuasMin.isNotEmpty() -> "≥ $filterLuasMin m²"
-                filterLuasMax.isNotEmpty() -> "≤ $filterLuasMax m²"
-                else -> ""
-            }
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Menampilkan", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
-                FlowRow(
-                    Modifier.weight(1f).padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    if (filterLokasi.isNotEmpty()) {
-                        Chip(filterLokasi)
-                    }
-                    if (filterKomoditas.isNotEmpty()) {
-                        Chip(filterKomoditas)
-                    }
-                    if (luasTeks.isNotEmpty()) {
-                        Chip(luasTeks)
-                    }
-                }
-                Text("${filtered.size} dari ${all.size}", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
-                TextButton(onClick = {
-                    filterLokasi = ""
-                    filterKomoditas = ""
-                    filterLuasMin = ""
-                    filterLuasMax = ""
-                }) { Text("Hapus") }
-            }
-        }
 
         LazyColumn(
             state = listState,

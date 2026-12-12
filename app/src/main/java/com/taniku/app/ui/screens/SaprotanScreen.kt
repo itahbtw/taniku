@@ -1,8 +1,6 @@
 package com.taniku.app.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -74,7 +72,6 @@ private val KATEGORI_SAPROTAN = listOf("Pupuk", "Pestisida", "Benih", "Alat", "L
 private val SATUAN_SAPROTAN = listOf("kg", "batang", "biji", "liter", "karung", "roll", "unit", "ton", "gram")
 
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
 fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
@@ -138,30 +135,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
             }
         }
 
-        if (hasFilter) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Menampilkan", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
-                FlowRow(
-                    Modifier.weight(1f).padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    if (filterKategori.isNotEmpty()) {
-                        com.taniku.app.ui.components.Chip(filterKategori)
-                    }
-                    if (filterStok.isNotEmpty()) {
-                        com.taniku.app.ui.components.Chip(if (filterStok == "habis") "Habis" else "Menipis")
-                    }
-                }
-                Text("${filtered.size} dari ${all.size}", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
-                androidx.compose.material3.TextButton(
-                    onClick = { filterKategori = ""; filterStok = "" },
-                ) { Text("Hapus") }
-            }
-        }
 
         LazyColumn(
             state = listState,

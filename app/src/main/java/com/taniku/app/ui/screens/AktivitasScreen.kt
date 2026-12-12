@@ -1,7 +1,5 @@
 package com.taniku.app.ui.screens
 
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -74,7 +72,6 @@ import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
 
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
 fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
     val revision = state.revision
     var search by rememberSaveable { mutableStateOf("") }
@@ -148,39 +145,6 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
             }
         }
 
-        if (hasFilter) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text("Menampilkan", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
-                FlowRow(
-                    Modifier.weight(1f).padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    if (filterLahanId != 0L) {
-                        Chip(filterLahan?.text("nama") ?: "Lahan terhapus")
-                    }
-                    if (filterKomoditas.isNotEmpty()) {
-                        Chip(filterKomoditas)
-                    }
-                    if (dateFrom.isNotEmpty() || dateTo.isNotEmpty()) {
-                        val rentang = when {
-                            dateFrom.isNotEmpty() && dateTo.isNotEmpty() ->
-                                "${formatTanggal(dateFrom)} – ${formatTanggal(dateTo)}"
-                            dateFrom.isNotEmpty() -> "≥ ${formatTanggal(dateFrom)}"
-                            else -> "≤ ${formatTanggal(dateTo)}"
-                        }
-                        Chip(rentang)
-                    }
-                }
-                Text("${filtered.size} dari ${semua.size}", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false)
-                TextButton(onClick = { filterLahanId = 0L; filterKomoditas = ""; dateFrom = ""; dateTo = "" }) {
-                    Text("Hapus")
-                }
-            }
-        }
 
         LazyColumn(
             state = listState,
