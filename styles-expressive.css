@@ -297,6 +297,7 @@ body:has(#page-home:not(.hidden)) .app-main {
 .list-item-side {
   text-align: right;
   flex-shrink: 0;
+  margin-left: auto;
 }
 .list-item-title {
   font-size: 15px;
