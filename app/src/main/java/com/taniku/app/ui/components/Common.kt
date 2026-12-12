@@ -1,6 +1,5 @@
 package com.taniku.app.ui.components
 
-import android.app.DatePickerDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +74,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.unit.Velocity
+import com.taniku.app.data.today
 
 // ============ FORMAT ============
 
@@ -207,6 +207,7 @@ fun SelectField(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateField(
     label: String,
@@ -216,33 +217,7 @@ fun DateField(
     maxToday: Boolean = false,
     minValue: String? = null,
 ) {
-    val context = LocalContext.current
-    fun openPicker() {
-        val calendar = Calendar.getInstance()
-        if (value.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) {
-            try {
-                calendar.time = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(value)!!
-            } catch (e: Exception) {
-            }
-        }
-        DatePickerDialog(
-            context,
-            { _, year, month, day ->
-                onChange(String.format(Locale.US, "%04d-%02d-%02d", year, month + 1, day))
-            },
-            calendar.get(Calendar.YEAR),
-            calendar.get(Calendar.MONTH),
-            calendar.get(Calendar.DAY_OF_MONTH),
-        ).apply {
-            if (maxToday) datePicker.maxDate = System.currentTimeMillis()
-            if (minValue != null && minValue.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) {
-                try {
-                    datePicker.minDate = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(minValue)!!.time
-                } catch (e: Exception) {
-                }
-            }
-        }.show()
-    }
+    var showPicker by remember { mutableStateOf(false) }
     Box(modifier.fillMaxWidth()) {
         OutlinedTextField(
             value = value,
@@ -252,7 +227,44 @@ fun DateField(
             trailingIcon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
         )
-        Box(Modifier.matchParentSize().clickable { openPicker() })
+        Box(Modifier.matchParentSize().clickable { showPicker = true })
+    }
+    if (showPicker) {
+        val utc = remember { java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") } }
+        fun parseUtc(date: String): Long? = try {
+            if (date.matches(Regex("\\d{4}-\\d{2}-\\d{2}"))) utc.parse(date)?.time else null
+        } catch (e: Exception) {
+            null
+        }
+        val state = androidx.compose.material3.rememberDatePickerState(
+            initialSelectedDateMillis = parseUtc(value) ?: parseUtc(today()) ?: System.currentTimeMillis(),
+            selectableDates = object : androidx.compose.material3.SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val day = utc.format(java.util.Date(utcTimeMillis))
+                    if (maxToday && day > today()) return false
+                    if (minValue != null && minValue.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && day < minValue) return false
+                    return true
+                }
+
+                override fun isSelectableYear(year: Int): Boolean = true
+            },
+        )
+        androidx.compose.material3.DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                androidx.compose.material3.TextButton(
+                    onClick = {
+                        state.selectedDateMillis?.let { onChange(utc.format(java.util.Date(it))) }
+                        showPicker = false
+                    },
+                ) { Text("OK") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = { showPicker = false }) { Text("Batal") }
+            },
+        ) {
+            androidx.compose.material3.DatePicker(state = state, showModeToggle = false)
+        }
     }
 }
 
@@ -510,12 +522,12 @@ fun RowIconButton(
     contentDescription: String,
     onClick: () -> Unit,
 ) {
-    IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)) {
         Icon(
             icon,
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(24.dp),
         )
     }
 }
