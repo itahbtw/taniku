@@ -182,6 +182,8 @@ fun SelectField(
             onValueChange = {},
             readOnly = true,
             enabled = enabled,
+            singleLine = true,
+            maxLines = 1,
             label = { Text(label) },
             trailingIcon = {
                 Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
@@ -223,6 +225,8 @@ fun DateField(
             value = value,
             onValueChange = {},
             readOnly = true,
+            singleLine = true,
+            maxLines = 1,
             label = { Text(label) },
             trailingIcon = { Icon(Icons.Filled.DateRange, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
