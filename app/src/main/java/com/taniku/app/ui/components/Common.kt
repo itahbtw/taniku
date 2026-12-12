@@ -71,6 +71,10 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.unit.Velocity
 
 // ============ FORMAT ============
 
@@ -475,6 +479,27 @@ fun BackToTopButton(
                 Text("Ke atas")
             }
         }
+    }
+}
+
+/**
+ * Koneksi nested-scroll konten ModalBottomSheet: menelan sisa scroll ke atas
+ * (fling melewati batas bawah daftar) agar sheet tidak ikut tertarik/jitter.
+ * Tarik ke bawah untuk menutup tetap diteruskan ke sheet bawaan.
+ */
+@Composable
+fun rememberSheetContentScrollConnection(): NestedScrollConnection = remember {
+    object : NestedScrollConnection {
+        override fun onPostScroll(
+            consumed: Offset,
+            available: Offset,
+            source: NestedScrollSource,
+        ): Offset = if (available.y < 0f) available else Offset.Zero
+
+        override suspend fun onPostFling(
+            consumed: Velocity,
+            available: Velocity,
+        ): Velocity = if (available.y < 0f) available else Velocity.Zero
     }
 }
 

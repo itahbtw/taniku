@@ -27,6 +27,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +41,7 @@ import com.taniku.app.data.ThemeMode
 import com.taniku.app.data.ThemePalette
 import com.taniku.app.ui.theme.colorSchemeFor
 import com.taniku.app.ui.theme.spec
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 /** Pilihan mode (terang/gelap) dan palet warna, termasuk Monet dan palet ramah buta warna. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -62,9 +64,11 @@ fun ThemeSheet(
             .filter { it != ThemePalette.DINAMIS || Build.VERSION.SDK_INT >= 31 }
             .groupBy { it.spec().group }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier
+                .nestedScroll(rememberSheetContentScrollConnection())
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp)

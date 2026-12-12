@@ -63,6 +63,7 @@ import com.taniku.app.BuildConfig
 import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.UiState
 import com.taniku.app.data.text
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 
 fun openUrl(context: Context, url: String): Boolean {
     return try {
@@ -366,9 +367,11 @@ fun MenuSheet(
             )
         }
     }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState()) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier
+                .nestedScroll(rememberSheetContentScrollConnection())
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 16.dp)
