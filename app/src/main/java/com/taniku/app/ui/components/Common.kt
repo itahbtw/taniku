@@ -535,7 +535,7 @@ fun rememberSheetContentScrollConnection(): NestedScrollConnection = remember {
 
 /** Bilah mode pilih-banyak: batal di kiri, jumlah terpilih, dan hapus di kanan. */
 @Composable
-fun SelectionBar(count: Int, onCancel: () -> Unit, onDelete: () -> Unit) {
+fun SelectionBar(count: Int, onCancel: () -> Unit, onDelete: () -> Unit, total: Int = 0, onSelectAll: (() -> Unit)? = null) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(16.dp),
@@ -551,6 +551,9 @@ fun SelectionBar(count: Int, onCancel: () -> Unit, onDelete: () -> Unit) {
                 modifier = Modifier.weight(1f),
                 maxLines = 1,
             )
+            if (onSelectAll != null && count < total) {
+                TextButton(onClick = onSelectAll) { Text("Pilih semua") }
+            }
             IconButton(onClick = onDelete) {
                 Icon(
                     Icons.Filled.Delete,

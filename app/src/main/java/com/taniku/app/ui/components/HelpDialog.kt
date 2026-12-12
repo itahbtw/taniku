@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,7 +47,7 @@ private val FAQ = listOf(
 )
 
 @Composable
-fun HelpDialog(onDismiss: () -> Unit) {
+fun HelpDialog(onDismiss: () -> Unit, onReplayTour: () -> Unit = {}) {
     FormDialog(title = "Bantuan & FAQ", onDismiss = onDismiss) {
         Column {
             Text(
@@ -54,6 +55,11 @@ fun HelpDialog(onDismiss: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(
+                onClick = { onDismiss(); onReplayTour() },
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Putar ulang tur") }
             FAQ.forEach { (question, answer) ->
                 Spacer(Modifier.height(14.dp))
                 Text(question, style = MaterialTheme.typography.titleSmall)

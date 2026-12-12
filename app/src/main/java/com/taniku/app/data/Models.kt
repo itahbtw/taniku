@@ -472,6 +472,8 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
     }
 
     data.optJSONArray(Collections.RIWAYAT_STOK)?.objects()?.forEach { m ->
+        val sidMov = m.optLong("saprotanId")
+        if (sidMov > 0 && sidMov !in sapById) return@forEach
         items += HistoryItem(
             "saprotan",
             m.text("tanggal").ifEmpty { today() }.take(10),

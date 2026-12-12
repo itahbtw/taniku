@@ -188,6 +188,7 @@ private fun MainScaffold(
     var updateOpen by rememberSaveable { mutableStateOf(false) }
     var accountOpen by rememberSaveable { mutableStateOf(false) }
     var helpOpen by rememberSaveable { mutableStateOf(false) }
+    var replayTour by rememberSaveable { mutableStateOf(false) }
     var authOpen by rememberSaveable { mutableStateOf(false) }
     var authMessage by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingImport by remember { mutableStateOf<Triple<String, BackupPreview, String>?>(null) }
@@ -336,8 +337,8 @@ private fun MainScaffold(
             onSkip = { repo.skipAuth() },
         )
     }
-    if (state.showOnboarding) {
-        CoachMarkTour(onFinish = { repo.finishOnboarding() })
+    if (state.showOnboarding || replayTour) {
+        CoachMarkTour(onFinish = { repo.finishOnboarding(); replayTour = false })
     }
     if (authOpen) {
         AuthDialog(
@@ -424,7 +425,7 @@ private fun MainScaffold(
         AccountDialog(repo, state, onDismiss = { accountOpen = false })
     }
     if (helpOpen) {
-        HelpDialog(onDismiss = { helpOpen = false })
+        HelpDialog(onDismiss = { helpOpen = false }, onReplayTour = { replayTour = true })
     }
     state.update?.let { update ->
         UpdateDialog(

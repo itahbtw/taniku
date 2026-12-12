@@ -163,6 +163,8 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                 count = selectedIds.size,
                 onCancel = { selectionMode = false; selectedIds = emptySet() },
                 onDelete = { showBulkDelete = true },
+                total = visible.size,
+                onSelectAll = { selectedIds = visible.map { it.idOf() }.toSet() },
             )
         }
 

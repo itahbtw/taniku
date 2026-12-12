@@ -1344,6 +1344,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     fun deleteSaprotan(id: Long) {
         removeRows(Collections.SAPROTAN) { it.idOf() == id }
+        removeRows(Collections.RIWAYAT_STOK) { it.optLong("saprotanId") == id }
         saveData()
     }
 

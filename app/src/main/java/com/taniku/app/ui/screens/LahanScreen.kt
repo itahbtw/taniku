@@ -159,6 +159,8 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                 count = selectedIds.size,
                 onCancel = { selectionMode = false; selectedIds = emptySet() },
                 onDelete = { showBulkDelete = true },
+                total = filtered.size,
+                onSelectAll = { selectedIds = filtered.map { it.idOf() }.toSet() },
             )
         }
 

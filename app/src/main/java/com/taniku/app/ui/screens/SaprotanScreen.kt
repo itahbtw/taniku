@@ -149,6 +149,8 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                 count = selectedIds.size,
                 onCancel = { selectionMode = false; selectedIds = emptySet() },
                 onDelete = { showBulkDelete = true },
+                total = filtered.size,
+                onSelectAll = { selectedIds = filtered.map { it.idOf() }.toSet() },
             )
         }
 
