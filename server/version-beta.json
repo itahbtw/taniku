@@ -1,9 +1,10 @@
 {
-  "versionCode": 20543,
-  "versionName": "2.6.0-beta.37",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.37/taniku-2.6.0-beta.37.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.37.",
+  "versionCode": 20545,
+  "versionName": "2.6.0-beta.39",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.39/taniku-2.6.0-beta.39.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.39.",
   "changes": [
-  "fix(aktivitas): sublabel stok hanya untuk biaya campuran dan rilis beta.37"
+  "fix(saprotan): kapasitas bar mengikuti perubahan stok terakhir dan rilis beta.39",
+  "feat(saprotan): riwayat pembelian stok dan bar kapasitas restock"
 ]
 }
