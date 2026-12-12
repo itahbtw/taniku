@@ -8,7 +8,10 @@ enum class ThemePalette(val key: String) {
     TEAL("teal"),
     ORANYE("orange"),
     MERAH_MUDA("rose"),
-    UNGU("purple");
+    UNGU("purple"),
+    CB_MERAH_HIJAU("cb_rg"),
+    CB_TRITAN("cb_by"),
+    MONOKROM("mono");
 
     companion object {
         fun fromKey(key: String?): ThemePalette = values().firstOrNull { it.key == key } ?: HIJAU

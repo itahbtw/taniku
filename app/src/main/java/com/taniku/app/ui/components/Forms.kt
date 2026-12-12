@@ -47,6 +47,9 @@ import com.taniku.app.data.salesOf
 import com.taniku.app.data.today
 import com.taniku.app.data.text
 import org.json.JSONObject
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.material3.FilterChip
 
 private val SATUAN_PANEN = listOf("kg", "ton", "kuintal", "ikat")
 private val JENIS_AKTIVITAS = listOf(
@@ -56,6 +59,28 @@ private val KATEGORI_BIAYA = listOf(
     "Benih", "Pupuk", "Pestisida", "Tenaga kerja", "Alat", "Transportasi", "Lainnya",
 )
 private val SATUAN_AKTIVITAS = listOf("kg", "batang", "biji", "liter", "hari", "kali", "unit", "ton")
+
+/** Chip saran dari data sebelumnya agar field teks bebas jarang perlu diketik. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SuggestionChips(label: String, options: List<String>, onPick: (String) -> Unit) {
+    if (options.isEmpty()) return
+    Spacer(Modifier.height(6.dp))
+    Text(
+        label,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    Spacer(Modifier.height(4.dp))
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { opt ->
+            FilterChip(selected = false, onClick = { onPick(opt) }, label = { Text(opt) })
+        }
+    }
+}
 
 // ============ FORM LAHAN ============
 
@@ -67,6 +92,9 @@ fun LahanFormDialog(repo: TanikuRepository, editId: Long?, onDismiss: () -> Unit
         mutableStateOf(existing?.num("luas")?.takeIf { it > 0 }?.let { jsNumber(it) } ?: "")
     }
     var lokasi by rememberSaveable { mutableStateOf(existing?.text("lokasi") ?: "") }
+    val opsiLokasi = remember {
+        repo.lahanList().map { it.text("lokasi").trim() }.filter { it.isNotEmpty() }.distinct().take(6)
+    }
     var error by remember { mutableStateOf<String?>(null) }
 
     FormDialog(title = if (editId != null) "Edit Lahan" else "Tambah Lahan", onDismiss = onDismiss) {
@@ -84,6 +112,7 @@ fun LahanFormDialog(repo: TanikuRepository, editId: Long?, onDismiss: () -> Unit
                 placeholder = "Desa, Kec.",
             )
         }
+        SuggestionChips("Lokasi sebelumnya", opsiLokasi.filter { it != lokasi }) { lokasi = it }
         if (error != null) {
             Text(
                 error!!,
@@ -264,6 +293,20 @@ fun AktivitasFormDialog(
         sarana.trim().lowercase() == "tenaga"
     val jenisEfektif = if (jenis == "Lainnya") jenisLain.trim() else jenis
     val saprotanRelevan = saprotanUntukJenis(saprotanList, jenisEfektif)
+    fun pilihSarana(value: String) {
+        sarana = value
+        val dipilih = saprotanList.firstOrNull { it.idOf() == saprotanId }
+        if (dipilih != null && !value.trim().equals(dipilih.text("nama"), ignoreCase = true)) {
+            saprotanId = 0L
+        }
+    }
+    val opsiSarana = remember {
+        val namaStok = repo.saprotanList().map { it.text("nama").trim().lowercase() }.toSet()
+        (listOf("Tenaga kerja", "Air irigasi") + repo.aktivitasList().map { it.text("sarana").trim() })
+            .filter { it.isNotEmpty() && it.lowercase() !in namaStok }
+            .distinctBy { it.lowercase() }
+            .take(8)
+    }
     val saprotanCocok = saprotanList.firstOrNull {
         it.text("nama").equals(sarana.trim(), ignoreCase = true) &&
             it.text("satuan").equals(satuanEfektif, ignoreCase = true) &&
@@ -336,17 +379,14 @@ fun AktivitasFormDialog(
             LabeledField(
                 "Sarana (opsional)",
                 sarana,
-                { value ->
-                    sarana = value
-                    val dipilih = saprotanList.firstOrNull { it.idOf() == saprotanId }
-                    if (dipilih != null && !value.trim().equals(dipilih.text("nama"), ignoreCase = true)) {
-                        saprotanId = 0L
-                    }
-                },
+                { pilihSarana(it) },
                 modifier = Modifier.weight(1f),
                 placeholder = "Pupuk Urea",
             )
             LabeledField("Jumlah", jumlah, { jumlah = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal)
+        }
+        SuggestionChips("Sering dipakai", opsiSarana.filter { !it.equals(sarana.trim(), ignoreCase = true) }) {
+            pilihSarana(it)
         }
         if (saprotanCocok != null && !isTenagaKerja) {
             val tersedia = repo.stokEfektif(saprotanCocok)
@@ -532,6 +572,13 @@ fun PanenFormDialog(
     }
     var satuan by rememberSaveable { mutableStateOf(existing?.text("satuan") ?: satuanOptions.first()) }
     var sudahDijual by rememberSaveable { mutableStateOf(hasExistingSales) }
+    val opsiPembeli = remember {
+        repo.panenList().flatMap { salesOf(it) }
+            .map { s -> s.text("pembeli").trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .take(6)
+    }
     val rows = rememberSaveable(inputs = arrayOf(editId), saver = saleRowSaver) {
         mutableStateListOf<SaleRow>().apply {
             existingSales.forEachIndexed { index, sale ->
@@ -644,6 +691,9 @@ fun PanenFormDialog(
                             }
                         }
                         LabeledField("Pembeli *", row.pembeli, { rows[index] = row.copy(pembeli = it) }, placeholder = "Nama pembeli / pengepul")
+                        SuggestionChips("Pembeli sebelumnya", opsiPembeli.filter { !it.equals(row.pembeli.trim(), ignoreCase = true) }) {
+                            rows[index] = row.copy(pembeli = it)
+                        }
                         Spacer(Modifier.height(6.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             DateField(

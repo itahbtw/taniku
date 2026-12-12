@@ -12,6 +12,7 @@ import com.taniku.app.data.ThemePalette
 enum class PaletteGroup(val title: String) {
     DINAMIS("Dinamis"),
     WARNA("Warna"),
+    AKSESIBEL("Ramah buta warna"),
 }
 
 data class PaletteSpec(
@@ -36,6 +37,30 @@ fun ThemePalette.spec(): PaletteSpec = when (this) {
     ThemePalette.ORANYE -> PaletteSpec("Oranye", PaletteGroup.WARNA, seed = Color(0xFFE0701A))
     ThemePalette.MERAH_MUDA -> PaletteSpec("Merah muda", PaletteGroup.WARNA, seed = Color(0xFFD6336C))
     ThemePalette.UNGU -> PaletteSpec("Ungu", PaletteGroup.WARNA, seed = Color(0xFF7E57C2))
+    ThemePalette.CB_MERAH_HIJAU -> PaletteSpec(
+        "Biru dan oranye", PaletteGroup.AKSESIBEL,
+        seed = Color(0xFF0072B2),
+        tertiarySeed = Color(0xFFE69F00),
+        errorColor = Color(0xFFD55E00),
+        colorBlindSafe = true,
+        note = "Untuk sulit membedakan merah dan hijau",
+    )
+    ThemePalette.CB_TRITAN -> PaletteSpec(
+        "Teal dan merah", PaletteGroup.AKSESIBEL,
+        seed = Color(0xFF00838F),
+        tertiarySeed = Color(0xFFC2185B),
+        errorColor = Color(0xFFD32F2F),
+        colorBlindSafe = true,
+        note = "Untuk sulit membedakan biru dan kuning",
+    )
+    ThemePalette.MONOKROM -> PaletteSpec(
+        "Monokrom kontras tinggi", PaletteGroup.AKSESIBEL,
+        seed = Color(0xFF455A64),
+        errorColor = Color(0xFFB3261E),
+        colorBlindSafe = true,
+        monochrome = true,
+        note = "Tanpa warna, hanya terang dan gelap",
+    )
 }
 
 private fun hsl(c: Color): FloatArray = FloatArray(3).also { ColorUtils.colorToHSL(c.toArgb(), it) }

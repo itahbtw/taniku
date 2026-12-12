@@ -69,6 +69,7 @@ import com.taniku.app.ui.components.Chip
 import com.taniku.app.data.formatTanggal
 
 private val KATEGORI_SAPROTAN = listOf("Pupuk", "Pestisida", "Benih", "Alat", "Lainnya")
+private val SATUAN_SAPROTAN = listOf("kg", "batang", "biji", "liter", "karung", "roll", "unit", "ton", "gram")
 
 @Composable
 fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean = false) {
@@ -338,8 +339,20 @@ internal fun SaprotanFormDialog(
 ) {
     val existing = remember(editId) { editId?.let { repo.saprotanById(it) } }
     var nama by rememberSaveable { mutableStateOf(existing?.text("nama") ?: "") }
-    var kategori by rememberSaveable { mutableStateOf(existing?.text("kategori") ?: "Pupuk") }
-    var satuan by rememberSaveable { mutableStateOf(existing?.text("satuan") ?: "kg") }
+    val existingKategori = existing?.text("kategori") ?: "Pupuk"
+    var kategoriPilihan by rememberSaveable {
+        mutableStateOf(if (existingKategori in KATEGORI_SAPROTAN) existingKategori else "Lainnya")
+    }
+    var kategoriLain by rememberSaveable {
+        mutableStateOf(if (existingKategori in KATEGORI_SAPROTAN) "" else existingKategori)
+    }
+    val existingSatuan = existing?.text("satuan") ?: "kg"
+    var satuanPilihan by rememberSaveable {
+        mutableStateOf(if (existingSatuan in SATUAN_SAPROTAN) existingSatuan else "Lainnya")
+    }
+    var satuanLain by rememberSaveable {
+        mutableStateOf(if (existingSatuan in SATUAN_SAPROTAN) "" else existingSatuan)
+    }
     var stok by rememberSaveable { mutableStateOf(existing?.let { repo.stokEfektif(it) }?.let { jsNumber(it) } ?: "") }
     var stokMin by rememberSaveable { mutableStateOf(existing?.num("stokMin")?.let { jsNumber(it) } ?: "") }
     var harga by rememberSaveable { mutableStateOf(existing?.num("harga")?.let { jsNumber(it) } ?: "") }
@@ -351,13 +364,33 @@ internal fun SaprotanFormDialog(
         SelectField(
             "Kategori",
             KATEGORI_SAPROTAN.map { it to it },
-            kategori,
-            { kategori = it },
+            kategoriPilihan,
+            { value ->
+                kategoriPilihan = value
+                if (value != "Lainnya") kategoriLain = ""
+            },
         )
+        if (kategoriPilihan == "Lainnya") {
+            Spacer(Modifier.height(8.dp))
+            LabeledField("Nama kategori *", kategoriLain, { kategoriLain = it }, placeholder = "Contoh: Bahan bakar")
+        }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LabeledField("Satuan *", satuan, { satuan = it }, modifier = Modifier.weight(1f), placeholder = "kg / liter")
+            SelectField(
+                "Satuan *",
+                (SATUAN_SAPROTAN + "Lainnya").map { it to it },
+                satuanPilihan,
+                { value ->
+                    satuanPilihan = value
+                    if (value != "Lainnya") satuanLain = ""
+                },
+                modifier = Modifier.weight(1f),
+            )
             LabeledField("Harga", harga, { harga = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
+        }
+        if (satuanPilihan == "Lainnya") {
+            Spacer(Modifier.height(8.dp))
+            LabeledField("Satuan sendiri *", satuanLain, { satuanLain = it }, placeholder = "Contoh: sak")
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -374,8 +407,8 @@ internal fun SaprotanFormDialog(
                 val message = repo.saveSaprotan(
                     editId = editId,
                     nama = nama,
-                    kategori = kategori,
-                    satuan = satuan,
+                    kategori = if (kategoriPilihan == "Lainnya") kategoriLain.trim().ifEmpty { "Lainnya" } else kategoriPilihan,
+                    satuan = if (satuanPilihan == "Lainnya") satuanLain.trim() else satuanPilihan,
                     stok = parseNumberOrNull(stok) ?: 0.0,
                     stokMin = parseNumberOrNull(stokMin) ?: 0.0,
                     harga = parseNumberOrNull(harga) ?: 0.0,
