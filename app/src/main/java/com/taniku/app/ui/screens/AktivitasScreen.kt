@@ -253,7 +253,9 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                             )
-                            if (nilaiStok > 0) {
+                            // Rincian hanya berguna bila ada campuran tunai/upah + stok;
+                            // untuk stok murni, totalnya sudah angka yang sama.
+                            if (nilaiStok > 0 && a.num("nominal") > 0) {
                                 Text(
                                     "termasuk stok ${formatRupiah(nilaiStok)}",
                                     style = MaterialTheme.typography.labelSmall,
