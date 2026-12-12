@@ -1,11 +1,9 @@
 {
-  "versionCode": 20554,
-  "versionName": "2.6.0-beta.48",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.48/taniku-2.6.0-beta.48.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.48.",
+  "versionCode": 20555,
+  "versionName": "2.6.0-beta.49",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.49/taniku-2.6.0-beta.49.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.49.",
   "changes": [
-  "fix(form): kategori biaya awal mengikuti jenis aktivitas",
-  "feat(tema): panel Tema dirampingkan dan blok chip saran dihapus",
-  "fix(aksesibilitas): hapus menu Ukuran teks besar, ikuti skala font sistem"
+  "feat(tema): panel Tema dibuka penuh lagi"
 ]
 }
