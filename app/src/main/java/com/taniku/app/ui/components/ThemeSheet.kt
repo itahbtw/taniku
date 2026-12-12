@@ -43,7 +43,7 @@ import com.taniku.app.ui.theme.colorSchemeFor
 import com.taniku.app.ui.theme.spec
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 
-/** Pilihan mode (terang/gelap) dan palet warna, termasuk Monet dan palet ramah buta warna. */
+/** Pilihan mode (terang/gelap) dan palet warna, termasuk Monet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ThemeSheet(
@@ -51,8 +51,6 @@ fun ThemeSheet(
     palette: ThemePalette,
     onMode: (ThemeMode) -> Unit,
     onPalette: (ThemePalette) -> Unit,
-    highContrast: Boolean = false,
-    onHighContrast: (Boolean) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -62,7 +60,7 @@ fun ThemeSheet(
             .filter { it != ThemePalette.DINAMIS || Build.VERSION.SDK_INT >= 31 }
             .groupBy { it.spec().group }
     }
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val sheetState = rememberModalBottomSheetState()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
             Modifier
@@ -85,28 +83,13 @@ fun ThemeSheet(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     listOf(
-                        ThemeMode.SYSTEM to "Ikuti sistem",
+                        ThemeMode.SYSTEM to "Sistem",
                         ThemeMode.LIGHT to "Terang",
                         ThemeMode.DARK to "Gelap",
                         ThemeMode.AMOLED to "AMOLED",
                     ).forEach { (m, label) ->
                         FilterChip(selected = mode == m, onClick = { onMode(m) }, label = { Text(label) })
                     }
-                }
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel("Kontras")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = !highContrast,
-                        onClick = { onHighContrast(false) },
-                        label = { Text("Normal") },
-                    )
-                    FilterChip(
-                        selected = highContrast,
-                        onClick = { onHighContrast(true) },
-                        label = { Text("Tinggi") },
-                    )
                 }
             }
             groups.forEach { (group, items) ->

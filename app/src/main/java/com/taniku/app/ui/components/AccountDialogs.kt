@@ -339,7 +339,7 @@ fun MenuSheet(
         )
         add(
             listOf(
-                MenuEntry(Icons.Filled.Palette, "Tema & warna", "Mode, Monet, dan palet ramah buta warna") {
+                MenuEntry(Icons.Filled.Palette, "Tema & warna", "Mode terang/gelap dan pilihan warna") {
                     onDismiss()
                     onOpenTheme()
                 },

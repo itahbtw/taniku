@@ -129,7 +129,6 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 auth = auth,
                 authSkipped = store.get(StorageKeys.AUTH_SKIP) != null,
                 themePalette = ThemePalette.fromKey(store.get(StorageKeys.PALETTE)),
-                highContrast = store.get(StorageKeys.HIGH_CONTRAST) == "1",
                 betaChannel = store.get(StorageKeys.BETA) == "1",
                 themeMode = when (theme) {
                     "dark" -> ThemeMode.DARK
@@ -237,11 +236,6 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     fun setThemePalette(palette: ThemePalette) {
         store.set(StorageKeys.PALETTE, palette.key)
         _uiState.update { it.copy(themePalette = palette) }
-    }
-
-    fun setHighContrast(enabled: Boolean) {
-        if (enabled) store.set(StorageKeys.HIGH_CONTRAST, "1") else store.remove(StorageKeys.HIGH_CONTRAST)
-        _uiState.update { it.copy(highContrast = enabled) }
     }
 
     fun toggleTheme(currentlyDark: Boolean) {

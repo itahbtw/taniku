@@ -12,17 +12,12 @@ import com.taniku.app.data.ThemePalette
 enum class PaletteGroup(val title: String) {
     DINAMIS("Dinamis"),
     WARNA("Warna"),
-    AKSESIBEL("Ramah buta warna"),
 }
 
 data class PaletteSpec(
     val label: String,
     val group: PaletteGroup,
     val seed: Color? = null,
-    val tertiarySeed: Color? = null,
-    val errorColor: Color? = null,
-    val colorBlindSafe: Boolean = false,
-    val monochrome: Boolean = false,
     val note: String? = null,
 )
 
@@ -37,30 +32,6 @@ fun ThemePalette.spec(): PaletteSpec = when (this) {
     ThemePalette.ORANYE -> PaletteSpec("Oranye", PaletteGroup.WARNA, seed = Color(0xFFE0701A))
     ThemePalette.MERAH_MUDA -> PaletteSpec("Merah muda", PaletteGroup.WARNA, seed = Color(0xFFD6336C))
     ThemePalette.UNGU -> PaletteSpec("Ungu", PaletteGroup.WARNA, seed = Color(0xFF7E57C2))
-    ThemePalette.CB_MERAH_HIJAU -> PaletteSpec(
-        "Biru dan oranye", PaletteGroup.AKSESIBEL,
-        seed = Color(0xFF0072B2),
-        tertiarySeed = Color(0xFFE69F00),
-        errorColor = Color(0xFFD55E00),
-        colorBlindSafe = true,
-        note = "Untuk sulit membedakan merah dan hijau",
-    )
-    ThemePalette.CB_TRITAN -> PaletteSpec(
-        "Teal dan merah", PaletteGroup.AKSESIBEL,
-        seed = Color(0xFF00838F),
-        tertiarySeed = Color(0xFFC2185B),
-        errorColor = Color(0xFFD32F2F),
-        colorBlindSafe = true,
-        note = "Untuk sulit membedakan biru dan kuning",
-    )
-    ThemePalette.MONOKROM -> PaletteSpec(
-        "Monokrom kontras tinggi", PaletteGroup.AKSESIBEL,
-        seed = Color(0xFF455A64),
-        errorColor = Color(0xFFB3261E),
-        colorBlindSafe = true,
-        monochrome = true,
-        note = "Tanpa warna, hanya terang dan gelap",
-    )
 }
 
 private fun hsl(c: Color): FloatArray = FloatArray(3).also { ColorUtils.colorToHSL(c.toArgb(), it) }
@@ -77,14 +48,14 @@ fun generateColorScheme(palette: ThemePalette, dark: Boolean): ColorScheme {
     val seed = requireNotNull(spec.seed) { "Palet ${palette.name} tidak punya warna benih" }
     val seedHsl = hsl(seed)
     val h = seedHsl[0]
-    val s = if (spec.monochrome) 0f else seedHsl[1].coerceIn(0.35f, 0.85f)
-    val ht = spec.tertiarySeed?.let { hsl(it)[0] } ?: (h + 55f)
-    val err = spec.errorColor ?: Color(0xFFBA1A1A)
+    val s = seedHsl[1].coerceIn(0.35f, 0.85f)
+    val ht = h + 55f
+    val err = Color(0xFFBA1A1A)
     val eh = hsl(err)[0]
     val es = hsl(err)[1].coerceIn(0.4f, 0.95f)
 
     return if (!dark) {
-        val pl = if (spec.monochrome) 0.15f else if (h in 20f..70f) 0.40f else 0.34f
+        val pl = if (h in 20f..70f) 0.40f else 0.34f
         lightColorScheme(
             primary = tone(h, s, pl),
             onPrimary = Color.White,
@@ -118,7 +89,7 @@ fun generateColorScheme(palette: ThemePalette, dark: Boolean): ColorScheme {
         )
     } else {
         darkColorScheme(
-            primary = tone(h, s * 0.9f, if (spec.monochrome) 0.88f else 0.78f),
+            primary = tone(h, s * 0.9f, 0.78f),
             onPrimary = tone(h, s, 0.14f),
             primaryContainer = tone(h, s * 0.6f, 0.26f),
             onPrimaryContainer = tone(h, s * 0.8f, 0.90f),
@@ -155,12 +126,6 @@ val ChartColorsDefault = listOf(
     Color(0xFF2E7D32), Color(0xFFF57C00), Color(0xFFD32F2F), Color(0xFF1976D2),
     Color(0xFF8E24AA), Color(0xFF0097A7), Color(0xFFFBC02D), Color(0xFF5D4037),
     Color(0xFFC2185B), Color(0xFF3949AB), Color(0xFF00897B), Color(0xFF558B2F),
-)
-
-/** Palet Okabe-Ito: dirancang agar tetap terbedakan untuk berbagai jenis buta warna. */
-val ChartColorsSafe = listOf(
-    Color(0xFF0072B2), Color(0xFFE69F00), Color(0xFF56B4E9), Color(0xFFD55E00),
-    Color(0xFFCC79A7), Color(0xFF009E73), Color(0xFFF0E442), Color(0xFF404040),
 )
 
 val LocalChartColors = staticCompositionLocalOf { ChartColorsDefault }

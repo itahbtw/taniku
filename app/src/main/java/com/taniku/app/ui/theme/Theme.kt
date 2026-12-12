@@ -114,20 +114,16 @@ fun colorSchemeFor(palette: ThemePalette, dark: Boolean, context: Context): Colo
 fun TanikuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     palette: ThemePalette = ThemePalette.HIJAU,
-    highContrast: Boolean = false,
     amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
     val scheme = remember(palette, darkTheme) { colorSchemeFor(palette, darkTheme, context) }
-    val finalScheme = remember(scheme, highContrast, darkTheme, amoled) {
-        var result = if (highContrast) scheme.withHighContrast(darkTheme) else scheme
-        if (amoled) result = result.withAmoled()
-        result
+    val finalScheme = remember(scheme, amoled) {
+        if (amoled) scheme.withAmoled() else scheme
     }
-    val chart = if (palette.spec().colorBlindSafe) ChartColorsSafe else ChartColorsDefault
     CompositionLocalProvider(
-        LocalChartColors provides chart,
+        LocalChartColors provides ChartColorsDefault,
     ) {
         MaterialTheme(
             colorScheme = finalScheme,
@@ -147,17 +143,3 @@ private fun ColorScheme.withAmoled(): ColorScheme = copy(
     surfaceContainerHigh = Color(0xFF111411),
     surfaceContainerHighest = Color(0xFF171B17),
 )
-
-private fun ColorScheme.withHighContrast(dark: Boolean): ColorScheme {
-    val foreground = if (dark) Color.White else Color.Black
-    return copy(
-        onSurface = foreground,
-        onBackground = foreground,
-        onSurfaceVariant = if (dark) Color(0xFFE0E0E0) else Color(0xFF202020),
-        outline = foreground,
-        outlineVariant = if (dark) Color(0xFFBDBDBD) else Color(0xFF424242),
-        surfaceVariant = if (dark) Color(0xFF101010) else Color(0xFFF0F0F0),
-        background = if (dark) Color(0xFF000000) else Color.White,
-        surface = if (dark) Color(0xFF000000) else Color.White,
-    )
-}
