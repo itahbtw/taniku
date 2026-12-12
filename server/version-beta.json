@@ -1,9 +1,9 @@
 {
-  "versionCode": 20547,
-  "versionName": "2.6.0-beta.41",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.41/taniku-2.6.0-beta.41.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.41.",
+  "versionCode": 20548,
+  "versionName": "2.6.0-beta.42",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.42/taniku-2.6.0-beta.42.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.42.",
   "changes": [
-  "fix(aktivitas): sublabel kartu menjadi upah tenaga kerja dan rilis beta.41"
+  "fix(riwayat): urutan tanggal sama berdasarkan id terbaru dan rilis beta.42"
 ]
 }
