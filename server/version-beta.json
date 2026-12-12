@@ -1,9 +1,9 @@
 {
-  "versionCode": 20540,
-  "versionName": "2.6.0-beta.34",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.34/taniku-2.6.0-beta.34.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.34.",
+  "versionCode": 20541,
+  "versionName": "2.6.0-beta.35",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.35/taniku-2.6.0-beta.35.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.35.",
   "changes": [
-  "fix(audit): pagination PDF, notifikasi update terpadu, persistensi atomik, teks bantuan terbaru"
+  "feat(tour): ganti popup onboarding dengan Coach Marks sorotan elemen"
 ]
 }
