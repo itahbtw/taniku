@@ -1316,10 +1316,11 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             val dasar = stok + saprotanUsage(editId)
             row.putNumber("stok", dasar)
             row.putNumber("stokDasar", dasar)
-            // Restock (stok efektif naik) mengisi kapasitas ke angka baru sehingga bar penuh lagi;
-            // koreksi turun tidak mengubah kapasitas terakhir.
+            // Perubahan stok lewat edit (restok atau koreksi) menetapkan kapasitas
+            // baru ke angka hasil edit sehingga bar penuh lagi setelahnya;
+            // edit yang tidak mengubah stok mempertahankan kapasitas terakhir.
             val kapasitas = when {
-                stok > efektifSebelumnya -> stok
+                stok != efektifSebelumnya -> stok
                 row.has("stokKapasitas") && row.opt("stokKapasitas") != JSONObject.NULL -> row.num("stokKapasitas")
                 else -> dasarLama
             }
