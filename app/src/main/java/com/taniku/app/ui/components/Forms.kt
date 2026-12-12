@@ -453,11 +453,9 @@ fun AktivitasFormDialog(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
-        Spacer(Modifier.height(4.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (saprotanAktif) {
-                LabeledField("Satuan", satuanEfektif, {}, modifier = Modifier.weight(1f), readOnly = true)
-            } else {
+        if (!saprotanAktif) {
+            Spacer(Modifier.height(4.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 SelectField(
                     "Satuan",
                     (SATUAN_AKTIVITAS + "Lainnya").map { it to it },
@@ -465,17 +463,17 @@ fun AktivitasFormDialog(
                     { satuanPilihan = it },
                     modifier = Modifier.weight(1f),
                 )
-            }
-            if (saprotanAktif || kategoriManualTerkunci) {
-                LabeledField("Kategori Biaya *", kategoriTampil, {}, modifier = Modifier.weight(1f), readOnly = true)
-            } else {
-                SelectField(
-                    "Kategori Biaya *",
-                    KATEGORI_BIAYA.map { it to it },
-                    kategori,
-                    { kategori = it },
-                    modifier = Modifier.weight(1f),
-                )
+                if (kategoriManualTerkunci) {
+                    LabeledField("Kategori Biaya *", kategoriTampil, {}, modifier = Modifier.weight(1f), readOnly = true)
+                } else {
+                    SelectField(
+                        "Kategori Biaya *",
+                        KATEGORI_BIAYA.map { it to it },
+                        kategori,
+                        { kategori = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
             }
         }
         if (satuanPilihan == "Lainnya" && !saprotanAktif) {
