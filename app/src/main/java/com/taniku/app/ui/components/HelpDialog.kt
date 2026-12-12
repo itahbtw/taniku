@@ -23,7 +23,7 @@ private val FAQ = listOf(
     "Kenapa biaya aktivitas Rp0 tapi tetap ada biayanya di Laporan?" to
         "Aktivitas yang memakai stok Saprotan hanya mencatat upah tenaga kerja (boleh Rp0 bila dikerjakan sendiri). Nilai barang yang terpakai tetap dihitung sebagai biaya produksi di Laporan dari harga beli per item — misalnya terpakai 1 liter dari harga 2 liter Rp100.000, biayanya Rp50.000.",
     "Teks terlalu kecil dibaca di kebun?" to
-        "Buka Menu, pilih Tema & warna. Atur Ukuran teks ke Besar dan Kontras ke Tinggi — teks membesar dan warna teks menjadi lebih kontras untuk dibaca di bawah matahari.",
+        "Buka Menu, pilih Tema & warna, lalu atur Kontras ke Tinggi. Untuk ukuran huruf, gunakan pengaturan Ukuran font di Pengaturan Android (Setelan > Tampilan > Ukuran font) — aplikasi mengikutinya otomatis.",
     "Kenapa data tidak sinkron?" to
         "Pastikan internet tersambung dan akun sudah masuk. Buka Menu lalu Sinkron sekarang. Data tetap tersimpan lokal meski sinkron gagal.",
     "Apa arti badge Offline?" to

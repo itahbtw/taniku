@@ -7,7 +7,6 @@ internal object StorageKeys {
     const val ONBOARDING = "taniku_onboarding_done"
     const val THEME = "taniku_theme"
     const val PALETTE = "taniku_palette"
-    const val LARGE_TEXT = "taniku_large_text"
     const val HIGH_CONTRAST = "taniku_high_contrast"
     const val DEVICE_ID = "taniku_device_id"
     const val TIME_OFFSET = "taniku_time_offset"

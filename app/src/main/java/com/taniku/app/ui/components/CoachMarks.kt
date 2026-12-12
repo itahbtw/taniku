@@ -84,7 +84,7 @@ private val COACH_STEPS = listOf(
     CoachStep(
         "menu",
         "Menu akun & tema",
-        "Dari titik tiga ini ada akun dan sinkron, cadangan data, Tema & warna (termasuk Ukuran teks dan Kontras untuk di kebun), bantuan, dan cek update.",
+        "Dari titik tiga ini ada akun dan sinkron, cadangan data, Tema & warna (termasuk Kontras tinggi untuk dibaca di kebun), bantuan, dan cek update.",
     ),
 )
 

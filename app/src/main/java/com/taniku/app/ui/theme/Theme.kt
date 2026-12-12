@@ -16,8 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.Density
 import com.taniku.app.data.ThemePalette
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -116,13 +114,11 @@ fun colorSchemeFor(palette: ThemePalette, dark: Boolean, context: Context): Colo
 fun TanikuTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     palette: ThemePalette = ThemePalette.HIJAU,
-    largeText: Boolean = false,
     highContrast: Boolean = false,
     amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val density = LocalDensity.current
     val scheme = remember(palette, darkTheme) { colorSchemeFor(palette, darkTheme, context) }
     val finalScheme = remember(scheme, highContrast, darkTheme, amoled) {
         var result = if (highContrast) scheme.withHighContrast(darkTheme) else scheme
@@ -130,10 +126,8 @@ fun TanikuTheme(
         result
     }
     val chart = if (palette.spec().colorBlindSafe) ChartColorsSafe else ChartColorsDefault
-    val fontScale = density.fontScale * if (largeText) 1.25f else 1f
     CompositionLocalProvider(
         LocalChartColors provides chart,
-        LocalDensity provides Density(density.density, fontScale),
     ) {
         MaterialTheme(
             colorScheme = finalScheme,

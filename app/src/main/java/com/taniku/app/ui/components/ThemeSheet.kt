@@ -51,9 +51,7 @@ fun ThemeSheet(
     palette: ThemePalette,
     onMode: (ThemeMode) -> Unit,
     onPalette: (ThemePalette) -> Unit,
-    largeText: Boolean = false,
     highContrast: Boolean = false,
-    onLargeText: (Boolean) -> Unit = {},
     onHighContrast: (Boolean) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
@@ -94,21 +92,6 @@ fun ThemeSheet(
                     ).forEach { (m, label) ->
                         FilterChip(selected = mode == m, onClick = { onMode(m) }, label = { Text(label) })
                     }
-                }
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SectionLabel("Ukuran teks")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(
-                        selected = !largeText,
-                        onClick = { onLargeText(false) },
-                        label = { Text("Normal") },
-                    )
-                    FilterChip(
-                        selected = largeText,
-                        onClick = { onLargeText(true) },
-                        label = { Text("Besar") },
-                    )
                 }
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
