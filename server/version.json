@@ -1,19 +1,20 @@
 {
-  "versionCode": 20516,
-  "versionName": "2.5.16",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.5.16/taniku-2.5.16.apk",
-  "notes": "Rilis Taniku 2.5.16.",
+  "versionCode": 20600,
+  "versionName": "2.6.0",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0/taniku-2.6.0.apk",
+  "notes": "Rilis Taniku 2.6.0.",
   "changes": [
-  "fix(ui): ratakan nominal Aktivitas dan padding aksi",
-  "fix(ui): sejajarkan nominal dan rapikan aksi kartu",
-  "style(web): samakan ukuran tombol ikon aksi",
-  "style(web): bentuk berkelompok kartu Aktivitas dan Panen",
-  "style(web): hapus border riwayat Home",
-  "style(web): samakan ikon musim, FAB, dan radius kartu",
-  "style(web): perbaiki warna ikon dan radius toolbar",
-  "style(web): samakan warna dan desain ikon",
-  "style(web): rapikan kartu berkelompok dan aksi cepat",
-  "feat(web): samakan ikon, FAB, dan padding dengan 2.5.6",
-  "revert(web): kembalikan website ke tampilan v2.5.4"
+  "feat(rapi): riwayat yatim dibersihkan, Pilih semua, putar ulang tur",
+  "revert(home): hapus bagian Perlu perhatian",
+  "feat(home-laporan): perhatian stok, laporan musim lampau, hapus jenis Panen",
+  "feat(form): sembunyikan Satuan dan Kategori Biaya saat saprotan dipilih",
+  "feat(pilih): tandai dan hapus banyak item sekaligus",
+  "feat(kartu): kartu diklik untuk edit, tombol hapus pindah ke form",
+  "feat(sederhana): kategori manual ikut jenis, sinkron di akun, tentang di bantuan",
+  "feat(saprotan): hapus chip Menipis/Habis dari kartu",
+  "fix(kartu): chip kategori menempel ke judul kartu",
+  "feat(filter): hapus baris ringkasan di bawah bilah pencarian",
+  "fix(filter): label tanggal satu baris dan ringkasan filter tidak terdesak",
+  "style(tema): rapatkan jarak secara konsisten"
 ]
 }

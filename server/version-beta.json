@@ -1,9 +1,20 @@
 {
-  "versionCode": 20556,
-  "versionName": "2.6.0-beta.50",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.50/taniku-2.6.0-beta.50.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.50.",
+  "versionCode": 20600,
+  "versionName": "2.6.0",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0/taniku-2.6.0.apk",
+  "notes": "Rilis Taniku 2.6.0.",
   "changes": [
-  "fix(form): field dropdown dan tanggal selalu satu baris"
+  "feat(rapi): riwayat yatim dibersihkan, Pilih semua, putar ulang tur",
+  "revert(home): hapus bagian Perlu perhatian",
+  "feat(home-laporan): perhatian stok, laporan musim lampau, hapus jenis Panen",
+  "feat(form): sembunyikan Satuan dan Kategori Biaya saat saprotan dipilih",
+  "feat(pilih): tandai dan hapus banyak item sekaligus",
+  "feat(kartu): kartu diklik untuk edit, tombol hapus pindah ke form",
+  "feat(sederhana): kategori manual ikut jenis, sinkron di akun, tentang di bantuan",
+  "feat(saprotan): hapus chip Menipis/Habis dari kartu",
+  "fix(kartu): chip kategori menempel ke judul kartu",
+  "feat(filter): hapus baris ringkasan di bawah bilah pencarian",
+  "fix(filter): label tanggal satu baris dan ringkasan filter tidak terdesak",
+  "style(tema): rapatkan jarak secara konsisten"
 ]
 }
