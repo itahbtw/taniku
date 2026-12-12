@@ -1,9 +1,9 @@
 {
-  "versionCode": 20542,
-  "versionName": "2.6.0-beta.36",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.36/taniku-2.6.0-beta.36.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.36.",
+  "versionCode": 20543,
+  "versionName": "2.6.0-beta.37",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.37/taniku-2.6.0-beta.37.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.37.",
   "changes": [
-  "feat(aktivitas): kartu menampilkan total biaya termasuk nilai stok terpakai"
+  "fix(aktivitas): sublabel stok hanya untuk biaya campuran dan rilis beta.37"
 ]
 }
