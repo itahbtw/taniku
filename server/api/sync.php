@@ -67,7 +67,7 @@ function push_changes(int $userId): void
     if (!is_array($changes) && isset($body['payload']) && is_array($body['payload'])) {
         $old = $body['payload'];
         $changes = [];
-        foreach (['lahan', 'musimTanam', 'aktivitas', 'panen', 'saprotan'] as $key) {
+        foreach (['lahan', 'musimTanam', 'aktivitas', 'panen', 'saprotan', 'riwayatStok'] as $key) {
             foreach (($old['data'][$key] ?? []) as $rec) {
                 if (!is_array($rec) || !isset($rec['id'])) {
                     continue;
@@ -301,7 +301,7 @@ function valid_ymd(string $value): bool
 function validate_change(array $change, int $newU): array
 {
     $key = $change['key'] ?? '';
-    if (!is_string($key) || !in_array($key, ['lahan', 'musimTanam', 'aktivitas', 'panen', 'saprotan'], true)) {
+    if (!is_string($key) || !in_array($key, ['lahan', 'musimTanam', 'aktivitas', 'panen', 'saprotan', 'riwayatStok'], true)) {
         fail('Jenis data tidak valid', 400, 'INVALID_CHANGE');
     }
     $idRaw = $change['id'] ?? 0;
@@ -327,7 +327,7 @@ function validate_change(array $change, int $newU): array
             if ($value !== null && $value !== '' && (!is_string($value) || !valid_ymd($value))) {
                 fail('Format tanggal tidak valid', 400, 'INVALID_DATE');
             }
-        } elseif (in_array($field, ['luas', 'jumlah', 'nominal', 'kuantitas', 'hargaSatuan', 'stok', 'stokMin', 'harga', 'stokDasar', 'saprotanJumlah', 'saprotanId'], true)) {
+        } elseif (in_array($field, ['luas', 'jumlah', 'nominal', 'kuantitas', 'hargaSatuan', 'stok', 'stokMin', 'harga', 'stokDasar', 'stokKapasitas', 'saprotanJumlah', 'saprotanId'], true)) {
             // null berarti field opsional dikosongkan; angka harus >= 0.
             if ($value !== null && (!is_numeric($value) || (float) $value < 0)) {
                 fail('Angka tidak valid', 400, 'INVALID_NUMBER');

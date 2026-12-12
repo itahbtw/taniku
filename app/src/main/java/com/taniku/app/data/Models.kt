@@ -9,7 +9,8 @@ object Collections {
     const val AKTIVITAS = "aktivitas"
     const val PANEN = "panen"
     const val SAPROTAN = "saprotan"
-    val ALL = listOf(LAHAN, MUSIM, AKTIVITAS, PANEN, SAPROTAN)
+    const val RIWAYAT_STOK = "riwayatStok"
+    val ALL = listOf(LAHAN, MUSIM, AKTIVITAS, PANEN, SAPROTAN, RIWAYAT_STOK)
 }
 
 fun emptyData(): JSONObject = JSONObject().apply {
@@ -82,6 +83,19 @@ fun normalizeDataShape(input: JSONObject?): JSONObject {
                 ?.sumOf { toNumber(it.opt("saprotanJumlah")) } ?: 0.0
             s.putNumber("stokDasar", s.num("stok") + terpakai)
         }
+    }
+
+    data.optJSONArray(Collections.RIWAYAT_STOK)?.objects()?.forEach { r ->
+        r.putNumber("id", toNumber(r.opt("id")))
+        r.putNumber("saprotanId", toNumber(r.opt("saprotanId")))
+        r.put("nama", toText(r.opt("nama")))
+        r.put("kategori", toText(r.opt("kategori")))
+        r.put("tanggal", toText(r.opt("tanggal")))
+        r.put("jenis", toText(r.opt("jenis")))
+        r.putNumber("jumlah", toNumber(r.opt("jumlah")))
+        r.put("satuan", toText(r.opt("satuan")))
+        r.putNumber("hargaSatuan", toNumber(r.opt("hargaSatuan")))
+        r.putNumber("totalHarga", toNumber(r.opt("totalHarga")))
     }
 
     data.optJSONArray(Collections.PANEN)?.objects()?.forEach { p ->
@@ -440,14 +454,15 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
         }
     }
 
-    data.optJSONArray(Collections.SAPROTAN)?.objects()?.forEach { s ->
+    data.optJSONArray(Collections.RIWAYAT_STOK)?.objects()?.forEach { m ->
         items += HistoryItem(
             "saprotan",
-            s.text("updatedAt").ifEmpty { s.text("createdAt") }.ifEmpty { today() }.take(10),
-            s.text("nama").ifEmpty { "Saprotan" },
-            "Saprotan" + s.text("kategori").let { if (it.isNotEmpty()) " · $it" else "" },
-            null,
-            detail = jsNumber(s.num("stok")) + " " + s.text("satuan"),
+            m.text("tanggal").ifEmpty { today() }.take(10),
+            m.text("nama").ifEmpty { "Saprotan" },
+            (if (m.text("jenis") == "masuk") "Stok masuk" else "Koreksi stok") +
+                m.text("kategori").let { if (it.isNotEmpty()) " · $it" else "" },
+            m.num("totalHarga"),
+            detail = jsNumber(m.num("jumlah")) + " " + m.text("satuan"),
         )
     }
 

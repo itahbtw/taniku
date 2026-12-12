@@ -1132,6 +1132,33 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     fun stokEfektif(row: JSONObject): Double = stokEfektifSaprotan(data, row)
 
+    /** Kapasitas bar stok: level terakhir saat stok diisi (restock memperbaruinya). */
+    fun saprotanKapasitas(row: JSONObject): Double =
+        if (row.has("stokKapasitas") && row.opt("stokKapasitas") != JSONObject.NULL) {
+            row.num("stokKapasitas")
+        } else {
+            row.num("stokDasar")
+        }
+
+    /** Catat pergerakan stok (masuk/koreksi) untuk riwayat; dipanggil dari simpan Saprotan. */
+    private fun catatPergerakanStok(row: JSONObject, delta: Double, harga: Double) {
+        if (delta == 0.0) return
+        val arr = data.optJSONArray(Collections.RIWAYAT_STOK)
+            ?: JSONArray().also { data.put(Collections.RIWAYAT_STOK, it) }
+        arr.put(JSONObject().apply {
+            put("id", nextId(Collections.RIWAYAT_STOK))
+            put("saprotanId", row.idOf())
+            put("nama", row.text("nama"))
+            put("kategori", row.text("kategori"))
+            put("tanggal", today())
+            put("jenis", if (delta > 0) "masuk" else "koreksi")
+            putNumber("jumlah", delta)
+            put("satuan", row.text("satuan"))
+            putNumber("hargaSatuan", harga)
+            putNumber("totalHarga", delta * harga)
+        })
+    }
+
     fun saprotanLinkedCount(id: Long): Int =
         aktivitasAll().count { it.optLong("saprotanId") == id }
 
@@ -1277,15 +1304,30 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         }
         if (editId != null) {
             val row = saprotanById(editId) ?: return "Saprotan tidak ditemukan"
+            val efektifSebelumnya = stokEfektif(row)
+            val dasarLama = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
+                row.num("stokDasar")
+            } else {
+                row.num("stok")
+            }
             row.put("nama", cleanNama)
             row.put("kategori", kategori.trim())
             row.put("satuan", cleanSatuan)
             val dasar = stok + saprotanUsage(editId)
             row.putNumber("stok", dasar)
             row.putNumber("stokDasar", dasar)
+            // Restock (stok efektif naik) mengisi kapasitas ke angka baru sehingga bar penuh lagi;
+            // koreksi turun tidak mengubah kapasitas terakhir.
+            val kapasitas = when {
+                stok > efektifSebelumnya -> stok
+                row.has("stokKapasitas") && row.opt("stokKapasitas") != JSONObject.NULL -> row.num("stokKapasitas")
+                else -> dasarLama
+            }
+            row.putNumber("stokKapasitas", kapasitas)
             row.putNumber("stokMin", stokMin)
             row.putNumber("harga", harga)
             row.put("updatedAt", today())
+            catatPergerakanStok(row, stok - efektifSebelumnya, harga)
         } else {
             data.getJSONArray(Collections.SAPROTAN).put(
                 JSONObject().apply {
@@ -1295,12 +1337,17 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     put("satuan", cleanSatuan)
                     putNumber("stok", stok)
                     putNumber("stokDasar", stok)
+                    putNumber("stokKapasitas", stok)
                     putNumber("stokMin", stokMin)
                     putNumber("harga", harga)
                     put("createdAt", today())
                     put("updatedAt", today())
                 },
             )
+        }
+        if (editId == null) {
+            val baru = saprotanList().firstOrNull { it.text("nama").equals(cleanNama, ignoreCase = true) }
+            if (baru != null && stok > 0) catatPergerakanStok(baru, stok, harga)
         }
         saveData()
         return null

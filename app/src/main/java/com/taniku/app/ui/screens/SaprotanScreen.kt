@@ -130,7 +130,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                 contentPadding = PaddingValues(horizontal = 18.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
-                Text("Stok")
+                Text("Item")
             }
         }
 
@@ -165,7 +165,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                 item {
                     EmptyState(
                         title = if (search.isNotBlank() || hasFilter) "Saprotan tidak ditemukan" else "Belum ada saprotan",
-                        subtitle = if (search.isNotBlank() || hasFilter) "Coba ubah pencarian atau filter." else "Tap \"+ Stok\" untuk menambah pupuk, pestisida, atau benih.",
+                        subtitle = if (search.isNotBlank() || hasFilter) "Coba ubah pencarian atau filter." else "Tap \"+ Item\" untuk menambah pupuk, pestisida, atau benih.",
                         icon = "📦",
                     )
                 }
@@ -216,13 +216,9 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 maxLines = 2,
                             )
                             Spacer(Modifier.height(6.dp))
-                            // Bar = sisa stok terhadap stok awal (kapasitas),
-                            // bukan terhadap minimum, agar penipisan terlihat.
-                            val dasar = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
-                                row.num("stokDasar")
-                            } else {
-                                stok
-                            }
+                            // Bar = sisa stok terhadap kapasitas terakhir saat diisi,
+                            // agar terlihat penuh lagi setelah restock.
+                            val dasar = repo.saprotanKapasitas(row)
                             val sisa = when {
                                 dasar > 0 -> (stok / dasar).coerceIn(0.0, 1.0).toFloat()
                                 minimum > 0 -> (stok / minimum).coerceIn(0.0, 1.0).toFloat()
@@ -243,7 +239,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                             )
                             Text(
-                                "Sisa ${formatAngka(stok)} dari stok awal ${formatAngka(dasar)} ${row.text("satuan")}",
+                                "Sisa ${formatAngka(stok)} dari kapasitas ${formatAngka(dasar)} ${row.text("satuan")}",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
