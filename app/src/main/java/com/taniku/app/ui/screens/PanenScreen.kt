@@ -86,7 +86,6 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
     var showFilter by rememberSaveable { mutableStateOf(false) }
     var showForm by rememberSaveable { mutableStateOf(false) }
     var editId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val semua = remember(revision) { repo.panenAll() }
     val lahanList = remember(revision) { repo.lahanList() }
@@ -190,6 +189,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                     else -> MaterialTheme.colorScheme.tertiary
                 }
                 Surface(
+                    onClick = { editId = p.idOf(); showForm = true },
                     shape = groupedShape(index, visible.size, outer = 24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
@@ -240,10 +240,6 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.primary,
                                 )
-                                Row(Modifier.offset(x = 8.dp)) {
-                                    RowIconButton(Icons.Filled.Edit, "Edit panen") { editId = p.idOf(); showForm = true }
-                                    RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = p.idOf() }
-                                }
                             }
                         }
                         if (sales.isEmpty()) {
@@ -301,19 +297,6 @@ sales.firstOrNull()?.let { s ->
 
     if (showForm) {
         PanenFormDialog(repo, editId, onDismiss = { showForm = false; editId = null })
-    }
-    deleteId?.let { id ->
-        val p = repo.panenById(id)
-        val musim = p?.let { repo.musimById(it.optLong("musimId")) }
-        val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
-        ConfirmDialog(
-            title = "Hapus Data Panen?",
-            message = "Hapus data panen ${musim?.text("komoditas") ?: ""} tanggal ${formatTanggal(p?.text("tglPanen"))}" +
-                (lahan?.let { " di " + it.text("nama") } ?: "") + "? Tindakan ini tidak bisa dibatalkan.",
-            confirmText = "Hapus Panen",
-            onConfirm = { repo.deletePanen(id) },
-            onDismiss = { deleteId = null },
-        )
     }
     if (showFilter) {
         val lahanOptions = remember(revision, filterLahanId) {

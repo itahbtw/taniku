@@ -80,7 +80,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
     var showFilter by rememberSaveable { mutableStateOf(false) }
     var showForm by rememberSaveable { mutableStateOf(false) }
     var editId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val all = remember(revision) { repo.saprotanList() }
     val kategoriList = remember(revision) {
@@ -156,6 +155,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                 val minimum = row.num("stokMin")
                 val menipis = minimum > 0 && stok <= minimum
                 Surface(
+                    onClick = { editId = row.idOf(); showForm = true },
                     shape = groupedShape(index, filtered.size, outer = 24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
@@ -233,10 +233,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            Row(Modifier.offset(x = 8.dp)) {
-                                RowIconButton(Icons.Filled.Edit, "Edit") { editId = row.idOf(); showForm = true }
-                                RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = row.idOf() }
-                            }
                         }
                     }
                     }
@@ -284,25 +280,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
             onDismiss = { showForm = false },
         )
     }
-    deleteId?.let { id ->
-        val row = remember(id) { repo.saprotanById(id) }
-        val tertaut = remember(id) { repo.saprotanLinkedCount(id) }
-        ConfirmDialog(
-            title = "Hapus Saprotan?",
-            message = "Hapus \"${row?.text("nama") ?: "item ini"}\" dari daftar stok?" +
-                if (tertaut > 0) {
-                    "\n\n$tertaut aktivitas tercatat memakai saprotan ini; riwayat aktivitasnya tetap ada."
-                } else {
-                    ""
-                },
-            confirmText = "Hapus",
-            onConfirm = {
-                repo.deleteSaprotan(id)
-                deleteId = null
-            },
-            onDismiss = { deleteId = null },
-        )
-    }
 }
 
 @Composable
@@ -332,7 +309,28 @@ internal fun SaprotanFormDialog(
     var harga by rememberSaveable { mutableStateOf(existing?.num("harga")?.let { jsNumber(it) } ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
 
-    FormDialog(title = if (editId == null) "Tambah Saprotan" else "Edit Saprotan", onDismiss = onDismiss) {
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    FormDialog(
+        title = if (editId == null) "Tambah Saprotan" else "Edit Saprotan",
+        onDismiss = onDismiss,
+        onDelete = if (editId != null) ({ showDeleteConfirm = true }) else null,
+    ) {
+        if (showDeleteConfirm && editId != null) {
+            val tertaut = repo.saprotanLinkedCount(editId)
+            ConfirmDialog(
+                title = "Hapus Saprotan?",
+                message = "Hapus \"${nama}\" dari daftar stok?" +
+                    if (tertaut > 0) {
+                        "\n\n$tertaut aktivitas tercatat memakai saprotan ini; riwayat aktivitasnya tetap ada."
+                    } else {
+                        ""
+                    },
+                confirmText = "Hapus",
+                onConfirm = { repo.deleteSaprotan(editId); onDismiss() },
+                onDismiss = { showDeleteConfirm = false },
+            )
+        }
+
         LabeledField("Nama *", nama, { nama = it }, placeholder = "Contoh: Pupuk Urea")
         Spacer(Modifier.height(4.dp))
         SelectField(

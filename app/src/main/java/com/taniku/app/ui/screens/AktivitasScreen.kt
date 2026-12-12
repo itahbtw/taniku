@@ -82,7 +82,6 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
     var showFilter by rememberSaveable { mutableStateOf(false) }
     var showForm by rememberSaveable { mutableStateOf(false) }
     var editId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val semua = remember(revision) { repo.aktivitasAll() }
     val saprotanById = remember(revision) { repo.saprotanList().associateBy { it.idOf() } }
@@ -181,6 +180,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                 }
                 val totalBiaya = a.num("nominal") + nilaiStok
                 Surface(
+                    onClick = { editId = a.idOf(); showForm = true },
                     shape = groupedShape(index, visible.size, outer = 24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
@@ -242,10 +242,6 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
-                            Row(Modifier.offset(x = 8.dp)) {
-                                RowIconButton(Icons.Filled.Edit, "Edit") { editId = a.idOf(); showForm = true }
-                                RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = a.idOf() }
-                            }
                         }
                     }
                 }
@@ -269,18 +265,6 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
 
     if (showForm) {
         AktivitasFormDialog(repo, editId, onDismiss = { showForm = false; editId = null })
-    }
-    deleteId?.let { id ->
-        val a = repo.aktivitasById(id)
-        val musim = a?.let { repo.musimById(it.optLong("musimId")) }
-        val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
-        ConfirmDialog(
-            title = "Hapus Aktivitas?",
-            message = "Hapus aktivitas \"${a?.text("jenis")}\"${lahan?.let { " di " + it.text("nama") } ?: ""}? Tindakan ini tidak bisa dibatalkan.",
-            confirmText = "Hapus Aktivitas",
-            onConfirm = { repo.deleteAktivitas(id) },
-            onDismiss = { deleteId = null },
-        )
     }
     if (showFilter) {
         val lahanOptions = remember(revision, filterLahanId) {

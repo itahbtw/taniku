@@ -78,7 +78,49 @@ fun LahanFormDialog(repo: TanikuRepository, editId: Long?, onDismiss: () -> Unit
     var lokasi by rememberSaveable { mutableStateOf(existing?.text("lokasi") ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
 
-    FormDialog(title = if (editId != null) "Edit Lahan" else "Tambah Lahan", onDismiss = onDismiss) {
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    FormDialog(
+        title = if (editId != null) "Edit Lahan" else "Tambah Lahan",
+        onDismiss = onDismiss,
+        onDelete = if (editId != null) ({ showDeleteConfirm = true }) else null,
+    ) {
+        if (showDeleteConfirm && editId != null) {
+            val musimList = repo.lahanMusim(editId)
+            val musimIds = musimList.map { it.idOf() }.toSet()
+            val ikutan = buildList {
+                if (musimList.isNotEmpty()) add("${musimList.size} musim tanam")
+                val aktivitas = repo.aktivitasList().count { it.optLong("musimId") in musimIds }
+                val panen = repo.panenList().count { it.optLong("musimId") in musimIds }
+                if (aktivitas > 0) add("$aktivitas aktivitas")
+                if (panen > 0) add("$panen data panen")
+            }
+            val adaMusimAktif = musimList.any { it.optString("status") == "aktif" }
+            val pesan = if (ikutan.isEmpty()) {
+                "Hapus lahan \"${nama}\"? Tindakan ini tidak bisa dibatalkan."
+            } else {
+                "Hapus lahan \"${nama}\" beserta ${ikutan.joinToString(", ")}? Tindakan ini tidak bisa dibatalkan."
+            } + if (adaMusimAktif) {
+                "\n\nTutup musim tanam yang masih aktif terlebih dahulu sebelum menghapus lahan ini."
+            } else {
+                ""
+            }
+            ConfirmDialog(
+                title = "Hapus Lahan?",
+                message = pesan,
+                confirmText = "Hapus Lahan",
+                confirmEnabled = !adaMusimAktif,
+                onConfirm = {
+                    val errorHapus = repo.deleteLahan(editId)
+                    if (errorHapus != null) {
+                        repo.message(errorHapus, com.taniku.app.data.ToastType.ERROR)
+                    } else {
+                        onDismiss()
+                    }
+                },
+                onDismiss = { showDeleteConfirm = false },
+            )
+        }
+
         LabeledField("Nama Lahan *", nama, { nama = it }, placeholder = "Contoh: Kebun Cabai Wonorejo")
         Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -296,7 +338,23 @@ fun AktivitasFormDialog(
             satuanEfektif.isNotEmpty()
     }
 
-    FormDialog(title = if (editId != null) "Edit Aktivitas" else "Catat Aktivitas", onDismiss = onDismiss) {
+    var showDeleteConfirm by remember { mutableStateOf(false) }
+    FormDialog(
+        title = if (editId != null) "Edit Aktivitas" else "Catat Aktivitas",
+        onDismiss = onDismiss,
+        onDelete = if (editId != null) ({ showDeleteConfirm = true }) else null,
+    ) {
+        if (showDeleteConfirm && editId != null) {
+            val lahan = repo.musimById(musimId.toLongOrNull() ?: 0L)?.let { repo.lahanById(it.optLong("lahanId")) }
+            ConfirmDialog(
+                title = "Hapus Aktivitas?",
+                message = "Hapus aktivitas \"${jenisEfektif}\"${lahan?.let { " di " + it.text("nama") } ?: ""}? Tindakan ini tidak bisa dibatalkan.",
+                confirmText = "Hapus Aktivitas",
+                onConfirm = { repo.deleteAktivitas(editId); onDismiss() },
+                onDismiss = { showDeleteConfirm = false },
+            )
+        }
+
         SelectField(
             label = "Lahan & Musim *",
             options = activeMusimList.map { it.optLong("id").toString() to musimLabel(it) },
@@ -611,10 +669,25 @@ fun PanenFormDialog(
         )
     }
 
+    var showDeleteConfirm by remember { mutableStateOf(false) }
     FormDialog(
         title = if (editId != null) "Edit Panen & Penjualan" else "Catat Panen & Penjualan",
         onDismiss = onDismiss,
+        onDelete = if (editId != null) ({ showDeleteConfirm = true }) else null,
     ) {
+        if (showDeleteConfirm && editId != null) {
+            val musim = repo.musimById(musimId.toLongOrNull() ?: 0L)
+            val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
+            ConfirmDialog(
+                title = "Hapus Data Panen?",
+                message = "Hapus data panen ${musim?.text("komoditas") ?: ""} tanggal ${formatTanggal(tglPanen)}" +
+                    (lahan?.let { " di " + it.text("nama") } ?: "") + "? Tindakan ini tidak bisa dibatalkan.",
+                confirmText = "Hapus Panen",
+                onConfirm = { repo.deletePanen(editId); onDismiss() },
+                onDismiss = { showDeleteConfirm = false },
+            )
+        }
+
         SelectField(
             "Lahan & Musim *",
             activeMusimList.map { it.optLong("id").toString() to musimLabel(it) },

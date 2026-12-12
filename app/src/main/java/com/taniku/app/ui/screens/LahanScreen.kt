@@ -85,7 +85,6 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
     var editId by rememberSaveable { mutableStateOf<Long?>(null) }
     var showForm by rememberSaveable { mutableStateOf(false) }
     var musimLahanId by rememberSaveable { mutableStateOf<Long?>(null) }
-    var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
     var closeMusimId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val all = remember(revision) { repo.lahanList() }
@@ -172,6 +171,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                     repo.panenList().count { it.optLong("musimId") in musimIds }
                 }
                 Surface(
+                    onClick = { editId = id; showForm = true },
                     shape = groupedShape(index, filtered.size, outer = 24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
@@ -218,10 +218,6 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                                Row(Modifier.offset(x = 8.dp)) {
-                                    RowIconButton(Icons.Filled.Edit, "Edit") { editId = id; showForm = true }
-                                    RowIconButton(Icons.Filled.Delete, "Hapus") { deleteId = id }
-                                }
                             }
                         }
                         if (aktif != null) {
@@ -281,41 +277,6 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
     }
     musimLahanId?.let { lahanId ->
         MusimFormDialog(repo, lahanId, onDismiss = { musimLahanId = null })
-    }
-    deleteId?.let { id ->
-        val lahan = repo.lahanById(id)
-        val musimList = repo.lahanMusim(id)
-        val musimIds = musimList.map { it.idOf() }.toSet()
-        val ikutan = buildList {
-            if (musimList.isNotEmpty()) add("${musimList.size} musim tanam")
-            val aktivitas = repo.aktivitasList().count { it.optLong("musimId") in musimIds }
-            val panen = repo.panenList().count { it.optLong("musimId") in musimIds }
-            if (aktivitas > 0) add("$aktivitas aktivitas")
-            if (panen > 0) add("$panen data panen")
-        }
-        val adaMusimAktif = musimList.any { it.optString("status") == "aktif" }
-        val pesan = if (ikutan.isEmpty()) {
-            "Hapus lahan \"${lahan?.text("nama")}\"? Tindakan ini tidak bisa dibatalkan."
-        } else {
-            "Hapus lahan \"${lahan?.text("nama")}\" beserta ${ikutan.joinToString(", ")}? Tindakan ini tidak bisa dibatalkan."
-        } + if (adaMusimAktif) {
-            "\n\nTutup musim tanam yang masih aktif terlebih dahulu sebelum menghapus lahan ini."
-        } else {
-            ""
-        }
-        ConfirmDialog(
-            title = "Hapus Lahan?",
-            message = pesan,
-            confirmText = "Hapus Lahan",
-            confirmEnabled = !adaMusimAktif,
-            onConfirm = {
-                val error = repo.deleteLahan(id)
-                if (error != null) {
-                    repo.message(error, com.taniku.app.data.ToastType.ERROR)
-                }
-            },
-            onDismiss = { deleteId = null },
-        )
     }
     closeMusimId?.let { id ->
         ConfirmDialog(
