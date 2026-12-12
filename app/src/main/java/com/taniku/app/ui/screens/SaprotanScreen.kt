@@ -174,13 +174,6 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                 )
                                 Spacer(Modifier.width(6.dp))
                                 Chip(row.text("kategori").ifEmpty { "Lainnya" })
-                                if (stok <= 0) {
-                                    Spacer(Modifier.width(6.dp))
-                                    Chip("Habis", MaterialTheme.colorScheme.error)
-                                } else if (menipis) {
-                                    Spacer(Modifier.width(6.dp))
-                                    Chip("Menipis", MaterialTheme.colorScheme.tertiary)
-                                }
                             }
                             Text(
                                 buildString {
