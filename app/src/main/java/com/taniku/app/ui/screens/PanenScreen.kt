@@ -250,6 +250,16 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                            }
+                            Column(horizontalAlignment = Alignment.End) {
+                                Text(
+                                    formatRupiah(total),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
                         Spacer(Modifier.height(6.dp))
                         LinearProgressIndicator(
                             progress = { persen.toFloat() },
@@ -268,16 +278,6 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                            }
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    formatRupiah(total),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                            }
-                        }
                         if (sales.isEmpty()) {
                             Text(
                                 "Belum ada pembeli",

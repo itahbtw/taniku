@@ -197,80 +197,80 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                         ),
                 ) {
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
-                    Row(verticalAlignment = Alignment.Top) {
-                        Column(Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.Top) {
+                        Row(verticalAlignment = Alignment.Top) {
+                            Column(Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.Top) {
+                                    Text(
+                                        row.text("nama"),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.weight(1f, fill = false),
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Chip(row.text("kategori").ifEmpty { "Lainnya" })
+                                }
                                 Text(
-                                    row.text("nama"),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium,
-                                    modifier = Modifier.weight(1f, fill = false),
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    buildString {
+                                        append("Stok ${formatAngka(stok)} ${row.text("satuan")}")
+                                        if (minimum > 0) append(" · min ${formatAngka(minimum)}")
+                                        append(" · ")
+                                        append(formatTanggal(row.text("updatedAt").ifEmpty { row.text("createdAt") }.take(10)))
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (menipis || stok <= 0) {
+                                        MaterialTheme.colorScheme.error
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    maxLines = 2,
                                 )
-                                Spacer(Modifier.width(6.dp))
-                                Chip(row.text("kategori").ifEmpty { "Lainnya" })
                             }
-                            Text(
-                                buildString {
-                                    append("Stok ${formatAngka(stok)} ${row.text("satuan")}")
-                                    if (minimum > 0) append(" · min ${formatAngka(minimum)}")
-                                    append(" · ")
-                                    append(formatTanggal(row.text("updatedAt").ifEmpty { row.text("createdAt") }.take(10)))
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (menipis || stok <= 0) {
-                                    MaterialTheme.colorScheme.error
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                maxLines = 2,
-                            )
-                            Spacer(Modifier.height(6.dp))
-                            // Bar = sisa stok terhadap kapasitas terakhir saat diisi,
-                            // agar terlihat penuh lagi setelah restock.
-                            val dasar = repo.saprotanKapasitas(row)
-                            val sisa = when {
-                                dasar > 0 -> (stok / dasar).coerceIn(0.0, 1.0).toFloat()
-                                minimum > 0 -> (stok / minimum).coerceIn(0.0, 1.0).toFloat()
-                                else -> 0f
-                            }
-                            LinearProgressIndicator(
-                                progress = { sisa },
-                                drawStopIndicator = {},
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(999.dp)),
-                                color = if (menipis || stok <= 0) {
-                                    MaterialTheme.colorScheme.error
-                                } else {
-                                    MaterialTheme.colorScheme.primary
-                                },
-                                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                            )
-                            Text(
-                                "Sisa ${formatAngka(stok)} dari kapasitas ${formatAngka(dasar)} ${row.text("satuan")}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            if (row.num("harga") > 0) {
-                                Text(
-                                    formatRupiah(row.num("harga")),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.primary,
-                                )
-                                Text(
-                                    "/${row.text("satuan")}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                            Column(horizontalAlignment = Alignment.End) {
+                                if (row.num("harga") > 0) {
+                                    Text(
+                                        formatRupiah(row.num("harga")),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        "/${row.text("satuan")}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
-                    }
+                        Spacer(Modifier.height(6.dp))
+                        // Bar = sisa stok terhadap kapasitas terakhir saat diisi,
+                        // agar terlihat penuh lagi setelah restock.
+                        val dasar = repo.saprotanKapasitas(row)
+                        val sisa = when {
+                            dasar > 0 -> (stok / dasar).coerceIn(0.0, 1.0).toFloat()
+                            minimum > 0 -> (stok / minimum).coerceIn(0.0, 1.0).toFloat()
+                            else -> 0f
+                        }
+                        LinearProgressIndicator(
+                            progress = { sisa },
+                            drawStopIndicator = {},
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(999.dp)),
+                            color = if (menipis || stok <= 0) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        )
+                        Text(
+                            "Sisa ${formatAngka(stok)} dari kapasitas ${formatAngka(dasar)} ${row.text("satuan")}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
             }
