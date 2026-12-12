@@ -21,7 +21,7 @@ val appVersionCode = (
     ).toInt()
 val appVersionName = System.getenv("TANIKU_VERSION_NAME")
     ?: findProperty("tanikuVersionName")?.toString()
-    ?: "2.6.1-beta.1"
+    ?: "2.6.1"
 
 android {
     namespace = "com.taniku.app"
