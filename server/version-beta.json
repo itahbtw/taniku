@@ -1,9 +1,9 @@
 {
-  "versionCode": 20549,
-  "versionName": "2.6.0-beta.43",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.43/taniku-2.6.0-beta.43.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.43.",
+  "versionCode": 20550,
+  "versionName": "2.6.0-beta.44",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.44/taniku-2.6.0-beta.44.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.44.",
   "changes": [
-  "feat(forms): pilihan tersedia dulu, teks bebas hanya sebagai Lainnya"
+  "fix(aktivitas): sublabel upah dipendekkan agar kartu tidak sesak"
 ]
 }
