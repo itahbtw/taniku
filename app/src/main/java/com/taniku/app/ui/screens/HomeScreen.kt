@@ -1,5 +1,8 @@
 package com.taniku.app.ui.screens
 
+import com.taniku.app.data.num
+import com.taniku.app.ui.components.Dot
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -141,6 +144,15 @@ fun HomeScreen(
 
     Column(Modifier.fillMaxSize()) {
         Box(Modifier.weight(1f)) {
+        val saprotanPerhatian = remember(revision) {
+            repo.saprotanList()
+                .filter { row ->
+                    val stok = repo.stokEfektif(row)
+                    stok <= 0 || (row.num("stokMin") > 0 && stok <= row.num("stokMin"))
+                }
+                .sortedWith(compareBy({ if (repo.stokEfektif(it) <= 0) 0 else 1 }, { repo.stokEfektif(it) }))
+        }
+
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -157,6 +169,54 @@ fun HomeScreen(
                 onKelolaLahan = { onNavigate("lahan") },
                 onOpenLaporan = onOpenLaporan,
             )
+            }
+        }
+
+        if (saprotanPerhatian.isNotEmpty()) {
+            item {
+                Column(Modifier.padding(bottom = 6.dp)) {
+                    Text(
+                        "Perlu perhatian",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(top = 10.dp, bottom = 6.dp),
+                    )
+                    saprotanPerhatian.take(3).forEach { row ->
+                        val stok = repo.stokEfektif(row)
+                        Surface(
+                            onClick = { onNavigate("saprotan") },
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
+                        ) {
+                            Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Dot(MaterialTheme.colorScheme.error)
+                                Spacer(Modifier.width(10.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        row.text("nama"),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        "Stok ${formatAngka(stok)} ${row.text("satuan")}" +
+                                            if (row.num("stokMin") > 0) " · min ${formatAngka(row.num("stokMin"))}" else "",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (saprotanPerhatian.size > 3) {
+                        TextButton(onClick = { onNavigate("saprotan") }) {
+                            Text("dan ${saprotanPerhatian.size - 3} lainnya")
+                        }
+                    }
+                }
             }
         }
 

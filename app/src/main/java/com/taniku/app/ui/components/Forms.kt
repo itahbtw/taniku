@@ -51,7 +51,7 @@ import org.json.JSONObject
 
 private val SATUAN_PANEN = listOf("kg", "ton", "kuintal", "ikat")
 private val JENIS_AKTIVITAS = listOf(
-    "Pemupukan", "Penyiangan", "Penyemprotan", "Pengairan", "Penanaman", "Panen", "Lainnya",
+    "Pemupukan", "Penyiangan", "Penyemprotan", "Pengairan", "Penanaman", "Lainnya",
 )
 private val KATEGORI_BIAYA = listOf(
     "Benih", "Pupuk", "Pestisida", "Tenaga kerja", "Alat", "Transportasi", "Lainnya",
@@ -63,6 +63,7 @@ private fun kategoriDefaultUntukJenis(jenis: String): String = when (jenis) {
     "Pemupukan" -> "Pupuk"
     "Penyemprotan", "Penyiangan" -> "Pestisida"
     "Penanaman" -> "Benih"
+    "Pengairan" -> "Tenaga kerja"
     else -> KATEGORI_BIAYA.first()
 }
 
@@ -318,7 +319,7 @@ fun AktivitasFormDialog(
     val saprotanRelevan = saprotanUntukJenis(saprotanList, jenisEfektif)
     val saprotanAktif = saprotanId != 0L && saprotanRelevan.any { it.idOf() == saprotanId }
     val kategoriManualTerkunci = existing == null && !saprotanAktif &&
-        (isTenagaKerja || jenisEfektif in listOf("Pemupukan", "Penyemprotan", "Penyiangan", "Penanaman"))
+        (isTenagaKerja || jenisEfektif in listOf("Pemupukan", "Penyemprotan", "Penyiangan", "Penanaman", "Pengairan"))
     val kategoriTampil = when {
         saprotanAktif -> kategoriEfektif
         kategoriManualTerkunci && isTenagaKerja -> "Tenaga kerja"
@@ -369,7 +370,7 @@ fun AktivitasFormDialog(
                 jenis,
                 { value ->
                     jenis = value
-                    if (existing == null && value in listOf("Pemupukan", "Penyemprotan", "Penyiangan", "Penanaman")) {
+                    if (existing == null && value in listOf("Pemupukan", "Penyemprotan", "Penyiangan", "Penanaman", "Pengairan")) {
                         kategori = kategoriDefaultUntukJenis(value)
                     }
                 },

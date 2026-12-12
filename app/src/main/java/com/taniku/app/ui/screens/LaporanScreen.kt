@@ -84,7 +84,10 @@ fun LaporanScreen(
     snackbarVisible: Boolean = false,
 ) {
     val revision = state.revision
-    val musim = remember(revision) { repo.activeMusim() }
+    val musimList = remember(revision) { repo.musimList() }
+    var selectedMusimId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val musimAktif = remember(revision) { repo.activeMusim() }
+    val musim = selectedMusimId?.let { repo.musimById(it) } ?: musimAktif
     if (musim == null) {
         Column(Modifier.fillMaxSize().padding(12.dp)) {
             LaporanHeader(onBack)
@@ -149,6 +152,20 @@ fun LaporanScreen(
             .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 96.dp),
     ) {
         LaporanHeader(onBack)
+        if (musimList.size > 1) {
+            val aktifId = musimAktif?.idOf() ?: -1L
+            SelectField(
+                "Musim",
+                musimList.map { m ->
+                    val lahanNama = repo.lahanById(m.optLong("lahanId"))?.text("nama") ?: "-"
+                    m.idOf().toString() to "${m.text("komoditas")} · $lahanNama (${m.text("tglMulai").take(4)})" +
+                        if (m.idOf() == aktifId) " · aktif" else ""
+                },
+                musim.idOf().toString(),
+                { selectedMusimId = it.toLongOrNull() },
+            )
+            Spacer(Modifier.height(8.dp))
+        }
         if (focus != "semua") {
             Text(
                 "Fokus: " + when (focus) {
