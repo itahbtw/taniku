@@ -612,7 +612,7 @@ fun PanenFormDialog(
             musimId,
             { musimId = it },
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         SectionTitle("Data Panen")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DateField("Tanggal Panen *", tglPanen, { tglPanen = it }, modifier = Modifier.weight(1f), maxToday = true)
@@ -639,7 +639,7 @@ fun PanenFormDialog(
             )
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         SectionTitle("Penjualan")
         if (!hasExistingSales) {
             Row(verticalAlignment = Alignment.CenterVertically) {

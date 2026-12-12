@@ -368,7 +368,7 @@ fun FormDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 20.dp, end = 8.dp, top = 2.dp, bottom = 6.dp),
+                            .padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
@@ -385,8 +385,9 @@ fun FormDialog(
                         Modifier
                             .fillMaxWidth()
                             .weight(1f)
+                            .padding(start = 16.dp, end = 16.dp, top = 16.dp)
                             .verticalScroll(rememberScrollState())
-                            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
+                            .padding(bottom = 16.dp),
                         content = content,
                     )
                 }

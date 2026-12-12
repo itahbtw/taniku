@@ -142,7 +142,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
             Button(
                 onClick = { editId = null; showForm = true },
                 modifier = Modifier.height(52.dp),
-                contentPadding = PaddingValues(horizontal = 18.dp),
+                contentPadding = PaddingValues(horizontal = 16.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
                 Text("Catat")
@@ -224,6 +224,9 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                         musim?.text("komoditas") ?: "Panen",
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
+                                        modifier = Modifier.weight(1f),
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                     )
                                     Spacer(Modifier.width(6.dp))
                                     Chip(status, statusColor)
