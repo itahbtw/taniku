@@ -1,9 +1,9 @@
 {
-  "versionCode": 20548,
-  "versionName": "2.6.0-beta.42",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.42/taniku-2.6.0-beta.42.apk",
-  "notes": "Rilis Taniku 2.6.0-beta.42.",
+  "versionCode": 20549,
+  "versionName": "2.6.0-beta.43",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.0-beta.43/taniku-2.6.0-beta.43.apk",
+  "notes": "Rilis Taniku 2.6.0-beta.43.",
   "changes": [
-  "fix(riwayat): urutan tanggal sama berdasarkan id terbaru dan rilis beta.42"
+  "feat(forms): pilihan tersedia dulu, teks bebas hanya sebagai Lainnya"
 ]
 }
