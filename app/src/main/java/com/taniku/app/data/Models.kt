@@ -374,6 +374,8 @@ data class HistoryItem(
     val subtitle: String,
     val amount: Double?,
     val detail: String? = null,
+    /** Kunci urut sekunder (id record berbasis waktu pembuatan); tidak ditampilkan. */
+    val sortId: Long = 0,
 )
 
 fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
@@ -407,6 +409,7 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
             a.text("jenis") + if (a.text("kategori").isNotEmpty()) " · " + a.text("kategori") else "",
             subtitle,
             a.num("nominal") + nilaiStok,
+            sortId = a.idOf(),
         )
     }
 
@@ -420,6 +423,7 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
             l?.text("nama") ?: "-",
             null,
             detail = jsNumber(p.num("kuantitas")) + " " + p.text("satuan"),
+            sortId = p.idOf(),
         )
         salesOf(p).forEach { s ->
             if (s.num("hargaSatuan") <= 0 && s.text("tglJual").isEmpty()) return@forEach
@@ -430,6 +434,7 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
                 s.text("pembeli").ifEmpty { "-" } + " · " + jsNumber(s.num("kuantitasJual")) + " " +
                     p.text("satuan") + " × " + formatRupiah(s.num("hargaSatuan")),
                 s.num("kuantitasJual") * s.num("hargaSatuan"),
+                sortId = s.optLong("id", p.idOf()),
             )
         }
     }
@@ -441,6 +446,7 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
             "Lahan dibuat",
             l.text("nama") + if (l.num("luas") > 0) " · " + jsNumber(l.num("luas")) + " m²" else "",
             null,
+            sortId = l.idOf(),
         )
     }
     musimList.forEach { m ->
@@ -451,6 +457,7 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
             "Musim mulai",
             m.text("komoditas").ifEmpty { "-" } + (l?.let { " · " + it.text("nama") } ?: ""),
             null,
+            sortId = m.idOf(),
         )
         if (m.text("tglSelesai").isNotEmpty()) {
             items += HistoryItem(
@@ -459,6 +466,7 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
                 "Musim selesai",
                 m.text("komoditas").ifEmpty { "-" } + (l?.let { " · " + it.text("nama") } ?: ""),
                 null,
+                sortId = m.idOf(),
             )
         }
     }
@@ -472,8 +480,13 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
                 m.text("kategori").let { if (it.isNotEmpty()) " · $it" else "" },
             m.num("totalHarga"),
             detail = jsNumber(m.num("jumlah")) + " " + m.text("satuan"),
+            sortId = m.idOf(),
         )
     }
 
-    return items.sortedByDescending { it.tanggal }
+    // Urut utama tanggal; pada tanggal yang sama yang paling baru dicatat
+    // (id terbesar, berbasis waktu pembuatan) tampil lebih dulu.
+    return items.sortedWith(
+        compareByDescending<HistoryItem> { it.tanggal }.thenByDescending { it.sortId },
+    )
 }

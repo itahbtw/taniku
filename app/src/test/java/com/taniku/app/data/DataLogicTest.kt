@@ -758,4 +758,19 @@ class DataLogicTest {
         assertEquals(70000.0, item.amount ?: -1.0, 0.0)
     }
 
+    @Test
+    fun `riwayat tanggal sama diurutkan id terbaru lebih dulu`() {
+        val d = data(
+            "lahan" to JSONArray().put(row("id" to 1, "nama" to "Kebun")),
+            "musimTanam" to JSONArray().put(
+                row("id" to 9, "lahanId" to 1, "komoditas" to "Cabai", "tglMulai" to "2026-11-01"),
+            ),
+            "aktivitas" to JSONArray()
+                .put(row("id" to 100, "musimId" to 9, "tanggal" to "2026-12-01", "jenis" to "Pemupukan", "nominal" to 10))
+                .put(row("id" to 200, "musimId" to 9, "tanggal" to "2026-12-01", "jenis" to "Penyemprotan", "nominal" to 20)),
+        )
+        val aktivitas = buildCombinedHistory(d).filter { it.type == "aktivitas" }
+        assertEquals(listOf(200L, 100L), aktivitas.map { it.sortId })
+    }
+
 }
