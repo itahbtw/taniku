@@ -273,6 +273,7 @@ fun AktivitasFormDialog(
         sarana.trim().lowercase() == "tenaga"
     val jenisEfektif = if (jenis == "Lainnya") jenisLain.trim() else jenis
     val saprotanRelevan = saprotanUntukJenis(saprotanList, jenisEfektif)
+    val saprotanAktif = saprotanId != 0L && saprotanRelevan.any { it.idOf() == saprotanId }
     fun pilihSarana(value: String) {
         sarana = value
         val dipilih = saprotanList.firstOrNull { it.idOf() == saprotanId }
@@ -384,13 +385,17 @@ fun AktivitasFormDialog(
         }
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SelectField(
-                "Satuan",
-                (SATUAN_AKTIVITAS + "Lainnya").map { it to it },
-                satuanPilihan,
-                { satuanPilihan = it },
-                modifier = Modifier.weight(1f),
-            )
+            if (saprotanAktif) {
+                LabeledField("Satuan", satuanEfektif, {}, modifier = Modifier.weight(1f), readOnly = true)
+            } else {
+                SelectField(
+                    "Satuan",
+                    (SATUAN_AKTIVITAS + "Lainnya").map { it to it },
+                    satuanPilihan,
+                    { satuanPilihan = it },
+                    modifier = Modifier.weight(1f),
+                )
+            }
             SelectField(
                 "Kategori Biaya *",
                 KATEGORI_BIAYA.map { it to it },
@@ -399,7 +404,7 @@ fun AktivitasFormDialog(
                 modifier = Modifier.weight(1f),
             )
         }
-        if (satuanPilihan == "Lainnya") {
+        if (satuanPilihan == "Lainnya" && !saprotanAktif) {
             Spacer(Modifier.height(8.dp))
             LabeledField("Tulis satuan", satuanLain, { satuanLain = it }, placeholder = "mis. karung")
         }
