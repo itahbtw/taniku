@@ -84,6 +84,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
     var deleteId by rememberSaveable { mutableStateOf<Long?>(null) }
 
     val semua = remember(revision) { repo.aktivitasAll() }
+    val saprotanById = remember(revision) { repo.saprotanList().associateBy { it.idOf() } }
     val lahanList = remember(revision) { repo.lahanList() }
     val filterLahan = remember(revision, filterLahanId) {
         lahanList.find { it.idOf() == filterLahanId }
@@ -194,6 +195,14 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
             itemsIndexed(visible, key = { index, item -> item.idOf().takeIf { it != 0L } ?: "idx-$index" }) { index, a ->
                 val musim = repo.musimById(a.optLong("musimId"))
                 val lahan = musim?.let { repo.lahanById(it.optLong("lahanId")) }
+                val saprotanTertaut = a.optLong("saprotanId").takeIf { it > 0 }
+                    ?.let { saprotanById[it] }
+                val nilaiStok = if (saprotanTertaut != null) {
+                    a.num("saprotanJumlah") * saprotanTertaut.num("harga")
+                } else {
+                    0.0
+                }
+                val totalBiaya = a.num("nominal") + nilaiStok
                 Surface(
                     shape = groupedShape(index, visible.size, outer = 24.dp),
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -222,7 +231,6 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                                 if (a.text("sarana").isNotEmpty()) add(a.text("sarana"))
                                 val jumlah = a.num("jumlah")
                                 if (jumlah != 0.0) add("${jsNumber(jumlah)} ${a.text("satuan")}")
-                                if (a.optLong("saprotanId") > 0) add("dari stok")
                                 if (a.text("catatan").isNotEmpty()) add(a.text("catatan"))
                             }.joinToString(" · ")
                             if (detail.isNotEmpty()) {
@@ -235,19 +243,21 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                             }
                         }
                         Column(horizontalAlignment = Alignment.End) {
-                            if (a.num("nominal") > 0 || a.optLong("saprotanId") == 0L) {
+                            Text(
+                                formatRupiah(totalBiaya),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (totalBiaya > 0) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                            if (nilaiStok > 0) {
                                 Text(
-                                    formatRupiah(a.num("nominal")),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            } else {
-                                Text(
-                                    "dari stok Saprotan",
+                                    "termasuk stok ${formatRupiah(nilaiStok)}",
                                     style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             Row(Modifier.offset(x = 8.dp)) {
