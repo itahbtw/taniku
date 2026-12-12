@@ -31,9 +31,6 @@
         { key: "orange", label: "Oranye", group: "Warna", swatch: "#e0701a" },
         { key: "rose", label: "Merah muda", group: "Warna", swatch: "#d6336c" },
         { key: "purple", label: "Ungu", group: "Warna", swatch: "#7e57c2" },
-        { key: "cb_rg", label: "Biru dan oranye", group: "Ramah buta warna", swatch: "#0072b2" },
-        { key: "cb_by", label: "Teal dan merah", group: "Ramah buta warna", swatch: "#00838f" },
-        { key: "mono", label: "Monokrom kontras tinggi", group: "Ramah buta warna", swatch: "#455a64" },
       ];
       const SITE_URL = "https://taniku.alwaysdata.net/";
       const APK_URL = "https://github.com/itahbtw/taniku/releases/latest";
@@ -45,7 +42,7 @@
       const DATA_SAVED_AT_KEY = "taniku_data_saved_at";
       const SEED_VERSION_KEY = "taniku_seed_version";
       const SEED_VERSION = 10;
-      const COLLECTIONS = ["lahan", "musimTanam", "aktivitas", "panen"];
+      const COLLECTIONS = ["lahan", "musimTanam", "aktivitas", "panen", "saprotan", "riwayatStok"];
 
       // Alamat API. Bisa dioverride lewat ?api=... (dipakai WebView Android)
       // atau browserWindow.TANIKU_API_BASE sebelum skrip ini dijalankan.
@@ -69,20 +66,21 @@
         selectedMusimId: null,
         filterLahan: { aktivitas: null, panen: null },
         komoditasFilter: { aktivitas: "", panen: "" },
-        data: { lahan: [], musimTanam: [], aktivitas: [], panen: [] },
+        data: { lahan: [], musimTanam: [], aktivitas: [], panen: [], saprotan: [], riwayatStok: [] },
         meta: {}, // { "lahan:12": { u: <ms>, d: 0|1 } }
         savedData: null, // snapshot terakhir untuk mendeteksi perubahan
         base: { version: 0, data: null, meta: {} }, // server state saat pull terakhir
         auth: null, // { token, email, userId }
         authMode: "login",
         authBusy: false,
-        search: { lahan: "", aktivitas: "", panen: "" },
+        search: { lahan: "", aktivitas: "", panen: "", saprotan: "" },
         lahanFilter: { lokasi: "", komoditas: "", luasMin: "", luasMax: "" },
+        saprotanFilter: { kategori: "", stok: "" },
         dateFilter: {
           aktivitas: { from: "", to: "" },
           panen: { from: "", to: "" },
         },
-        listLimit: { aktivitas: 50, panen: 50 },
+        listLimit: { aktivitas: 50, panen: 50, saprotan: 50 },
       };
 
       // ============ SEED DATA ============
@@ -92,6 +90,8 @@
           musimTanam: [],
           aktivitas: [],
           panen: [],
+          saprotan: [],
+          riwayatStok: [],
         };
       }
 
@@ -105,7 +105,7 @@
           return Number.isFinite(n) ? n : 0;
         };
         const toText = (v) => (v == null ? "" : String(v));
-        ["lahan", "musimTanam", "aktivitas", "panen"].forEach((k) => {
+        ["lahan", "musimTanam", "aktivitas", "panen", "saprotan", "riwayatStok"].forEach((k) => {
           data[k] = Array.isArray(src[k]) ? src[k].filter(isObject) : [];
         });
         data.lahan.forEach((l) => {
@@ -136,6 +136,8 @@
           a.kategori = toText(a.kategori);
           a.nominal = toNumber(a.nominal);
           a.catatan = toText(a.catatan);
+          a.saprotanId = toNumber(a.saprotanId);
+          a.saprotanJumlah = toNumber(a.saprotanJumlah);
         });
         data.panen.forEach((p) => {
           p.id = toNumber(p.id);
@@ -162,6 +164,31 @@
           } else {
             delete p.penjualan;
           }
+        });
+        data.saprotan.forEach((s) => {
+          s.id = toNumber(s.id);
+          s.nama = toText(s.nama);
+          s.kategori = toText(s.kategori);
+          s.satuan = toText(s.satuan);
+          if (s.stokDasar != null) s.stokDasar = toNumber(s.stokDasar);
+          if (s.stokKapasitas != null) s.stokKapasitas = toNumber(s.stokKapasitas);
+          s.stok = toNumber(s.stok);
+          s.stokMin = toNumber(s.stokMin);
+          s.harga = toNumber(s.harga);
+          s.createdAt = toText(s.createdAt);
+          s.updatedAt = toText(s.updatedAt);
+        });
+        data.riwayatStok.forEach((r) => {
+          r.id = toNumber(r.id);
+          r.saprotanId = toNumber(r.saprotanId);
+          r.nama = toText(r.nama);
+          r.kategori = toText(r.kategori);
+          r.tanggal = toText(r.tanggal);
+          r.jenis = toText(r.jenis);
+          r.jumlah = toNumber(r.jumlah);
+          r.satuan = toText(r.satuan);
+          r.hargaSatuan = toNumber(r.hargaSatuan);
+          r.totalHarga = toNumber(r.totalHarga);
         });
         return data;
       }
@@ -1476,6 +1503,7 @@
     <div class="card" style="padding:12px;margin-bottom:14px;">
       <div style="font-size:13px;color:var(--text-muted);">Status sinkronisasi</div>
       <div id="syncStatusText" style="font-weight:600;">${escapeHtml(status)}</div>
+      <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" onclick="syncNow(2, true)">Sinkron sekarang</button>
     </div>
     <div style="display:flex; gap:8px;">
       <button type="button" class="btn btn-outline" style="flex:1;" onclick="openAccountSettings()">Pengaturan</button>
@@ -1861,6 +1889,7 @@
         if (key === "lahan") renderLahan();
         if (key === "aktivitas") renderAktivitas();
         if (key === "panen") renderPanen();
+        if (key === "saprotan") renderSaprotan();
       }
 
       function clearSearch(key) {
@@ -1875,6 +1904,7 @@
         if (key === "lahan") renderLahan();
         if (key === "aktivitas") renderAktivitas();
         if (key === "panen") renderPanen();
+        if (key === "saprotan") renderSaprotan();
       }
 
       function setDateFilter(key, part, value) {
@@ -1882,6 +1912,7 @@
         state.listLimit[key] = 50;
         if (key === "aktivitas") renderAktivitas();
         if (key === "panen") renderPanen();
+        if (key === "saprotan") renderSaprotan();
       }
 
       function openLahanListFilter() {
@@ -1955,6 +1986,7 @@
         state.listLimit[key] = (state.listLimit[key] || 50) + 50;
         if (key === "aktivitas") renderAktivitas();
         if (key === "panen") renderPanen();
+        if (key === "saprotan") renderSaprotan();
       }
 
       function showToast(msg, type = "", action) {
@@ -2047,6 +2079,191 @@
           .filter((p) => musimIds.includes(p.musimId))
           .sort((a, b) => b.tglPanen.localeCompare(a.tglPanen));
       }
+      function getSaprotanList() {
+        return state.data.saprotan || [];
+      }
+      function saprotanUsageOf(id) {
+        return state.data.aktivitas
+          .filter((a) => Number(a.saprotanId) === id)
+          .reduce((s, a) => s + (Number(a.saprotanJumlah) || 0), 0);
+      }
+      function stokEfektifSaprotan(row) {
+        const dasar =
+          row.stokDasar != null ? Number(row.stokDasar) || 0 : Number(row.stok) || 0;
+        return dasar - saprotanUsageOf(row.id);
+      }
+      function saprotanKapasitasOf(row) {
+        const k = Number(row.stokKapasitas);
+        if (Number.isFinite(k) && k > 0) return k;
+        return row.stokDasar != null ? Number(row.stokDasar) || 0 : Number(row.stok) || 0;
+      }
+      function saprotanUntukJenis(jenis) {
+        const j = String(jenis || "").trim();
+        let kat = null;
+        if (j === "Pemupukan") kat = ["pupuk"];
+        else if (j === "Penyemprotan" || j === "Penyiangan") kat = ["pestisida"];
+        else if (j === "Penanaman") kat = ["benih", "alat"];
+        else if (j === "Pengairan" || j === "Panen") return [];
+        else return getSaprotanList();
+        return getSaprotanList().filter((r) =>
+          kat.includes(String(r.kategori || "").trim().toLowerCase()),
+        );
+      }
+      function kategoriDefaultUntukJenis(jenis) {
+        switch (jenis) {
+          case "Pemupukan":
+            return "Pupuk";
+          case "Penyemprotan":
+          case "Penyiangan":
+            return "Pestisida";
+          case "Penanaman":
+            return "Benih";
+          case "Pengairan":
+            return "Tenaga kerja";
+          default:
+            return "Benih";
+        }
+      }
+      function nilaiStokAktivitas(a) {
+        const sid = Number(a.saprotanId) || 0;
+        if (!sid) return 0;
+        const s = getSaprotanList().find((x) => x.id === sid);
+        return (Number(a.saprotanJumlah) || 0) * (s ? Number(s.harga) || 0 : 0);
+      }
+      const formatAngka = (n) =>
+        (Math.round((Number(n) || 0) * 10) / 10).toLocaleString("id-ID");
+      function groupedClass(i, n) {
+        if (n <= 1) return "grouped-single";
+        if (i === 0) return "grouped-first";
+        if (i === n - 1) return "grouped-last";
+        return "grouped-middle";
+      }
+
+      // ============ MODE PILIH BANYAK ============
+      const selectionState = { page: null, ids: new Set(), totalIds: [] };
+      function renderSelectionBar(page) {
+        const el = document.getElementById(page + "SelectionBar");
+        if (!el) return;
+        if (selectionState.page !== page) {
+          el.innerHTML = "";
+          return;
+        }
+        const count = selectionState.ids.size;
+        el.innerHTML = `
+    <div class="selection-bar">
+      <button type="button" class="btn-ghost icon-btn" id="selCancel" aria-label="Batalkan pilihan">✕</button>
+      <span class="sel-count">${count} dipilih</span>
+      ${count < selectionState.totalIds.length ? `<button type="button" class="btn btn-outline btn-sm" id="selAll">Pilih semua</button>` : ""}
+      <button type="button" class="btn-ghost icon-btn sel-delete" id="selDelete" aria-label="Hapus terpilih"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
+    </div>`;
+        el.querySelector("#selCancel").addEventListener("click", exitSelection);
+        el.querySelector("#selDelete").addEventListener("click", () => confirmBulkDelete(page));
+        const allBtn = el.querySelector("#selAll");
+        if (allBtn) {
+          allBtn.addEventListener("click", () => {
+            selectionState.ids = new Set(selectionState.totalIds);
+            renderCurrentPage();
+          });
+        }
+      }
+      function exitSelection() {
+        selectionState.page = null;
+        selectionState.ids = new Set();
+        renderCurrentPage();
+      }
+      function bindCards(page, editFn, items) {
+        selectionState.totalIds = items.map((x) => x.id);
+        renderSelectionBar(page);
+        const root = document.getElementById(page + "List");
+        if (!root) return;
+        root.querySelectorAll("[data-sel-id]").forEach((card) => {
+          const id = Number(card.dataset.selId);
+          if (selectionState.page === page && selectionState.ids.has(id)) {
+            card.classList.add("selected-card");
+          }
+          card.addEventListener("click", () => {
+            if (selectionState.page === page) {
+              if (selectionState.ids.has(id)) selectionState.ids.delete(id);
+              else selectionState.ids.add(id);
+              card.classList.toggle("selected-card", selectionState.ids.has(id));
+              renderSelectionBar(page);
+            } else if (typeof window[editFn] === "function") {
+              window[editFn](id);
+            }
+          });
+          let timer = null;
+          card.addEventListener("pointerdown", () => {
+            timer = setTimeout(() => {
+              timer = null;
+              if (selectionState.page !== page) {
+                selectionState.page = page;
+                selectionState.ids = new Set([id]);
+              }
+              renderCurrentPage();
+            }, 450);
+          });
+          const cancel = () => {
+            if (timer) {
+              clearTimeout(timer);
+              timer = null;
+            }
+          };
+          card.addEventListener("pointerup", cancel);
+          card.addEventListener("pointercancel", cancel);
+          card.addEventListener("pointerleave", cancel);
+          card.addEventListener("contextmenu", (e) => {
+            if (selectionState.page === page) e.preventDefault();
+          });
+        });
+      }
+      function confirmBulkDelete(page) {
+        const ids = [...selectionState.ids];
+        if (!ids.length) return;
+        confirmAction({
+          title: "Hapus item terpilih?",
+          message: ids.length + " item akan dihapus. Tindakan ini tidak bisa dibatalkan.",
+          confirmText: "Hapus",
+          onConfirm() {
+            if (page === "lahan") {
+              let firstError = null;
+              ids.forEach((id) => {
+                const musimList = state.data.musimTanam.filter((m) => m.lahanId === id);
+                if (musimList.some((m) => m.status === "aktif")) {
+                  if (!firstError) firstError = "Tidak bisa hapus: tutup musim tanam aktif terlebih dahulu";
+                  return;
+                }
+                const musimIds = musimList.map((m) => m.id);
+                state.data.musimTanam = state.data.musimTanam.filter((m) => m.lahanId !== id);
+                state.data.aktivitas = state.data.aktivitas.filter((a) => !musimIds.includes(a.musimId));
+                state.data.panen = state.data.panen.filter((p) => !musimIds.includes(p.musimId));
+                state.data.lahan = state.data.lahan.filter((x) => x.id !== id);
+                resetSelectedMusim(musimIds);
+              });
+              saveData();
+              exitSelection();
+              if (firstError) showToast(firstError, "error");
+              else showToast("Item terpilih dihapus", "success");
+              return;
+            }
+            if (page === "aktivitas") {
+              state.data.aktivitas = state.data.aktivitas.filter((x) => !ids.includes(x.id));
+            }
+            if (page === "panen") {
+              state.data.panen = state.data.panen.filter((x) => !ids.includes(x.id));
+            }
+            if (page === "saprotan") {
+              state.data.saprotan = state.data.saprotan.filter((x) => !ids.includes(x.id));
+              state.data.riwayatStok = (state.data.riwayatStok || []).filter(
+                (r) => !ids.includes(Number(r.saprotanId)),
+              );
+            }
+            saveData();
+            exitSelection();
+            showToast("Item terpilih dihapus", "success");
+          },
+        });
+      }
+
       function getFilterLahan(page) {
         const id = state.filterLahan[page];
         if (!id) return null;
@@ -2059,6 +2276,7 @@
         closeModal();
         if (page === "aktivitas") renderAktivitas();
         if (page === "panen") renderPanen();
+        if (page === "saprotan") renderSaprotan();
       }
       function openLahanFilter(page) {
         const lahanList = getLahanList();
@@ -2112,6 +2330,7 @@
         closeModal();
         if (page === "aktivitas") renderAktivitas();
         if (page === "panen") renderPanen();
+        if (page === "saprotan") renderSaprotan();
       }
       function resetListFilter(page) {
         setFilterLahan(page, null);
@@ -2123,13 +2342,14 @@
         if (searchInput) searchInput.value = "";
         if (page === "aktivitas") renderAktivitas();
         if (page === "panen") renderPanen();
+        if (page === "saprotan") renderSaprotan();
         closeModal();
       }
-      function renderFilterLahanInfo(page, infoId, lahanId, total, shown) {
+      function renderFilterLahanInfo(page, infoId, lahanId, total, shown, forceAktif) {
         const btn = document.getElementById(page + "FilterBtn");
         const lahan = lahanId ? getLahanById(lahanId) : null;
         const komoditas = state.komoditasFilter[page] || "";
-        const aktif = !!lahan || !!komoditas;
+        const aktif = !!lahan || !!komoditas || !!forceAktif;
         if (btn) {
           btn.textContent = "Filter";
           btn.classList.toggle("btn-primary", aktif);
@@ -2137,15 +2357,6 @@
           btn.classList.toggle("has-filter", aktif);
           btn.setAttribute("aria-label", aktif ? "Filter aktif" : "Filter");
         }
-        const info = document.getElementById(infoId);
-        if (!info) return;
-        info.innerHTML = aktif
-          ? `<div class="filter-info">Menampilkan ${
-              lahan ? `<span class="chip">${escapeHtml(lahan.nama)}</span> ` : ""
-            }${
-              komoditas ? `<span class="chip">${escapeHtml(komoditas)}</span> ` : ""
-            }${shown} dari ${total} <button type="button" onclick="resetListFilter('${page}')">Hapus filter</button></div>`
-          : "";
       }
       // penjualan array dalam panen (multi-buyer). Kompatibel dengan legacy.
       function salesOf(p) {
@@ -2208,7 +2419,7 @@
       function hitungLabaRugi(musimId) {
         const biaya = state.data.aktivitas
           .filter((a) => a.musimId === musimId)
-          .reduce((s, a) => s + a.nominal, 0);
+          .reduce((s, a) => s + (Number(a.nominal) || 0) + nilaiStokAktivitas(a), 0);
         const pendapatan = state.data.panen
           .filter((p) => p.musimId === musimId)
           .reduce((s, p) => s + pendapatanOf(p), 0);
@@ -2266,6 +2477,7 @@
         if (page === "lahan") renderLahan();
         if (page === "aktivitas") renderAktivitas();
         if (page === "panen") renderPanen();
+        if (page === "saprotan") renderSaprotan();
         if (page === "laporan") renderLaporan();
       }
 
@@ -2322,7 +2534,7 @@
               </div>
             </div>
           </div>
-          <div class="musim-tile">
+          <div class="musim-tile musim-tile-click" role="button" tabindex="0" onclick="navigate('laporan')">
             <div class="musim-tile-label">Biaya</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 14V6c0-1.1-.9-2-2-2H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zm-9-1c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm13-6v11c0 1.1-.9 2-2 2H4v-2h17V7h2z"/></svg>
@@ -2332,7 +2544,7 @@
               </div>
             </div>
           </div>
-          <div class="musim-tile">
+          <div class="musim-tile musim-tile-click" role="button" tabindex="0" onclick="navigate('laporan')">
             <div class="musim-tile-label">Panen</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.5 12c.93 0 1.78.28 2.5.76V8c0-1.1-.9-2-2-2h-6.29l-1.06-1.06 1.41-1.41-.71-.71-3.53 3.53.71.71 1.41-1.41L13 6.71V9c0 1.1-.9 2-2 2h-.54A5.98 5.98 0 0 1 12 15c0 .34-.04.67-.09 1h3.14c.25-2.25 2.14-4 4.45-4z"/><path d="M19.5 13c-1.93 0-3.5 1.57-3.5 3.5s1.57 3.5 3.5 3.5 3.5-1.57 3.5-3.5-1.57-3.5-3.5-3.5zm0 5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM4 9h5c0-1.1-.9-2-2-2H4c-.55 0-1 .45-1 1s.45 1 1 1zm5.83 4.82-.18-.47.93-.35a4.92 4.92 0 0 0-2.31-2.43l-.4.89-.46-.21.4-.9C7.26 10.13 6.64 10 6 10c-.53 0-1.04.11-1.52.26l.34.91-.47.18-.35-.93a4.92 4.92 0 0 0-2.43 2.31l.89.4-.21.46-.9-.4C1.13 13.74 1 14.36 1 15c0 .53.11 1.04.26 1.52l.91-.34.18.47-.93.35a4.92 4.92 0 0 0 2.31 2.43l.4-.89.46.21-.4.9c.55.22 1.17.35 1.81.35.53 0 1.04-.11 1.52-.26l-.34-.91.47-.18.35.93a4.92 4.92 0 0 0 2.43-2.31l-.89-.4.21-.46.9.4c.22-.55.35-1.17.35-1.81 0-.53-.11-1.04-.26-1.52l-.91.34zm-2.68 3.95c-1.53.63-3.29-.09-3.92-1.62-.63-1.53.09-3.29 1.62-3.92 1.53-.63 3.29.09 3.92 1.62.64 1.53-.09 3.29-1.62 3.92z"/></svg>
@@ -2342,7 +2554,7 @@
               </div>
             </div>
           </div>
-          <div class="musim-tile">
+          <div class="musim-tile musim-tile-click" role="button" tabindex="0" onclick="navigate('laporan')">
             <div class="musim-tile-label">Penjualan</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12 1.2-2.18h7.45c.75 0 1.41-.41 1.75-1.03L21.7 5H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z"/></svg>
@@ -2352,7 +2564,7 @@
               </div>
             </div>
           </div>
-          <div class="musim-tile">
+          <div class="musim-tile musim-tile-click" role="button" tabindex="0" onclick="navigate('laporan')">
             <div class="musim-tile-label">${laba >= 0 ? "Laba" : "Rugi"}</div>
             <div class="musim-stat-body">
               <svg class="musim-tile-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${laba >= 0 ? "m16 6 2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z" : "m16 18 2.29-2.29-4.88-4.88-4 4L2 7.41 3.41 6l6 6 4-4 6.3 6.29L22 12v6z"}"/></svg>
@@ -2382,12 +2594,14 @@
 
       const HISTORY_ICONS = {
         aktivitas: "description",
+        saprotan: "inventory_2",
         panen: "agriculture",
         jual: "payments",
         lahan: "landscape",
       };
       function renderHistoryItem(item) {
-        const amountClass = item.type === "jual" ? "income" : "expense";
+        const amountClass =
+          item.type === "jual" || (item.type === "saprotan" && item.amount >= 0) ? "income" : "expense";
         const amount =
           item.amount != null
             ? `<div class="list-item-amount ${amountClass}">${formatRupiah(item.amount)}</div>`
@@ -2417,7 +2631,7 @@
             tanggal: a.tanggal,
             title: a.jenis + (a.kategori ? " · " + a.kategori : ""),
             subtitle: (l ? l.nama : "-") + (a.sarana ? " · " + a.sarana : "") + (a.jumlah ? " · " + a.jumlah + " " + a.satuan : ""),
-            amount: a.nominal || 0,
+            amount: (Number(a.nominal) || 0) + nilaiStokAktivitas(a),
           });
         });
 
@@ -2478,6 +2692,22 @@
         });
 
         // Sort desc by tanggal
+        // Riwayat stok; baris yatim (item sudah dihapus) dilewati.
+        const sapIds = new Set(getSaprotanList().map((s) => s.id));
+        (state.data.riwayatStok || []).forEach((r) => {
+          const sid = Number(r.saprotanId) || 0;
+          if (sid > 0 && !sapIds.has(sid)) return;
+          items.push({
+            type: "saprotan",
+            tanggal: r.tanggal || today(),
+            title: r.nama || "Saprotan",
+            subtitle:
+              (r.jenis === "masuk" ? "Stok masuk" : "Koreksi stok") +
+              (r.kategori ? " · " + r.kategori : ""),
+            amount: Number(r.totalHarga) || 0,
+          });
+        });
+
         items.sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
         return items;
       }
@@ -2595,19 +2825,6 @@
           filterBtn.classList.toggle("btn-outline", !filterActive);
           filterBtn.setAttribute("aria-label", filterActive ? "Filter aktif" : "Filter");
         }
-        const info = document.getElementById("lahanFilterInfo");
-        if (info) {
-          const chips = [
-            f.lokasi ? escapeHtml(f.lokasi) : "",
-            f.komoditas ? escapeHtml(f.komoditas) : "",
-            f.luasMin !== "" || f.luasMax !== ""
-              ? `${f.luasMin !== "" ? f.luasMin : "0"}–${f.luasMax !== "" ? f.luasMax : "∞"} m²`
-              : "",
-          ].filter(Boolean).map((c) => `<span class="chip">${c}</span>`).join(" ");
-          info.innerHTML = filterActive
-            ? `<div class="filter-info">Menampilkan ${chips} ${lahanList.length} dari ${getLahanList().length} <button type="button" onclick="resetLahanFilter()">Hapus</button></div>`
-            : "";
-        }
         const el = document.getElementById("lahanList");
         if (lahanList.length === 0) {
           const filtered = query || f.lokasi || f.komoditas || f.luasMin !== "" || f.luasMax !== "";
@@ -2617,7 +2834,7 @@
           return;
         }
         el.innerHTML = lahanList
-          .map((l) => {
+          .map((l, i) => {
             const musim = getLahanMusim(l.id);
             const aktif = musim.find((m) => m.status === "aktif");
             const musimIds = musim.map((m) => m.id);
@@ -2628,16 +2845,12 @@
               musimIds.includes(p.musimId),
             ).length;
             return `
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px;">
+      <div class="card ${groupedClass(i, lahanList.length)}" data-sel-id="${l.id}">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
           <div>
             <div class="card-title">${escapeHtml(l.nama)}${l.contoh ? ' <span class="chip chip-contoh">Data contoh</span>' : ""}</div>
             <div class="card-sub">${l.luas.toLocaleString("id-ID")} m² · ${escapeHtml(l.lokasi)}</div>
             <div class="card-sub" style="margin-top:4px;">${musim.length} musim · ${aktivitasCount} aktivitas · ${panenCount} panen</div>
-          </div>
-          <div style="display:flex; gap:4px;">
-            <button class="btn-ghost btn-sm icon-btn" onclick="editLahan(${l.id})" title="Edit" aria-label="Edit"><span class="action-icon" style="--icon:url('img/icons/filled-edit.svg')"></span></button>
-            <button class="btn-ghost btn-sm icon-btn" onclick="deleteLahan(${l.id})" title="Hapus" aria-label="Hapus"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
           </div>
         </div>
         ${
@@ -2649,14 +2862,15 @@
                    <span style="font-weight:600; margin-left:6px; font-size:13px;">${escapeHtml(aktif.komoditas)}</span>
                    <div class="card-sub" style="margin-top:4px;">Sejak ${formatTanggal(aktif.tglMulai)}</div>
                  </div>
-                 <button class="btn btn-sm btn-tonal-warning" onclick="closeMusim(${aktif.id})">Tutup</button>
+                 <button class="btn btn-sm btn-tonal-warning" onclick="event.stopPropagation(); closeMusim(${aktif.id})">Tutup</button>
                </div>
              </div>`
-            : `<button class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="openMusimModal(${l.id})">+ Buat Musim Tanam</button>`
+            : `<button class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="event.stopPropagation(); openMusimModal(${l.id})">+ Buat Musim Tanam</button>`
         }
       </div>`;
           })
           .join("");
+        bindCards("lahan", "editLahan", lahanList);
       }
 
       // ============ RENDER: AKTIVITAS ============
@@ -2696,6 +2910,7 @@
           lahanId,
           semua.length,
           filtered.length,
+          !!(dates.from || dates.to),
         );
         const el = document.getElementById("aktivitasList");
         if (filtered.length === 0) {
@@ -2706,20 +2921,29 @@
           return;
         }
         el.innerHTML = visible
-          .map((a) => {
+          .map((a, i) => {
             const m = getMusimById(a.musimId);
             const l = m ? getLahanById(m.lahanId) : null;
+            const nilaiStok = nilaiStokAktivitas(a);
+            const totalAktivitas = (Number(a.nominal) || 0) + nilaiStok;
+            const detail = [
+              a.sarana ? escapeHtml(a.sarana) : "",
+              a.jumlah ? `${a.jumlah} ${escapeHtml(a.satuan)}` : "",
+              a.catatan ? escapeHtml(a.catatan) : "",
+            ]
+              .filter(Boolean)
+              .join(" · ");
             return `
-      <div class="list-item">
-        <div class="list-item-main">
-          <div class="list-item-title">${escapeHtml(a.jenis)}${a.kategori ? ` <span class="chip">${escapeHtml(a.kategori)}</span>` : ""}</div>
-          <div class="list-item-sub">${formatTanggal(a.tanggal)} · ${l ? escapeHtml(l.nama) : "-"}${a.sarana ? " · " + escapeHtml(a.sarana) : ""}${a.jumlah ? " · " + a.jumlah + " " + escapeHtml(a.satuan) : ""}${a.catatan ? " · " + escapeHtml(a.catatan) : ""}</div>
-        </div>
-        <div class="list-item-side">
-          <div class="list-item-amount expense">${formatRupiah(a.nominal)}</div>
-          <div class="list-item-actions">
-            <button class="btn-ghost btn-sm icon-btn" onclick="editAktivitas(${a.id})" title="Edit" aria-label="Edit"><span class="action-icon" style="--icon:url('img/icons/filled-edit.svg')"></span></button>
-            <button class="btn-ghost btn-sm icon-btn" onclick="deleteAktivitas(${a.id})" title="Hapus" aria-label="Hapus"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
+      <div class="list-item ${groupedClass(i, visible.length)}" data-sel-id="${a.id}">
+        <div class="list-item-top">
+          <div class="list-item-main">
+            <div class="list-item-title">${escapeHtml(a.jenis)}${a.kategori ? ` <span class="chip">${escapeHtml(a.kategori)}</span>` : ""}</div>
+            <div class="list-item-sub">${formatTanggal(a.tanggal)} · ${l ? escapeHtml(l.nama) : "-"}</div>
+            ${detail ? `<div class="list-item-sub">${detail}</div>` : ""}
+          </div>
+          <div class="list-item-side">
+            <div class="list-item-amount expense">${formatRupiah(totalAktivitas)}</div>
+            ${nilaiStok > 0 && Number(a.nominal) > 0 ? `<div class="upah-sub">upah ${formatRupiah(a.nominal)}</div>` : ""}
           </div>
         </div>
       </div>`;
@@ -2728,6 +2952,7 @@
           (filtered.length > visible.length
             ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('aktivitas')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
             : "");
+        bindCards("aktivitas", "editAktivitas", filtered);
       }
 
       // ============ RENDER: PANEN ============
@@ -2768,6 +2993,7 @@
           lahanId,
           semua.length,
           filtered.length,
+          !!(dates.from || dates.to),
         );
         const el = document.getElementById("panenList");
         if (filtered.length === 0) {
@@ -2778,7 +3004,7 @@
           return;
         }
         el.innerHTML = visible
-          .map((p) => {
+          .map((p, i) => {
             const m = getMusimById(p.musimId);
             const l = m ? getLahanById(m.lahanId) : null;
             const sales = salesOf(p);
@@ -2817,27 +3043,95 @@
                   : "")
               : `<div class="sale-line">Belum ada pembeli</div>`;
             return `
-      <div class="list-item">
-        <div class="list-item-main">
-          <div class="list-item-title">${escapeHtml(komoditas)} <span class="chip ${statusClass}">${status}</span></div>
-          <div class="list-item-sub">Panen ${formatTanggal(p.tglPanen)} · ${escapeHtml(namaLahan)}</div>
-          <div class="harvest-progress${habis ? " done" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(persen)}"><span style="width:${persen}%"></span></div>
-          <div class="list-item-sub" style="margin-top:4px;">Terjual ${terjual.toLocaleString("id-ID")} dari ${totalPanen.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}${sisa > 0 && adaPenjualan ? ` · sisa ${sisa.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}` : ""}</div>
-          <div class="list-item-sub" style="margin-top:4px;">${saleLines}</div>
-        </div>
-        <div class="list-item-side">
-          <div class="list-item-amount income">${formatRupiah(total)}</div>
-          <div class="list-item-actions">
-            <button class="btn-ghost btn-sm icon-btn" onclick="editPanen(${p.id})" title="Edit panen & penjualan" aria-label="Edit panen"><span class="action-icon" style="--icon:url('img/icons/filled-edit.svg')"></span></button>
-            <button class="btn-ghost btn-sm icon-btn" onclick="deletePanen(${p.id})" title="Hapus" aria-label="Hapus"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
+      <div class="list-item ${groupedClass(i, visible.length)}" data-sel-id="${p.id}">
+        <div class="list-item-top">
+          <div class="list-item-main">
+            <div class="list-item-title">${escapeHtml(komoditas)} <span class="chip ${statusClass}">${status}</span></div>
+            <div class="list-item-sub">Panen ${formatTanggal(p.tglPanen)} · ${escapeHtml(namaLahan)}</div>
+          </div>
+          <div class="list-item-side">
+            <div class="list-item-amount income">${formatRupiah(total)}</div>
           </div>
         </div>
+        <div class="harvest-progress${habis ? " done" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(persen)}"><span style="width:${persen}%"></span></div>
+        <div class="list-item-sub" style="margin-top:4px;">Terjual ${terjual.toLocaleString("id-ID")} dari ${totalPanen.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}${sisa > 0 && adaPenjualan ? ` · sisa ${sisa.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}` : ""}</div>
+        ${saleLines}
       </div>`;
           })
           .join("") +
           (filtered.length > visible.length
             ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('panen')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
             : "");
+        bindCards("panen", "editPanen", filtered);
+      }
+
+      // ============ RENDER: SAPROTAN ============
+      function renderSaprotan() {
+        const semua = getSaprotanList();
+        const query = state.search.saprotan;
+        let filtered = query
+          ? semua.filter((s) =>
+              [s.nama, s.kategori, s.satuan].join(" ").toLowerCase().includes(query),
+            )
+          : semua.slice();
+        const f = state.saprotanFilter;
+        if (f.kategori) filtered = filtered.filter((s) => s.kategori === f.kategori);
+        if (f.stok === "habis") {
+          filtered = filtered.filter((s) => stokEfektifSaprotan(s) <= 0);
+        } else if (f.stok === "menipis") {
+          filtered = filtered.filter((s) => {
+            const st = stokEfektifSaprotan(s);
+            return st > 0 && Number(s.stokMin) > 0 && st <= Number(s.stokMin);
+          });
+        }
+        const filterAktif = !!(f.kategori || f.stok);
+        const filterBtn = document.getElementById("saprotanFilterBtn");
+        if (filterBtn) {
+          filterBtn.classList.toggle("btn-primary", filterAktif);
+          filterBtn.classList.toggle("btn-outline", !filterAktif);
+          filterBtn.classList.toggle("has-filter", filterAktif);
+          filterBtn.setAttribute("aria-label", filterAktif ? "Filter aktif" : "Filter");
+        }
+        const visible = filtered.slice(0, state.listLimit.saprotan);
+        const el = document.getElementById("saprotanList");
+        if (!el) return;
+        if (filtered.length === 0) {
+          const dicari = query || filterAktif;
+          el.innerHTML = dicari
+            ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Saprotan tidak ditemukan.<br>Coba ubah pencarian atau filter.</div></div>`
+            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Item" untuk menambah pupuk, pestisida, atau benih.</div></div>`;
+          bindCards("saprotan", "editSaprotan", filtered);
+          return;
+        }
+        el.innerHTML =
+          visible
+            .map((row, i) => {
+              const stok = stokEfektifSaprotan(row);
+              const minimum = Number(row.stokMin) || 0;
+              const low = stok <= 0 || (minimum > 0 && stok <= minimum);
+              const kapasitas = saprotanKapasitasOf(row);
+              const persen =
+                kapasitas > 0 ? Math.max(0, Math.min(100, (stok / kapasitas) * 100)) : 0;
+              return `
+      <div class="list-item ${groupedClass(i, visible.length)}" data-sel-id="${row.id}">
+        <div class="list-item-top">
+          <div class="list-item-main">
+            <div class="list-item-title">${escapeHtml(row.nama)} <span class="chip">${escapeHtml(row.kategori || "Lainnya")}</span></div>
+            <div class="list-item-sub${low ? " low-stock" : ""}">Stok ${formatAngka(stok)} ${escapeHtml(row.satuan)}${minimum > 0 ? ` · min ${formatAngka(minimum)}` : ""} · ${formatTanggal((row.updatedAt || row.createdAt || "").substring(0, 10))}</div>
+          </div>
+          <div class="list-item-side">
+            ${Number(row.harga) > 0 ? `<div class="list-item-amount income">${formatRupiah(row.harga)}</div><div class="list-item-unit">/${escapeHtml(row.satuan)}</div>` : ""}
+          </div>
+        </div>
+        <div class="saprotan-bar${low ? " low" : ""}"><span style="width:${persen}%"></span></div>
+        <div class="list-item-sub" style="margin-top:4px;">Sisa ${formatAngka(stok)} dari kapasitas ${formatAngka(kapasitas)} ${escapeHtml(row.satuan)}</div>
+      </div>`;
+            })
+            .join("") +
+          (filtered.length > visible.length
+            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('saprotan')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
+            : "");
+        bindCards("saprotan", "editSaprotan", filtered);
       }
 
       // ============ RENDER: LAPORAN ============
@@ -3138,6 +3432,7 @@
         const modal = document.getElementById("modalContent");
         modalLastFocus = document.activeElement;
         modal.innerHTML = `
+    <div class="modal-handle"></div>
     <div class="modal-header">
       <div class="modal-title" id="modalTitle">${title}</div>
       <button class="modal-close" onclick="closeModal()" aria-label="Tutup">×</button>
@@ -3244,6 +3539,19 @@
         if (fab) fab.classList.toggle("open");
       }
 
+      function tambahTombolHapusHeader(editId, deleteFn) {
+        if (!editId) return;
+        const hdr = document.querySelector("#modalContent .modal-header");
+        if (!hdr) return;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "modal-close modal-delete";
+        b.setAttribute("aria-label", "Hapus");
+        b.innerHTML = '<span class="action-icon" style="--icon:url(\'img/icons/filled-delete.svg\')"></span>';
+        b.addEventListener("click", () => deleteFn(editId));
+        hdr.insertBefore(b, hdr.querySelector(".modal-close"));
+      }
+
       function openLahanModal(editId = null) {
         const l = editId ? getLahanById(editId) : null;
         openModal(
@@ -3270,6 +3578,7 @@
       </div>
     </form>`,
         );
+        tambahTombolHapusHeader(editId, deleteLahan);
       }
       function saveLahan(e, editId) {
         e.preventDefault();
@@ -3493,7 +3802,6 @@
           "Penyemprotan",
           "Pengairan",
           "Penanaman",
-          "Panen",
           "Lainnya",
         ];
         const kategoriList = [
@@ -3505,7 +3813,7 @@
           "Transportasi",
           "Lainnya",
         ];
-        const satuanList = ["kg", "liter", "hari", "kali", "unit", "ton"];
+        const satuanList = ["kg", "batang", "biji", "liter", "hari", "kali", "unit", "ton"];
         const existingSatuan = a ? String(a.satuan || "") : "";
         const satuanLainValue =
           existingSatuan && !satuanList.includes(existingSatuan)
@@ -3532,6 +3840,9 @@
           : a
             ? a.kategori
             : kategoriList[0];
+        const jenisEfektifInit =
+          selectedJenis === "Lainnya" ? jenisLainValue : selectedJenis;
+        const saprotanRelevan = saprotanUntukJenis(jenisEfektifInit);
         openModal(
           a ? "Edit Aktivitas" : "Catat Aktivitas",
           `
@@ -3562,17 +3873,25 @@
           <input class="form-input" name="tanggal" type="date" required value="${a ? a.tanggal : today()}" max="${today()}">
         </div>
       </div>
+      <div class="form-group" id="saprotanWrap" style="display:${saprotanRelevan.length ? "" : "none"};">
+        <label class="form-label">Saprotan (dari stok)</label>
+        <select class="form-select" name="saprotanId" onchange="updateAktivitasSaprotan()">
+          <option value="0">Tidak pakai stok</option>
+          ${saprotanRelevan.map((s) => `<option value="${s.id}" ${a && Number(a.saprotanId) === s.id ? "selected" : ""}>${escapeHtml(s.nama)} — stok ${formatAngka(stokEfektifSaprotan(s))} ${escapeHtml(s.satuan)}</option>`).join("")}
+        </select>
+      </div>
       <div class="form-row">
-        <div class="form-group">
-          <label class="form-label">Sarana (opsional)</label>
+        <div class="form-group" id="saranaGroup">
+          <label class="form-label">Sarana</label>
           <input class="form-input" name="sarana" value="${a ? escapeHtml(a.sarana) : ""}" placeholder="Pupuk Urea">
         </div>
         <div class="form-group">
           <label class="form-label">Jumlah</label>
-          <input class="form-input" name="jumlah" type="number" inputmode="decimal" min="0" step="0.1" value="${a && a.jumlah ? a.jumlah : ""}" placeholder="25">
+          <input class="form-input" name="jumlah" type="number" inputmode="decimal" min="0" step="0.1" oninput="updateAktivitasSaprotan()" value="${a && a.jumlah ? a.jumlah : ""}" placeholder="25">
         </div>
       </div>
-      <div class="form-row">
+      <div id="stokInfo" class="form-hint" style="display:none;margin-top:4px;"></div>
+      <div class="form-row" id="satuanKategoriRow">
         <div class="form-group">
           <label class="form-label">Satuan</label>
           <select class="form-select" name="satuan" onchange="updateAktivitasLain()">
@@ -3582,7 +3901,7 @@
             <input class="form-input" name="satuanLain" maxlength="30" value="${escapeHtml(satuanLainValue)}" placeholder="Tulis satuan">
           </div>
         </div>
-        <div class="form-group">
+        <div class="form-group" id="kategoriGroup">
           <label class="form-label">Kategori Biaya *</label>
           <select class="form-select" name="kategori" required onchange="updateAktivitasLain()">
             ${kategoriList.map((k) => `<option ${k === selectedKategori ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
@@ -3593,8 +3912,8 @@
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Biaya (Rp) *</label>
-        <input class="form-input" name="nominal" type="number" inputmode="numeric" min="1" step="1" required value="${a ? a.nominal : ""}" placeholder="150000">
+        <label class="form-label" id="nominalLabel">Biaya (Rp)</label>
+        <input class="form-input" name="nominal" type="number" inputmode="numeric" min="0" step="1" value="${a ? a.nominal : ""}" placeholder="150000">
       </div>
       <div class="form-group">
         <label class="form-label">Catatan</label>
@@ -3606,7 +3925,9 @@
       </div>
     </form>`,
         );
+        document.getElementById("modalContent").dataset.aktEdit = editId ? "1" : "";
         updateAktivitasLain();
+        tambahTombolHapusHeader(editId, deleteAktivitas);
       }
 
       function updateAktivitasLain() {
@@ -3627,6 +3948,90 @@
         if (satuanWrap && satuan) {
           satuanWrap.style.display = satuan.value === "Lainnya" ? "" : "none";
         }
+        updateAktivitasSaprotan(
+          document.getElementById("modalContent")?.dataset.aktEdit === "1",
+        );
+      }
+
+      function updateAktivitasSaprotan(isEdit) {
+        const q = (n) => document.querySelector('#modalContent [name="' + n + '"]');
+        const sapSel = q("saprotanId");
+        const sapId = sapSel ? parseInt(sapSel.value || "0", 10) || 0 : 0;
+        const saranaIn = q("sarana");
+        const jumlahIn = q("jumlah");
+        const satuanSel = q("satuan");
+        const satuanLainIn = q("satuanLain");
+        const kategoriSel = q("kategori");
+        const nominalLabel = document.getElementById("nominalLabel");
+        const stokInfo = document.getElementById("stokInfo");
+        const saranaGroup = document.getElementById("saranaGroup");
+        const rowSK = document.getElementById("satuanKategoriRow");
+        const item = sapId ? getSaprotanList().find((x) => x.id === sapId) : null;
+        const jenisSel = q("jenis");
+        const jenisLainIn = q("jenisLain");
+        const jenisEfektif =
+          jenisSel && jenisSel.value === "Lainnya"
+            ? String(jenisLainIn ? jenisLainIn.value : "").trim()
+            : jenisSel
+              ? jenisSel.value
+              : "";
+        const isTK =
+          saranaIn &&
+          (/tenaga kerja/i.test(saranaIn.value) ||
+            saranaIn.value.trim().toLowerCase() === "tenaga");
+        if (item) {
+          if (saranaIn) saranaIn.value = item.nama;
+          if (satuanSel) {
+            const known = ["kg", "batang", "biji", "liter", "hari", "kali", "unit", "ton"];
+            satuanSel.value = known.includes(item.satuan) ? item.satuan : "Lainnya";
+            const sw = document.getElementById("satuanLainWrap");
+            if (sw) sw.style.display = satuanSel.value === "Lainnya" ? "" : "none";
+            if (satuanLainIn && satuanSel.value === "Lainnya") satuanLainIn.value = item.satuan;
+          }
+          if (kategoriSel) {
+            const knownKat = ["Benih", "Pupuk", "Pestisida", "Tenaga kerja", "Alat", "Transportasi", "Lainnya"];
+            kategoriSel.value = knownKat.includes(item.kategori) ? item.kategori : "Lainnya";
+            const kw = document.getElementById("kategoriLainWrap");
+            if (kw) kw.style.display = kategoriSel.value === "Lainnya" ? "" : "none";
+            const kIn = q("kategoriLain");
+            if (kIn && kategoriSel.value === "Lainnya") kIn.value = item.kategori;
+          }
+        }
+        const sapOn = !!item;
+        if (saranaGroup) saranaGroup.style.display = sapOn ? "none" : "";
+        if (rowSK) rowSK.style.display = sapOn ? "none" : "";
+        if (kategoriSel && !sapOn) {
+          const mapped = ["Pemupukan", "Penyemprotan", "Penyiangan", "Penanaman", "Pengairan"].includes(jenisEfektif);
+          if (!isEdit && (isTK || mapped)) {
+            kategoriSel.disabled = true;
+            kategoriSel.value = isTK ? "Tenaga kerja" : kategoriDefaultUntukJenis(jenisEfektif);
+            const kw = document.getElementById("kategoriLainWrap");
+            if (kw) kw.style.display = "none";
+          } else {
+            kategoriSel.disabled = false;
+          }
+        }
+        if (nominalLabel) {
+          nominalLabel.textContent = sapOn
+            ? "Upah tenaga kerja (Rp) — opsional"
+            : isTK
+              ? "Upah tenaga kerja (Rp) — isi 0 bila tenaga sendiri"
+              : "Biaya (Rp) — isi 0 bila tanpa biaya";
+        }
+        if (stokInfo) {
+          if (item) {
+            const avail = stokEfektifSaprotan(item);
+            const jum = jumlahIn ? parseFloat(jumlahIn.value) || 0 : 0;
+            const lewat = jum > avail && jum > 0;
+            stokInfo.textContent =
+              "Stok tersedia: " + formatAngka(avail) + " " + item.satuan +
+              (lewat ? " — jumlah melebihi stok!" : "");
+            stokInfo.style.color = lewat ? "var(--danger)" : "var(--text-muted)";
+            stokInfo.style.display = "";
+          } else {
+            stokInfo.style.display = "none";
+          }
+        }
       }
 
       function saveAktivitas(e, editId) {
@@ -3642,16 +4047,33 @@
         if (satuan === "Lainnya") {
           satuan = String(fd.get("satuanLain") || "").trim();
         }
+        const sapId = parseInt(fd.get("saprotanId") || "0", 10) || 0;
+        const sapItem = sapId ? getSaprotanList().find((x) => x.id === sapId) : null;
+        const saranaText = String(fd.get("sarana") || "").trim();
+        if (sapItem) {
+          kategori = sapItem.kategori || kategori;
+          satuan = sapItem.satuan || satuan;
+        } else if (!editId) {
+          const tk =
+            /tenaga kerja/i.test(saranaText) ||
+            saranaText.toLowerCase() === "tenaga";
+          if (tk) kategori = "Tenaga kerja";
+          else if (["Pemupukan", "Penyemprotan", "Penyiangan", "Penanaman", "Pengairan"].includes(jenis)) {
+            kategori = kategoriDefaultUntukJenis(jenis);
+          }
+        }
         const data = {
           musimId: parseInt(fd.get("musimId")),
           tanggal: fd.get("tanggal"),
           jenis: jenis,
-          sarana: String(fd.get("sarana") || "").trim(),
+          sarana: sapItem ? sapItem.nama : String(fd.get("sarana") || "").trim(),
           jumlah: parseFloat(fd.get("jumlah")) || 0,
           satuan: satuan,
           kategori: kategori,
           nominal: parseFloat(fd.get("nominal")),
           catatan: String(fd.get("catatan") || "").trim(),
+          saprotanId: sapItem ? sapId : 0,
+          saprotanJumlah: sapItem ? parseFloat(fd.get("jumlah")) || 0 : 0,
         };
         if (!data.jenis || !data.kategori) {
           showToast("Isi jenis dan kategori aktivitas", "error");
@@ -3661,8 +4083,8 @@
           showToast("Isi satuan untuk jumlah tersebut", "error");
           return;
         }
-        if (!Number.isFinite(data.nominal) || data.nominal <= 0) {
-          showToast("Biaya harus > 0", "error");
+        if (!Number.isFinite(data.nominal) || data.nominal < 0) {
+          showToast("Biaya tidak boleh negatif", "error");
           return;
         }
         if (data.tanggal > today()) {
@@ -3740,6 +4162,270 @@
                 showToast("Aktivitas dipulihkan", "success");
               },
             });
+          },
+        });
+      }
+
+      // ============ MODAL: SAPROTAN ============
+      const SAPROTAN_KATEGORI = ["Pupuk", "Pestisida", "Benih", "Alat", "Lainnya"];
+      const SAPROTAN_SATUAN = ["kg", "batang", "biji", "liter", "karung", "roll", "unit", "ton", "gram"];
+      function openSaprotanFilter() {
+        const f = state.saprotanFilter;
+        const kategoriSet = [
+          ...new Set([
+            ...SAPROTAN_KATEGORI.slice(0, 4),
+            ...getSaprotanList().map((s) => s.kategori).filter(Boolean),
+          ]),
+        ];
+        openModal(
+          "Filter Saprotan",
+          `
+    <form onsubmit="event.preventDefault(); closeModal();">
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <select class="form-select" name="kategori" onchange="setSaprotanFilter('kategori', this.value)">
+          <option value="" ${f.kategori === "" ? "selected" : ""}>Semua</option>
+          ${kategoriSet.map((k) => `<option value="${escapeHtml(k)}" ${f.kategori === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Stok</label>
+        <select class="form-select" name="stok" onchange="setSaprotanFilter('stok', this.value)">
+          <option value="" ${f.stok === "" ? "selected" : ""}>Semua</option>
+          <option value="menipis" ${f.stok === "menipis" ? "selected" : ""}>Menipis</option>
+          <option value="habis" ${f.stok === "habis" ? "selected" : ""}>Habis</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="resetSaprotanFilter()">Reset filter</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">Tutup</button>
+      </div>
+    </form>`,
+        );
+      }
+      function setSaprotanFilter(part, value) {
+        state.saprotanFilter[part] = value || "";
+        state.listLimit.saprotan = 50;
+        renderSaprotan();
+        openSaprotanFilter();
+      }
+      function resetSaprotanFilter() {
+        state.saprotanFilter = { kategori: "", stok: "" };
+        state.listLimit.saprotan = 50;
+        renderSaprotan();
+        openSaprotanFilter();
+      }
+      function updateSaprotanLain() {
+        const k = document.querySelector('#modalContent select[name="kategori"]');
+        const kw = document.getElementById("sapKategoriLainWrap");
+        if (kw && k) kw.style.display = k.value === "Lainnya" ? "" : "none";
+        const s = document.querySelector('#modalContent select[name="satuan"]');
+        const sw = document.getElementById("sapSatuanLainWrap");
+        if (sw && s) sw.style.display = s.value === "Lainnya" ? "" : "none";
+      }
+      function openSaprotanModal(editId = null) {
+        const row = editId ? getSaprotanList().find((x) => x.id === editId) : null;
+        if (editId && !row) {
+          showToast("Saprotan tidak ditemukan", "error");
+          return;
+        }
+        const existingKategori = row ? String(row.kategori || "") : "";
+        const kategoriLainValue =
+          existingKategori && !SAPROTAN_KATEGORI.includes(existingKategori)
+            ? existingKategori
+            : "";
+        const selectedKategori = kategoriLainValue
+          ? "Lainnya"
+          : existingKategori || "Pupuk";
+        const existingSatuan = row ? String(row.satuan || "") : "";
+        const satuanLainValue =
+          existingSatuan && !SAPROTAN_SATUAN.includes(existingSatuan)
+            ? existingSatuan
+            : "";
+        const selectedSatuan = satuanLainValue ? "Lainnya" : existingSatuan || "kg";
+        openModal(
+          row ? "Edit Saprotan" : "Tambah Saprotan",
+          `
+    <form onsubmit="saveSaprotan(event, ${editId || "null"})">
+      <div class="form-group">
+        <label class="form-label">Nama *</label>
+        <input class="form-input" name="nama" required maxlength="80" value="${row ? escapeHtml(row.nama) : ""}" placeholder="Contoh: Pupuk Urea">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <select class="form-select" name="kategori" onchange="updateSaprotanLain()">
+          ${SAPROTAN_KATEGORI.map((k) => `<option ${k === selectedKategori ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
+        </select>
+        <div class="form-group" id="sapKategoriLainWrap" style="display:${selectedKategori === "Lainnya" ? "" : "none"};margin-top:8px;">
+          <input class="form-input" name="kategoriLain" maxlength="60" value="${escapeHtml(kategoriLainValue)}" placeholder="Contoh: Bahan bakar">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Satuan *</label>
+          <select class="form-select" name="satuan" onchange="updateSaprotanLain()">
+            ${[...SAPROTAN_SATUAN, "Lainnya"].map((s) => `<option ${s === selectedSatuan ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
+          </select>
+          <div class="form-group" id="sapSatuanLainWrap" style="display:${selectedSatuan === "Lainnya" ? "" : "none"};margin-top:8px;">
+            <input class="form-input" name="satuanLain" maxlength="30" value="${escapeHtml(satuanLainValue)}" placeholder="Contoh: sak">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga</label>
+          <input class="form-input" name="harga" type="number" inputmode="numeric" min="0" step="1" value="${row ? row.harga : ""}" placeholder="2500">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Stok</label>
+          <input class="form-input" name="stok" type="number" inputmode="decimal" min="0" step="0.1" value="${row ? stokEfektifSaprotan(row) : ""}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stok minimum</label>
+          <input class="form-input" name="stokMin" type="number" inputmode="decimal" min="0" step="0.1" value="${row ? row.stokMin : ""}">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
+      </div>
+    </form>`,
+        );
+        tambahTombolHapusHeader(editId, deleteSaprotan);
+        updateSaprotanLain();
+      }
+      function catatPergerakanStok(row, delta, harga) {
+        if (!delta) return;
+        if (!Array.isArray(state.data.riwayatStok)) state.data.riwayatStok = [];
+        state.data.riwayatStok.push({
+          id: nextId("riwayatStok"),
+          saprotanId: row.id,
+          nama: row.nama,
+          kategori: row.kategori,
+          tanggal: today(),
+          jenis: delta > 0 ? "masuk" : "koreksi",
+          jumlah: delta,
+          satuan: row.satuan,
+          hargaSatuan: harga,
+          totalHarga: delta * harga,
+        });
+      }
+      function saveSaprotan(e, editId) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const nama = String(fd.get("nama") || "").trim();
+        let kategori = String(fd.get("kategori") || "").trim();
+        if (kategori === "Lainnya") {
+          kategori = String(fd.get("kategoriLain") || "").trim() || "Lainnya";
+        }
+        let satuan = String(fd.get("satuan") || "").trim();
+        if (satuan === "Lainnya") {
+          satuan = String(fd.get("satuanLain") || "").trim();
+        }
+        const stok = parseFloat(fd.get("stok")) || 0;
+        const stokMin = parseFloat(fd.get("stokMin")) || 0;
+        const harga = parseFloat(fd.get("harga")) || 0;
+        if (
+          !nama ||
+          !satuan ||
+          !Number.isFinite(stok) ||
+          stok < 0 ||
+          !Number.isFinite(stokMin) ||
+          stokMin < 0 ||
+          !Number.isFinite(harga) ||
+          harga < 0
+        ) {
+          showToast("Lengkapi data dengan benar", "error");
+          return;
+        }
+        if (
+          getSaprotanList().some(
+            (x) =>
+              x.id !== (editId || 0) &&
+              String(x.nama || "").toLowerCase() === nama.toLowerCase(),
+          )
+        ) {
+          showToast("Nama saprotan sudah ada", "error");
+          return;
+        }
+        if (editId) {
+          const row = getSaprotanList().find((x) => x.id === editId);
+          if (!row) {
+            showToast("Saprotan tidak ditemukan", "error");
+            return;
+          }
+          const efektifSebelumnya = stokEfektifSaprotan(row);
+          const dasarLama =
+            row.stokDasar != null ? Number(row.stokDasar) || 0 : Number(row.stok) || 0;
+          const dasar = stok + saprotanUsageOf(editId);
+          row.nama = nama;
+          row.kategori = kategori;
+          row.satuan = satuan;
+          row.stok = dasar;
+          row.stokDasar = dasar;
+          row.stokKapasitas =
+            stok !== efektifSebelumnya
+              ? stok
+              : row.stokKapasitas != null
+                ? Number(row.stokKapasitas) || 0
+                : dasarLama;
+          row.stokMin = stokMin;
+          row.harga = harga;
+          row.updatedAt = today();
+          catatPergerakanStok(row, stok - efektifSebelumnya, harga);
+        } else {
+          const baru = {
+            id: nextId("saprotan"),
+            nama,
+            kategori,
+            satuan,
+            stok,
+            stokDasar: stok,
+            stokKapasitas: stok,
+            stokMin,
+            harga,
+            createdAt: today(),
+            updatedAt: today(),
+          };
+          state.data.saprotan.push(baru);
+          if (stok > 0) catatPergerakanStok(baru, stok, harga);
+        }
+        saveData();
+        closeModal();
+        renderSaprotan();
+        renderHome();
+        showToast(editId ? "Saprotan diperbarui" : "Saprotan tersimpan", "success");
+      }
+      function editSaprotan(id) {
+        openSaprotanModal(id);
+      }
+      function deleteSaprotan(id) {
+        const row = getSaprotanList().find((x) => x.id === id);
+        if (!row) return;
+        const tertaut = state.data.aktivitas.filter(
+          (a) => Number(a.saprotanId) === id,
+        ).length;
+        confirmAction({
+          title: "Hapus Saprotan?",
+          message:
+            'Hapus "' +
+            row.nama +
+            '" dari daftar stok?' +
+            (tertaut > 0
+              ? "\n\n" + tertaut + " aktivitas tercatat memakai saprotan ini; riwayat aktivitasnya tetap ada."
+              : ""),
+          confirmText: "Hapus",
+          onConfirm() {
+            state.data.saprotan = state.data.saprotan.filter((x) => x.id !== id);
+            state.data.riwayatStok = (state.data.riwayatStok || []).filter(
+              (r) => Number(r.saprotanId) !== id,
+            );
+            saveData();
+            renderSaprotan();
+            renderHome();
+            renderAktivitas();
+            renderLaporan();
+            showToast("Saprotan dihapus", "success");
           },
         });
       }
@@ -3858,6 +4544,7 @@
         );
         renumberJualRows();
         updateJualSummary();
+        tambahTombolHapusHeader(editId, deletePanen);
       }
 
       function saleRowMarkup(d, satuan, tglPanen) {
@@ -4280,17 +4967,19 @@
       }
 
       function openAppMenu() {
-        const dark = document.documentElement.getAttribute("data-theme") === "dark";
         const loggedIn = !!state.auth;
         openModal(
           "Menu Taniku",
           `
     <div class="menu-list">
       <button type="button" class="menu-item" onclick="closeModal(); openAccountModal()">
-        <span class="menu-icon">👤</span><span>Akun &amp; Sinkronisasi</span>
+        <span class="menu-icon">👤</span><span style="flex:1;text-align:left;">Akun &amp; Sinkronisasi<small style="display:block;color:var(--text-muted);font-weight:400;">${escapeHtml(state.auth?.email || "Belum masuk")}</small></span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); syncNow(2, true)">
-        <span class="menu-icon">🔄</span><span>Sinkron sekarang</span>
+      <button type="button" class="menu-item" onclick="closeModal(); openDataModal()">
+        <span class="menu-icon">💾</span><span>Cadangkan data</span>
+      </button>
+      <button type="button" class="menu-item" onclick="closeModal(); openDataModal()">
+        <span class="menu-icon">📥</span><span>Pulihkan data</span>
       </button>
       <button type="button" class="menu-item" onclick="closeModal(); openThemeSheet()">
         <span class="menu-icon">🎨</span><span>Tema &amp; warna</span>
@@ -4298,8 +4987,8 @@
       <button type="button" class="menu-item" onclick="closeModal(); checkForUpdate()">
         <span class="menu-icon">⬆️</span><span>Cek update aplikasi</span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); openAbout()">
-        <span class="menu-icon">ℹ️</span><span>Tentang Taniku</span>
+      <button type="button" class="menu-item" onclick="closeModal(); openHelpModal()">
+        <span class="menu-icon">ℹ️</span><span>Bantuan &amp; FAQ</span>
       </button>
       ${
         loggedIn
@@ -4355,7 +5044,7 @@
         return { version: version, code: code };
       }
 
-      function openAbout() {
+      function openHelpModal() {
         const appVersion = appVersionInfo();
         const versionText = appVersion.version
           ? escapeHtml(appVersion.version) +
@@ -4368,14 +5057,35 @@
           ["🐞", "Lapor masalah", "https://github.com/itahbtw/taniku/issues"],
           ["👤", "Pengembang", "https://github.com/itahbtw"],
         ];
+        const faq = [
+          ["Mulai dari mana?", "Buka menu Lahan, tambahkan lahan, lalu buat musim tanam. Setelah itu aktivitas, panen, dan stok saprotan bisa dicatat dari Home dan tab Saprotan."],
+          ["Apa itu musim aktif?", "Musim yang dipakai untuk kartu ringkasan di Home. Kamu bisa menggantinya dengan menekan kartu Musim aktif. Ketuk kartu Biaya, Panen, Penjualan, atau Laba untuk langsung membuka Laporan dengan fokusnya."],
+          ["Apa itu Saprotan?", "Stok sarana produksi — pupuk, pestisida, benih/bibit, dan alat — yang tercatat di tab Saprotan. Setiap item punya kategori, stok, stok minimum, dan harga beli per satuan."],
+          ["Kenapa stok berkurang sendiri?", "Stok berkurang otomatis saat dipakai di aktivitas yang tertaut (pemilih Saprotan di form aktivitas hanya menampilkan item yang relevan dengan jenisnya). Stok juga bisa dikoreksi lewat tombol pensil, misalnya karena rusak saat penyimpanan."],
+          ["Benih atau bibit, satuannya apa?", "Cabai dan tomat ditanam dari bibit (disemai dulu, lalu dipindah), dihitung per batang. Padi dan jagung dari benih per kg. Bawang merah konvensional dari umbi bibit per kg."],
+          ["Kenapa biaya aktivitas Rp0 tapi tetap ada biayanya di Laporan?", "Aktivitas yang memakai stok Saprotan hanya mencatat upah tenaga kerja (boleh Rp0 bila dikerjakan sendiri). Nilai barang yang terpakai tetap dihitung sebagai biaya produksi di Laporan dari harga beli per item — misalnya terpakai 1 liter dari harga 2 liter Rp100.000, biayanya Rp50.000."],
+          ["Teks terlalu kecil dibaca di kebun?", "Sesuaikan Ukuran font di Pengaturan Android (Setelan > Tampilan > Ukuran font) — aplikasi mengikutinya otomatis. Di bawah matahari terik, mode Gelap di Menu > Tema & warna juga bisa membantu."],
+          ["Kenapa data tidak sinkron?", "Pastikan internet tersambung dan akun sudah masuk. Buka Menu > Akun & Sinkronisasi, lalu ketuk Sinkron sekarang. Data tetap tersimpan lokal meski sinkron gagal."],
+          ["Apa arti badge Offline?", "Aplikasi sedang memakai data lokal. Saat koneksi kembali, perubahan akan dicoba disinkronkan lagi."],
+          ["Bagaimana mencadangkan data?", "Buka Menu, pilih Cadangkan data. Kamu bisa mengunci file cadangan dengan kata sandi. Simpan file di tempat yang aman."],
+          ["Bagaimana ikut beta?", "Buka Menu, pilih Cek update aplikasi, lalu aktifkan Ikut beta di dalam dialog update."],
+        ];
         openModal(
-          "Tentang Taniku",
+          "Bantuan & FAQ",
           `
-    <div class="card-sub" style="margin-bottom:12px;">
-      Taniku membantu mencatat lahan, musim tanam, aktivitas, biaya, panen,
-      dan laporan laba-rugi usahatani cabai. Data tersinkron otomatis lewat akun.
-    </div>
-    <div class="card" style="padding:12px;margin-bottom:12px;">
+    <div class="card-sub">Langkah awal: tambahkan lahan, buat musim tanam, lalu catat aktivitas, panen, dan stok saprotan.</div>
+    ${faq
+      .map(
+        ([q, a]) => `
+    <div style="margin-top:14px;">
+      <div style="font-weight:600;">${escapeHtml(q)}</div>
+      <div class="card-sub" style="margin-top:3px;">${escapeHtml(a)}</div>
+    </div>`,
+      )
+      .join("")}
+    <div style="margin-top:18px;font-weight:600;">Tentang Taniku</div>
+    <div class="card-sub" style="margin-top:6px;">Taniku membantu mencatat lahan, musim tanam, aktivitas, biaya, panen, dan laporan laba-rugi usahatani cabai. Data tersinkron otomatis lewat akun.</div>
+    <div class="card" style="padding:12px;margin:10px 0;">
       <div style="font-size:13px;color:var(--text-muted);">Versi aplikasi</div>
       <div style="font-weight:700;">${versionText}</div>
     </div>
@@ -4497,7 +5207,7 @@
 
       function preferredTheme() {
         const saved = kvGet(THEME_KEY);
-        if (saved === "dark" || saved === "light") return saved;
+        if (saved === "dark" || saved === "light" || saved === "amoled") return saved;
         if (
           browserWindow.matchMedia &&
           browserWindow.matchMedia("(prefers-color-scheme: dark)").matches
@@ -4508,8 +5218,9 @@
       }
 
       function applyTheme(theme) {
-        const dark = theme === "dark";
+        const dark = theme === "dark" || theme === "amoled";
         document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        document.documentElement.setAttribute("data-amoled", theme === "amoled" ? "1" : "0");
         const meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute("content", dark ? "#121814" : "#2e7d32");
         const button = document.getElementById("themeButton");
@@ -4569,9 +5280,10 @@
       <div class="theme-caption">Mode</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         ${[
-          ["system", "Ikuti sistem"],
+          ["system", "Sistem"],
           ["light", "Terang"],
           ["dark", "Gelap"],
+          ["amoled", "AMOLED"],
         ]
           .map(
             ([key, label]) =>
@@ -4878,7 +5590,16 @@
       browserWindow.openDeleteAccount = openDeleteAccount;
       browserWindow.submitDeleteAccount = submitDeleteAccount;
       browserWindow.toggleThemeFromMenu = toggleThemeFromMenu;
-      browserWindow.openAbout = openAbout;
+      browserWindow.openHelpModal = openHelpModal;
+      browserWindow.openSaprotanModal = openSaprotanModal;
+      browserWindow.saveSaprotan = saveSaprotan;
+      browserWindow.editSaprotan = editSaprotan;
+      browserWindow.deleteSaprotan = deleteSaprotan;
+      browserWindow.openSaprotanFilter = openSaprotanFilter;
+      browserWindow.setSaprotanFilter = setSaprotanFilter;
+      browserWindow.resetSaprotanFilter = resetSaprotanFilter;
+      browserWindow.updateAktivitasSaprotan = updateAktivitasSaprotan;
+      browserWindow.updateSaprotanLain = updateSaprotanLain;
       browserWindow.openDataModal = openDataModal;
       browserWindow.exportBackup = exportBackup;
       browserWindow.handleBackupFile = handleBackupFile;

@@ -237,4 +237,197 @@ body:has(#page-home:not(.hidden)) .app-main {
   background: transparent !important;
 }
 
-
+/* ===== Paritas Android 2.6 ===== */
+.header-actions[hidden] {
+  display: none !important;
+}
+.app-main {
+  padding: 12px 12px 96px;
+}
+.page-title {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  margin: 2px 2px 10px;
+}
+#lahanList,
+#aktivitasList,
+#panenList,
+#saprotanList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#lahanList .card,
+#aktivitasList .list-item,
+#panenList .list-item,
+#saprotanList .list-item {
+  margin: 0;
+}
+.card,
+.list-item {
+  border-radius: 24px;
+  padding: 12px;
+}
+.grouped-single {
+  border-radius: 24px;
+}
+.grouped-first {
+  border-radius: 24px 24px 4px 4px;
+}
+.grouped-middle {
+  border-radius: 4px;
+}
+.grouped-last {
+  border-radius: 4px 4px 24px 24px;
+}
+.list-item {
+  flex-direction: column;
+}
+.list-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.list-item-main {
+  min-width: 0;
+  flex: 1;
+}
+.list-item-side {
+  text-align: right;
+  flex-shrink: 0;
+}
+.list-item-title {
+  font-size: 15px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.list-item-sub {
+  font-size: 14px;
+  line-height: 19px;
+}
+.list-item-sub.low-stock {
+  color: var(--danger);
+}
+.list-item-unit {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+}
+.upah-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+}
+.selected-card {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.selection-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 4px 8px;
+  margin: 2px 0 6px;
+}
+.selection-bar .sel-count {
+  flex: 1;
+  font-weight: 600;
+  font-size: 15px;
+}
+.selection-bar .icon-btn {
+  color: var(--text);
+}
+.saprotan-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--primary-bg);
+  overflow: hidden;
+  margin-top: 6px;
+}
+html[data-theme="dark"] .saprotan-bar {
+  background: #202a21;
+}
+.saprotan-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--primary);
+}
+.saprotan-bar.low > span {
+  background: var(--danger);
+}
+.modal-overlay {
+  align-items: flex-end;
+}
+.modal {
+  width: 100%;
+  max-width: 640px;
+  border-radius: 28px 28px 0 0;
+  max-height: 92dvh;
+}
+.modal-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  margin: 10px auto 2px;
+}
+.modal .form-group {
+  position: relative;
+  margin-bottom: 4px;
+}
+.modal .form-group .form-label {
+  position: absolute;
+  top: -8px;
+  left: 10px;
+  background: var(--card);
+  padding: 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  color: var(--text-muted);
+  z-index: 2;
+  margin: 0;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.modal .form-input,
+.modal .form-select {
+  min-height: 52px;
+  padding-top: 12px;
+  padding-bottom: 8px;
+}
+.modal .form-textarea {
+  min-height: 84px;
+}
+html[data-amoled="1"] {
+  --bg: #000000;
+  --card: #000000;
+  --border: #1c1c1c;
+  --primary-bg: #0d150d;
+}
+.modal::before {
+  display: none;
+}
+.modal-delete {
+  color: var(--danger);
+}
+.form-hint {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.filter-round.has-filter {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}

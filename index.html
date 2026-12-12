@@ -13,8 +13,8 @@
     <link rel="manifest" href="manifest.json" />
     <title>Taniku · Catatan Usahatani</title>
     <link rel="stylesheet" href="styles.css?v=52" />
-    <link rel="stylesheet" href="styles-app.css?v=11" />
-    <link rel="stylesheet" href="styles-expressive.css?v=1" />
+    <link rel="stylesheet" href="styles-app.css?v=12" />
+    <link rel="stylesheet" href="styles-expressive.css?v=3" />
   </head>
   <body>
     <!-- ===== SVG TUNAS (reusable, hidden template) ===== -->
@@ -76,7 +76,7 @@
           Taniku
           <span id="offlineBadge" class="offline-badge hidden"><span class="offline-badge-label">Offline</span></span>
         </button>
-        <div class="header-actions web-only">
+        <div class="header-actions web-only" hidden>
           <a
             class="header-icon-button"
             id="downloadApkButton"
@@ -131,7 +131,7 @@
         </div>
         <button
           type="button"
-          class="header-icon-button app-only"
+          class="header-icon-button"
           id="menuButton"
           onclick="openAppMenu()"
           aria-label="Menu"
@@ -160,6 +160,7 @@
               <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openLahanModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-landscape.svg')"></span>Lahan</button>
               <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openAktivitasModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-description.svg')"></span>Aktivitas</button>
               <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openPanenModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-agriculture.svg')"></span>Panen</button>
+              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openSaprotanModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-inventory_2.svg')"></span>Saprotan</button>
             </div>
             <button type="button" class="home-fab" id="homeFab" aria-label="Catat cepat" onclick="toggleHomeFab()">
               <span>+</span>
@@ -182,7 +183,7 @@
               + Lahan
             </button>
           </div>
-          <div id="lahanFilterInfo"></div>
+          <div id="lahanSelectionBar"></div>
           <div id="lahanList"></div>
         </section>
 
@@ -210,7 +211,7 @@
               </button>
             </div>
           </div>
-          <div id="aktivitasFilterInfo"></div>
+          <div id="aktivitasSelectionBar"></div>
           <div id="aktivitasList"></div>
         </section>
 
@@ -235,8 +236,27 @@
               </button>
             </div>
           </div>
-          <div id="panenFilterInfo"></div>
+          <div id="panenSelectionBar"></div>
           <div id="panenList"></div>
+        </section>
+
+        <!-- Saprotan -->
+        <section id="page-saprotan" class="page hidden">
+          <h1 class="page-title">Saprotan</h1>
+          <div class="page-header">
+            <div style="display:flex; gap:6px; flex:1;">
+              <div class="search-wrap">
+                <input class="form-input header-search" id="searchSaprotan" type="search" placeholder="Cari saprotan..." oninput="setSearch('saprotan', this.value)">
+                <button type="button" class="search-clear" aria-label="Hapus pencarian" onclick="clearSearch('saprotan')">×</button>
+              </div>
+              <button id="saprotanFilterBtn" class="btn btn-outline btn-sm filter-round" onclick="openSaprotanFilter()">Filter</button>
+            </div>
+            <button class="btn btn-primary btn-sm btn-add-compact" onclick="openSaprotanModal()">
+              + Item
+            </button>
+          </div>
+          <div id="saprotanSelectionBar"></div>
+          <div id="saprotanList"></div>
         </section>
 
         <!-- Laporan -->
@@ -281,11 +301,11 @@
             <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-agriculture.svg')"></span>
           </span><span>Panen</span>
         </button>
-        <button class="nav-item" data-page="laporan" onclick="navigate('laporan')">
+        <button class="nav-item" data-page="saprotan" onclick="navigate('saprotan')">
           <span class="nav-icon-pair">
-            <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-bar_chart.svg')"></span>
-            <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-bar_chart.svg')"></span>
-          </span><span>Laporan</span>
+            <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-inventory_2.svg')"></span>
+            <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-inventory_2.svg')"></span>
+          </span><span>Saprotan</span>
         </button>
       </nav>
     </div>
@@ -298,7 +318,7 @@
 
     <script src="lib/web-utils.js?v=1"></script>
     <script src="lib/backup-crypto.js?v=1"></script>
-    <script src="app.js?v=75"></script>
+    <script src="app.js?v=76"></script>
     <script>
       if (
         "serviceWorker" in navigator &&
