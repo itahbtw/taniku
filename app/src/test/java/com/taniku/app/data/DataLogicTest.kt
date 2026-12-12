@@ -736,4 +736,26 @@ class DataLogicTest {
         assertEquals(listOf(1L, 2L, 3L, 4L, 5L), ids("Jenis Bebas"))
     }
 
+    @Test
+    fun `riwayat aktivitas memasukkan nilai stok terpakai`() {
+        val d = data(
+            "lahan" to JSONArray().put(row("id" to 1, "nama" to "Kebun")),
+            "musimTanam" to JSONArray().put(
+                row("id" to 9, "lahanId" to 1, "komoditas" to "Cabai", "tglMulai" to "2026-11-01"),
+            ),
+            "saprotan" to JSONArray().put(
+                row("id" to 7, "nama" to "Pestisida X", "satuan" to "liter", "stok" to 2, "stokDasar" to 2, "harga" to 50000),
+            ),
+            "aktivitas" to JSONArray().put(
+                row(
+                    "id" to 1, "musimId" to 9, "tanggal" to "2026-12-01", "jenis" to "Penyemprotan",
+                    "kategori" to "Pestisida", "sarana" to "Pestisida X", "jumlah" to 1, "satuan" to "liter",
+                    "nominal" to 20000, "saprotanId" to 7, "saprotanJumlah" to 1,
+                ),
+            ),
+        )
+        val item = buildCombinedHistory(d).first { it.type == "aktivitas" }
+        assertEquals(70000.0, item.amount ?: -1.0, 0.0)
+    }
+
 }

@@ -382,6 +382,8 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
     val musimList = data.optJSONArray(Collections.MUSIM)?.objects() ?: emptyList()
     fun lahanOf(id: Long) = lahanList.find { it.idOf() == id }
     fun musimOf(id: Long) = musimList.find { it.idOf() == id }
+    val sapById = data.optJSONArray(Collections.SAPROTAN)?.objects()
+        ?.associateBy { it.idOf() } ?: emptyMap()
 
     data.optJSONArray(Collections.AKTIVITAS)?.objects()?.forEach { a ->
         val m = musimOf(toNumber(a.opt("musimId")).toLong()) ?: return@forEach
@@ -392,12 +394,19 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
             if (a.text("sarana").isNotEmpty()) append(" · ").append(a.text("sarana"))
             if (jumlah != 0.0) append(" · ").append(jsNumber(jumlah)).append(" ").append(a.text("satuan"))
         }
+        // Nilai yang tampil = tunai/upah + stok terpakai, sama dengan kartu & Laporan.
+        val sid = a.optLong("saprotanId")
+        val nilaiStok = if (sid > 0) {
+            a.num("saprotanJumlah") * (sapById[sid]?.num("harga") ?: 0.0)
+        } else {
+            0.0
+        }
         items += HistoryItem(
             "aktivitas",
             a.text("tanggal"),
             a.text("jenis") + if (a.text("kategori").isNotEmpty()) " · " + a.text("kategori") else "",
             subtitle,
-            a.num("nominal"),
+            a.num("nominal") + nilaiStok,
         )
     }
 
