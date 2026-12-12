@@ -86,7 +86,7 @@ fun LaporanScreen(
     val revision = state.revision
     val musim = remember(revision) { repo.activeMusim() }
     if (musim == null) {
-        Column(Modifier.fillMaxSize().padding(16.dp)) {
+        Column(Modifier.fillMaxSize().padding(12.dp)) {
             LaporanHeader(onBack)
             EmptyState(
                 "Belum ada musim tanam aktif",
@@ -146,7 +146,7 @@ fun LaporanScreen(
         Modifier
             .fillMaxSize()
             .verticalScroll(scrollState)
-            .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 96.dp),
     ) {
         LaporanHeader(onBack)
         if (focus != "semua") {
@@ -169,7 +169,7 @@ fun LaporanScreen(
             color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(Modifier.padding(16.dp)) {
+            Column(Modifier.padding(12.dp)) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("LAPORAN LABA-RUGI", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     Text(
@@ -410,7 +410,7 @@ private fun BarComparisonChart(pendapatan: Double, biaya: Double) {
     val maxValue = kotlin.math.max(pendapatan, biaya).takeIf { it > 0 } ?: 1.0
     val incomeColor = MaterialTheme.colorScheme.primary
     val costColor = MaterialTheme.colorScheme.error
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BarRow("Pendapatan", pendapatan, maxValue, incomeColor)
         BarRow("Biaya", biaya, maxValue, costColor)
     }

@@ -137,7 +137,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
             Button(
                 onClick = { editId = null; showForm = true },
                 modifier = Modifier.height(52.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
                 Text("Lahan")
@@ -181,7 +181,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (filtered.isEmpty()) {
@@ -209,7 +209,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(Modifier.padding(16.dp)) {
+                    Column(Modifier.padding(12.dp)) {
                         Row(verticalAlignment = Alignment.Top) {
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.Top) {

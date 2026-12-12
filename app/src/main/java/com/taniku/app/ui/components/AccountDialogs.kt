@@ -119,7 +119,7 @@ fun AuthDialog(
                     enabled = mode != "register",
                 ) { Text("Daftar") }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
         }
 
         LabeledField("Email", email, { email = it }, keyboardType = KeyboardType.Email, placeholder = "nama@email.com")
@@ -234,7 +234,7 @@ fun ResetPasswordDialog(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         Button(
             onClick = {
                 repo.resetPassword(token, password, confirmation) { onDone() }
@@ -374,9 +374,9 @@ fun MenuSheet(
                 .nestedScroll(rememberSheetContentScrollConnection())
                 .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             groups.forEach { entries ->
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -400,7 +400,7 @@ private fun MenuRow(entry: MenuEntry, shape: androidx.compose.ui.graphics.Shape)
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -467,7 +467,7 @@ fun AccountDialog(repo: TanikuRepository, state: UiState, onDismiss: () -> Unit)
                     Text(state.syncMessage, fontWeight = FontWeight.SemiBold)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.OutlinedButton(
                     onClick = { screen = "settings" },
@@ -555,7 +555,7 @@ private fun AccountSettingsDialog(
             ),
         ) { Text("Hapus akun") }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         TextButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Kembali") }
     }
 

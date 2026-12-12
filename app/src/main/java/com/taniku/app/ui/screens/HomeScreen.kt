@@ -144,11 +144,11 @@ fun HomeScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
         item {
-            Box(Modifier.padding(bottom = 10.dp)) {
+            Box(Modifier.padding(bottom = 6.dp)) {
             MusimHero(
                 repo = repo,
                 musim = musim,
@@ -205,7 +205,7 @@ fun HomeScreen(
             onClick = { scope.launch { listState.animateScrollToItem(0) } },
         )
         Column(
-            Modifier.align(Alignment.BottomEnd).padding(16.dp),
+            Modifier.align(Alignment.BottomEnd).padding(12.dp),
             horizontalAlignment = Alignment.End,
         ) {
             AnimatedVisibility(visible = quickOpen) {

@@ -368,7 +368,7 @@ fun FormDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 16.dp, end = 8.dp, top = 2.dp, bottom = 6.dp),
+                            .padding(start = 12.dp, end = 8.dp, top = 2.dp, bottom = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
@@ -385,9 +385,9 @@ fun FormDialog(
                         Modifier
                             .fillMaxWidth()
                             .weight(1f)
-                            .padding(start = 16.dp, end = 16.dp, top = 16.dp)
+                            .padding(start = 12.dp, end = 12.dp, top = 12.dp)
                             .verticalScroll(rememberScrollState())
-                            .padding(bottom = 16.dp),
+                            .padding(bottom = 12.dp),
                         content = content,
                     )
                 }
@@ -460,7 +460,7 @@ fun DialogActions(
     enabled: Boolean = true,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         androidx.compose.material3.OutlinedButton(
@@ -574,7 +574,7 @@ fun SearchField(
         Row(
             Modifier
                 .fillMaxSize()
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {

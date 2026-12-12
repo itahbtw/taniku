@@ -171,7 +171,7 @@ fun CoachMarkTour(onFinish: () -> Unit) {
                 .widthIn(max = cardWidth)
                 .clip(RoundedCornerShape(20.dp)),
         ) {
-            Column(Modifier.padding(16.dp)) {
+            Column(Modifier.padding(12.dp)) {
                 Text(
                     current.title,
                     style = MaterialTheme.typography.titleMedium,

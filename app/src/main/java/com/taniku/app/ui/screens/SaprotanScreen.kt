@@ -128,7 +128,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
             Button(
                 onClick = { editId = null; showForm = true },
                 modifier = Modifier.height(52.dp),
-                contentPadding = PaddingValues(horizontal = 16.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
                 Text("Item")
@@ -159,7 +159,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             if (filtered.isEmpty()) {
@@ -180,7 +180,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(Modifier.padding(horizontal = 16.dp, vertical = 16.dp)) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp)) {
                     Row(verticalAlignment = Alignment.Top) {
                         Column(Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.Top) {
@@ -294,7 +294,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                 filterStok,
                 { filterStok = it },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             androidx.compose.material3.TextButton(
                 onClick = {
                     filterKategori = ""
@@ -361,7 +361,7 @@ internal fun SaprotanFormDialog(
 
     FormDialog(title = if (editId == null) "Tambah Saprotan" else "Edit Saprotan", onDismiss = onDismiss) {
         LabeledField("Nama *", nama, { nama = it }, placeholder = "Contoh: Pupuk Urea")
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         SelectField(
             "Kategori",
             KATEGORI_SAPROTAN.map { it to it },
@@ -372,10 +372,10 @@ internal fun SaprotanFormDialog(
             },
         )
         if (kategoriPilihan == "Lainnya") {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             LabeledField("Nama kategori *", kategoriLain, { kategoriLain = it }, placeholder = "Contoh: Bahan bakar")
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectField(
                 "Satuan *",
@@ -390,16 +390,16 @@ internal fun SaprotanFormDialog(
             LabeledField("Harga", harga, { harga = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
         }
         if (satuanPilihan == "Lainnya") {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             LabeledField("Satuan sendiri *", satuanLain, { satuanLain = it }, placeholder = "Contoh: sak")
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LabeledField("Stok", stok, { stok = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
             LabeledField("Stok minimum", stokMin, { stokMin = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number)
         }
         if (error != null) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             Text(error!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
         DialogActions(

@@ -204,7 +204,7 @@ internal fun StatTile(
             .let { if (coachKey != null) it.coachTarget(coachKey) else it }
             .let { if (onClick != null) it.clickable(onClick = onClick) else it },
     ) {
-        Column(Modifier.padding(16.dp)) {
+        Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     label,
@@ -307,7 +307,7 @@ internal fun MusimHeroTile(
                     )
                 )
             }
-            Column(Modifier.padding(16.dp)) {
+            Column(Modifier.padding(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         "Musim aktif",

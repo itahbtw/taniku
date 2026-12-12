@@ -80,7 +80,7 @@ fun LahanFormDialog(repo: TanikuRepository, editId: Long?, onDismiss: () -> Unit
 
     FormDialog(title = if (editId != null) "Edit Lahan" else "Tambah Lahan", onDismiss = onDismiss) {
         LabeledField("Nama Lahan *", nama, { nama = it }, placeholder = "Contoh: Kebun Cabai Wonorejo")
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             LabeledField(
                 "Luas (m²) *", luas, { luas = it },
@@ -127,7 +127,7 @@ fun MusimFormDialog(repo: TanikuRepository, lahanId: Long, onDismiss: () -> Unit
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         SelectField(
             label = "Komoditas *",
             options = KOMODITAS_PILIHAN.map { it to it },
@@ -138,7 +138,7 @@ fun MusimFormDialog(repo: TanikuRepository, lahanId: Long, onDismiss: () -> Unit
             },
         )
         if (komoditasPilihan == "Lainnya") {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             LabeledField(
                 "Nama komoditas *",
                 komoditasLainnya,
@@ -146,7 +146,7 @@ fun MusimFormDialog(repo: TanikuRepository, lahanId: Long, onDismiss: () -> Unit
                 placeholder = "Contoh: Kacang Panjang",
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         DateField("Tanggal Mulai *", tglMulai, { tglMulai = it }, maxToday = true)
         if (error != null) {
             Text(
@@ -295,7 +295,7 @@ fun AktivitasFormDialog(
             selected = musimId,
             onSelect = { musimId = it },
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectField(
                 "Jenis Aktivitas *",
@@ -312,10 +312,10 @@ fun AktivitasFormDialog(
             DateField("Tanggal *", tanggal, { tanggal = it }, modifier = Modifier.weight(1f), maxToday = true)
         }
         if (jenis == "Lainnya") {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             LabeledField("Tulis jenis aktivitas", jenisLain, { jenisLain = it })
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         if (saprotanRelevan.isNotEmpty()) {
             SelectField(
                 "Saprotan (dari stok)",
@@ -352,7 +352,7 @@ fun AktivitasFormDialog(
                     }
                 },
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
         }
         if (saprotanRelevan.isEmpty() && saprotanList.isNotEmpty() &&
             (jenisEfektif == "Pengairan" || jenisEfektif == "Panen")
@@ -362,7 +362,7 @@ fun AktivitasFormDialog(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!saprotanAktif) {
@@ -387,7 +387,7 @@ fun AktivitasFormDialog(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (saprotanAktif) {
                 LabeledField("Satuan", satuanEfektif, {}, modifier = Modifier.weight(1f), readOnly = true)
@@ -413,14 +413,14 @@ fun AktivitasFormDialog(
             }
         }
         if (satuanPilihan == "Lainnya" && !saprotanAktif) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             LabeledField("Tulis satuan", satuanLain, { satuanLain = it }, placeholder = "mis. karung")
         }
         if (kategori == "Lainnya" && !saprotanAktif) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             LabeledField("Tulis kategori biaya", kategoriLain, { kategoriLain = it })
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         LabeledField(
             label = when {
                 isTenagaKerja -> "Upah tenaga kerja (Rp) — isi 0 bila tenaga sendiri"
@@ -440,7 +440,7 @@ fun AktivitasFormDialog(
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         LabeledField("Catatan", catatan, { catatan = it }, singleLine = false, placeholder = "Opsional")
         if (error != null) {
             Text(
@@ -613,7 +613,7 @@ fun PanenFormDialog(
             musimId,
             { musimId = it },
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         SectionTitle("Data Panen")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             DateField("Tanggal Panen *", tglPanen, { tglPanen = it }, modifier = Modifier.weight(1f), maxToday = true)
@@ -624,7 +624,7 @@ fun PanenFormDialog(
                 placeholder = "1000",
             )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         SelectField(
             "Satuan *",
             satuanOptions.map { it to it },
@@ -640,7 +640,7 @@ fun PanenFormDialog(
             )
         }
 
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(4.dp))
         SectionTitle("Penjualan")
         if (!hasExistingSales) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -660,12 +660,12 @@ fun PanenFormDialog(
         }
 
         if (sudahDijual) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             rows.forEachIndexed { index, row ->
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceVariant,
                     shape = RoundedCornerShape(16.dp),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
                 ) {
                     Column(Modifier.padding(10.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -680,7 +680,7 @@ fun PanenFormDialog(
                             }
                         }
                         LabeledField("Pembeli *", row.pembeli, { rows[index] = row.copy(pembeli = it) }, placeholder = "Nama pembeli / pengepul")
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             DateField(
                                 "Tanggal Jual *", row.tglJual, { rows[index] = row.copy(tglJual = it) },
@@ -691,7 +691,7 @@ fun PanenFormDialog(
                                 modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal,
                             )
                         }
-                        Spacer(Modifier.height(8.dp))
+                        Spacer(Modifier.height(4.dp))
                         LabeledField(
                             "Harga per $satuan (Rp) *", row.hargaSatuan, { rows[index] = row.copy(hargaSatuan = it) },
                             keyboardType = KeyboardType.Number, placeholder = "5500",
@@ -724,7 +724,7 @@ fun PanenFormDialog(
                 }
             }
             if (hasExistingSales && editId != null) {
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(4.dp))
                 TextButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {
                     Text("Batalkan semua penjualan")
                 }
@@ -838,7 +838,7 @@ fun MusimSwitcherDialog(
                 }
             }
             HorizontalDivider()
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             Text(
                 "Data di Home (biaya, panen, laba) mengikuti musim yang dipilih.",
                 style = MaterialTheme.typography.bodySmall,

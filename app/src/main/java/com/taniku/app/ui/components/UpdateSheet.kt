@@ -39,11 +39,11 @@ fun UpdateSheet(
         Column(
             Modifier
                 .navigationBarsPadding()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 20.dp),
+                .padding(horizontal = 12.dp)
+                .padding(bottom = 12.dp),
         ) {
             Text("Update aplikasi", style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             Surface(
                 onClick = { onBeta(!betaChannel) },
                 shape = RoundedCornerShape(24.dp),
@@ -51,7 +51,7 @@ fun UpdateSheet(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
-                    Modifier.padding(16.dp),
+                    Modifier.padding(12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -75,13 +75,13 @@ fun UpdateSheet(
                     Switch(checked = betaChannel, onCheckedChange = null)
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 "Versi terpasang: $versionName",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             Button(onClick = onCheck, modifier = Modifier.fillMaxWidth()) {
                 Text("Cek update sekarang")
             }
