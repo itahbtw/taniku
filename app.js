@@ -2154,7 +2154,7 @@
       <button type="button" class="btn-ghost icon-btn" id="selCancel" aria-label="Batalkan pilihan">✕</button>
       <span class="sel-count">${count} dipilih</span>
       ${count < selectionState.totalIds.length ? `<button type="button" class="btn btn-outline btn-sm" id="selAll">Pilih semua</button>` : ""}
-      <button type="button" class="btn-ghost icon-btn sel-delete" id="selDelete" aria-label="Hapus terpilih"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg')"></span></button>
+      <button type="button" class="btn-ghost icon-btn sel-delete" id="selDelete" aria-label="Hapus terpilih"><span class="action-icon" style="--icon:url('img/icons/filled-delete.svg');background-color:var(--danger) !important"></span></button>
     </div>`;
         el.querySelector("#selCancel").addEventListener("click", exitSelection);
         el.querySelector("#selDelete").addEventListener("click", () => confirmBulkDelete(page));
@@ -2604,7 +2604,7 @@
           item.type === "jual" || (item.type === "saprotan" && item.amount >= 0) ? "income" : "expense";
         const amount =
           item.amount != null
-            ? `<div class="list-item-amount ${amountClass}">${formatRupiah(item.amount)}</div>`
+            ? `<div class="list-item-amount ${amountClass}" style="color:${amountClass === "income" ? "var(--success)" : "var(--danger)"}">${formatRupiah(item.amount)}</div>`
             : item.detail
               ? `<div class="list-item-amount detail">${escapeHtml(item.detail)}</div>`
               : `<div class="list-item-amount">-</div>`;
@@ -2942,7 +2942,7 @@
             ${detail ? `<div class="list-item-sub">${detail}</div>` : ""}
           </div>
           <div class="list-item-side">
-            <div class="list-item-amount expense">${formatRupiah(totalAktivitas)}</div>
+            <div class="list-item-amount expense" style="color:var(--danger)">${formatRupiah(totalAktivitas)}</div>
             ${nilaiStok > 0 && Number(a.nominal) > 0 ? `<div class="upah-sub">upah ${formatRupiah(a.nominal)}</div>` : ""}
           </div>
         </div>
@@ -3050,7 +3050,7 @@
             <div class="list-item-sub">Panen ${formatTanggal(p.tglPanen)} · ${escapeHtml(namaLahan)}</div>
           </div>
           <div class="list-item-side">
-            <div class="list-item-amount income">${formatRupiah(total)}</div>
+            <div class="list-item-amount income" style="color:var(--success)">${formatRupiah(total)}</div>
           </div>
         </div>
         <div class="harvest-progress${habis ? " done" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(persen)}"><span style="width:${persen}%"></span></div>
@@ -3120,7 +3120,7 @@
             <div class="list-item-sub${low ? " low-stock" : ""}">Stok ${formatAngka(stok)} ${escapeHtml(row.satuan)}${minimum > 0 ? ` · min ${formatAngka(minimum)}` : ""} · ${formatTanggal((row.updatedAt || row.createdAt || "").substring(0, 10))}</div>
           </div>
           <div class="list-item-side">
-            ${Number(row.harga) > 0 ? `<div class="list-item-amount income">${formatRupiah(row.harga)}</div><div class="list-item-unit">/${escapeHtml(row.satuan)}</div>` : ""}
+            ${Number(row.harga) > 0 ? `<div class="list-item-amount income" style="color:var(--success)">${formatRupiah(row.harga)}</div><div class="list-item-unit">/${escapeHtml(row.satuan)}</div>` : ""}
           </div>
         </div>
         <div class="saprotan-bar${low ? " low" : ""}"><span style="width:${persen}%"></span></div>
@@ -3434,7 +3434,7 @@
         modal.innerHTML = `
     <div class="modal-handle"></div>
     <div class="modal-header">
-      <div class="modal-title" id="modalTitle">${title}</div>
+      <div class="modal-title" id="modalTitle" style="flex:1">${title}</div>
       <button class="modal-close" onclick="closeModal()" aria-label="Tutup">×</button>
     </div>
     ${contentHTML}`;
@@ -3548,6 +3548,8 @@
         b.className = "modal-close modal-delete";
         b.setAttribute("aria-label", "Hapus");
         b.innerHTML = '<span class="action-icon" style="--icon:url(\'img/icons/filled-delete.svg\')"></span>';
+        const ic = b.querySelector(".action-icon");
+        if (ic) ic.style.setProperty("background-color", "var(--danger)", "important");
         b.addEventListener("click", () => deleteFn(editId));
         hdr.insertBefore(b, hdr.querySelector(".modal-close"));
       }
