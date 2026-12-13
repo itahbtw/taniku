@@ -1332,9 +1332,11 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 #page-lahan .page-header .btn-sm,
 #page-aktivitas .page-header .btn-sm,
 #page-panen .page-header .btn-sm,
+#page-saprotan .page-header .btn-sm,
 #page-lahan .page-header .btn,
 #page-aktivitas .page-header .btn,
-#page-panen .page-header .btn {
+#page-panen .page-header .btn,
+#page-saprotan .page-header .btn {
   height: 38px !important;
   font-size: 14px !important;
   padding: 0 12px !important;
