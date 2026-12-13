@@ -3120,7 +3120,7 @@
             <div class="list-item-sub${low ? " low-stock" : ""}">Stok ${formatAngka(stok)} ${escapeHtml(row.satuan)}${minimum > 0 ? ` · min ${formatAngka(minimum)}` : ""} · ${formatTanggal((row.updatedAt || row.createdAt || "").substring(0, 10))}</div>
           </div>
           <div class="list-item-side">
-            ${Number(row.harga) > 0 ? `<div class="list-item-amount income" style="color:var(--success)">${formatRupiah(row.harga)}</div><div class="list-item-unit">/${escapeHtml(row.satuan)}</div>` : ""}
+            ${Number(row.harga) > 0 ? `<div class="list-item-amount">${formatRupiah(row.harga)}</div><div class="list-item-unit">/${escapeHtml(row.satuan)}</div>` : ""}
           </div>
         </div>
         <div class="saprotan-bar${low ? " low" : ""}"><span style="width:${persen}%"></span></div>
