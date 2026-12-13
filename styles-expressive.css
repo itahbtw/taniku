@@ -528,3 +528,12 @@ html[data-theme="dark"] .bottom-nav {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+/* Bar kartu Panen/Saprotan selebar kartu seperti di aplikasi.
+   Sebelumnya kolaps ke lebar 0 karena kartu flex-column
+   dengan align-items: flex-start dari styles.css. */
+.harvest-progress,
+.saprotan-bar {
+  width: 100%;
+  height: 6px;
+  background: var(--surface-variant);
+}
