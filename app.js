@@ -5211,22 +5211,10 @@
         } catch (e) {}
       }
 
-      async function downloadStableApk() {
-        // Link unduh langsung dari GitHub (bukan server alwaysdata):
-        // ambil aset APK dari rilis stabil terbaru.
-        try {
-          const response = await fetch(
-            "https://api.github.com/repos/itahbtw/taniku/releases/latest",
-            { headers: { Accept: "application/vnd.github+json" } },
-          );
-          const release = await response.json();
-          const asset = (release.assets || []).find((a) =>
-            String(a.name || "").endsWith(".apk"),
-          );
-          openExternal(asset ? asset.browser_download_url : APK_URL);
-        } catch (e) {
-          openExternal(APK_URL);
-        }
+      function downloadStableApk() {
+        // Link unduh langsung dari GitHub: halaman rilis stabil terbaru
+        // (APK_URL), tanpa bergantung pada server alwaysdata.
+        openExternal(APK_URL);
       }
 
       function downloadUpdate() {
