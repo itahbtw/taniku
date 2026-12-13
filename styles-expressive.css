@@ -468,3 +468,25 @@ html[data-amoled="1"] {
 .list-item-amount {
   text-align: right;
 }
+/* Permukaan kartu & bilah mengikuti Android */
+.card,
+.list-item,
+.musim-tile {
+  background: var(--surface-container-high);
+}
+.bottom-nav {
+  background: var(--surface-container);
+}
+.header-search,
+.search-wrap .form-input {
+  background: var(--surface-container-high);
+}
+.list-item .chip:not(.chip-success):not(.chip-warning):not(.chip-muted),
+.card .chip:not(.chip-success):not(.chip-warning):not(.chip-muted) {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+[data-sel-id],
+.musim-tile-click {
+  cursor: pointer;
+}

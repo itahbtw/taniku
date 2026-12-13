@@ -1356,3 +1356,43 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
    avatar header, navigasi pill mengambang, hero musim, metrik bento,
    riwayat berikon, dan modal bottom sheet.
    ===================================================================== */
+
+/* Token permukaan mengikuti skema warna Android (Theme.kt) */
+:root {
+  --surface: #ffffff;
+  --on-surface: #17211a;
+  --surface-variant: #edf3eb;
+  --on-surface-variant: #5a665c;
+  --surface-container: #f7faf6;
+  --surface-container-high: #eff5ed;
+  --on-primary: #ffffff;
+  --on-primary-container: #0c3a12;
+  --secondary: #4c6a4f;
+  --secondary-container: #e0ecde;
+  --on-secondary-container: #122916;
+  --tertiary: #7a5b22;
+  --tertiary-container: #fbebc4;
+  --on-tertiary-container: #3a2a05;
+  --outline: #d3e0d1;
+  --outline-variant: #e2ece0;
+  --error-container: #fbe4e2;
+  --on-error-container: #5c1511;
+}
+html[data-theme="dark"] {
+  --surface: #181f19;
+  --surface-variant: #202a21;
+  --surface-container: #151c16;
+  --surface-container-high: #1e2820;
+  --on-primary: #06350d;
+  --on-primary-container: #c6f0c2;
+  --secondary: #a9c9a9;
+  --secondary-container: #243b26;
+  --on-secondary-container: #d6eed5;
+  --tertiary: #e7c87a;
+  --tertiary-container: #3d3316;
+  --on-tertiary-container: #f7e4ae;
+  --outline: #334235;
+  --outline-variant: #28352a;
+  --error-container: #4a1a17;
+  --on-error-container: #ffdad6;
+}

@@ -1,6 +1,6 @@
 // Service Worker for Taniku PWA
 // network-first agar update selalu kepakai; cache hanya fallback offline.
-const CACHE_NAME = "taniku-v18";
+const CACHE_NAME = "taniku-v19";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
