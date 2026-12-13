@@ -514,3 +514,7 @@ html[data-theme="dark"] .bottom-nav {
 .musim-stat-values b.negative {
   -webkit-text-fill-color: var(--danger);
 }
+/* Ikon saprotan di Riwayat Home mengikuti warna nominalnya */
+.history-saprotan .history-icon {
+  background-color: var(--success) !important;
+}
