@@ -106,7 +106,7 @@
         <label class="form-label">Saprotan (dari stok)</label>
         <select class="form-select" name="saprotanId" onchange="updateAktivitasSaprotan()">
           <option value="0">Tidak pakai stok</option>
-          ${saprotanRelevan.map((s) => `<option value="${s.id}" ${a && Number(a.saprotanId) === s.id ? "selected" : ""}>${escapeHtml(s.nama)} — stok ${formatAngka(stokEfektifSaprotan(s))} ${escapeHtml(s.satuan)}</option>`).join("")}
+          ${saprotanRelevan.map((s) => `<option value="${s.id}" ${a && Number(a.saprotanId) === s.id ? "selected" : ""}>${escapeHtml(s.nama)} — stok ${formatAngka(stokTersediaUntukItem(s, a))} ${escapeHtml(s.satuan)}</option>`).join("")}
         </select>
       </div>
       <div class="form-row">
@@ -155,6 +155,7 @@
     </form>`,
         );
         document.getElementById("modalContent").dataset.aktEdit = editId ? "1" : "";
+        document.getElementById("modalContent").dataset.aktEditId = editId || "";
         updateAktivitasLain();
         tambahTombolHapusHeader(editId, deleteAktivitas);
       }
@@ -249,7 +250,12 @@
         }
         if (stokInfo) {
           if (item) {
-            const avail = stokEfektifSaprotan(item);
+            const editIdDataset =
+              document.getElementById("modalContent")?.dataset.aktEditId;
+            const existingRec = editIdDataset
+              ? state.data.aktivitas.find((x) => x.id === Number(editIdDataset))
+              : null;
+            const avail = stokTersediaUntukItem(item, existingRec);
             const jum = jumlahIn ? parseFloat(jumlahIn.value) || 0 : 0;
             const lewat = jum > avail && jum > 0;
             stokInfo.textContent =

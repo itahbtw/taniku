@@ -388,7 +388,7 @@ fun AktivitasFormDialog(
                 "Saprotan (dari stok)",
                 listOf("0" to "Tidak pakai stok") +
                     saprotanRelevan.map {
-                        it.idOf().toString() to "${it.text("nama")} — stok ${jsNumber(repo.stokEfektif(it))} ${it.text("satuan")}"
+                        it.idOf().toString() to "${it.text("nama")} — stok ${jsNumber(repo.stokTersediaUntukItem(it, existing))} ${it.text("satuan")}"
                     },
                 if (saprotanRelevan.any { it.idOf() == saprotanDipilih?.idOf() }) {
                     (saprotanDipilih?.idOf() ?: 0L).toString()
@@ -444,7 +444,7 @@ fun AktivitasFormDialog(
             LabeledField("Jumlah", jumlah, { jumlah = it }, modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal)
         }
         if (saprotanCocok != null && !isTenagaKerja) {
-            val tersedia = repo.stokEfektif(saprotanCocok)
+            val tersedia = repo.stokTersediaUntukItem(saprotanCocok, existing)
             val lewat = parseNumber(jumlah) > tersedia && parseNumber(jumlah) > 0
             Text(
                 "Stok tersedia: ${jsNumber(tersedia)} ${saprotanCocok.text("satuan")}" +

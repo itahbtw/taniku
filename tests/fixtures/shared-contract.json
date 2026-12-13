@@ -803,5 +803,121 @@
         }
       }
     }
+  ],
+  "stokUntukEdit": [
+    {
+      "name": "edit-kembalikan-pemakaian-sendiri",
+      "data": {
+        "lahan": [],
+        "musimTanam": [],
+        "aktivitas": [
+          {
+            "id": 9,
+            "saprotanId": 1,
+            "saprotanJumlah": 30
+          },
+          {
+            "id": 10,
+            "saprotanId": 1,
+            "saprotanJumlah": 10
+          }
+        ],
+        "panen": [],
+        "saprotan": [],
+        "riwayatStok": []
+      },
+      "row": {
+        "id": 1,
+        "stokDasar": 100
+      },
+      "existing": {
+        "id": 9,
+        "saprotanId": 1,
+        "saprotanJumlah": 30
+      },
+      "expectedTersedia": 90
+    },
+    {
+      "name": "edit-item-lain-tidak-dikembalikan",
+      "data": {
+        "lahan": [],
+        "musimTanam": [],
+        "aktivitas": [
+          {
+            "id": 9,
+            "saprotanId": 2,
+            "saprotanJumlah": 30
+          },
+          {
+            "id": 10,
+            "saprotanId": 1,
+            "saprotanJumlah": 40
+          }
+        ],
+        "panen": [],
+        "saprotan": [],
+        "riwayatStok": []
+      },
+      "row": {
+        "id": 1,
+        "stokDasar": 100
+      },
+      "existing": {
+        "id": 9,
+        "saprotanId": 2,
+        "saprotanJumlah": 30
+      },
+      "expectedTersedia": 60
+    },
+    {
+      "name": "tambah-baru-tanpa-existing",
+      "data": {
+        "lahan": [],
+        "musimTanam": [],
+        "aktivitas": [
+          {
+            "id": 10,
+            "saprotanId": 1,
+            "saprotanJumlah": 40
+          }
+        ],
+        "panen": [],
+        "saprotan": [],
+        "riwayatStok": []
+      },
+      "row": {
+        "id": 1,
+        "stokDasar": 100
+      },
+      "existing": null,
+      "expectedTersedia": 60
+    },
+    {
+      "name": "skenario-edit-jumlah-melebihi-stok-efektif",
+      "data": {
+        "lahan": [],
+        "musimTanam": [],
+        "aktivitas": [
+          {
+            "id": 9,
+            "saprotanId": 5,
+            "saprotanJumlah": 1.5
+          }
+        ],
+        "panen": [],
+        "saprotan": [],
+        "riwayatStok": []
+      },
+      "row": {
+        "id": 5,
+        "stokDasar": 2.5
+      },
+      "existing": {
+        "id": 9,
+        "saprotanId": 5,
+        "saprotanJumlah": 1.5
+      },
+      "expectedTersedia": 2.5
+    }
   ]
 }

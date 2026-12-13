@@ -172,6 +172,18 @@ fun saprotanKapasitasOf(row: JSONObject): Double {
     }
 }
 
+/** Stok tersedia untuk item tertentu; saat mengedit aktivitas, pemakaian
+ *  record itu sendiri ditambahkan kembali karena sudah terpotong dari stok
+ *  efektif. Harus identik dengan stokTersediaUntukItem() di web. */
+fun stokTersediaUntukItem(data: JSONObject, row: JSONObject, existing: JSONObject?): Double {
+    val own = if (existing != null && existing.optLong("saprotanId") == row.idOf()) {
+        existing.num("saprotanJumlah")
+    } else {
+        0.0
+    }
+    return stokEfektifSaprotan(data, row) + own
+}
+
 fun stokEfektifSaprotan(data: JSONObject, row: JSONObject): Double {
     val dasar = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
         row.num("stokDasar")

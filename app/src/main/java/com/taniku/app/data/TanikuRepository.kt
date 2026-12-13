@@ -1120,6 +1120,9 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     fun stokEfektif(row: JSONObject): Double = stokEfektifSaprotan(data, row)
 
+    fun stokTersediaUntukItem(row: JSONObject, existing: JSONObject?): Double =
+        stokTersediaUntukItem(data, row, existing)
+
     /** Kapasitas bar stok: level terakhir saat stok diisi (restock memperbaruinya). */
     fun saprotanKapasitas(row: JSONObject): Double = saprotanKapasitasOf(row)
 

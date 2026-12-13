@@ -22,6 +22,7 @@ const {
   clone,
   stokEfektifSaprotan,
   saprotanKapasitasOf,
+  stokTersediaUntukItem,
   terjualOf,
   sisaOf,
   pendapatanOf,
@@ -94,6 +95,16 @@ for (const c of fixture.penjualan) {
     assert.equal(terjualOf(clone(c.panen)), c.expected.terjual);
     assert.equal(sisaOf(clone(c.panen)), c.expected.sisa);
     assert.equal(pendapatanOf(clone(c.panen)), c.expected.pendapatan);
+  });
+}
+
+for (const c of fixture.stokUntukEdit || []) {
+  test(`kontrak stok-untuk-edit: ${c.name}`, () => {
+    state.data = Object.assign(emptyData(), clone(c.data));
+    assert.equal(
+      stokTersediaUntukItem(clone(c.row), c.existing ? clone(c.existing) : null),
+      c.expectedTersedia,
+    );
   });
 }
 

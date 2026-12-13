@@ -166,6 +166,27 @@ class SharedContractTest {
     }
 
     @Test
+    fun `kontrak stok untuk edit dari fixture bersama`() {
+        val cases = loadFixture().getJSONArray("stokUntukEdit")
+        for (i in 0 until cases.length()) {
+            val c = cases.getJSONObject(i)
+            val data = JSONObject(c.getJSONObject("data").toString())
+            val row = JSONObject(c.getJSONObject("row").toString())
+            val existing = if (c.has("existing") && !c.isNull("existing")) {
+                JSONObject(c.getJSONObject("existing").toString())
+            } else {
+                null
+            }
+            assertEquals(
+                c.optString("name"),
+                c.getDouble("expectedTersedia"),
+                stokTersediaUntukItem(data, row, existing),
+                1e-9,
+            )
+        }
+    }
+
+    @Test
     fun `kontrak penjualan dari fixture bersama`() {
         val cases = loadFixture().getJSONArray("penjualan")
         for (i in 0 until cases.length()) {

@@ -78,6 +78,16 @@
         if (Number.isFinite(k) && k > 0) return k;
         return row.stokDasar != null ? Number(row.stokDasar) || 0 : Number(row.stok) || 0;
       }
+      // Stok tersedia untuk item tertentu; saat mengedit aktivitas, pemakaian
+      // record itu sendiri ditambahkan kembali karena sudah terpotong dari
+      // stok efektif. Harus identik dengan stokTersediaUntukItem() di Android.
+      function stokTersediaUntukItem(row, existing) {
+        const own =
+          existing && Number(existing.saprotanId) === Number(row.id)
+            ? Number(existing.saprotanJumlah) || 0
+            : 0;
+        return stokEfektifSaprotan(row) + own;
+      }
       function saprotanUntukJenis(jenis) {
         const j = String(jenis || "").trim();
         let kat = null;

@@ -319,5 +319,6 @@
           stokEfektifSaprotan,
           saprotanKapasitasOf,
           saprotanUsageOf,
+          stokTersediaUntukItem,
         };
       }
