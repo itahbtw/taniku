@@ -490,3 +490,27 @@ html[data-amoled="1"] {
 .musim-tile-click {
   cursor: pointer;
 }
+/* Perbaikan mode gelap: fill teks kartu mengikuti warna elemennya,
+   bukan dipaksa --text oleh aturan dark di styles.css */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .list-item,
+html[data-theme="dark"] .modal,
+html[data-theme="dark"] .bottom-nav {
+  -webkit-text-fill-color: initial;
+}
+.list-item-amount.expense {
+  -webkit-text-fill-color: var(--danger);
+}
+.list-item-amount.income {
+  -webkit-text-fill-color: var(--success);
+}
+.list-item-sub.low-stock {
+  -webkit-text-fill-color: var(--danger);
+}
+.musim-stat-values b.positive {
+  -webkit-text-fill-color: var(--primary);
+}
+.musim-stat-values b.negative {
+  -webkit-text-fill-color: var(--danger);
+}
