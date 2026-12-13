@@ -425,7 +425,11 @@
         }
       }
       function emptyData() {
-        return { lahan: [], musimTanam: [], aktivitas: [], panen: [] };
+        const data = {};
+        COLLECTIONS.forEach((k) => {
+          data[k] = [];
+        });
+        return data;
       }
       function isOfflineFallback(loc) {
         const current = loc || locationObj;
@@ -783,6 +787,7 @@
         const remoteData = (remote && remote.data) ? remote.data : remote || {};
 
         COLLECTIONS.forEach((key) => {
+          if (!Array.isArray(result[key])) result[key] = [];
           const baseMap = mapOf(baseData[key], key);
           const localMap = mapOf(local[key], key);
           const remoteMap = mapOf(remoteData[key], key);
