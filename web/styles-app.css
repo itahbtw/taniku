@@ -690,7 +690,9 @@ html[data-theme="dark"] .btn-tonal-warning {
 #page-aktivitas .page-header .btn,
 #page-aktivitas .page-header .btn-sm,
 #page-panen .page-header .btn,
-#page-panen .page-header .btn-sm {
+#page-panen .page-header .btn-sm,
+#page-saprotan .page-header .btn,
+#page-saprotan .page-header .btn-sm {
   border-radius: 999px !important;
 }
 
