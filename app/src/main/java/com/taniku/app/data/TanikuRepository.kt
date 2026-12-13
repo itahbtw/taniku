@@ -1121,12 +1121,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     fun stokEfektif(row: JSONObject): Double = stokEfektifSaprotan(data, row)
 
     /** Kapasitas bar stok: level terakhir saat stok diisi (restock memperbaruinya). */
-    fun saprotanKapasitas(row: JSONObject): Double =
-        if (row.has("stokKapasitas") && row.opt("stokKapasitas") != JSONObject.NULL) {
-            row.num("stokKapasitas")
-        } else {
-            row.num("stokDasar")
-        }
+    fun saprotanKapasitas(row: JSONObject): Double = saprotanKapasitasOf(row)
 
     /** Catat pergerakan stok (masuk/koreksi) untuk riwayat; dipanggil dari simpan Saprotan. */
     private fun catatPergerakanStok(row: JSONObject, delta: Double, harga: Double) {

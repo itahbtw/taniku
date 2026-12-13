@@ -5667,5 +5667,8 @@
           applySalesRows,
           nextId,
           inspectBackup,
+          stokEfektifSaprotan,
+          saprotanKapasitasOf,
+          saprotanUsageOf,
         };
       }

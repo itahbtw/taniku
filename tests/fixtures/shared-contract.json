@@ -1,0 +1,807 @@
+{
+  "description": "Fixture tes kontrak bersama web (JS) dan Android (Kotlin). Input harus menghasilkan expected yang sama di kedua platform. Jangan edit expected manual; hasilkan ulang dari implementasi web bila perilaku memang berubah.",
+  "emptyData": {
+    "lahan": [],
+    "musimTanam": [],
+    "aktivitas": [],
+    "panen": [],
+    "saprotan": [],
+    "riwayatStok": []
+  },
+  "merge": [
+    {
+      "name": "lokal-tambah-baru",
+      "localDeviceId": "dev-lokal",
+      "base": {
+        "version": 1,
+        "data": {
+          "lahan": [],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {}
+      },
+      "local": {
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "Kebun Baru",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 2000,
+            "d": 0,
+            "f": {
+              "nama": 2000,
+              "luas": 2000
+            }
+          }
+        }
+      },
+      "remote": {
+        "version": 1,
+        "deviceId": "dev-remote",
+        "data": {
+          "lahan": [],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {}
+      },
+      "expected": {
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "Kebun Baru",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 2000,
+            "d": 0,
+            "f": {
+              "nama": 2000,
+              "luas": 2000
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "remote-ubah-saja",
+      "localDeviceId": "dev-lokal",
+      "base": {
+        "version": 1,
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "Lama",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 1000,
+            "d": 0,
+            "f": {
+              "nama": 1000,
+              "luas": 1000
+            }
+          }
+        }
+      },
+      "local": {
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "Lama",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 1000,
+            "d": 0,
+            "f": {
+              "nama": 1000,
+              "luas": 1000
+            }
+          }
+        }
+      },
+      "remote": {
+        "version": 1,
+        "deviceId": "dev-remote",
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "Remote",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 3000,
+            "d": 0,
+            "f": {
+              "nama": 3000,
+              "luas": 1000
+            }
+          }
+        }
+      },
+      "expected": {
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "Remote",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 3000,
+            "d": 0,
+            "f": {
+              "nama": 3000,
+              "luas": 1000
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "gabung-field-beda",
+      "localDeviceId": "dev-lokal",
+      "base": {
+        "version": 1,
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "A",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 1000,
+            "d": 0,
+            "f": {
+              "nama": 1000,
+              "luas": 1000
+            }
+          }
+        }
+      },
+      "local": {
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "B",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 2000,
+            "d": 0,
+            "f": {
+              "nama": 2000,
+              "luas": 1000
+            }
+          }
+        }
+      },
+      "remote": {
+        "version": 1,
+        "deviceId": "dev-remote",
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "A",
+              "luas": 200
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 3000,
+            "d": 0,
+            "f": {
+              "nama": 1000,
+              "luas": 3000
+            }
+          }
+        }
+      },
+      "expected": {
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "B",
+              "luas": 200
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 3000,
+            "d": 0,
+            "f": {
+              "nama": 2000,
+              "luas": 3000
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "hapus-lebih-baru-menang",
+      "localDeviceId": "dev-lokal",
+      "base": {
+        "version": 1,
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "Lama",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 1000,
+            "d": 0,
+            "f": {
+              "nama": 1000,
+              "luas": 1000
+            }
+          }
+        }
+      },
+      "local": {
+        "data": {
+          "lahan": [],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 4000,
+            "d": 1,
+            "f": {},
+            "rec": {
+              "id": 1,
+              "nama": "Lama",
+              "luas": 100
+            }
+          }
+        }
+      },
+      "remote": {
+        "version": 1,
+        "deviceId": "dev-remote",
+        "data": {
+          "lahan": [
+            {
+              "id": 1,
+              "nama": "Edit",
+              "luas": 100
+            }
+          ],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 3000,
+            "d": 0,
+            "f": {
+              "nama": 3000,
+              "luas": 1000
+            }
+          }
+        }
+      },
+      "expected": {
+        "data": {
+          "lahan": [],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {
+          "lahan:1": {
+            "u": 4000,
+            "d": 1,
+            "rec": {
+              "id": 1,
+              "nama": "Lama",
+              "luas": 100
+            },
+            "f": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "koleksi-saprotan-dan-riwayat",
+      "localDeviceId": "dev-lokal",
+      "base": {
+        "version": 1,
+        "data": {
+          "lahan": [],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": []
+        },
+        "meta": {}
+      },
+      "local": {
+        "data": {
+          "lahan": [],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [],
+          "riwayatStok": [
+            {
+              "id": 11,
+              "saprotanId": 1,
+              "nama": "Urea",
+              "jenis": "masuk",
+              "jumlah": 10,
+              "satuan": "kg",
+              "totalHarga": 25000,
+              "tanggal": "2026-12-01"
+            }
+          ]
+        },
+        "meta": {
+          "riwayatStok:11": {
+            "u": 2000,
+            "d": 0,
+            "f": {
+              "jumlah": 2000,
+              "totalHarga": 2000
+            }
+          }
+        }
+      },
+      "remote": {
+        "version": 1,
+        "deviceId": "dev-remote",
+        "data": {
+          "lahan": [],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [
+            {
+              "id": 1,
+              "nama": "Urea",
+              "kategori": "Pupuk",
+              "stokDasar": 100,
+              "harga": 2500
+            }
+          ],
+          "riwayatStok": []
+        },
+        "meta": {
+          "saprotan:1": {
+            "u": 3000,
+            "d": 0,
+            "f": {
+              "stokDasar": 3000
+            }
+          }
+        }
+      },
+      "expected": {
+        "data": {
+          "lahan": [],
+          "musimTanam": [],
+          "aktivitas": [],
+          "panen": [],
+          "saprotan": [
+            {
+              "id": 1,
+              "nama": "Urea",
+              "kategori": "Pupuk",
+              "stokDasar": 100,
+              "harga": 2500
+            }
+          ],
+          "riwayatStok": [
+            {
+              "id": 11,
+              "saprotanId": 1,
+              "nama": "Urea",
+              "jenis": "masuk",
+              "jumlah": 10,
+              "satuan": "kg",
+              "totalHarga": 25000,
+              "tanggal": "2026-12-01"
+            }
+          ]
+        },
+        "meta": {
+          "saprotan:1": {
+            "u": 3000,
+            "d": 0,
+            "f": {
+              "stokDasar": 3000
+            }
+          },
+          "riwayatStok:11": {
+            "u": 2000,
+            "d": 0,
+            "f": {
+              "jumlah": 2000,
+              "totalHarga": 2000
+            }
+          }
+        }
+      }
+    }
+  ],
+  "stok": [
+    {
+      "name": "stokDasar-dikurangi-pemakaian",
+      "data": {
+        "lahan": [],
+        "musimTanam": [],
+        "aktivitas": [
+          {
+            "id": 1,
+            "saprotanId": 1,
+            "saprotanJumlah": 30
+          },
+          {
+            "id": 2,
+            "saprotanId": 1,
+            "saprotanJumlah": 10.5
+          },
+          {
+            "id": 3,
+            "saprotanId": 2,
+            "saprotanJumlah": 99
+          }
+        ],
+        "panen": [],
+        "saprotan": [
+          {
+            "id": 1,
+            "stokDasar": 100,
+            "stok": 999,
+            "stokKapasitas": 120
+          }
+        ],
+        "riwayatStok": []
+      },
+      "row": {
+        "id": 1,
+        "stokDasar": 100,
+        "stok": 999,
+        "stokKapasitas": 120
+      },
+      "expectedStok": 59.5,
+      "expectedKapasitas": 120
+    },
+    {
+      "name": "legacy-tanpa-stokDasar",
+      "data": {
+        "lahan": [],
+        "musimTanam": [],
+        "aktivitas": [
+          {
+            "id": 1,
+            "saprotanId": 2,
+            "saprotanJumlah": 25
+          }
+        ],
+        "panen": [],
+        "saprotan": [],
+        "riwayatStok": []
+      },
+      "row": {
+        "id": 2,
+        "stok": 20
+      },
+      "expectedStok": -5,
+      "expectedKapasitas": 20
+    },
+    {
+      "name": "kapasitas-nol-kembali-ke-stokDasar",
+      "data": {
+        "lahan": [],
+        "musimTanam": [],
+        "aktivitas": [],
+        "panen": [],
+        "saprotan": [],
+        "riwayatStok": []
+      },
+      "row": {
+        "id": 3,
+        "stokDasar": 50,
+        "stok": 50,
+        "stokKapasitas": 0
+      },
+      "expectedStok": 50,
+      "expectedKapasitas": 50
+    }
+  ],
+  "penjualan": [
+    {
+      "name": "multi-pembeli-habis",
+      "panen": {
+        "id": 1,
+        "kuantitas": 40,
+        "penjualan": [
+          {
+            "id": 11,
+            "kuantitasJual": 25,
+            "hargaSatuan": 75000
+          },
+          {
+            "id": 12,
+            "kuantitasJual": 15,
+            "hargaSatuan": 80000
+          }
+        ]
+      },
+      "expected": {
+        "terjual": 40,
+        "sisa": 0,
+        "pendapatan": 3075000
+      }
+    },
+    {
+      "name": "legacy-belum-dijual",
+      "panen": {
+        "id": 2,
+        "kuantitas": 18,
+        "hargaSatuan": 0,
+        "tglJual": "",
+        "penjualan": []
+      },
+      "expected": {
+        "terjual": 0,
+        "sisa": 18,
+        "pendapatan": 0
+      }
+    },
+    {
+      "name": "sebagian-terjual",
+      "panen": {
+        "id": 3,
+        "kuantitas": 30,
+        "penjualan": [
+          {
+            "id": 13,
+            "kuantitasJual": 20,
+            "hargaSatuan": 12000
+          }
+        ]
+      },
+      "expected": {
+        "terjual": 20,
+        "sisa": 10,
+        "pendapatan": 240000
+      }
+    }
+  ],
+  "computeChanges": [
+    {
+      "name": "baru-tetap-dan-hapus",
+      "data": {
+        "lahan": [
+          {
+            "id": 1,
+            "nama": "Baru",
+            "luas": 100
+          },
+          {
+            "id": 2,
+            "nama": "Tetap",
+            "luas": 50
+          }
+        ],
+        "musimTanam": [],
+        "aktivitas": [],
+        "panen": [],
+        "saprotan": [],
+        "riwayatStok": []
+      },
+      "meta": {
+        "lahan:2": {
+          "u": 1000,
+          "d": 0,
+          "f": {
+            "nama": 1000,
+            "luas": 1000
+          }
+        },
+        "lahan:3": {
+          "u": 5000,
+          "d": 1,
+          "f": {},
+          "rec": {
+            "id": 3,
+            "nama": "Hapus",
+            "luas": 10
+          }
+        }
+      },
+      "baseMeta": {
+        "lahan:2": {
+          "u": 1000,
+          "d": 0,
+          "f": {
+            "nama": 1000,
+            "luas": 1000
+          }
+        },
+        "lahan:3": {
+          "u": 1000,
+          "d": 0,
+          "f": {
+            "nama": 1000
+          }
+        }
+      },
+      "expected": {
+        "changes": [
+          {
+            "uid": "lahan:1",
+            "key": "lahan",
+            "id": 1,
+            "d": 0,
+            "rec": {
+              "id": 1,
+              "nama": "Baru",
+              "luas": 100
+            },
+            "f": {
+              "luas": "T",
+              "nama": "T"
+            }
+          },
+          {
+            "uid": "lahan:3",
+            "key": "lahan",
+            "id": 3,
+            "d": 1,
+            "rec": {
+              "id": 3,
+              "nama": "Hapus",
+              "luas": 10
+            },
+            "f": {}
+          }
+        ],
+        "meta": {
+          "lahan:1": {
+            "u": "T",
+            "d": 0,
+            "f": {
+              "luas": "T",
+              "nama": "T"
+            }
+          },
+          "lahan:2": {
+            "u": "T",
+            "d": 0,
+            "f": {
+              "luas": "T",
+              "nama": "T"
+            }
+          },
+          "lahan:3": {
+            "u": "T",
+            "d": 1,
+            "f": {},
+            "rec": {
+              "id": 3,
+              "nama": "Hapus",
+              "luas": 10
+            }
+          }
+        }
+      }
+    }
+  ]
+}

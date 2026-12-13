@@ -161,6 +161,17 @@ fun saprotanUntukJenis(items: List<JSONObject>, jenis: String): List<JSONObject>
     return items.filter { it.text("kategori").trim().lowercase() in kategori }
 }
 
+/** Kapasitas bar stok Saprotan; harus identik dengan saprotanKapasitasOf() di web. */
+fun saprotanKapasitasOf(row: JSONObject): Double {
+    val k = row.num("stokKapasitas")
+    if (k > 0.0) return k
+    return if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
+        row.num("stokDasar")
+    } else {
+        row.num("stok")
+    }
+}
+
 fun stokEfektifSaprotan(data: JSONObject, row: JSONObject): Double {
     val dasar = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
         row.num("stokDasar")
