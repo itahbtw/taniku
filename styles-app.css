@@ -660,7 +660,7 @@ html[data-theme="dark"] .btn-tonal-warning {
   background-color: var(--warning) !important;
 }
 .history-jual .history-icon {
-  background-color: var(--primary) !important;
+  background-color: var(--success) !important;
 }
 .history-lahan .history-icon {
   background-color: var(--text-muted) !important;
