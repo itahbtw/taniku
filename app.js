@@ -3074,7 +3074,7 @@
           </div>
         </div>
         <div class="harvest-progress${habis ? " done" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(persen)}"><span style="width:${persen}%"></span></div>
-        <div class="list-item-sub" style="margin-top:4px;">Terjual ${terjual.toLocaleString("id-ID")} dari ${totalPanen.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}${sisa > 0 && adaPenjualan ? ` · sisa ${sisa.toLocaleString("id-ID")} ${escapeHtml(p.satuan)}` : ""}</div>
+        <div class="list-item-sub" style="margin-top:4px;">Terjual <strong>${terjual.toLocaleString("id-ID")}</strong> dari <strong>${totalPanen.toLocaleString("id-ID")}</strong> ${escapeHtml(p.satuan)}${sisa > 0 && adaPenjualan ? ` · sisa <strong>${sisa.toLocaleString("id-ID")}</strong> ${escapeHtml(p.satuan)}` : ""}</div>
         ${saleLines}
       </div>`;
           })
@@ -3137,14 +3137,14 @@
         <div class="list-item-top">
           <div class="list-item-main">
             <div class="list-item-title">${escapeHtml(row.nama)} <span class="chip">${escapeHtml(row.kategori || "Lainnya")}</span></div>
-            <div class="list-item-sub${low ? " low-stock" : ""}">Stok ${formatAngka(stok)} ${escapeHtml(row.satuan)}${minimum > 0 ? ` · min ${formatAngka(minimum)}` : ""} · ${formatTanggal((row.updatedAt || row.createdAt || "").substring(0, 10))}</div>
+            <div class="list-item-sub${low ? " low-stock" : ""}">Stok <strong>${formatAngka(stok)}</strong> ${escapeHtml(row.satuan)}${minimum > 0 ? ` · min <strong>${formatAngka(minimum)}</strong>` : ""} · ${formatTanggal((row.updatedAt || row.createdAt || "").substring(0, 10))}</div>
           </div>
           <div class="list-item-side">
             ${Number(row.harga) > 0 ? `<div class="list-item-amount">${formatRupiah(row.harga)}</div><div class="list-item-unit">/${escapeHtml(row.satuan)}</div>` : ""}
           </div>
         </div>
         <div class="saprotan-bar${low ? " low" : ""}"><span style="width:${persen}%"></span></div>
-        <div class="list-item-sub" style="margin-top:4px;">Sisa ${formatAngka(stok)} dari kapasitas ${formatAngka(kapasitas)} ${escapeHtml(row.satuan)}</div>
+        <div class="list-item-sub" style="margin-top:4px;">Sisa <strong>${formatAngka(stok)}</strong> dari kapasitas <strong>${formatAngka(kapasitas)}</strong> ${escapeHtml(row.satuan)}</div>
       </div>`;
             })
             .join("") +

@@ -46,6 +46,7 @@ import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.RowIconButton
 import com.taniku.app.ui.components.SelectionBar
 import com.taniku.app.ui.components.groupedShape
+import com.taniku.app.ui.components.tebal
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,6 +55,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
 import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.UiState
@@ -273,8 +275,18 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            "Terjual ${formatAngka(terjual)} dari ${formatAngka(totalPanen)} ${p.text("satuan")}" +
-                                if (sisa > 0 && sales.isNotEmpty()) " · sisa ${formatAngka(sisa)} ${p.text("satuan")}" else "",
+                            buildAnnotatedString {
+                                append("Terjual ")
+                                tebal(formatAngka(terjual))
+                                append(" dari ")
+                                tebal(formatAngka(totalPanen))
+                                append(" ${p.text("satuan")}")
+                                if (sisa > 0 && sales.isNotEmpty()) {
+                                    append(" · sisa ")
+                                    tebal(formatAngka(sisa))
+                                    append(" ${p.text("satuan")}")
+                                }
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -55,6 +55,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -78,6 +81,12 @@ import androidx.compose.ui.unit.Velocity
 import com.taniku.app.data.today
 
 // ============ FORMAT ============
+
+/** Tambahkan teks angka dengan bobot semibold ke AnnotatedString;
+ *  ukuran huruf tidak berubah, hanya angkanya yang lebih menonjol. */
+fun AnnotatedString.Builder.tebal(text: String) {
+    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(text) }
+}
 
 /**
  * Baca angka format Indonesia: titik = pemisah ribuan, koma = desimal.

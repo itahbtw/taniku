@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.taniku.app.data.TanikuRepository
@@ -63,6 +64,7 @@ import com.taniku.app.ui.components.PageTitle
 import com.taniku.app.ui.components.SearchField
 import com.taniku.app.ui.components.SelectField
 import com.taniku.app.ui.components.groupedShape
+import com.taniku.app.ui.components.tebal
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.derivedStateOf
@@ -212,9 +214,14 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                                     Chip(row.text("kategori").ifEmpty { "Lainnya" })
                                 }
                                 Text(
-                                    buildString {
-                                        append("Stok ${formatAngka(stok)} ${row.text("satuan")}")
-                                        if (minimum > 0) append(" · min ${formatAngka(minimum)}")
+                                    buildAnnotatedString {
+                                        append("Stok ")
+                                        tebal(formatAngka(stok))
+                                        append(" ${row.text("satuan")}")
+                                        if (minimum > 0) {
+                                            append(" · min ")
+                                            tebal(formatAngka(minimum))
+                                        }
                                         append(" · ")
                                         append(formatTanggal(row.text("updatedAt").ifEmpty { row.text("createdAt") }.take(10)))
                                     },
@@ -267,7 +274,13 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                             trackColor = MaterialTheme.colorScheme.surfaceVariant,
                         )
                         Text(
-                            "Sisa ${formatAngka(stok)} dari kapasitas ${formatAngka(dasar)} ${row.text("satuan")}",
+                            buildAnnotatedString {
+                                append("Sisa ")
+                                tebal(formatAngka(stok))
+                                append(" dari kapasitas ")
+                                tebal(formatAngka(dasar))
+                                append(" ${row.text("satuan")}")
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

@@ -537,3 +537,8 @@ html[data-theme="dark"] .bottom-nav {
   height: 6px;
   background: var(--surface-variant);
 }
+/* Angka kuantitas pada subteks kartu ditebalkan agar mudah terbaca
+   (ukuran huruf tetap mengikuti aplikasi) */
+.list-item-sub strong {
+  font-weight: 700;
+}
