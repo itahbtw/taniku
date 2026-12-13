@@ -8,7 +8,7 @@ global.localStorage = {
   removeItem: (key) => store.delete(key),
 };
 
-const { state, mergeData, computeChanges, stampChanges, deviceId, uidOf } = require("../app.js");
+const { state, mergeData, computeChanges, stampChanges, deviceId, uidOf } = require("../web/app.js");
 
 test("deviceId stabil dan unik per perangkat", () => {
   const a = deviceId();

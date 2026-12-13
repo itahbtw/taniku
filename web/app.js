@@ -1,3 +1,5 @@
+// app.js dihasilkan otomatis dari web/js/parts/*.js — jangan edit berkas ini langsung.
+// Ubah bagian sumbernya, lalu jalankan: sh scripts/build-web.sh
       const browserWindow = typeof window !== "undefined" ? window : {};
       const WebUtils =
         typeof module !== "undefined" && module.exports

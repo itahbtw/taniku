@@ -10,7 +10,7 @@ const {
   formatRupiah,
   formatTanggal,
   today,
-} = require("../lib/web-utils.js");
+} = require("../web/lib/web-utils.js");
 
 test("escapeHtml mengamankan karakter HTML", () => {
   assert.equal(escapeHtml('<a "x">&\'</a>'), "&lt;a &quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;");

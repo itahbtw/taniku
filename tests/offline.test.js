@@ -8,7 +8,7 @@ global.localStorage = {
   removeItem: (key) => store.delete(key),
 };
 
-const { isOfflineFallback, emptyData } = require("../app.js");
+const { isOfflineFallback, emptyData } = require("../web/app.js");
 
 test("isOfflineFallback returns true for appassets hostname", () => {
   assert.equal(isOfflineFallback({ hostname: "appassets.androidplatform.net", search: "" }), true);
@@ -23,5 +23,12 @@ test("isOfflineFallback returns false for normal web", () => {
 });
 
 test("emptyData returns correct structure", () => {
-  assert.deepEqual(emptyData(), { lahan: [], musimTanam: [], aktivitas: [], panen: [] });
+  assert.deepEqual(emptyData(), {
+    lahan: [],
+    musimTanam: [],
+    aktivitas: [],
+    panen: [],
+    saprotan: [],
+    riwayatStok: [],
+  });
 });

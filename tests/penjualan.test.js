@@ -20,7 +20,7 @@ const {
   tambahPenjualan,
   applySalesRows,
   nextId,
-} = require("../app.js");
+} = require("../web/app.js");
 
 function panenBaru(overrides = {}) {
   return {

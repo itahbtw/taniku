@@ -8,7 +8,7 @@ global.localStorage = {
   removeItem: (key) => store.delete(key),
 };
 
-const { appVersionInfo } = require("../app.js");
+const { appVersionInfo } = require("../web/app.js");
 
 test("appVersionInfo membaca versi dari query APK", () => {
   assert.deepEqual(appVersionInfo("?app=1&v=10205&vn=1.2.5"), {

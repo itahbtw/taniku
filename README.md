@@ -2,7 +2,7 @@
 
 Aplikasi pencatatan usahatani cabai. Versi Android kini **native** (Kotlin +
 Jetpack Compose) dan memakai REST API PHP/MySQL yang sama dengan website.
-Website tetap dibangun dari `index.html`, `styles.css`, dan `app.js`.
+Website dibangun dari folder `web/` (`web/index.html`, `web/styles.css`, dan `web/app.js` yang dirakit dari `web/js/parts/*.js` lewat `scripts/build-web.sh`).
 
 Website: **https://taniku.alwaysdata.net/**  
 APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
@@ -134,8 +134,8 @@ base64 -w0 keystore/taniku-release.jks
 
 ## Struktur & pengembangan
 
-- `index.html`, `styles.css`, `app.js` — website Taniku
-- `manifest.json`, `sw.js`, `icon-*.png` — dukungan PWA website
+- `web/` — website Taniku (`index.html`, `styles.css`, `app.js` hasil rakitan `web/js/parts/*.js`)
+- `web/manifest.json`, `web/sw.js`, `web/icon-*.png` — dukungan PWA website
 - `server/api/` — REST API PHP (auth + sync)
 - `server/schema.sql` — skema MySQL
 - `scripts/write-config.php` — membuat `config.php` saat deploy dari secrets

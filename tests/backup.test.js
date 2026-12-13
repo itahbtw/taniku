@@ -8,7 +8,7 @@ global.localStorage = {
   removeItem: (key) => store.delete(key),
 };
 
-const { inspectBackup } = require("../app.js");
+const { inspectBackup } = require("../web/app.js");
 
 function backup(overrides = {}) {
   return JSON.stringify({

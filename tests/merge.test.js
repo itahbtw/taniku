@@ -8,7 +8,7 @@ global.localStorage = {
   removeItem: (key) => store.delete(key),
 };
 
-const { state, mergeData, emptyData, clone, uidOf, normalizeDataShape } = require("../app.js");
+const { state, mergeData, emptyData, clone, uidOf, normalizeDataShape } = require("../web/app.js");
 
 test("normalizeDataShape menangani input null/undefined", () => {
   const result = normalizeDataShape(null);

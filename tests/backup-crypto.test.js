@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const { backupIsEncrypted, encryptBackup, decryptBackup } = require("../lib/backup-crypto.js");
+const { backupIsEncrypted, encryptBackup, decryptBackup } = require("../web/lib/backup-crypto.js");
 
 test("cadangan terenkripsi bisa dibuka dengan kata sandi yang sama", async () => {
   const plain = JSON.stringify({ app: "taniku", data: { lahan: [{ id: 1 }] } });

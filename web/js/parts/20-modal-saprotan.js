@@ -1,0 +1,264 @@
+      // ============ MODAL: SAPROTAN ============
+      const SAPROTAN_KATEGORI = ["Pupuk", "Pestisida", "Benih", "Alat", "Lainnya"];
+      const SAPROTAN_SATUAN = ["kg", "batang", "biji", "liter", "karung", "roll", "unit", "ton", "gram"];
+      function openSaprotanFilter() {
+        const f = state.saprotanFilter;
+        const kategoriSet = [
+          ...new Set([
+            ...SAPROTAN_KATEGORI.slice(0, 4),
+            ...getSaprotanList().map((s) => s.kategori).filter(Boolean),
+          ]),
+        ];
+        openModal(
+          "Filter Saprotan",
+          `
+    <form onsubmit="event.preventDefault(); closeModal();">
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <select class="form-select" name="kategori" onchange="setSaprotanFilter('kategori', this.value)">
+          <option value="" ${f.kategori === "" ? "selected" : ""}>Semua</option>
+          ${kategoriSet.map((k) => `<option value="${escapeHtml(k)}" ${f.kategori === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Stok</label>
+        <select class="form-select" name="stok" onchange="setSaprotanFilter('stok', this.value)">
+          <option value="" ${f.stok === "" ? "selected" : ""}>Semua</option>
+          <option value="menipis" ${f.stok === "menipis" ? "selected" : ""}>Menipis</option>
+          <option value="habis" ${f.stok === "habis" ? "selected" : ""}>Habis</option>
+        </select>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="resetSaprotanFilter()">Reset filter</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">Tutup</button>
+      </div>
+    </form>`,
+        );
+      }
+      function setSaprotanFilter(part, value) {
+        state.saprotanFilter[part] = value || "";
+        state.listLimit.saprotan = 50;
+        renderSaprotan();
+        openSaprotanFilter();
+      }
+      function resetSaprotanFilter() {
+        state.saprotanFilter = { kategori: "", stok: "" };
+        state.listLimit.saprotan = 50;
+        renderSaprotan();
+        openSaprotanFilter();
+      }
+      function updateSaprotanLain() {
+        const k = document.querySelector('#modalContent select[name="kategori"]');
+        const kw = document.getElementById("sapKategoriLainWrap");
+        if (kw && k) kw.style.display = k.value === "Lainnya" ? "" : "none";
+        const s = document.querySelector('#modalContent select[name="satuan"]');
+        const sw = document.getElementById("sapSatuanLainWrap");
+        if (sw && s) sw.style.display = s.value === "Lainnya" ? "" : "none";
+      }
+      function openSaprotanModal(editId = null) {
+        const row = editId ? getSaprotanList().find((x) => x.id === editId) : null;
+        if (editId && !row) {
+          showToast("Saprotan tidak ditemukan", "error");
+          return;
+        }
+        const existingKategori = row ? String(row.kategori || "") : "";
+        const kategoriLainValue =
+          existingKategori && !SAPROTAN_KATEGORI.includes(existingKategori)
+            ? existingKategori
+            : "";
+        const selectedKategori = kategoriLainValue
+          ? "Lainnya"
+          : existingKategori || "Pupuk";
+        const existingSatuan = row ? String(row.satuan || "") : "";
+        const satuanLainValue =
+          existingSatuan && !SAPROTAN_SATUAN.includes(existingSatuan)
+            ? existingSatuan
+            : "";
+        const selectedSatuan = satuanLainValue ? "Lainnya" : existingSatuan || "kg";
+        openModal(
+          row ? "Edit Saprotan" : "Tambah Saprotan",
+          `
+    <form onsubmit="saveSaprotan(event, ${editId || "null"})">
+      <div class="form-group">
+        <label class="form-label">Nama *</label>
+        <input class="form-input" name="nama" required maxlength="80" value="${row ? escapeHtml(row.nama) : ""}" placeholder="Contoh: Pupuk Urea">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <select class="form-select" name="kategori" onchange="updateSaprotanLain()">
+          ${SAPROTAN_KATEGORI.map((k) => `<option ${k === selectedKategori ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
+        </select>
+        <div class="form-group" id="sapKategoriLainWrap" style="display:${selectedKategori === "Lainnya" ? "" : "none"};margin-top:8px;">
+          <input class="form-input" name="kategoriLain" maxlength="60" value="${escapeHtml(kategoriLainValue)}" placeholder="Contoh: Bahan bakar">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Satuan *</label>
+          <select class="form-select" name="satuan" onchange="updateSaprotanLain()">
+            ${[...SAPROTAN_SATUAN, "Lainnya"].map((s) => `<option ${s === selectedSatuan ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
+          </select>
+          <div class="form-group" id="sapSatuanLainWrap" style="display:${selectedSatuan === "Lainnya" ? "" : "none"};margin-top:8px;">
+            <input class="form-input" name="satuanLain" maxlength="30" value="${escapeHtml(satuanLainValue)}" placeholder="Contoh: sak">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga</label>
+          <input class="form-input" name="harga" type="number" inputmode="numeric" min="0" step="1" value="${row ? row.harga : ""}" placeholder="2500">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Stok</label>
+          <input class="form-input" name="stok" type="number" inputmode="decimal" min="0" step="0.1" value="${row ? stokEfektifSaprotan(row) : ""}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Stok minimum</label>
+          <input class="form-input" name="stokMin" type="number" inputmode="decimal" min="0" step="0.1" value="${row ? row.stokMin : ""}">
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:16px;">
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
+      </div>
+    </form>`,
+        );
+        tambahTombolHapusHeader(editId, deleteSaprotan);
+        updateSaprotanLain();
+      }
+      function catatPergerakanStok(row, delta, harga) {
+        if (!delta) return;
+        if (!Array.isArray(state.data.riwayatStok)) state.data.riwayatStok = [];
+        state.data.riwayatStok.push({
+          id: nextId("riwayatStok"),
+          saprotanId: row.id,
+          nama: row.nama,
+          kategori: row.kategori,
+          tanggal: today(),
+          jenis: delta > 0 ? "masuk" : "koreksi",
+          jumlah: delta,
+          satuan: row.satuan,
+          hargaSatuan: harga,
+          totalHarga: delta * harga,
+        });
+      }
+      function saveSaprotan(e, editId) {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const nama = String(fd.get("nama") || "").trim();
+        let kategori = String(fd.get("kategori") || "").trim();
+        if (kategori === "Lainnya") {
+          kategori = String(fd.get("kategoriLain") || "").trim() || "Lainnya";
+        }
+        let satuan = String(fd.get("satuan") || "").trim();
+        if (satuan === "Lainnya") {
+          satuan = String(fd.get("satuanLain") || "").trim();
+        }
+        const stok = parseFloat(fd.get("stok")) || 0;
+        const stokMin = parseFloat(fd.get("stokMin")) || 0;
+        const harga = parseFloat(fd.get("harga")) || 0;
+        if (
+          !nama ||
+          !satuan ||
+          !Number.isFinite(stok) ||
+          stok < 0 ||
+          !Number.isFinite(stokMin) ||
+          stokMin < 0 ||
+          !Number.isFinite(harga) ||
+          harga < 0
+        ) {
+          showToast("Lengkapi data dengan benar", "error");
+          return;
+        }
+        if (
+          getSaprotanList().some(
+            (x) =>
+              x.id !== (editId || 0) &&
+              String(x.nama || "").toLowerCase() === nama.toLowerCase(),
+          )
+        ) {
+          showToast("Nama saprotan sudah ada", "error");
+          return;
+        }
+        if (editId) {
+          const row = getSaprotanList().find((x) => x.id === editId);
+          if (!row) {
+            showToast("Saprotan tidak ditemukan", "error");
+            return;
+          }
+          const efektifSebelumnya = stokEfektifSaprotan(row);
+          const dasarLama =
+            row.stokDasar != null ? Number(row.stokDasar) || 0 : Number(row.stok) || 0;
+          const dasar = stok + saprotanUsageOf(editId);
+          row.nama = nama;
+          row.kategori = kategori;
+          row.satuan = satuan;
+          row.stok = dasar;
+          row.stokDasar = dasar;
+          row.stokKapasitas =
+            stok !== efektifSebelumnya
+              ? stok
+              : row.stokKapasitas != null
+                ? Number(row.stokKapasitas) || 0
+                : dasarLama;
+          row.stokMin = stokMin;
+          row.harga = harga;
+          row.updatedAt = today();
+          catatPergerakanStok(row, stok - efektifSebelumnya, harga);
+        } else {
+          const baru = {
+            id: nextId("saprotan"),
+            nama,
+            kategori,
+            satuan,
+            stok,
+            stokDasar: stok,
+            stokKapasitas: stok,
+            stokMin,
+            harga,
+            createdAt: today(),
+            updatedAt: today(),
+          };
+          state.data.saprotan.push(baru);
+          if (stok > 0) catatPergerakanStok(baru, stok, harga);
+        }
+        saveData();
+        closeModal();
+        renderSaprotan();
+        renderHome();
+        showToast(editId ? "Saprotan diperbarui" : "Saprotan tersimpan", "success");
+      }
+      function editSaprotan(id) {
+        openSaprotanModal(id);
+      }
+      function deleteSaprotan(id) {
+        const row = getSaprotanList().find((x) => x.id === id);
+        if (!row) return;
+        const tertaut = state.data.aktivitas.filter(
+          (a) => Number(a.saprotanId) === id,
+        ).length;
+        confirmAction({
+          title: "Hapus Saprotan?",
+          message:
+            'Hapus "' +
+            row.nama +
+            '" dari daftar stok?' +
+            (tertaut > 0
+              ? "\n\n" + tertaut + " aktivitas tercatat memakai saprotan ini; riwayat aktivitasnya tetap ada."
+              : ""),
+          confirmText: "Hapus",
+          onConfirm() {
+            state.data.saprotan = state.data.saprotan.filter((x) => x.id !== id);
+            state.data.riwayatStok = (state.data.riwayatStok || []).filter(
+              (r) => Number(r.saprotanId) !== id,
+            );
+            saveData();
+            renderSaprotan();
+            renderHome();
+            renderAktivitas();
+            renderLaporan();
+            showToast("Saprotan dihapus", "success");
+          },
+        });
+      }
+

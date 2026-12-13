@@ -76,7 +76,7 @@ Pada `allowed_origins`, ganti placeholder dengan domain aslimu:
 Upload ke `~/www/` lewat SFTP/SSH (`ssh-taniku.alwaysdata.net`) atau FTPS
 (`ftp-taniku.alwaysdata.net`, port 990):
 
-- `index.html`, `styles.css`, `app.js`, `chart.umd.min.js`, `manifest.json`,
+- dari folder `web/`: `index.html`, `styles.css`, `app.js`, `chart.umd.min.js`, `manifest.json`,
   `sw.js`, `favicon.svg`, `favicon.png`, `icon-192.png`, `icon-512.png`
 - `server/version.json`
 - `server/root.htaccess` → `.htaccess`
