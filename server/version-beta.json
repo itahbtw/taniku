@@ -1,9 +1,20 @@
 {
-  "versionCode": 20601,
-  "versionName": "2.6.1",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.1/taniku-2.6.1.apk",
-  "notes": "Rilis Taniku 2.6.1.",
+  "versionCode": 20602,
+  "versionName": "2.6.2",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.2/taniku-2.6.2.apk",
+  "notes": "Rilis Taniku 2.6.2.",
   "changes": [
-  "fix(kartu): bilah progres selebar kartu"
+  "docs: selaraskan README dengan fitur dan alur rilis terkini",
+  "fix: peringatan stok saat edit aktivitas mengembalikan pemakaian record sendiri",
+  "test: fixture kontrak bersama JS dan Kotlin untuk logika inti",
+  "fix(web): bentuk tombol Filter dan + Item Saprotan disamakan dengan halaman lain",
+  "refactor(web): pindah aset ke folder web/ dan pecah app.js menjadi 25 modul sumber",
+  "fix(web): tombol toolbar Saprotan disamakan dengan halaman lain",
+  "fix(web): tulisan tombol + Item disamakan dengan + Catat",
+  "fix(web): unduh aplikasi memakai link GitHub langsung",
+  "fix(web): link unduh aplikasi langsung dari GitHub",
+  "fix(web): menu web menjadi link unduh aplikasi",
+  "feat: angka kuantitas kartu Panen dan Saprotan ditebalkan",
+  "fix(web): bar panen dan saprotan tampil selebar kartu seperti aplikasi"
 ]
 }
