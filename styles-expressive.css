@@ -514,7 +514,12 @@ html[data-theme="dark"] .bottom-nav {
 .musim-stat-values b.negative {
   -webkit-text-fill-color: var(--danger);
 }
-/* Ikon saprotan di Riwayat Home mengikuti warna nominalnya */
+/* Saprotan di Riwayat Home memakai secondary seperti di aplikasi
+   (hijau success/primary khusus penjualan) */
 .history-saprotan .history-icon {
-  background-color: var(--success) !important;
+  background-color: var(--secondary) !important;
+}
+.history-saprotan .list-item-amount {
+  color: var(--secondary);
+  -webkit-text-fill-color: var(--secondary);
 }

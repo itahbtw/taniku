@@ -2606,10 +2606,12 @@
       };
       function renderHistoryItem(item) {
         const amountClass =
-          item.type === "jual" || (item.type === "saprotan" && item.amount >= 0) ? "income" : "expense";
+          item.type === "jual" ? "income" : item.type === "saprotan" ? "saprotan" : "expense";
+        const amountColor =
+          amountClass === "income" ? "var(--success)" : amountClass === "saprotan" ? "var(--secondary)" : "var(--danger)";
         const amount =
           item.amount != null
-            ? `<div class="list-item-amount ${amountClass}" style="color:${amountClass === "income" ? "var(--success)" : "var(--danger)"}">${formatRupiah(item.amount)}</div>`
+            ? `<div class="list-item-amount ${amountClass}" style="color:${amountColor}">${formatRupiah(item.amount)}</div>`
             : item.detail
               ? `<div class="list-item-amount detail">${escapeHtml(item.detail)}</div>`
               : `<div class="list-item-amount">-</div>`;
