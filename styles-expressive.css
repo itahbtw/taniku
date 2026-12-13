@@ -445,3 +445,12 @@ html[data-amoled="1"] {
 .list-item-amount.income {
   color: var(--success);
 }
+.sel-delete .action-icon {
+  background-color: var(--danger) !important;
+}
+.list-item-amount.expense {
+  color: var(--danger) !important;
+}
+.list-item-amount.income {
+  color: var(--success) !important;
+}
