@@ -2186,6 +2186,19 @@
           if (selectionState.page === page && selectionState.ids.has(id)) {
             card.classList.add("selected-card");
           }
+          // Kartu tanpa tombol di dalamnya (Aktivitas/Panen/Saprotan) dibuat
+          // bisa difokuskan agar terjangkau keyboard dan hint Tridactyl/Vimium.
+          if (!card.querySelector("button")) {
+            card.tabIndex = 0;
+            card.setAttribute("role", "button");
+            card.addEventListener("keydown", (e) => {
+              if (e.target !== card) return;
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                card.click();
+              }
+            });
+          }
           card.addEventListener("click", () => {
             if (selectionState.page === page) {
               if (selectionState.ids.has(id)) selectionState.ids.delete(id);

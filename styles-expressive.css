@@ -523,3 +523,8 @@ html[data-theme="dark"] .bottom-nav {
   color: var(--secondary);
   -webkit-text-fill-color: var(--secondary);
 }
+/* Indikator fokus kartu daftar saat dinavigasi keyboard */
+[data-sel-id]:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
