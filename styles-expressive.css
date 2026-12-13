@@ -433,3 +433,15 @@ html[data-amoled="1"] {
   color: #fff;
   border-color: var(--primary);
 }
+.modal .modal-title {
+  flex: 1;
+}
+.modal-delete .action-icon {
+  background-color: var(--danger) !important;
+}
+.list-item-amount.expense {
+  color: var(--danger);
+}
+.list-item-amount.income {
+  color: var(--success);
+}
