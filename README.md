@@ -9,10 +9,15 @@ APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
 
 ## Fitur
 
-- Home: musim aktif, ringkasan biaya, panen, laba/rugi, dan aktivitas terbaru
+- Home: musim aktif, ringkasan biaya, panen, laba/rugi, aktivitas terbaru,
+  dan riwayat gabungan termasuk gerakan stok Saprotan
 - Lahan & musim tanam; aktivitas, biaya produksi, panen, dan penjualan
   (satu panen bisa dijual ke beberapa pembeli langsung dari form + Catat/Edit;
   sisa panen tetap bisa dijual lagi)
+- Tab Saprotan: stok pupuk, pestisida, benih/bibit, dan alat dengan stok
+  derivatif (berkurang otomatis saat dipakai aktivitas yang relevan),
+  kapasitas stok, riwayat gerakan stok, dan nilai terpakai yang ikut
+  diperhitungkan ke biaya produksi
 - Laporan laba-rugi (cetak lewat dialog print; teks tetap hitam di dark mode)
 - Akun: daftar/masuk dengan konfirmasi password, verifikasi email, lupa kata
   sandi, ganti email/password, keluar dari semua perangkat, dan hapus akun
@@ -21,18 +26,26 @@ APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
   dikirim, merge per field di perangkat, waktu mengikuti server, refresh token,
   rate-limit, dan percobaan ulang saat versi bentrok
 - Undo 6 detik untuk aktivitas/panen yang baru dihapus
-- Cadangkan & pulihkan data ke file JSON (berguna tanpa server atau pindah perangkat)
-- Mode gelap (tersimpan di perangkat, mengikuti preferensi sistem awal)
+- Cadangkan & pulihkan data ke file JSON, dapat dikunci kata sandi
+  (berguna tanpa server atau pindah perangkat)
+- Tema Sistem/Terang/Gelap/AMOLED dan enam palet warna (tersimpan di
+  perangkat, mengikuti preferensi sistem di awal)
+- Tur produk (coach marks) saat pertama dibuka, bisa diulang dari Bantuan
+- Mode pilih banyak (ketuk lama) dengan hapus massal di daftar Lahan,
+  Aktivitas, Panen, dan Saprotan
 - APK native: UI Compose, cetak laporan sebagai PDF native, dan migrasi otomatis
   data APK WebView lama (key penyimpanan yang sama)
 - Pencarian selalu tampil di samping tombol Filter; filter lahan, rentang
   tanggal (Aktivitas/Panen), serta lokasi/luas (Lahan)
 - Unduh APK, notifikasi update otomatis (maksimal tiap 6 jam, sekali per versi)
-- Tetap bisa dipakai tanpa akun dengan data lokal; fallback aset lokal saat
-  offline, dan perubahan yang dibuat saat offline otomatis dipulihkan serta
-  disinkronkan begitu koneksi kembali
+- Tetap bisa dipakai tanpa akun dengan data lokal; perubahan yang dibuat
+  saat offline tersimpan di perangkat dan tersinkron otomatis begitu koneksi
+  kembali. Website juga tersedia sebagai PWA yang dapat dipasang
 - PWA: `manifest.json` + `sw.js` disertakan saat deploy (dukungan service
   worker tetap tergantung hosting)
+- Website paritas aplikasi: kelima tab (Home, Lahan, Aktivitas, Panen,
+  Saprotan), laporan, tema dan palet, bantuan/FAQ, dan menu yang sama;
+  *Unduh aplikasi* di web membuka rilis terbaru GitHub
 - Favicon/logo vektor, menu hamburger di APK, dan tombol web tetap tersedia di
   website
 
@@ -59,36 +72,48 @@ adopsi edit offline):
 ./gradlew :app:testDebugUnitTest
 ```
 
-## Rilis APK
-
-Tombol unduh website dan *Cek update* memakai `apkUrl` dari
-`server/version.json`, misalnya:
-
-```
-https://github.com/itahbtw/taniku/releases/download/v2.3.1/taniku-2.3.1.apk
-```
-
-Rilis dibuat oleh CI. Untuk merilis versi baru:
+Unit test web (Node) dan perakitan web:
 
 ```bash
-git tag v2.3.1
-git push origin v2.3.1
+sh scripts/build-web.sh
+for f in tests/*.test.js; do node "$f"; done
 ```
 
-Workflow `.github/workflows/release.yml` akan:
+## Rilis APK
 
-1. menghitung `versionCode` dari tag,
+*Cek update* di aplikasi membaca manifest `version.json` (stabil) atau
+`version-beta.json` (beta) sesuai kanal yang dipilih pengguna, sedangkan
+*Unduh aplikasi* di website langsung membuka rilis terbaru di GitHub.
+URL APK pada manifest menunjuk file di GitHub, misalnya:
+
+```
+https://github.com/itahbtw/taniku/releases/download/v2.6.2/taniku-2.6.2.apk
+```
+
+Rilis dibuat oleh CI lewat workflow **Publish APK Release**
+(`.github/workflows/release.yml`), dipicu manual dari tab Actions atau
+dengan push tag `v*`:
+
+```bash
+git tag v2.6.2
+git push origin v2.6.2
+```
+
+Workflow tersebut akan:
+
+1. menghitung `versionCode` dari nama versi (`major*10000+minor*100+patch`),
 2. membangun `assembleRelease`,
 3. menolak APK yang masih memakai debug key,
 4. meng-upload satu file: `taniku-<versi>.apk`.
 
-Pre-release adalah default. Isi versi dengan suffix, misalnya
-`2.6.0-beta.1`, dan isi `version_code` di bawah versi stabil berikutnya
-(misalnya `20599` untuk stabil `2.6.0` = `20600`). Pre-release tidak mengubah
-`version.json`; hanya `version-beta.json` yang diperbarui.
+Mode stabil (`prerelease=false`): rilis diterbitkan sebagai rilis terbaru
+GitHub (bukan pre-release) dan workflow memperbarui `server/version.json`
+**dan** `server/version-beta.json` agar keduanya menunjuk APK stabil
+tersebut; perubahan manifest di-commit bot ke `main`. Mode pre-release
+(default workflow): nama versi wajib memakai suffix, misalnya
+`2.6.0-beta.1`, dan hanya `version-beta.json` yang diperbarui.
 
-Setelah release jadi, perbarui `server/version.json` agar fitur cek update
-menunjuk ke versi tersebut, lalu jalankan workflow **Deploy Taniku ke
+Manifest produksi di server diperbarui lewat workflow **Deploy Taniku ke
 alwaysdata**.
 
 ### Secret yang dibutuhkan
@@ -139,12 +164,13 @@ base64 -w0 keystore/taniku-release.jks
 - `server/api/` — REST API PHP (auth + sync)
 - `server/schema.sql` — skema MySQL
 - `scripts/write-config.php` — membuat `config.php` saat deploy dari secrets
+- `scripts/build-web.sh` — merakit `web/app.js` dari `web/js/parts/*.js`
 - `tests/` — unit test web (sinkronisasi, merge, offline fallback, penjualan
-  multi-pembeli) dan test skema
+  multi-pembeli), fixture kontrak bersama JS-x-Kotlin, dan test skema
 - `app/src/main/java/com/taniku/app/` — aplikasi Android native:
   - `data/` — model JSON, mesin merge per field, repository sinkronisasi,
     klien API, penyimpanan lokal, dan pembuat PDF laporan
-  - `ui/screens/` — Home, Lahan, Aktivitas, Panen, Laporan
+  - `ui/screens/` — Home, Lahan, Aktivitas, Panen, Saprotan, Laporan
   - `ui/components/` — form, dialog akun/auth, komponen bersama
   - `app/src/test/java/com/taniku/app/data/` — unit test logika data
 - `.github/workflows/test.yml` — PHP lint, cek JS, unit test JS, test MySQL,
