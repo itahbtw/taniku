@@ -5006,9 +5006,13 @@
       <button type="button" class="menu-item" onclick="closeModal(); openThemeSheet()">
         <span class="menu-icon">🎨</span><span>Tema &amp; warna</span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); checkForUpdate()">
+      ${isApp()
+        ? `<button type="button" class="menu-item" onclick="closeModal(); checkForUpdate()">
         <span class="menu-icon">⬆️</span><span>Cek update aplikasi</span>
-      </button>
+      </button>`
+        : `<button type="button" class="menu-item" onclick="closeModal(); downloadStableApk()">
+        <span class="menu-icon">⬇️</span><span>Unduh aplikasi</span>
+      </button>`}
       <button type="button" class="menu-item" onclick="closeModal(); openHelpModal()">
         <span class="menu-icon">ℹ️</span><span>Bantuan &amp; FAQ</span>
       </button>
@@ -5090,7 +5094,7 @@
           ["Kenapa data tidak sinkron?", "Pastikan internet tersambung dan akun sudah masuk. Buka Menu > Akun & Sinkronisasi, lalu ketuk Sinkron sekarang. Data tetap tersimpan lokal meski sinkron gagal."],
           ["Apa arti badge Offline?", "Aplikasi sedang memakai data lokal. Saat koneksi kembali, perubahan akan dicoba disinkronkan lagi."],
           ["Bagaimana mencadangkan data?", "Buka Menu, pilih Cadangkan data. Kamu bisa mengunci file cadangan dengan kata sandi. Simpan file di tempat yang aman."],
-          ["Bagaimana ikut beta?", "Buka Menu, pilih Cek update aplikasi, lalu aktifkan Ikut beta di dalam dialog update."],
+          ["Bagaimana ikut beta?", "Beta hanya tersedia di aplikasi Android, bukan di web. Di aplikasi, buka Menu lalu pilih Cek update aplikasi, lalu aktifkan Ikut beta di dalam dialog update."],
         ];
         openModal(
           "Bantuan & FAQ",
@@ -5205,6 +5209,19 @@
         try {
           await fetchUpdateInfo(true);
         } catch (e) {}
+      }
+
+      async function downloadStableApk() {
+        try {
+          const response = await fetch(
+            new URL("version.json", SITE_URL).href + "?t=" + Date.now(),
+            { cache: "no-store" },
+          );
+          const info = await response.json();
+          openExternal(info.apkUrl || APK_URL);
+        } catch (e) {
+          openExternal(APK_URL);
+        }
       }
 
       function downloadUpdate() {
