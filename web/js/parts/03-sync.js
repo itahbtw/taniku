@@ -605,6 +605,7 @@
             response.refreshToken,
           );
           showToast("Berhasil masuk", "success");
+          maybeStartCoachTour();
         } catch (e) {
           if (e.code === "EMAIL_NOT_VERIFIED") {
             closeModal();
@@ -667,6 +668,7 @@
       function skipAuth() {
         kvSet(AUTH_SKIP_KEY, "1");
         closeModal();
+        maybeStartCoachTour();
       }
 
       function openForgotModal() {

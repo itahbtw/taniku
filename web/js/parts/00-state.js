@@ -22,6 +22,7 @@
       const AUTH_KEY = "taniku_auth";
       const LAST_USER_KEY = "taniku_last_user";
       const AUTH_SKIP_KEY = "taniku_auth_skip";
+      const ONBOARDING_KEY = "taniku_onboarding_done";
       const THEME_KEY = "taniku_theme";
       const PALETTE_KEY = "taniku_palette";
       const PALETTES = [

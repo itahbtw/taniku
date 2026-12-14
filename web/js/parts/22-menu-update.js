@@ -133,6 +133,7 @@
       <div style="font-size:13px;color:var(--text-muted);">Versi aplikasi</div>
       <div style="font-weight:700;">${versionText}</div>
     </div>
+    <button type="button" class="btn btn-outline btn-block" style="margin-top:14px;" onclick="closeModal(); startCoachTour()">Putar ulang tur</button>
     <div class="menu-list">
       ${links
         .map(

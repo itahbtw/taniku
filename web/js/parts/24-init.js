@@ -118,6 +118,7 @@
         );
         if (state.auth) {
           syncNow();
+          maybeStartCoachTour();
         } else if (!hasResetLink && !kvGet(AUTH_SKIP_KEY)) {
           openWelcomeModal();
         }
@@ -252,6 +253,7 @@
       browserWindow.setAuthMode = setAuthMode;
       browserWindow.submitAuth = submitAuth;
       browserWindow.skipAuth = skipAuth;
+      browserWindow.startCoachTour = startCoachTour;
       browserWindow.syncNow = syncNow;
       browserWindow.logoutAccount = logoutAccount;
       browserWindow.toggleTheme = toggleTheme;
