@@ -260,7 +260,21 @@
 
         <!-- Laporan -->
         <section id="page-laporan" class="page hidden">
-          <h1 class="page-title">Laporan</h1>
+          <div
+            style="display: flex; align-items: center; gap: 4px; margin: 6px 4px 10px;"
+          >
+            <button
+              type="button"
+              class="btn-ghost icon-btn"
+              style="font-size: 18px;"
+              aria-label="Keluar dari laporan"
+              title="Keluar"
+              onclick="navigate('home')"
+            >
+              ✕
+            </button>
+            <h1 class="page-title" style="margin: 0;">Laporan</h1>
+          </div>
           <div class="page-header no-print">
             <button class="btn btn-outline btn-sm" onclick="window.print()">
               🖨 Cetak
