@@ -162,6 +162,7 @@
               pembeli: toText(s.pembeli),
               kuantitasJual: toNumber(s.kuantitasJual),
               hargaSatuan: toNumber(s.hargaSatuan),
+              satuan: toText(s.satuan) || p.satuan,
             }));
             if (p.penjualan.length === 0) delete p.penjualan;
           } else {
@@ -2392,6 +2393,30 @@
         }
       }
       // penjualan array dalam panen (multi-buyer). Kompatibel dengan legacy.
+      const SATUAN_BERAT_KE_KG = { kg: 1, kuintal: 100, ton: 1000 };
+      function faktorKeKg(satuan) {
+        const k = String(satuan || "").trim().toLowerCase();
+        return Object.prototype.hasOwnProperty.call(SATUAN_BERAT_KE_KG, k)
+          ? SATUAN_BERAT_KE_KG[k]
+          : null;
+      }
+      // null berarti satuan tidak bisa dikonversi (mis. kg ke ikat).
+      function konversiJumlah(qty, dari, ke) {
+        const a = faktorKeKg(dari);
+        const b = faktorKeKg(ke);
+        const n = Number(qty) || 0;
+        if (a != null && b != null) return (n * a) / b;
+        if (
+          String(dari || "").trim().toLowerCase() ===
+          String(ke || "").trim().toLowerCase()
+        )
+          return n;
+        return null;
+      }
+      function satuanJualOf(sale, p) {
+        const s = String((sale && sale.satuan) || "").trim();
+        return s || String((p && p.satuan) || "kg");
+      }
       function salesOf(p) {
         if (Array.isArray(p.penjualan) && p.penjualan.length > 0) {
           return p.penjualan;
@@ -2402,12 +2427,27 @@
             hargaSatuan: Number(p.hargaSatuan) || 0,
             pembeli: p.pembeli || "",
             tglJual: p.tglJual || "",
+            satuan: p.satuan || "kg",
           }];
         }
         return [];
       }
+      function terjualPerSatuan(p) {
+        const hasil = {};
+        salesOf(p).forEach((s) => {
+          const u = satuanJualOf(s, p);
+          hasil[u] = (hasil[u] || 0) + (Number(s.kuantitasJual) || 0);
+        });
+        return hasil;
+      }
+      function terjualKeSatuan(p, satuan) {
+        return salesOf(p).reduce((sum, s) => {
+          const n = konversiJumlah(s.kuantitasJual, satuanJualOf(s, p), satuan);
+          return n == null ? sum : sum + n;
+        }, 0);
+      }
       function terjualOf(p) {
-        return salesOf(p).reduce((s, x) => s + (Number(x.kuantitasJual) || 0), 0);
+        return terjualKeSatuan(p, p.satuan || "kg");
       }
       function sisaOf(p) {
         return Math.max(0, (Number(p.kuantitas) || 0) - terjualOf(p));
@@ -2431,6 +2471,7 @@
             pembeli: p.pembeli || "",
             kuantitasJual: Number(p.kuantitas) || 0,
             hargaSatuan: Number(p.hargaSatuan) || 0,
+            satuan: p.satuan || "kg",
           });
         }
         const sale = {
@@ -2441,6 +2482,7 @@
           pembeli: String(data.pembeli || "").trim(),
           kuantitasJual: Number(data.kuantitasJual) || 0,
           hargaSatuan: Number(data.hargaSatuan) || 0,
+          satuan: String(data.satuan || p.satuan || "kg").trim() || "kg",
         };
         p.penjualan.push(sale);
         // Hapus penjualan legacy agar tidak dihitung dua kali.
@@ -2689,7 +2731,7 @@
               type: "jual",
               tanggal: s.tglJual || p.tglJual || p.tglPanen,
               title: "Jual " + (m ? m.komoditas : ""),
-              subtitle: (s.pembeli || "-") + " · " + (s.kuantitasJual || 0) + " " + p.satuan + " × Rp " + formatRupiah(s.hargaSatuan || 0),
+              subtitle: (s.pembeli || "-") + " · " + (s.kuantitasJual || 0) + " " + (s.satuan || p.satuan) + " × Rp " + formatRupiah(s.hargaSatuan || 0),
               amount: (Number(s.kuantitasJual) || 0) * (Number(s.hargaSatuan) || 0),
             });
           });
@@ -3070,7 +3112,7 @@
                   .slice(0, 2)
                   .map((s) => {
                     const qty = Number(s.kuantitasJual) || 0;
-                    return `<div class="sale-line">${s.pembeli ? escapeHtml(s.pembeli) + " · " : ""}${formatTanggal(s.tglJual)} · ${qty.toLocaleString("id-ID")} ${escapeHtml(p.satuan)} × ${formatRupiah(s.hargaSatuan)}</div>`;
+                    return `<div class="sale-line">${s.pembeli ? escapeHtml(s.pembeli) + " · " : ""}${formatTanggal(s.tglJual)} · ${qty.toLocaleString("id-ID")} ${escapeHtml(s.satuan || p.satuan)} × ${formatRupiah(s.hargaSatuan)}</div>`;
                   })
                   .join("") +
                 (sales.length > 2
@@ -3200,7 +3242,7 @@
             const qty = Number(s.kuantitasJual) || 0;
             const nilai = qty * (Number(s.hargaSatuan) || 0);
             barisPenjualan.push(
-              `<div class="laporan-row"><span class="label">${escapeHtml(s.pembeli || "Pembeli")} (${qty.toLocaleString("id-ID")} ${escapeHtml(p.satuan)})</span><span class="value">${formatRupiah(nilai)}</span></div>`,
+              `<div class="laporan-row"><span class="label">${escapeHtml(s.pembeli || "Pembeli")} (${qty.toLocaleString("id-ID")} ${escapeHtml(s.satuan || p.satuan)})</span><span class="value">${formatRupiah(nilai)}</span></div>`,
             );
           });
         });
@@ -4474,6 +4516,8 @@
       }
 
       // ============ MODAL: PANEN ============
+      // Satuan yang dikenal; satuan lain tetap didukung.
+      const SATUAN_PANEN = ["kg", "ton", "kuintal", "ikat"];
       function openPanenModal(editId = null) {
         const p = editId ? state.data.panen.find((x) => x.id === editId) : null;
         if (editId && !p) {
@@ -4498,13 +4542,19 @@
           );
           return;
         }
-        const satuanList = ["kg", "ton", "kuintal", "ikat"];
+        const satuanList = SATUAN_PANEN.slice();
         const selectedSatuan = p ? p.satuan : satuanList[0];
         if (p && !satuanList.includes(selectedSatuan))
           satuanList.push(selectedSatuan);
         const sales = p ? salesOf(p) : [];
         const hasSales = sales.length > 0;
-        const totalQtyAwal = hasSales ? terjualOf(p) : 0;
+        const perSatuanAwal = hasSales ? terjualPerSatuan(p) : {};
+        const totalQtyLabel =
+          Object.keys(perSatuanAwal).length > 0
+            ? Object.entries(perSatuanAwal)
+                .map(([u, v]) => v.toLocaleString("id-ID") + " " + u)
+                .join(" + ")
+            : "0 " + selectedSatuan;
         const totalRupiahAwal = hasSales ? pendapatanOf(p) : 0;
         const sisaAwal = p ? sisaOf(p) : 0;
         const saleRowsHtml = sales
@@ -4515,7 +4565,7 @@
           .join("");
         const summaryHtml = `
       <div class="jual-summary">
-        <div class="jual-summary-row"><span>Total kuantitas</span><b id="jualTotalQty">${totalQtyAwal.toLocaleString("id-ID")} ${escapeHtml(selectedSatuan)}</b></div>
+        <div class="jual-summary-row"><span>Total kuantitas</span><b id="jualTotalQty">${escapeHtml(totalQtyLabel)}</b></div>
         <div class="jual-summary-row"><span>Total penjualan</span><b id="jualTotalValue">${formatRupiah(totalRupiahAwal)}</b></div>
         <div class="jual-summary-row"><span>Sisa setelah dijual</span><b id="jualSisa">${sisaAwal.toLocaleString("id-ID")} ${escapeHtml(selectedSatuan)}</b></div>
         <div id="jualWarning" class="jual-warning hidden">Total kuantitas melebihi hasil panen.</div>
@@ -4592,6 +4642,11 @@
 
       function saleRowMarkup(d, satuan, tglPanen) {
         const row = d || {};
+        const satuanJual = row.satuan || satuan;
+        const units = SATUAN_PANEN.slice();
+        [satuan, satuanJual].forEach((u) => {
+          if (u && !units.includes(u)) units.push(u);
+        });
         return `
       <div class="jual-row-head">
         <span class="jual-row-title"></span>
@@ -4607,12 +4662,17 @@
           <input class="form-input" name="tglJual[]" type="date" value="${row.tglJual || today()}" min="${tglPanen || ""}" max="${today()}" required>
         </div>
         <div class="form-group">
-          <label class="form-label">Kuantitas (<span class="jual-satuan">${escapeHtml(satuan)}</span>) *</label>
-          <input class="form-input" name="kuantitasJual[]" type="number" inputmode="decimal" min="0.1" step="0.1" value="${row.kuantitasJual != null ? row.kuantitasJual : ""}" placeholder="0" required oninput="updateJualSummary()">
+          <label class="form-label">Kuantitas *</label>
+          <div style="display:flex; gap:6px;">
+            <input class="form-input" name="kuantitasJual[]" type="number" inputmode="decimal" min="0.1" step="0.1" style="flex:1;" value="${row.kuantitasJual != null ? row.kuantitasJual : ""}" placeholder="0" required oninput="updateJualSummary()">
+            <select class="form-select" name="satuanJual[]" style="max-width:96px;" onchange="syncSaleRowUnit(this)" ${row.satuan ? 'data-touched="1"' : ""}>
+              ${units.map((u) => `<option ${u === satuanJual ? "selected" : ""}>${escapeHtml(u)}</option>`).join("")}
+            </select>
+          </div>
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Harga per <span class="jual-satuan">${escapeHtml(satuan)}</span> (Rp) *</label>
+        <label class="form-label">Harga per <span class="jual-satuan">${escapeHtml(satuanJual)}</span> (Rp) *</label>
         <input class="form-input" name="hargaSatuan[]" type="number" inputmode="numeric" min="1" step="1" value="${row.hargaSatuan ? row.hargaSatuan : ""}" placeholder="5500" required oninput="updateJualSummary()">
       </div>`;
       }
@@ -4623,11 +4683,39 @@
         const satuanEl = form.querySelector('[name="satuan"]');
         const satuan = satuanEl ? satuanEl.value : "kg";
         Array.prototype.forEach.call(
-          form.querySelectorAll(".jual-satuan"),
-          (el) => {
-            el.textContent = satuan;
+          form.querySelectorAll('[name="satuanJual[]"]'),
+          (sel) => {
+            // Jangan menimpa satuan yang sudah dipilih pengguna.
+            if (!sel.dataset.touched) sel.value = satuan;
           },
         );
+        Array.prototype.forEach.call(
+          form.querySelectorAll(".jual-row"),
+          (row) => {
+            const sel = row.querySelector('[name="satuanJual[]"]');
+            if (!sel) return;
+            Array.prototype.forEach.call(
+              row.querySelectorAll(".jual-satuan"),
+              (el) => {
+                el.textContent = sel.value;
+              },
+            );
+          },
+        );
+        updateJualSummary();
+      }
+      function syncSaleRowUnit(sel) {
+        if (!sel) return;
+        sel.dataset.touched = "1";
+        const row = sel.closest(".jual-row");
+        if (row) {
+          Array.prototype.forEach.call(
+            row.querySelectorAll(".jual-satuan"),
+            (el) => {
+              el.textContent = sel.value;
+            },
+          );
+        }
         updateJualSummary();
       }
 
@@ -4673,12 +4761,19 @@
         const hargaEls = Array.prototype.slice.call(
           form.querySelectorAll('[name="hargaSatuan[]"]'),
         );
-        let totalQty = 0;
+        const unitEls = Array.prototype.slice.call(
+          form.querySelectorAll('[name="satuanJual[]"]'),
+        );
+        let totalQty = 0; // sudah dikonversi ke satuan panen
         let totalRupiah = 0;
+        const perSatuan = {};
         qtyEls.forEach((el, i) => {
           const qty = parseFloat(el.value) || 0;
           const harga = parseFloat(hargaEls[i] ? hargaEls[i].value : "") || 0;
-          totalQty += qty;
+          const u = unitEls[i] ? unitEls[i].value : satuan;
+          perSatuan[u] = (perSatuan[u] || 0) + qty;
+          const konv = konversiJumlah(qty, u, satuan);
+          if (konv != null) totalQty += konv;
           totalRupiah += qty * harga;
         });
         const sisa = totalPanen - totalQty;
@@ -4686,8 +4781,10 @@
         const totalEl = document.getElementById("jualTotalValue");
         const sisaEl = document.getElementById("jualSisa");
         const warnEl = document.getElementById("jualWarning");
-        if (qtyEl)
-          qtyEl.textContent = totalQty.toLocaleString("id-ID") + " " + satuan;
+        const qtyLabel = Object.entries(perSatuan)
+          .map(([u, v]) => v.toLocaleString("id-ID") + " " + u)
+          .join(" + ");
+        if (qtyEl) qtyEl.textContent = qtyLabel || "0 " + satuan;
         if (totalEl) totalEl.textContent = formatRupiah(totalRupiah);
         if (sisaEl)
           sisaEl.textContent =
@@ -4745,6 +4842,9 @@
           const hargaEls = Array.prototype.slice.call(
             form.querySelectorAll('[name="hargaSatuan[]"]'),
           );
+          const unitEls = Array.prototype.slice.call(
+            form.querySelectorAll('[name="satuanJual[]"]'),
+          );
           pembeliEls.forEach((el, i) => {
             const rowEl = el.closest(".jual-row");
             rows.push({
@@ -4758,6 +4858,9 @@
                 parseFloat(qtyEls[i] ? qtyEls[i].value : "") || 0,
               hargaSatuan:
                 parseFloat(hargaEls[i] ? hargaEls[i].value : "") || 0,
+              satuan: unitEls[i]
+                ? String(unitEls[i].value || data.satuan)
+                : data.satuan,
             });
           });
           const hadSales = existing ? salesOf(existing).length > 0 : false;
@@ -4796,10 +4899,15 @@
               return;
             }
           }
-          const totalQty = rows.reduce(
-            (sum, row) => sum + row.kuantitasJual,
-            0,
-          );
+          let totalQty = 0;
+          rows.forEach((row) => {
+            const konv = konversiJumlah(
+              row.kuantitasJual,
+              row.satuan || data.satuan,
+              data.satuan,
+            );
+            if (konv != null) totalQty += konv;
+          });
           if (totalQty > data.kuantitas + 1e-9) {
             showToast(
               "Total kuantitas melebihi hasil panen (" +
@@ -4872,10 +4980,14 @@
           const totalPanen =
             parseFloat(qtyPanenEl ? qtyPanenEl.value : "") || 0;
           let totalDijual = 0;
+          const unitEls = form.querySelectorAll('[name="satuanJual[]"]');
           Array.prototype.forEach.call(
             form.querySelectorAll('[name="kuantitasJual[]"]'),
-            (el) => {
-              totalDijual += parseFloat(el.value) || 0;
+            (el, i) => {
+              const qty = parseFloat(el.value) || 0;
+              const u = unitEls[i] ? unitEls[i].value : satuan;
+              const konv = konversiJumlah(qty, u, satuan);
+              if (konv != null) totalDijual += konv;
             },
           );
           const sisa = totalPanen - totalDijual;
@@ -4925,6 +5037,7 @@
             pembeli: row.pembeli,
             kuantitasJual: row.kuantitasJual,
             hargaSatuan: row.hargaSatuan,
+            satuan: row.satuan || p.satuan || "kg",
           };
         });
         // Penjualan legacy tidak dipakai lagi setelah disimpan sebagai array.
@@ -5594,6 +5707,7 @@
       browserWindow.updateJualSummary = updateJualSummary;
       browserWindow.toggleSaleFields = toggleSaleFields;
       browserWindow.syncSaleUnits = syncSaleUnits;
+      browserWindow.syncSaleRowUnit = syncSaleRowUnit;
       browserWindow.syncSaleDates = syncSaleDates;
       browserWindow.updateAktivitasLain = updateAktivitasLain;
       browserWindow.resetPenjualan = resetPenjualan;
@@ -5680,6 +5794,10 @@
           isOfflineFallback,
           appVersionInfo,
           salesOf,
+          satuanJualOf,
+          konversiJumlah,
+          terjualKeSatuan,
+          terjualPerSatuan,
           terjualOf,
           sisaOf,
           pendapatanOf,

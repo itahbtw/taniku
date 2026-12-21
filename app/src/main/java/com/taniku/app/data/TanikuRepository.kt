@@ -1518,7 +1518,8 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                 }
                 if (row.optString("tglJual") < tglPanen) return "Tanggal jual harus ≥ tanggal panen"
                 if (row.optString("tglJual") > today()) return "Tanggal jual tidak boleh masa depan"
-                totalQty += qty
+                val konv = konversiJumlah(qty, row.optString("satuan").ifEmpty { satuan }, satuan)
+                if (konv != null) totalQty += konv
             }
             if (!totalQty.isFinite()) return "Kuantitas dijual tidak valid"
             if (totalQty > kuantitas + 1e-9) {

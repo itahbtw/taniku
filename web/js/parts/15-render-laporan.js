@@ -29,7 +29,7 @@
             const qty = Number(s.kuantitasJual) || 0;
             const nilai = qty * (Number(s.hargaSatuan) || 0);
             barisPenjualan.push(
-              `<div class="laporan-row"><span class="label">${escapeHtml(s.pembeli || "Pembeli")} (${qty.toLocaleString("id-ID")} ${escapeHtml(p.satuan)})</span><span class="value">${formatRupiah(nilai)}</span></div>`,
+              `<div class="laporan-row"><span class="label">${escapeHtml(s.pembeli || "Pembeli")} (${qty.toLocaleString("id-ID")} ${escapeHtml(s.satuan || p.satuan)})</span><span class="value">${formatRupiah(nilai)}</span></div>`,
             );
           });
         });

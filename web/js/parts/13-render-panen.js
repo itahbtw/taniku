@@ -78,7 +78,7 @@
                   .slice(0, 2)
                   .map((s) => {
                     const qty = Number(s.kuantitasJual) || 0;
-                    return `<div class="sale-line">${s.pembeli ? escapeHtml(s.pembeli) + " · " : ""}${formatTanggal(s.tglJual)} · ${qty.toLocaleString("id-ID")} ${escapeHtml(p.satuan)} × ${formatRupiah(s.hargaSatuan)}</div>`;
+                    return `<div class="sale-line">${s.pembeli ? escapeHtml(s.pembeli) + " · " : ""}${formatTanggal(s.tglJual)} · ${qty.toLocaleString("id-ID")} ${escapeHtml(s.satuan || p.satuan)} × ${formatRupiah(s.hargaSatuan)}</div>`;
                   })
                   .join("") +
                 (sales.length > 2

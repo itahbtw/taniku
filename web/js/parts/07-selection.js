@@ -231,6 +231,30 @@
         }
       }
       // penjualan array dalam panen (multi-buyer). Kompatibel dengan legacy.
+      const SATUAN_BERAT_KE_KG = { kg: 1, kuintal: 100, ton: 1000 };
+      function faktorKeKg(satuan) {
+        const k = String(satuan || "").trim().toLowerCase();
+        return Object.prototype.hasOwnProperty.call(SATUAN_BERAT_KE_KG, k)
+          ? SATUAN_BERAT_KE_KG[k]
+          : null;
+      }
+      // null berarti satuan tidak bisa dikonversi (mis. kg ke ikat).
+      function konversiJumlah(qty, dari, ke) {
+        const a = faktorKeKg(dari);
+        const b = faktorKeKg(ke);
+        const n = Number(qty) || 0;
+        if (a != null && b != null) return (n * a) / b;
+        if (
+          String(dari || "").trim().toLowerCase() ===
+          String(ke || "").trim().toLowerCase()
+        )
+          return n;
+        return null;
+      }
+      function satuanJualOf(sale, p) {
+        const s = String((sale && sale.satuan) || "").trim();
+        return s || String((p && p.satuan) || "kg");
+      }
       function salesOf(p) {
         if (Array.isArray(p.penjualan) && p.penjualan.length > 0) {
           return p.penjualan;
@@ -241,12 +265,27 @@
             hargaSatuan: Number(p.hargaSatuan) || 0,
             pembeli: p.pembeli || "",
             tglJual: p.tglJual || "",
+            satuan: p.satuan || "kg",
           }];
         }
         return [];
       }
+      function terjualPerSatuan(p) {
+        const hasil = {};
+        salesOf(p).forEach((s) => {
+          const u = satuanJualOf(s, p);
+          hasil[u] = (hasil[u] || 0) + (Number(s.kuantitasJual) || 0);
+        });
+        return hasil;
+      }
+      function terjualKeSatuan(p, satuan) {
+        return salesOf(p).reduce((sum, s) => {
+          const n = konversiJumlah(s.kuantitasJual, satuanJualOf(s, p), satuan);
+          return n == null ? sum : sum + n;
+        }, 0);
+      }
       function terjualOf(p) {
-        return salesOf(p).reduce((s, x) => s + (Number(x.kuantitasJual) || 0), 0);
+        return terjualKeSatuan(p, p.satuan || "kg");
       }
       function sisaOf(p) {
         return Math.max(0, (Number(p.kuantitas) || 0) - terjualOf(p));
@@ -270,6 +309,7 @@
             pembeli: p.pembeli || "",
             kuantitasJual: Number(p.kuantitas) || 0,
             hargaSatuan: Number(p.hargaSatuan) || 0,
+            satuan: p.satuan || "kg",
           });
         }
         const sale = {
@@ -280,6 +320,7 @@
           pembeli: String(data.pembeli || "").trim(),
           kuantitasJual: Number(data.kuantitasJual) || 0,
           hargaSatuan: Number(data.hargaSatuan) || 0,
+          satuan: String(data.satuan || p.satuan || "kg").trim() || "kg",
         };
         p.penjualan.push(sale);
         // Hapus penjualan legacy agar tidak dihitung dua kali.

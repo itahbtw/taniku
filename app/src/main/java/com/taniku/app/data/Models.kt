@@ -122,6 +122,7 @@ fun normalizeDataShape(input: JSONObject?): JSONObject {
                         put("pembeli", toText(s.opt("pembeli")))
                         putNumber("kuantitasJual", toNumber(s.opt("kuantitasJual")))
                         putNumber("hargaSatuan", toNumber(s.opt("hargaSatuan")))
+                        put("satuan", toText(s.opt("satuan")).ifEmpty { toText(p.opt("satuan")) })
                     },
                 )
             }
@@ -206,13 +207,44 @@ fun salesOf(p: JSONObject): List<JSONObject> {
                 putNumber("hargaSatuan", p.num("hargaSatuan"))
                 put("pembeli", p.text("pembeli"))
                 put("tglJual", p.text("tglJual"))
+                put("satuan", p.text("satuan"))
             },
         )
     }
     return emptyList()
 }
 
-fun terjualOf(p: JSONObject): Double = salesOf(p).sumOf { it.num("kuantitasJual") }
+private val SATUAN_BERAT_KE_KG = mapOf("kg" to 1.0, "kuintal" to 100.0, "ton" to 1000.0)
+
+fun faktorKeKg(satuan: String): Double? = SATUAN_BERAT_KE_KG[satuan.trim().lowercase()]
+
+/** null berarti satuan tidak bisa dikonversi (mis. kg ke ikat). */
+fun konversiJumlah(qty: Double, dari: String, ke: String): Double? {
+    val a = faktorKeKg(dari)
+    val b = faktorKeKg(ke)
+    if (a != null && b != null) return qty * a / b
+    return if (dari.trim().equals(ke.trim(), ignoreCase = true)) qty else null
+}
+
+fun satuanJualOf(sale: JSONObject, p: JSONObject): String =
+    sale.text("satuan").trim().ifEmpty { p.text("satuan").trim().ifEmpty { "kg" } }
+
+fun terjualPerSatuan(p: JSONObject): Map<String, Double> {
+    val hasil = LinkedHashMap<String, Double>()
+    salesOf(p).forEach { s ->
+        val u = satuanJualOf(s, p)
+        hasil[u] = (hasil[u] ?: 0.0) + s.num("kuantitasJual")
+    }
+    return hasil
+}
+
+fun terjualKeSatuan(p: JSONObject, satuan: String): Double =
+    salesOf(p).sumOf { s ->
+        konversiJumlah(s.num("kuantitasJual"), satuanJualOf(s, p), satuan) ?: 0.0
+    }
+
+fun terjualOf(p: JSONObject): Double =
+    terjualKeSatuan(p, p.text("satuan").ifEmpty { "kg" })
 
 fun sisaOf(p: JSONObject): Double = kotlin.math.max(0.0, p.num("kuantitas") - terjualOf(p))
 
@@ -254,6 +286,7 @@ fun tambahPenjualan(p: JSONObject, data: JSONObject): JSONObject {
                 put("pembeli", p.text("pembeli"))
                 putNumber("kuantitasJual", p.num("kuantitas"))
                 putNumber("hargaSatuan", p.num("hargaSatuan"))
+                put("satuan", p.text("satuan"))
             },
         )
     }
@@ -265,6 +298,7 @@ fun tambahPenjualan(p: JSONObject, data: JSONObject): JSONObject {
         put("pembeli", data.optString("pembeli").trim())
         putNumber("kuantitasJual", toNumber(data.opt("kuantitasJual")))
         putNumber("hargaSatuan", toNumber(data.opt("hargaSatuan")))
+        put("satuan", data.optString("satuan").trim().ifEmpty { p.text("satuan") })
     }
     sales.put(sale)
     // Data lama dibersihkan agar tidak dihitung dua kali.
@@ -295,6 +329,7 @@ fun applySalesRows(p: JSONObject, rows: List<JSONObject>): JSONArray {
                 put("pembeli", row.optString("pembeli"))
                 putNumber("kuantitasJual", toNumber(row.opt("kuantitasJual")))
                 putNumber("hargaSatuan", toNumber(row.opt("hargaSatuan")))
+                put("satuan", row.optString("satuan").ifEmpty { p.text("satuan").ifEmpty { "kg" } })
             },
         )
     }
@@ -455,7 +490,7 @@ fun buildCombinedHistory(data: JSONObject): List<HistoryItem> {
                 s.text("tglJual").ifEmpty { p.text("tglJual") }.ifEmpty { p.text("tglPanen") },
                 "Jual " + (m?.text("komoditas") ?: ""),
                 s.text("pembeli").ifEmpty { "-" } + " · " + jsNumber(s.num("kuantitasJual")) + " " +
-                    p.text("satuan") + " × " + formatRupiah(s.num("hargaSatuan")),
+                    satuanJualOf(s, p) + " × " + formatRupiah(s.num("hargaSatuan")),
                 s.num("kuantitasJual") * s.num("hargaSatuan"),
                 sortId = s.optLong("id", p.idOf()),
             )

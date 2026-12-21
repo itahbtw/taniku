@@ -116,7 +116,7 @@ fun LaporanScreen(
             } else {
                 sales.forEach { s ->
                     val qty = s.optDouble("kuantitasJual", 0.0)
-                    rows += "${s.text("pembeli").ifEmpty { "Pembeli" }} (${com.taniku.app.data.formatAngka(qty)} ${p.text("satuan")})" to
+                    rows += "${s.text("pembeli").ifEmpty { "Pembeli" }} (${com.taniku.app.data.formatAngka(qty)} ${s.text("satuan").ifEmpty { p.text("satuan") }})" to
                         qty * s.optDouble("hargaSatuan", 0.0)
                 }
             }

@@ -17,6 +17,8 @@ const {
   terjualOf,
   sisaOf,
   pendapatanOf,
+  konversiJumlah,
+  terjualPerSatuan,
   tambahPenjualan,
   applySalesRows,
   nextId,
@@ -321,4 +323,36 @@ test("adoptOfflineChanges menolak snapshot milik akun lain", () => {
   } finally {
     Object.assign(state, saved);
   }
+});
+
+test("satuan jual berbeda dikonversi ke satuan panen", () => {
+  const p = panenBaru({
+    kuantitas: 2,
+    satuan: "ton",
+    penjualan: [
+      { id: 1, kuantitasJual: 500, hargaSatuan: 10000, satuan: "kg" },
+      { id: 2, kuantitasJual: 1, hargaSatuan: 5000000, satuan: "ton" },
+    ],
+  });
+  assert.equal(terjualOf(p), 1.5);
+  assert.equal(sisaOf(p), 0.5);
+  assert.equal(pendapatanOf(p), 10000000);
+});
+
+test("satuan tak sebanding tidak dihitung ke sisa", () => {
+  const p = panenBaru({
+    penjualan: [{ id: 3, kuantitasJual: 3, hargaSatuan: 2000, satuan: "ikat" }],
+  });
+  assert.equal(terjualOf(p), 0);
+  assert.equal(sisaOf(p), 100);
+  assert.deepEqual(terjualPerSatuan(p), { ikat: 3 });
+  assert.equal(konversiJumlah(1, "ikat", "kg"), null);
+});
+
+test("applySalesRows menyimpan satuan per penjualan", () => {
+  const p = panenBaru();
+  applySalesRows(p, [
+    { id: null, tglJual: "2026-01-12", pembeli: "A", kuantitasJual: 2, hargaSatuan: 5000, satuan: "ikat" },
+  ]);
+  assert.equal(p.penjualan[0].satuan, "ikat");
 });

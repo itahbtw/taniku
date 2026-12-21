@@ -225,6 +225,7 @@
       browserWindow.updateJualSummary = updateJualSummary;
       browserWindow.toggleSaleFields = toggleSaleFields;
       browserWindow.syncSaleUnits = syncSaleUnits;
+      browserWindow.syncSaleRowUnit = syncSaleRowUnit;
       browserWindow.syncSaleDates = syncSaleDates;
       browserWindow.updateAktivitasLain = updateAktivitasLain;
       browserWindow.resetPenjualan = resetPenjualan;
@@ -311,6 +312,10 @@
           isOfflineFallback,
           appVersionInfo,
           salesOf,
+          satuanJualOf,
+          konversiJumlah,
+          terjualKeSatuan,
+          terjualPerSatuan,
           terjualOf,
           sisaOf,
           pendapatanOf,

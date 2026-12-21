@@ -173,7 +173,7 @@
               type: "jual",
               tanggal: s.tglJual || p.tglJual || p.tglPanen,
               title: "Jual " + (m ? m.komoditas : ""),
-              subtitle: (s.pembeli || "-") + " · " + (s.kuantitasJual || 0) + " " + p.satuan + " × Rp " + formatRupiah(s.hargaSatuan || 0),
+              subtitle: (s.pembeli || "-") + " · " + (s.kuantitasJual || 0) + " " + (s.satuan || p.satuan) + " × Rp " + formatRupiah(s.hargaSatuan || 0),
               amount: (Number(s.kuantitasJual) || 0) * (Number(s.hargaSatuan) || 0),
             });
           });

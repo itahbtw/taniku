@@ -682,6 +682,33 @@
         "sisa": 10,
         "pendapatan": 240000
       }
+    },
+    {
+      "name": "satuan-jual-campur",
+      "panen": {
+        "id": 4,
+        "kuantitas": 2,
+        "satuan": "ton",
+        "penjualan": [
+          {
+            "id": 14,
+            "kuantitasJual": 500,
+            "hargaSatuan": 10000,
+            "satuan": "kg"
+          },
+          {
+            "id": 15,
+            "kuantitasJual": 1,
+            "hargaSatuan": 5000000,
+            "satuan": "ton"
+          }
+        ]
+      },
+      "expected": {
+        "terjual": 1.5,
+        "sisa": 0.5,
+        "pendapatan": 10000000
+      }
     }
   ],
   "computeChanges": [

@@ -307,6 +307,44 @@ class DataLogicTest {
     }
 
     @Test
+    fun `satuan jual berbeda dikonversi ke satuan panen`() {
+        val p = panenBaru(
+            "kuantitas" to 2,
+            "satuan" to "ton",
+            "penjualan" to JSONArray()
+                .put(row("id" to 1, "kuantitasJual" to 500, "hargaSatuan" to 10000, "satuan" to "kg"))
+                .put(row("id" to 2, "kuantitasJual" to 1, "hargaSatuan" to 5000000, "satuan" to "ton")),
+        )
+        assertEquals(1.5, terjualOf(p), 1e-9)
+        assertEquals(0.5, sisaOf(p), 1e-9)
+        assertEquals(10000000.0, pendapatanOf(p), 1e-9)
+    }
+
+    @Test
+    fun `satuan tak sebanding tidak dihitung ke sisa`() {
+        val p = panenBaru(
+            "penjualan" to JSONArray()
+                .put(row("id" to 3, "kuantitasJual" to 3, "hargaSatuan" to 2000, "satuan" to "ikat")),
+        )
+        assertEquals(0.0, terjualOf(p), 1e-9)
+        assertEquals(100.0, sisaOf(p), 1e-9)
+        assertEquals(mapOf("ikat" to 3.0), terjualPerSatuan(p))
+        assertNull(konversiJumlah(1.0, "ikat", "kg"))
+    }
+
+    @Test
+    fun `applySalesRows menyimpan satuan per penjualan`() {
+        val p = panenBaru()
+        applySalesRows(
+            p,
+            listOf(
+                row("id" to JSONObject.NULL, "tglJual" to "2026-01-12", "pembeli" to "A", "kuantitasJual" to 2, "hargaSatuan" to 5000, "satuan" to "ikat"),
+            ),
+        )
+        assertEquals("ikat", salesOf(p)[0].text("satuan"))
+    }
+
+    @Test
     fun `penjualan sebagian menyisakan kuantitas`() {
         val p = panenBaru()
         tambahPenjualan(p, row("tglJual" to "2026-01-12", "pembeli" to "A", "kuantitasJual" to 25, "hargaSatuan" to 7000))

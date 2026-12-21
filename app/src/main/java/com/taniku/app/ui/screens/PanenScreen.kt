@@ -308,7 +308,7 @@ sales.firstOrNull()?.let { s ->
                                         )
                                     }
                                     Text(
-                                        "${formatTanggal(s.text("tglJual"))} · ${formatAngka(s.optDouble("kuantitasJual", 0.0))} ${p.text("satuan")} × ${formatRupiah(s.optDouble("hargaSatuan", 0.0))}",
+                                        "${formatTanggal(s.text("tglJual"))} · ${formatAngka(s.optDouble("kuantitasJual", 0.0))} ${s.text("satuan").ifEmpty { p.text("satuan") }} × ${formatRupiah(s.optDouble("hargaSatuan", 0.0))}",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 2,

@@ -62,6 +62,7 @@
               pembeli: toText(s.pembeli),
               kuantitasJual: toNumber(s.kuantitasJual),
               hargaSatuan: toNumber(s.hargaSatuan),
+              satuan: toText(s.satuan) || p.satuan,
             }));
             if (p.penjualan.length === 0) delete p.penjualan;
           } else {

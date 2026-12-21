@@ -42,6 +42,7 @@ import com.taniku.app.data.formatTanggal
 import com.taniku.app.data.idOf
 import com.taniku.app.data.saprotanUntukJenis
 import com.taniku.app.data.jsNumber
+import com.taniku.app.data.konversiJumlah
 import com.taniku.app.data.num
 import com.taniku.app.data.salesOf
 import com.taniku.app.data.today
@@ -543,11 +544,11 @@ private val saleRowSaver = androidx.compose.runtime.saveable.Saver<
     List<Any>
 >(
     save = { rows ->
-        rows.flatMap { listOf<Any>(it.key, it.id ?: 0L, it.pembeli, it.tglJual, it.kuantitasJual, it.hargaSatuan) }
+        rows.flatMap { listOf<Any>(it.key, it.id ?: 0L, it.pembeli, it.tglJual, it.kuantitasJual, it.hargaSatuan, it.satuan) }
     },
     restore = { saved ->
         mutableStateListOf<SaleRow>().apply {
-            saved.chunked(6).forEach { chunk ->
+            saved.chunked(7).forEach { chunk ->
                 val idValue = chunk.getOrNull(1) as? Long ?: 0L
                 add(
                     SaleRow(
@@ -557,6 +558,7 @@ private val saleRowSaver = androidx.compose.runtime.saveable.Saver<
                         tglJual = chunk.getOrNull(3) as? String ?: "",
                         kuantitasJual = chunk.getOrNull(4) as? String ?: "",
                         hargaSatuan = chunk.getOrNull(5) as? String ?: "",
+                        satuan = chunk.getOrNull(6) as? String ?: "",
                     ),
                 )
             }
@@ -571,6 +573,7 @@ private data class SaleRow(
     val tglJual: String = "",
     val kuantitasJual: String = "",
     val hargaSatuan: String = "",
+    val satuan: String = "",
 )
 
 @Composable
@@ -644,6 +647,7 @@ fun PanenFormDialog(
                         tglJual = sale.text("tglJual").ifEmpty { today() },
                         kuantitasJual = sale.num("kuantitasJual").takeIf { it > 0 }?.let { jsNumber(it) } ?: "",
                         hargaSatuan = sale.num("hargaSatuan").takeIf { it > 0 }?.let { jsNumber(it) } ?: "",
+                        satuan = sale.text("satuan").ifEmpty { satuan },
                     ),
                 )
             }
@@ -652,18 +656,27 @@ fun PanenFormDialog(
     var error by remember { mutableStateOf<String?>(null) }
     var confirmReset by remember { mutableStateOf(false) }
 
-    val totalQty = rows.sumOf { parseNumber(it.kuantitasJual) }
+    val totalQty = rows.sumOf {
+        konversiJumlah(parseNumber(it.kuantitasJual), it.satuan.ifEmpty { satuan }, satuan) ?: 0.0
+    }
     val totalRupiah = rows.sumOf { parseNumber(it.kuantitasJual) * parseNumber(it.hargaSatuan) }
     val sisa = parseNumber(kuantitas) - totalQty
+    val satuanLain = rows
+        .filter { konversiJumlah(parseNumber(it.kuantitasJual), it.satuan.ifEmpty { satuan }, satuan) == null }
+        .groupBy { it.satuan.ifEmpty { satuan } }
+        .mapValues { (_, list) -> list.sumOf { parseNumber(it.kuantitasJual) } }
 
     fun addRow() {
-        val sisaSekarang = parseNumber(kuantitas) - rows.sumOf { parseNumber(it.kuantitasJual) }
+        val sisaSekarang = parseNumber(kuantitas) - rows.sumOf {
+            konversiJumlah(parseNumber(it.kuantitasJual), it.satuan.ifEmpty { satuan }, satuan) ?: 0.0
+        }
         rows.add(
             SaleRow(
                 key = (rows.maxOfOrNull { it.key } ?: -1L) + 1,
                 id = null,
                 tglJual = today(),
                 kuantitasJual = if (sisaSekarang > 0) jsNumber(sisaSekarang) else "",
+                satuan = satuan,
             ),
         )
     }
@@ -766,13 +779,19 @@ fun PanenFormDialog(
                                 modifier = Modifier.weight(1f), maxToday = true, minValue = tglPanen,
                             )
                             LabeledField(
-                                "Kuantitas ($satuan) *", row.kuantitasJual, { rows[index] = row.copy(kuantitasJual = it) },
+                                "Kuantitas *", row.kuantitasJual, { rows[index] = row.copy(kuantitasJual = it) },
                                 modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal,
                             )
                         }
                         Spacer(Modifier.height(4.dp))
+                        SelectField(
+                            "Satuan jual", SATUAN_PANEN.map { it to it }, row.satuan.ifEmpty { satuan },
+                            { rows[index] = row.copy(satuan = it) },
+                        )
+                        Spacer(Modifier.height(4.dp))
                         LabeledField(
-                            "Harga per $satuan (Rp) *", row.hargaSatuan, { rows[index] = row.copy(hargaSatuan = it) },
+                            "Harga per ${row.satuan.ifEmpty { satuan }} (Rp) *", row.hargaSatuan,
+                            { rows[index] = row.copy(hargaSatuan = it) },
                             keyboardType = KeyboardType.Number, placeholder = "5500",
                         )
                     }
@@ -792,6 +811,14 @@ fun PanenFormDialog(
                     SummaryRow("Total kuantitas", "${formatAngka(totalQty)} $satuan")
                     SummaryRow("Total penjualan", formatRupiah(totalRupiah))
                     SummaryRow("Sisa setelah dijual", "${formatAngka(kotlin.math.max(0.0, sisa))} $satuan")
+                    if (satuanLain.isNotEmpty()) {
+                        Text(
+                            "Satuan lain tidak dihitung ke sisa: " +
+                                satuanLain.entries.joinToString(" + ") { (u, v) -> "${formatAngka(v)} $u" },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (sisa < -1e-9) {
                         Text(
                             "Total kuantitas melebihi hasil panen.",
@@ -828,6 +855,7 @@ fun PanenFormDialog(
                         put("pembeli", row.pembeli)
                         put("kuantitasJual", parseNumber(row.kuantitasJual))
                         put("hargaSatuan", parseNumber(row.hargaSatuan))
+                        put("satuan", row.satuan.ifEmpty { satuan })
                     }
                 }
                 val message = repo.savePanen(
