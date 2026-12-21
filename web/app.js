@@ -5098,9 +5098,7 @@
             (appVersion.code ? " (" + escapeHtml(appVersion.code) + ")" : "")
           : "Web / PWA";
         const links = [
-          ["🌐", "Website Taniku", SITE_URL],
           ["💾", "Repository GitHub", "https://github.com/itahbtw/taniku"],
-          ["⬇️", "Unduh APK terbaru", "https://github.com/itahbtw/taniku/releases/latest"],
           ["🐞", "Lapor masalah", "https://github.com/itahbtw/taniku/issues"],
           ["👤", "Pengembang", "https://github.com/itahbtw"],
         ];
