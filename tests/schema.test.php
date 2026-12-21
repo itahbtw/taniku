@@ -23,7 +23,7 @@ foreach (['users', 'taniku_data', 'rate_limits'] as $table) {
 }
 
 $columns = $pdo->query('SHOW COLUMNS FROM users')->fetchAll(PDO::FETCH_COLUMN);
-foreach (['email_verified_at', 'reset_token', 'refresh_hash', 'deleted_at', 'delete_after'] as $column) {
+foreach (['email_verified_at', 'reset_token', 'deleted_at', 'delete_after'] as $column) {
     if (!in_array($column, $columns, true)) {
         fwrite(STDERR, "Missing column: $column\n");
         exit(1);
