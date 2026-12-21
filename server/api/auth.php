@@ -186,7 +186,10 @@ function login_user(): void
 
     if (!$user) {
         // Samakan waktu respons dengan kasus password salah (bcrypt verify).
-        password_verify($password, '$2y$12$vNCugsXUuOm38nXFyPM22ustcGSRG2VUum.qChue5GEaaJkGOkw16');
+        // Hash dummy tidak mungkin cocok dengan pengguna mana pun.
+        if (password_verify($password, '$2y$12$vNCugsXUuOm38nXFyPM22ustcGSRG2VUum.qChue5GEaaJkGOkw16')) {
+            fail('Email atau kata sandi salah', 401, 'BAD_CREDENTIALS');
+        }
         fail('Email atau kata sandi salah', 401, 'BAD_CREDENTIALS');
     }
 

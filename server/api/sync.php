@@ -205,7 +205,7 @@ function push_changes(int $userId): void
             // Pulihkan ruang dengan membuang tombstone paling lama lebih dulu
             // agar payload yang membengkak tidak gagal permanen.
             $tombstones = [];
-            foreach (($payload['meta'] ?? []) as $metaUid => $metaEntry) {
+            foreach ($payload['meta'] as $metaUid => $metaEntry) {
                 if (is_array($metaEntry) && !empty($metaEntry['d'])) {
                     $tombstones[$metaUid] = (int) ($metaEntry['u'] ?? 0);
                 }
