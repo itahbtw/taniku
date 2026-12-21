@@ -93,7 +93,7 @@ jobs:
 
       - name: Jalankan smoke test web
         run: |
-          python3 -m http.server 8765 &
+          python3 -m http.server 8765 --directory web &
           /tmp/geckodriver --port 4444 &
           sleep 2
           python3 tests/web_e2e.py
