@@ -37,7 +37,7 @@ jobs:
           php /tmp/phpstan.phar analyse --level=5 --no-progress server/api
 
       - name: Cek sintaks JavaScript
-        run: node --check app.js
+        run: node --check web/app.js
 
       - name: Unit test JavaScript
         run: node --test tests/*.test.js
