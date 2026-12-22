@@ -67,6 +67,16 @@ internal data class HeroMetrics(
     val jumlahPembeli: Int,
 )
 
+private data class MetricItem(
+    val label: String,
+    val icon: ImageVector,
+    val value: String,
+    val sub: String,
+    val valueColor: Color? = null,
+    val coachKey: String? = null,
+    val onClick: () -> Unit,
+)
+
 @Composable
 internal fun MusimHero(
     repo: TanikuRepository,
@@ -125,52 +135,61 @@ internal fun MusimHero(
             } else {
                 "belum ada penjualan"
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                StatTile(
+            val metricItems = listOf(
+                MetricItem(
                     label = "Biaya",
                     icon = Icons.Filled.Payments,
                     value = formatRupiah(metrics.biaya),
                     sub = "${metrics.jumlahAktivitas} aktivitas",
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(6.dp),
-                    onClick = { onOpenLaporan("biaya") },
                     coachKey = "statBiaya",
-                )
-                StatTile(
+                    onClick = { onOpenLaporan("biaya") },
+                ),
+                MetricItem(
                     label = "Panen",
                     icon = Icons.Filled.Agriculture,
                     value = metrics.panenLabel,
                     sub = "${metrics.jumlahPanen} catatan",
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(6.dp),
-                    onClick = { onOpenLaporan("panen") },
                     valueColor = MaterialTheme.colorScheme.primary,
-                )
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                StatTile(
+                    onClick = { onOpenLaporan("panen") },
+                ),
+                MetricItem(
                     label = "Penjualan",
                     icon = Icons.Filled.ShoppingCart,
                     value = formatRupiah(metrics.pendapatan),
                     sub = "${metrics.jumlahPembeli} pembeli",
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(6.dp, 6.dp, 6.dp, 28.dp),
                     onClick = { onOpenLaporan("penjualan") },
-                )
-                StatTile(
+                ),
+                MetricItem(
                     label = if (metrics.laba >= 0) "Laba" else "Rugi",
                     icon = if (metrics.laba >= 0) Icons.AutoMirrored.Filled.TrendingUp else Icons.AutoMirrored.Filled.TrendingDown,
                     value = formatRupiah(kotlin.math.abs(metrics.laba)),
                     sub = margin,
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(6.dp, 6.dp, 28.dp, 6.dp),
-                    onClick = { onOpenLaporan("laba") },
                     valueColor = if (metrics.laba >= 0) {
                         MaterialTheme.colorScheme.primary
                     } else {
                         MaterialTheme.colorScheme.error
                     },
-                )
+                    onClick = { onOpenLaporan("laba") },
+                ),
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                metricItems.chunked(2).forEach { chunk ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        chunk.forEach { item ->
+                            StatTile(
+                                label = item.label,
+                                icon = item.icon,
+                                value = item.value,
+                                sub = item.sub,
+                                modifier = Modifier.weight(1f),
+                                shape = MaterialTheme.shapes.medium,
+                                onClick = item.onClick,
+                                valueColor = item.valueColor ?: MaterialTheme.colorScheme.onSurface,
+                                coachKey = item.coachKey,
+                            )
+                        }
+                    }
+                }
             }
         }
         if (lahan?.optBoolean("contoh", false) == true) {

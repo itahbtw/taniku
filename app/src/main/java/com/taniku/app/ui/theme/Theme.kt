@@ -140,6 +140,9 @@ private fun ColorScheme.withAmoled(): ColorScheme = copy(
     surfaceContainerLowest = Color.Black,
     surfaceContainerLow = Color(0xFF070907),
     surfaceContainer = Color(0xFF0B0E0B),
-    surfaceContainerHigh = Color(0xFF111411),
-    surfaceContainerHighest = Color(0xFF171B17),
+    // Naikkan sedikit dari hitam agar kartu dan sekat tetap terlihat.
+    surfaceContainerHigh = Color(0xFF151B16),
+    surfaceContainerHighest = Color(0xFF1C241D),
+    outline = Color(0xFF3C4B3E),
+    outlineVariant = Color(0xFF2C392E),
 )
