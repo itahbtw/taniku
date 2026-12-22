@@ -153,7 +153,7 @@ fun CoachMarkTour(onFinish: () -> Unit) {
         }
 
         val cardWidth = minOf(screenWidth - 32.dp, 340.dp)
-        val estimatedCardHeight = 190.dp
+        val estimatedCardHeight = 230.dp
         val placeBelow = targetTop < screenHeight / 2
         val cardX = targetLeft.coerceIn(16.dp, (screenWidth - cardWidth - 16.dp).coerceAtLeast(16.dp))
         val cardY = if (placeBelow) {
@@ -184,24 +184,36 @@ fun CoachMarkTour(onFinish: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(12.dp))
-                Row(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
                     Text(
                         "${index + 1} dari ${steps.size}",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(androidx.compose.ui.Alignment.CenterVertically),
                     )
                     Spacer(Modifier.weight(1f))
                     TextButton(onClick = onFinish) { Text("Lewati") }
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
+                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                ) {
                     if (index > 0) {
                         TextButton(onClick = { stepIndex-- }) { Text("Kembali") }
+                        Spacer(Modifier.width(4.dp))
                     }
                     Button(
                         onClick = {
                             if (index == steps.lastIndex) onFinish() else stepIndex++
                         },
                     ) {
-                        Text(if (index == steps.lastIndex) "Mulai" else "Selanjutnya")
+                        Text(
+                            if (index == steps.lastIndex) "Mulai" else "Selanjutnya",
+                            maxLines = 1,
+                        )
                     }
                 }
             }
