@@ -775,6 +775,26 @@ class DataLogicTest {
     }
 
     @Test
+    fun `sortSaprotanByUpdated mengurutkan dari yang terakhir diubah`() {
+        val rows = listOf(
+            row("id" to 1, "updatedAt" to "2026-12-01"),
+            row("id" to 2, "updatedAt" to "2026-12-05"),
+            row("id" to 3, "updatedAt" to "2026-12-03"),
+        )
+        assertEquals(listOf(2L, 3L, 1L), sortSaprotanByUpdated(rows).map { it.idOf() })
+    }
+
+    @Test
+    fun `sortSaprotanByUpdated memakai createdAt dan id sebagai cadangan`() {
+        val rows = listOf(
+            row("id" to 4, "createdAt" to "2026-11-01"),
+            row("id" to 9, "updatedAt" to "2026-12-05"),
+            row("id" to 7, "updatedAt" to "2026-12-05"),
+        )
+        assertEquals(listOf(9L, 7L, 4L), sortSaprotanByUpdated(rows).map { it.idOf() })
+    }
+
+    @Test
     fun `riwayat aktivitas memasukkan nilai stok terpakai`() {
         val d = data(
             "lahan" to JSONArray().put(row("id" to 1, "nama" to "Kebun")),

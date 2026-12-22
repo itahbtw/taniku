@@ -48,6 +48,7 @@ import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.UiState
 import com.taniku.app.data.formatAngka
 import com.taniku.app.data.formatRupiah
+import com.taniku.app.data.sortSaprotanByUpdated
 import com.taniku.app.data.jsNumber
 import com.taniku.app.data.idOf
 import com.taniku.app.data.num
@@ -92,7 +93,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showBulkDelete by remember { mutableStateOf(false) }
 
-    val all = remember(revision) { repo.saprotanList() }
+    val all = remember(revision) { sortSaprotanByUpdated(repo.saprotanList()) }
     val kategoriList = remember(revision) {
         all.map { it.text("kategori").trim() }.filter { it.isNotEmpty() }.distinct().sorted()
     }
@@ -371,6 +372,11 @@ internal fun SaprotanFormDialog(
     var stokMin by rememberSaveable { mutableStateOf(existing?.num("stokMin")?.let { jsNumber(it) } ?: "") }
     var harga by rememberSaveable { mutableStateOf(existing?.num("harga")?.let { jsNumber(it) } ?: "") }
     var error by remember { mutableStateOf<String?>(null) }
+    val itemLama = remember(editId) { if (editId == null) repo.saprotanList() else emptyList() }
+    var stokItemId by rememberSaveable { mutableStateOf(itemLama.firstOrNull()?.idOf()?.toString() ?: "") }
+    var stokMasuk by rememberSaveable { mutableStateOf("") }
+    var stokMasukHarga by rememberSaveable { mutableStateOf("") }
+    var stokError by remember { mutableStateOf<String?>(null) }
 
     var showDeleteConfirm by remember { mutableStateOf(false) }
     FormDialog(
@@ -394,6 +400,61 @@ internal fun SaprotanFormDialog(
             )
         }
 
+        if (editId == null && itemLama.isNotEmpty()) {
+            Text(
+                "Tambah stok item lama",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+            SelectField(
+                "Item",
+                itemLama.map {
+                    it.idOf().toString() to
+                        "${it.text("nama")} · ${formatAngka(repo.stokEfektif(it))} ${it.text("satuan")}"
+                },
+                stokItemId,
+                { stokItemId = it },
+            )
+            Spacer(Modifier.height(4.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LabeledField(
+                    "Jumlah masuk", stokMasuk, { stokMasuk = it },
+                    modifier = Modifier.weight(1f), keyboardType = KeyboardType.Decimal,
+                )
+                LabeledField(
+                    "Harga beli", stokMasukHarga, { stokMasukHarga = it },
+                    modifier = Modifier.weight(1f), keyboardType = KeyboardType.Number,
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            Button(
+                onClick = {
+                    val id = stokItemId.toLongOrNull() ?: 0L
+                    val qty = parseNumberOrNull(stokMasuk) ?: 0.0
+                    val hargaMasuk = parseNumberOrNull(stokMasukHarga) ?: 0.0
+                    val message = repo.tambahStokSaprotan(id, qty, hargaMasuk)
+                    if (message == null) onDismiss() else stokError = message
+                },
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Tambah stok")
+            }
+            if (stokError != null) {
+                Text(
+                    stokError!!,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Atau buat item baru",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(4.dp))
+        }
         LabeledField("Nama *", nama, { nama = it }, placeholder = "Contoh: Pupuk Urea")
         Spacer(Modifier.height(4.dp))
         SelectField(

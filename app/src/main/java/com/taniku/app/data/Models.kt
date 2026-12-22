@@ -194,6 +194,13 @@ fun stokEfektifSaprotan(data: JSONObject, row: JSONObject): Double {
     return dasar - (saprotanUsageById(data)[row.idOf()] ?: 0.0)
 }
 
+/** Urutkan Saprotan dari yang terakhir diubah; harus sama dengan sortSaprotanByUpdated() di web. */
+fun sortSaprotanByUpdated(list: List<JSONObject>): List<JSONObject> =
+    list.sortedWith(
+        compareByDescending<JSONObject> { it.text("updatedAt").ifEmpty { it.text("createdAt") } }
+            .thenByDescending { it.idOf() },
+    )
+
 // ============ PENJUALAN (multi-pembeli) ============
 
 /** Daftar penjualan sebuah panen; data lama satu pembeli tetap terbaca. */

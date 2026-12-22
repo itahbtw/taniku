@@ -1340,6 +1340,32 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         return null
     }
 
+    /** Menambah stok item lama tanpa membuka mode edit. */
+    fun tambahStokSaprotan(id: Long, jumlah: Double, harga: Double): String? {
+        if (!jumlah.isFinite() || jumlah <= 0) return "Jumlah masuk harus > 0"
+        if (!harga.isFinite() || harga < 0) return "Harga tidak valid"
+        val row = saprotanById(id) ?: return "Saprotan tidak ditemukan"
+        val dasar = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
+            row.num("stokDasar")
+        } else {
+            row.num("stok")
+        }
+        val baru = dasar + jumlah
+        row.putNumber("stokDasar", baru)
+        row.putNumber("stok", baru)
+        val kapasitas = if (row.has("stokKapasitas") && row.opt("stokKapasitas") != JSONObject.NULL) {
+            row.num("stokKapasitas")
+        } else {
+            dasar
+        }
+        row.putNumber("stokKapasitas", maxOf(kapasitas, baru))
+        if (harga > 0) row.putNumber("harga", harga)
+        row.put("updatedAt", today())
+        catatPergerakanStok(row, jumlah, if (harga > 0) harga else row.num("harga"))
+        saveData()
+        return null
+    }
+
     fun deleteSaprotan(id: Long) {
         removeRows(Collections.SAPROTAN) { it.idOf() == id }
         removeRows(Collections.RIWAYAT_STOK) { it.optLong("saprotanId") == id }
