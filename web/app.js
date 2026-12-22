@@ -2834,7 +2834,7 @@
           "Pilih Lahan &amp; Musim Aktif",
           `
     <div class="musim-option-list">${rows}</div>
-    <p class="musim-option-note">Data di Home (biaya, panen, laba) mengikuti musim yang dipilih.</p>`,
+    <p class="musim-option-note">Data di Beranda (biaya, panen, laba) mengikuti musim yang dipilih.</p>`,
         );
       }
 
@@ -3225,7 +3225,7 @@
         );
         const el = document.getElementById("laporanPrintArea");
         if (allMusim.length === 0) {
-          el.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada musim tanam untuk dilaporkan.</div></div>`;
+          el.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada musim tanam untuk dilaporkan.</div><button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="navigate('lahan')">Kelola Lahan</button></div>`;
           return;
         }
         const selectedId =

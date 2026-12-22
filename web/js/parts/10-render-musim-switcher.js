@@ -36,7 +36,7 @@
           "Pilih Lahan &amp; Musim Aktif",
           `
     <div class="musim-option-list">${rows}</div>
-    <p class="musim-option-note">Data di Home (biaya, panen, laba) mengikuti musim yang dipilih.</p>`,
+    <p class="musim-option-note">Data di Beranda (biaya, panen, laba) mengikuti musim yang dipilih.</p>`,
         );
       }
 
