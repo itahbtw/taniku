@@ -1,12 +1,10 @@
 {
-  "versionCode": 2060303,
-  "versionName": "2.6.3-beta.3",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.3-beta.3/taniku-2.6.3-beta.3.apk",
-  "notes": "Rilis Taniku 2.6.3-beta.3.",
+  "versionCode": 2060304,
+  "versionName": "2.6.3-beta.4",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.3-beta.4/taniku-2.6.3-beta.4.apk",
+  "notes": "Rilis Taniku 2.6.3-beta.4.",
   "changes": [
-  "feat(android): urutkan saprotan dan tambah stok item lama",
-  "feat(web): urutkan saprotan dan tambah stok item lama dari modal",
-  "fix(web): satuan jual selebar kolom form",
-  "fix(web): satuan jual di bawah kuantitas"
+  "fix(android): timestamp lengkap dan bar stok penuh setelah tambah stok",
+  "fix(web): timestamp lengkap dan bar stok penuh setelah tambah stok"
 ]
 }
