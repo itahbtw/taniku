@@ -795,6 +795,15 @@ class DataLogicTest {
     }
 
     @Test
+    fun `sortSaprotanByUpdated membedakan waktu dalam hari yang sama`() {
+        val rows = listOf(
+            row("id" to 1, "updatedAt" to "2026-12-05T09:00:00.000Z"),
+            row("id" to 2, "updatedAt" to "2026-12-05T10:00:00.000Z"),
+        )
+        assertEquals(listOf(2L, 1L), sortSaprotanByUpdated(rows).map { it.idOf() })
+    }
+
+    @Test
     fun `riwayat aktivitas memasukkan nilai stok terpakai`() {
         val d = data(
             "lahan" to JSONArray().put(row("id" to 1, "nama" to "Kebun")),

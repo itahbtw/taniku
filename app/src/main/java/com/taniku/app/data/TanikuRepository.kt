@@ -1313,7 +1313,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
             row.putNumber("stokKapasitas", kapasitas)
             row.putNumber("stokMin", stokMin)
             row.putNumber("harga", harga)
-            row.put("updatedAt", today())
+            row.put("updatedAt", nowStamp())
             catatPergerakanStok(row, stok - efektifSebelumnya, harga)
         } else {
             data.getJSONArray(Collections.SAPROTAN).put(
@@ -1327,8 +1327,8 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
                     putNumber("stokKapasitas", stok)
                     putNumber("stokMin", stokMin)
                     putNumber("harga", harga)
-                    put("createdAt", today())
-                    put("updatedAt", today())
+                    put("createdAt", nowStamp())
+                    put("updatedAt", nowStamp())
                 },
             )
         }
@@ -1353,14 +1353,11 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         val baru = dasar + jumlah
         row.putNumber("stokDasar", baru)
         row.putNumber("stok", baru)
-        val kapasitas = if (row.has("stokKapasitas") && row.opt("stokKapasitas") != JSONObject.NULL) {
-            row.num("stokKapasitas")
-        } else {
-            dasar
-        }
-        row.putNumber("stokKapasitas", maxOf(kapasitas, baru))
+        // Sama seperti edit stok: kapasitas mengikuti stok efektif terbaru
+        // agar bar langsung penuh setelah stok ditambahkan.
+        row.putNumber("stokKapasitas", baru - saprotanUsage(id))
         if (harga > 0) row.putNumber("harga", harga)
-        row.put("updatedAt", today())
+        row.put("updatedAt", nowStamp())
         catatPergerakanStok(row, jumlah, if (harga > 0) harga else row.num("harga"))
         saveData()
         return null

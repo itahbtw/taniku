@@ -430,6 +430,13 @@ fun today(): String {
     return java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(cal.time)
 }
 
+/** Waktu lengkap UTC, sejajar dengan new Date().toISOString() di web. */
+fun nowStamp(): String {
+    val fmt = java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", java.util.Locale.US)
+    fmt.timeZone = java.util.TimeZone.getTimeZone("UTC")
+    return fmt.format(java.util.Date())
+}
+
 // ============ RIWAYAT GABUNGAN (HOME) ============
 
 data class HistoryItem(
