@@ -33,7 +33,7 @@ jobs:
              web/manifest.json web/sw.js deploy/
           cp web/lib/*.js deploy/lib/
           cp web/.well-known/assetlinks.json deploy/.well-known/
-          cp web/img/komoditas/*.jpg deploy/img/komoditas/
+          cp web/img/komoditas/*.jpg web/img/komoditas/*.webp deploy/img/komoditas/
           cp web/img/icons/*.svg deploy/img/icons/
           cp server/version.json server/version-beta.json deploy/
           cp server/api/*.php server/api/.htaccess deploy/api/
