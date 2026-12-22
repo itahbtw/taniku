@@ -172,11 +172,19 @@ fun CoachMarkTour(onFinish: () -> Unit) {
                 .clip(RoundedCornerShape(20.dp)),
         ) {
             Column(Modifier.padding(12.dp)) {
-                Text(
-                    current.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                )
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(
+                        current.title,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        "${index + 1}/${steps.size}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     current.body,
@@ -187,28 +195,24 @@ fun CoachMarkTour(onFinish: () -> Unit) {
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(
-                        "${index + 1} dari ${steps.size}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                    TextButton(
+                        onClick = onFinish,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
+                    ) { Text("Lewati", maxLines = 1) }
                     Spacer(Modifier.weight(1f))
-                    TextButton(onClick = onFinish) { Text("Lewati") }
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
-                    verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-                ) {
                     if (index > 0) {
-                        TextButton(onClick = { stepIndex-- }) { Text("Kembali") }
-                        Spacer(Modifier.width(4.dp))
+                        TextButton(
+                            onClick = { stepIndex-- },
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp),
+                        ) { Text("Kembali", maxLines = 1) }
                     }
                     Button(
                         onClick = {
                             if (index == steps.lastIndex) onFinish() else stepIndex++
                         },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
                     ) {
                         Text(
                             if (index == steps.lastIndex) "Mulai" else "Selanjutnya",
