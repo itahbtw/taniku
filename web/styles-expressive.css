@@ -52,14 +52,10 @@ html[data-theme="dark"] {
   box-shadow: none !important;
 }
 .card { border-radius: 28px !important; }
-.metric-card,
+.metric-card { border-radius: var(--radius-lg) !important; }
 .list-item,
 .musim-tile,
-.menu-item { border-radius: 6px !important; }
-.metric-card:first-child { border-top-left-radius: 28px !important; }
-.metric-card:nth-child(2) { border-top-right-radius: 28px !important; }
-.metric-card:nth-last-child(2) { border-bottom-left-radius: 28px !important; }
-.metric-card:last-child { border-bottom-right-radius: 28px !important; }
+.menu-item { border-radius: var(--radius-xs) !important; }
 .metrics-grid,
 .history-scroll,
 #lahanList,
@@ -415,8 +411,10 @@ html[data-theme="dark"] .saprotan-bar {
 }
 html[data-amoled="1"] {
   --bg: #000000;
-  --card: #000000;
-  --border: #1c1c1c;
+  /* Kartu tidak boleh sama dengan latar, jika tidak sekatnya hilang. */
+  --card: #0b0f0b;
+  --surface-high: #0b0f0b;
+  --border: #26302a;
   --primary-bg: #0d150d;
 }
 .modal::before {
