@@ -1,18 +1,10 @@
 {
-  "versionCode": 20603,
-  "versionName": "2.6.3-beta.1",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.3-beta.1/taniku-2.6.3-beta.1.apk",
-  "notes": "Rilis Taniku 2.6.3-beta.1.",
+  "versionCode": 2060302,
+  "versionName": "2.6.3-beta.2",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.3-beta.2/taniku-2.6.3-beta.2.apk",
+  "notes": "Rilis Taniku 2.6.3-beta.2.",
   "changes": [
-  "fix(android): rapikan tata letak tombol tur produk",
-  "feat: pilihan satuan pada penjualan panen",
-  "refactor(db): hapus kolom token lama yang tidak terpakai di users",
-  "fix(ci): periksa sintaks web/app.js",
-  "test(web): layani folder web dan perbarui daftar menu e2e",
-  "fix(api): perbaiki dua temuan PHPStan level 5",
-  "feat(web): hapus tautan website dan unduh APK di Bantuan & FAQ",
-  "feat(web): tombol keluar pada halaman Laporan",
-  "feat(web): tur panduan coach marks seperti di aplikasi Android",
-  "fix(web): samakan radius kartu Saprotan berkelompok dengan Aktivitas/Panen"
+  "fix(android): tombol tur sejajar dalam satu baris",
+  "fix(android): perjelas sekat pada tema terang hijau"
 ]
 }
