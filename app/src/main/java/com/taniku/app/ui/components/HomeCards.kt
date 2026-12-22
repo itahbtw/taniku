@@ -56,6 +56,7 @@ import com.taniku.app.data.text
 import java.text.SimpleDateFormat
 import java.util.Locale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 
 internal data class HeroMetrics(
     val biaya: Double,
@@ -67,7 +68,7 @@ internal data class HeroMetrics(
     val jumlahPembeli: Int,
 )
 
-private data class MetricItem(
+internal data class MetricItem(
     val label: String,
     val icon: ImageVector,
     val value: String,
@@ -76,6 +77,33 @@ private data class MetricItem(
     val coachKey: String? = null,
     val onClick: () -> Unit,
 )
+
+/** Grid metrik dua kolom; jumlah kartu tidak dibatasi empat. */
+@Composable
+internal fun MetricsGrid(items: List<MetricItem>) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        items.withIndex().chunked(2).forEach { chunk ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                chunk.forEach { (index, item) ->
+                    StatTile(
+                        label = item.label,
+                        icon = item.icon,
+                        value = item.value,
+                        sub = item.sub,
+                        modifier = Modifier.weight(1f).testTag("metric-$index"),
+                        shape = MaterialTheme.shapes.medium,
+                        onClick = item.onClick,
+                        valueColor = item.valueColor ?: MaterialTheme.colorScheme.onSurface,
+                        coachKey = item.coachKey,
+                    )
+                }
+            }
+        }
+    }
+}
 
 @Composable
 internal fun MusimHero(
@@ -172,25 +200,7 @@ internal fun MusimHero(
                     onClick = { onOpenLaporan("laba") },
                 ),
             )
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                metricItems.chunked(2).forEach { chunk ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        chunk.forEach { item ->
-                            StatTile(
-                                label = item.label,
-                                icon = item.icon,
-                                value = item.value,
-                                sub = item.sub,
-                                modifier = Modifier.weight(1f),
-                                shape = MaterialTheme.shapes.medium,
-                                onClick = item.onClick,
-                                valueColor = item.valueColor ?: MaterialTheme.colorScheme.onSurface,
-                                coachKey = item.coachKey,
-                            )
-                        }
-                    }
-                }
-            }
+            MetricsGrid(metricItems)
         }
         if (lahan?.optBoolean("contoh", false) == true) {
             Text(

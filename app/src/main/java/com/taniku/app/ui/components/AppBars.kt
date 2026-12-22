@@ -82,7 +82,7 @@ fun TanikuHeader(
             OfflineBadge()
         }
         Spacer(Modifier.weight(1f))
-        IconButton(onClick = onMenu, modifier = Modifier.coachTarget("menu")) {
+        IconButton(onClick = onMenu, modifier = Modifier.coachTarget("menu").size(48.dp)) {
             Icon(
                 Icons.Filled.MoreVert,
                 contentDescription = "Menu",
