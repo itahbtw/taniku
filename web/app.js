@@ -3225,7 +3225,7 @@
         );
         const el = document.getElementById("laporanPrintArea");
         if (allMusim.length === 0) {
-          el.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada musim tanam untuk dilaporkan.</div><button class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="navigate('lahan')">Kelola Lahan</button></div>`;
+          el.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada musim tanam untuk dilaporkan.</div><button class="btn btn-primary btn-sm" onclick="navigate('lahan')">Kelola Lahan</button></div>`;
           return;
         }
         const selectedId =

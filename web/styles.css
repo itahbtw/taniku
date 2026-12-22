@@ -775,6 +775,9 @@
       .empty-text {
         font-size: 14px;
       }
+      .empty-state .btn {
+        margin-top: 12px;
+      }
 
       /* Quick actions */
       .quick-actions {
