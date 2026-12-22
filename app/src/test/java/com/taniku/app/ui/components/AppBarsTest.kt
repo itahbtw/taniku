@@ -1,10 +1,14 @@
 package com.taniku.app.ui.components
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import com.taniku.app.ui.theme.TanikuTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -36,6 +40,34 @@ class AppBarsTest {
         }
         compose.onNodeWithText("Saprotan").performClick()
         assertEquals("saprotan", dipilih)
+    }
+
+    @Test
+    fun `target sentuh navigasi minimal 48dp`() {
+        compose.setContent {
+            TanikuTheme {
+                FloatingNavBar(current = "home", onSelect = {})
+            }
+        }
+        listOf("Beranda", "Lahan", "Aktivitas", "Panen", "Saprotan").forEach { label ->
+            val b = compose.onNode(hasText(label) and hasClickAction()).getUnclippedBoundsInRoot()
+            val w = b.right - b.left
+            val h = b.bottom - b.top
+            assertTrue("$label: $w x $h", w >= 48.dp && h >= 48.dp)
+        }
+    }
+
+    @Test
+    fun `target sentuh tombol ikon minimal 48dp`() {
+        compose.setContent {
+            TanikuTheme {
+                TanikuHeader(online = true, onMenu = {})
+            }
+        }
+        val b = compose.onNodeWithContentDescription("Menu").getUnclippedBoundsInRoot()
+        val w = b.right - b.left
+        val h = b.bottom - b.top
+        assertTrue("Menu: $w x $h", w >= 48.dp && h >= 48.dp)
     }
 
     @Test
