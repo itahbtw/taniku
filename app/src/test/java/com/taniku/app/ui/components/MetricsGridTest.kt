@@ -63,6 +63,7 @@ class MetricsGridTest {
         render(3)
         (0..2).forEach { compose.onNodeWithTag("metric-$it").assertIsDisplayed() }
         assertWidth(0, 159.dp)
+        assertWidth(1, 159.dp)
         assertWidth(2, 320.dp)
     }
 
