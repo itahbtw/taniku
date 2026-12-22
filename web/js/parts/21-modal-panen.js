@@ -147,10 +147,13 @@
         <div class="form-group">
           <label class="form-label">Kuantitas *</label>
           <input class="form-input" name="kuantitasJual[]" type="number" inputmode="decimal" min="0.1" step="0.1" value="${row.kuantitasJual != null ? row.kuantitasJual : ""}" placeholder="0" required oninput="updateJualSummary()">
-          <select class="form-select" name="satuanJual[]" style="margin-top:6px;" onchange="syncSaleRowUnit(this)" ${row.satuan ? 'data-touched="1"' : ""}>
-            ${units.map((u) => `<option ${u === satuanJual ? "selected" : ""}>${escapeHtml(u)}</option>`).join("")}
-          </select>
         </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Satuan *</label>
+        <select class="form-select" name="satuanJual[]" onchange="syncSaleRowUnit(this)" ${row.satuan ? 'data-touched="1"' : ""}>
+          ${units.map((u) => `<option ${u === satuanJual ? "selected" : ""}>${escapeHtml(u)}</option>`).join("")}
+        </select>
       </div>
       <div class="form-group">
         <label class="form-label">Harga per <span class="jual-satuan">${escapeHtml(satuanJual)}</span> (Rp) *</label>
