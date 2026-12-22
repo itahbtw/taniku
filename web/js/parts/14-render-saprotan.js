@@ -1,6 +1,6 @@
       // ============ RENDER: SAPROTAN ============
       function renderSaprotan() {
-        const semua = getSaprotanList();
+        const semua = sortSaprotanByUpdated(getSaprotanList());
         const query = state.search.saprotan;
         let filtered = query
           ? semua.filter((s) =>

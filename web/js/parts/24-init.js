@@ -277,6 +277,7 @@
       browserWindow.submitDeleteAccount = submitDeleteAccount;
       browserWindow.toggleThemeFromMenu = toggleThemeFromMenu;
       browserWindow.openHelpModal = openHelpModal;
+      browserWindow.tambahStokItemLama = tambahStokItemLama;
       browserWindow.openSaprotanModal = openSaprotanModal;
       browserWindow.saveSaprotan = saveSaprotan;
       browserWindow.editSaprotan = editSaprotan;
@@ -324,6 +325,7 @@
           nextId,
           inspectBackup,
           stokEfektifSaprotan,
+          sortSaprotanByUpdated,
           saprotanKapasitasOf,
           saprotanUsageOf,
           stokTersediaUntukItem,

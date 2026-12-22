@@ -63,6 +63,13 @@
       function getSaprotanList() {
         return state.data.saprotan || [];
       }
+      function sortSaprotanByUpdated(list) {
+        return list.slice().sort((a, b) => {
+          const ta = String(a.updatedAt || a.createdAt || "");
+          const tb = String(b.updatedAt || b.createdAt || "");
+          return tb.localeCompare(ta) || (Number(b.id) || 0) - (Number(a.id) || 0);
+        });
+      }
       function saprotanUsageOf(id) {
         return state.data.aktivitas
           .filter((a) => Number(a.saprotanId) === id)

@@ -75,11 +75,34 @@
             ? existingSatuan
             : "";
         const selectedSatuan = satuanLainValue ? "Lainnya" : existingSatuan || "kg";
+        const stokSection =
+          !row && getSaprotanList().length > 0
+            ? `<div class="form-section-title">Tambah stok item lama</div>
+      <div class="form-group">
+        <label class="form-label">Item</label>
+        <select class="form-select" id="stokItemId">
+          <option value="">— pilih item —</option>
+          ${getSaprotanList().map((s) => `<option value="${s.id}">${escapeHtml(s.nama)} · ${formatAngka(stokEfektifSaprotan(s))} ${escapeHtml(s.satuan)}</option>`).join("")}
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Jumlah masuk</label>
+          <input class="form-input" id="stokMasukQty" type="number" inputmode="decimal" min="0.1" step="0.1" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Harga beli</label>
+          <input class="form-input" id="stokMasukHarga" type="number" inputmode="numeric" min="0" step="1" placeholder="Opsional">
+        </div>
+      </div>
+      <button type="button" class="btn btn-outline" style="width:100%;" onclick="tambahStokItemLama()">Tambah stok</button>
+      <div class="form-section-title" style="margin-top:16px;">Atau buat item baru</div>`
+            : "";
         openModal(
           row ? "Edit Saprotan" : "Tambah Saprotan",
           `
     <form onsubmit="saveSaprotan(event, ${editId || "null"})">
-      <div class="form-group">
+      ${stokSection}      <div class="form-group">
         <label class="form-label">Nama *</label>
         <input class="form-input" name="nama" required maxlength="80" value="${row ? escapeHtml(row.nama) : ""}" placeholder="Contoh: Pupuk Urea">
       </div>
@@ -227,6 +250,33 @@
         renderSaprotan();
         renderHome();
         showToast(editId ? "Saprotan diperbarui" : "Saprotan tersimpan", "success");
+      }
+      function tambahStokItemLama() {
+        const id = Number(document.getElementById("stokItemId")?.value || 0);
+        const qty = parseFloat(document.getElementById("stokMasukQty")?.value) || 0;
+        const harga = parseFloat(document.getElementById("stokMasukHarga")?.value) || 0;
+        const row = getSaprotanList().find((x) => x.id === id);
+        if (!row) {
+          showToast("Pilih item dulu", "error");
+          return;
+        }
+        if (!(qty > 0)) {
+          showToast("Jumlah masuk harus > 0", "error");
+          return;
+        }
+        const dasar =
+          row.stokDasar != null ? Number(row.stokDasar) || 0 : Number(row.stok) || 0;
+        row.stokDasar = dasar + qty;
+        row.stok = row.stokDasar;
+        row.stokKapasitas = Math.max(Number(row.stokKapasitas) || 0, row.stokDasar);
+        if (harga > 0) row.harga = harga;
+        row.updatedAt = today();
+        catatPergerakanStok(row, qty, harga > 0 ? harga : Number(row.harga) || 0);
+        saveData();
+        closeModal();
+        renderSaprotan();
+        renderHome();
+        showToast("Stok ditambahkan", "success");
       }
       function editSaprotan(id) {
         openSaprotanModal(id);
