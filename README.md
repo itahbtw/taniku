@@ -101,7 +101,7 @@ git push origin v2.6.2
 
 Workflow tersebut akan:
 
-1. menghitung `versionCode` dari nama versi (`major*10000+minor*100+patch`),
+1. menghitung `versionCode` dari nama versi: `((major*10000+minor*100+patch)*100) + offset`, dengan offset `1..98` untuk pre-release dan `99` untuk versi stabil (jadi stabil selalu menimpa beta),
 2. membangun `assembleRelease`,
 3. menolak APK yang masih memakai debug key,
 4. meng-upload satu file: `taniku-<versi>.apk`.
