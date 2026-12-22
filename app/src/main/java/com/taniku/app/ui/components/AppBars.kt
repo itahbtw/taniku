@@ -47,7 +47,7 @@ data class NavItem(
 )
 
 val NAV_ITEMS = listOf(
-    NavItem("home", "Home", Icons.Outlined.Home, Icons.Filled.Home),
+    NavItem("home", "Beranda", Icons.Outlined.Home, Icons.Filled.Home),
     NavItem("lahan", "Lahan", Icons.Outlined.Landscape, Icons.Filled.Landscape),
     NavItem("aktivitas", "Aktivitas", Icons.Outlined.Description, Icons.Filled.Description),
     NavItem("panen", "Panen", Icons.Outlined.Agriculture, Icons.Filled.Agriculture),

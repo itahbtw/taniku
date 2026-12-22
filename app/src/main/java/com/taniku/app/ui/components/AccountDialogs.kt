@@ -629,7 +629,7 @@ fun WelcomeDialog(onLogin: () -> Unit, onSkip: () -> Unit) {
                 Spacer(Modifier.height(4.dp))
                 Text("1. Tambahkan lahan.", style = MaterialTheme.typography.bodySmall)
                 Text("2. Buat musim tanam dan pilih komoditas.", style = MaterialTheme.typography.bodySmall)
-                Text("3. Catat aktivitas serta panen dari Home.", style = MaterialTheme.typography.bodySmall)
+                Text("3. Catat aktivitas serta panen dari Beranda.", style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = { Button(onClick = onLogin) { Text("Masuk / Daftar") } },

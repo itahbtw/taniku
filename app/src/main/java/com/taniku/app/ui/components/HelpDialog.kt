@@ -23,9 +23,9 @@ import com.taniku.app.BuildConfig
 
 private val FAQ = listOf(
     "Mulai dari mana?" to
-        "Buka menu Lahan, tambahkan lahan, lalu buat musim tanam. Setelah itu aktivitas, panen, dan stok saprotan bisa dicatat dari Home dan tab Saprotan.",
+        "Buka menu Lahan, tambahkan lahan, lalu buat musim tanam. Setelah itu aktivitas, panen, dan stok saprotan bisa dicatat dari Beranda dan tab Saprotan.",
     "Apa itu musim aktif?" to
-        "Musim yang dipakai untuk kartu ringkasan di Home. Kamu bisa menggantinya dengan menekan kartu Musim aktif. Ketuk kartu Biaya, Panen, Penjualan, atau Laba untuk langsung membuka Laporan dengan fokusnya.",
+        "Musim yang dipakai untuk kartu ringkasan di Beranda. Kamu bisa menggantinya dengan menekan kartu Musim aktif. Ketuk kartu Biaya, Panen, Penjualan, atau Laba untuk langsung membuka Laporan dengan fokusnya.",
     "Apa itu Saprotan?" to
         "Stok sarana produksi — pupuk, pestisida, benih/bibit, dan alat — yang tercatat di tab Saprotan. Setiap item punya kategori, stok, stok minimum, dan harga beli per satuan.",
     "Kenapa stok berkurang sendiri?" to

@@ -31,7 +31,7 @@ class AppBarsTest {
             }
         }
 
-        listOf("Home", "Lahan", "Aktivitas", "Panen", "Saprotan").forEach {
+        listOf("Beranda", "Lahan", "Aktivitas", "Panen", "Saprotan").forEach {
             compose.onNodeWithText(it).assertIsDisplayed()
         }
         compose.onNodeWithText("Saprotan").performClick()

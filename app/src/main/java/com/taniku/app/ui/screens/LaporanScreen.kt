@@ -81,6 +81,7 @@ fun LaporanScreen(
     state: UiState,
     focus: String = "semua",
     onBack: () -> Unit = {},
+    onKelolaLahan: () -> Unit = {},
     snackbarVisible: Boolean = false,
 ) {
     val revision = state.revision
@@ -93,8 +94,10 @@ fun LaporanScreen(
             LaporanHeader(onBack)
             EmptyState(
                 "Belum ada musim tanam aktif",
-                "Mulai musim tanam dari Home atau menu Lahan untuk melihat laporan.",
+                "Mulai musim tanam dari Beranda atau menu Lahan untuk melihat laporan.",
                 "📊",
+                actionLabel = "Kelola Lahan",
+                onAction = onKelolaLahan,
             )
         }
         return
@@ -305,7 +308,7 @@ private fun LaporanHeader(onBack: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali ke Home")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali ke Beranda")
         }
         PageTitle("Laporan", Modifier.padding(start = 2.dp))
     }

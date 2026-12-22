@@ -947,7 +947,7 @@ fun MusimSwitcherDialog(
             HorizontalDivider()
             Spacer(Modifier.height(4.dp))
             Text(
-                "Data di Home (biaya, panen, laba) mengikuti musim yang dipilih.",
+                "Data di Beranda (biaya, panen, laba) mengikuti musim yang dipilih.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

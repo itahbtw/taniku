@@ -131,7 +131,13 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun EmptyState(title: String, subtitle: String? = null, icon: String = "🌱") {
+fun EmptyState(
+    title: String,
+    subtitle: String? = null,
+    icon: String = "🌱",
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -148,6 +154,10 @@ fun EmptyState(title: String, subtitle: String? = null, icon: String = "🌱") {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+        if (actionLabel != null && onAction != null) {
+            Spacer(Modifier.height(8.dp))
+            Button(onClick = onAction) { Text(actionLabel) }
         }
     }
 }

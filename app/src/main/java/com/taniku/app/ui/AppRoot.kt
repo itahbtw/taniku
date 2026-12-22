@@ -320,6 +320,7 @@ private fun MainScaffold(
                             state,
                             laporanFocus,
                             onBack = { page = "home" },
+                            onKelolaLahan = { navigate("lahan") },
                             snackbarVisible = snackbarVisible,
                         )
                     }
