@@ -37,7 +37,7 @@
                aria-label="Ganti lahan dan musim aktif"
                onclick="openMusimSwitcher()"
                onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusimSwitcher(); }">
-            ${foto ? `<div class="musim-hero-foto" style="background-image:url('img/komoditas/${foto}.jpg')" aria-hidden="true"></div><div class="musim-hero-fade" aria-hidden="true"></div>` : ""}
+            ${foto ? `<div class="musim-hero-foto" style="background-image:url('img/komoditas/${foto}.jpg');background-image:image-set(url('img/komoditas/${foto}.webp') type('image/webp'), url('img/komoditas/${foto}.jpg') type('image/jpeg'))" aria-hidden="true"></div><div class="musim-hero-fade" aria-hidden="true"></div>` : ""}
             <div class="musim-hero-head">
               <span class="musim-hero-label">Musim aktif</span>
               <span class="musim-hero-switch" aria-hidden="true">⇄</span>

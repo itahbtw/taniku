@@ -17,6 +17,8 @@
         overlay.setAttribute("aria-modal", "true");
         overlay.setAttribute("aria-labelledby", "modalTitle");
         document.body.style.overflow = "hidden";
+        const appShell = document.getElementById("app");
+        if (appShell) appShell.inert = true;
         const first = modal.querySelector(
           "input:not([type=hidden]), select, textarea, button, [href]",
         );
@@ -36,6 +38,8 @@
           overlay.setAttribute("aria-hidden", "true");
         }
         document.body.style.overflow = "";
+        const appShell = document.getElementById("app");
+        if (appShell) appShell.inert = false;
         browserWindow.__confirmCallback = null;
         if (modalLastFocus && typeof modalLastFocus.focus === "function") {
           try {
