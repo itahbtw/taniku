@@ -557,7 +557,7 @@ html[data-theme="dark"] .bottom-nav {
   z-index: 301;
   width: min(340px, calc(100vw - 32px));
   background: var(--surface-high);
-  border-radius: 20px;
+  border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   padding: 14px;
 }
