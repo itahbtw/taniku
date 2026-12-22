@@ -44,3 +44,11 @@ test("tidak mengubah array asli", () => {
   sortSaprotanByUpdated(rows);
   assert.deepEqual(rows.map((r) => r.id), [1, 2]);
 });
+
+test("timestamp lengkap di hari yang sama tetap urut waktu", () => {
+  const rows = [
+    { id: 1, updatedAt: "2026-12-05T09:00:00.000Z" },
+    { id: 2, updatedAt: "2026-12-05T10:00:00.000Z" },
+  ];
+  assert.deepEqual(sortSaprotanByUpdated(rows).map((r) => r.id), [2, 1]);
+});

@@ -4261,6 +4261,8 @@
       // ============ MODAL: SAPROTAN ============
       const SAPROTAN_KATEGORI = ["Pupuk", "Pestisida", "Benih", "Alat", "Lainnya"];
       const SAPROTAN_SATUAN = ["kg", "batang", "biji", "liter", "karung", "roll", "unit", "ton", "gram"];
+      // Waktu lengkap agar urutan "terakhir diubah" tidak seri dalam satu hari.
+      const nowStamp = () => new Date().toISOString();
       function openSaprotanFilter() {
         const f = state.saprotanFilter;
         const kategoriSet = [
@@ -4486,7 +4488,7 @@
                 : dasarLama;
           row.stokMin = stokMin;
           row.harga = harga;
-          row.updatedAt = today();
+          row.updatedAt = nowStamp();
           catatPergerakanStok(row, stok - efektifSebelumnya, harga);
         } else {
           const baru = {
@@ -4499,8 +4501,8 @@
             stokKapasitas: stok,
             stokMin,
             harga,
-            createdAt: today(),
-            updatedAt: today(),
+            createdAt: nowStamp(),
+            updatedAt: nowStamp(),
           };
           state.data.saprotan.push(baru);
           if (stok > 0) catatPergerakanStok(baru, stok, harga);
@@ -4528,9 +4530,9 @@
           row.stokDasar != null ? Number(row.stokDasar) || 0 : Number(row.stok) || 0;
         row.stokDasar = dasar + qty;
         row.stok = row.stokDasar;
-        row.stokKapasitas = Math.max(Number(row.stokKapasitas) || 0, row.stokDasar);
+        row.stokKapasitas = row.stokDasar - saprotanUsageOf(row.id);
         if (harga > 0) row.harga = harga;
-        row.updatedAt = today();
+        row.updatedAt = nowStamp();
         catatPergerakanStok(row, qty, harga > 0 ? harga : Number(row.harga) || 0);
         saveData();
         closeModal();
