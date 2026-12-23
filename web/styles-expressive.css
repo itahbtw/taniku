@@ -63,40 +63,40 @@ html[data-theme="dark"] {
 
 /* Kolom pencarian dan tombol aksi utama. */
 .header-search {
-  border: 0 !important;
-  background: var(--surface-high) !important;
-  border-radius: 999px !important;
-  padding: 0 18px !important;
-  font-size: 15px !important;
+  border: 0;
+  background: var(--surface-high);
+  border-radius: 999px;
+  padding: 0 18px;
+  font-size: 15px;
 }
 
 /* Navigasi bawah gaya NavigationBar M3. */
 .bottom-nav {
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  border-radius: 0 !important;
-  border: 0 !important;
-  border-top: 1px solid var(--border) !important;
-  padding: 8px 8px calc(8px + env(safe-area-inset-bottom)) !important;
-  justify-content: space-around !important;
-  background: var(--card) !important;
-  box-shadow: none !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  justify-content: space-around;
+  background: var(--card);
+  box-shadow: none;
 }
 .nav-item {
   position: relative;
   z-index: 0;
-  flex: 1 1 0 !important;
-  flex-direction: column !important;
-  gap: 3px !important;
-  padding: 3px 0 2px !important;
-  border-radius: 0 !important;
-  font-size: 11px !important;
-  transition: color 180ms ease !important;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 3px 0 2px;
+  border-radius: 0;
+  font-size: 11px;
+  transition: color 180ms ease;
 }
 .nav-item.active {
-  background: transparent !important;
-  padding: 3px 0 2px !important;
+  background: transparent;
+  padding: 3px 0 2px;
 }
 .nav-item::before {
   content: "";
@@ -121,21 +121,21 @@ html[data-theme="dark"] {
   z-index: 1;
 }
 .nav-item > span:last-child {
-  display: inline-block !important;
-  max-width: none !important;
-  opacity: 1 !important;
-  overflow: visible !important;
+  display: inline-block;
+  max-width: none;
+  opacity: 1;
+  overflow: visible;
 }
 .nav-icon {
-  width: 22px !important;
-  height: 22px !important;
+  width: 22px;
+  height: 22px;
 }
 .nav-item.active .nav-icon {
-  width: 22px !important;
-  height: 22px !important;
-  background: none !important;
+  width: 22px;
+  height: 22px;
+  background: none;
 }
-.app { padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important; }
+.app { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .theme-caption {
   margin: 0 4px 8px;
   color: var(--primary);
@@ -145,19 +145,19 @@ html[data-theme="dark"] {
 
 /* Home memakai scroll halaman agar riwayat bisa dibaca lebih banyak. */
 #page-home {
-  overflow: visible !important;
+  overflow: visible;
 }
 body:has(#page-home:not(.hidden)) {
   overflow-y: auto !important;
-  height: auto !important;
+  height: auto;
 }
 body:has(#page-home:not(.hidden)) .app-main {
-  overflow: visible !important;
+  overflow: visible;
 }
 .history-scroll {
-  max-height: none !important;
-  overflow: visible !important;
-  padding-bottom: 8px !important;
+  max-height: none;
+  overflow: visible;
+  padding-bottom: 8px;
 }
 
 
@@ -166,8 +166,8 @@ body:has(#page-home:not(.hidden)) .app-main {
 .header-search,
 .page-header .btn,
 .page-header .btn-sm {
-  height: 48px !important;
-  min-height: 48px !important;
+  height: 48px;
+  min-height: 48px;
   box-sizing: border-box;
 }
 .page-header .btn,
@@ -175,21 +175,21 @@ body:has(#page-home:not(.hidden)) .app-main {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 14px !important;
+  padding: 0 14px;
 }
 
 /* Indikator nav berupa pill terpisah; ukuran ikon tidak ikut berubah. */
 .bottom-nav .nav-icon {
-  width: 22px !important;
-  height: 22px !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border-radius: 0 !important;
-  transition: color 180ms ease !important;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  transition: color 180ms ease;
 }
 .bottom-nav .nav-item::before {
-  content: "" !important;
-  display: block !important;
+  content: "";
+  display: block;
   position: absolute;
   top: 1px;
   left: 50%;
@@ -213,10 +213,10 @@ body:has(#page-home:not(.hidden)) .app-main {
   z-index: 1;
 }
 .bottom-nav .nav-item.active .nav-icon {
-  width: 22px !important;
-  height: 22px !important;
-  padding: 0 !important;
-  background: transparent !important;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
 }
 
 /* ===== Paritas Android 2.6 ===== */
@@ -431,10 +431,6 @@ html[data-amoled="1"] {
 }
 .list-item-amount {
   text-align: right;
-}
-/* Kolom pencarian mengikuti Android */
-.search-wrap .form-input {
-  background: var(--surface-container-high);
 }
 .list-item .chip:not(.chip-success):not(.chip-warning):not(.chip-muted),
 .card .chip:not(.chip-success):not(.chip-warning):not(.chip-muted) {

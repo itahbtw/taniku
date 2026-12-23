@@ -313,7 +313,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 }
 .search-wrap .header-search {
   width: 100%;
-  padding-right: 42px !important;
+  padding-right: 42px;
 }
 .search-clear {
   position: absolute;
