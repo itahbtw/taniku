@@ -250,19 +250,13 @@
 
 /* ---------- Modal sebagai bottom sheet ---------- */
 .modal-overlay {
-  align-items: flex-end;
   padding: 0;
 }
 .modal {
-  max-width: 560px;
-  width: 100%;
-  border-radius: 28px 28px 0 0;
   padding: 10px 20px calc(24px + env(safe-area-inset-bottom));
-  max-height: 92vh;
 }
 .modal::before {
   content: "";
-  display: block;
   width: 36px;
   height: 4px;
   margin: 0 auto 10px;
