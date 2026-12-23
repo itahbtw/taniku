@@ -43,7 +43,6 @@ html[data-theme="dark"] {
 
 /* Kartu lebih membulat, tanpa garis, dengan jarak rapat antar item. */
 .card,
-.metric-card,
 .list-item,
 .musim-tile,
 .menu-item {
@@ -52,7 +51,6 @@ html[data-theme="dark"] {
   box-shadow: none !important;
 }
 .card { border-radius: 28px !important; }
-.metric-card { border-radius: var(--radius-lg) !important; }
 .list-item,
 .musim-tile,
 .menu-item { border-radius: var(--radius-xs) !important; }
@@ -172,10 +170,7 @@ body:has(#page-home:not(.hidden)) .app-main {
   padding-bottom: 8px !important;
 }
 
-/* Aksi cepat tepat di atas navigation bar, tidak menggantung terlalu tinggi. */
-.quick-actions.floating-actions {
-  bottom: calc(68px + env(safe-area-inset-bottom)) !important;
-}
+
 
 /* Search dan tombol toolbar memakai tinggi yang sama. */
 .header-search,
@@ -492,7 +487,6 @@ html[data-amoled="1"] {
 /* Perbaikan mode gelap: fill teks kartu mengikuti warna elemennya,
    bukan dipaksa --text oleh aturan dark di styles.css */
 html[data-theme="dark"] .card,
-html[data-theme="dark"] .metric-card,
 html[data-theme="dark"] .list-item,
 html[data-theme="dark"] .modal,
 html[data-theme="dark"] .bottom-nav {

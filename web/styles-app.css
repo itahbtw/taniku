@@ -85,9 +85,6 @@
 #page-panen {
   padding-bottom: 176px;
 }
-.quick-actions.floating-actions {
-  bottom: calc(88px + env(safe-area-inset-bottom)) !important;
-}
 .history-scroll {
   padding-bottom: 92px;
 }
@@ -243,77 +240,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
-.metric-tile {
-  border-radius: 16px;
-  padding: 14px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  min-width: 0;
-}
-.metric-tile .metric-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  font-size: 17px;
-  background: rgba(0, 0, 0, 0.06);
-  margin-bottom: 10px;
-}
-.metric-tile .metric-label {
-  font-size: 12px;
-  font-weight: 700;
-  opacity: 0.85;
-  margin-bottom: 2px;
-}
-.metric-tile .metric-value {
-  font-size: 17px;
-  font-weight: 800;
-}
-.metric-tile.metric-cost {
-  background: #fbeeed;
-  color: #8a1f1a;
-  border-color: transparent;
-}
-.metric-tile.metric-harvest {
-  background: var(--primary-bg);
-  color: var(--primary-dark);
-  border-color: transparent;
-}
-.metric-tile.metric-wide {
-  grid-column: 1 / -1;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--card);
-}
-.metric-tile.metric-wide .metric-icon {
-  margin-bottom: 0;
-}
-.metric-tile.metric-wide .metric-label {
-  flex: 1;
-  margin: 0;
-  font-size: 14px;
-}
-.metric-tile.metric-wide .metric-value {
-  font-size: 20px;
-}
-.metric-tile.metric-profit {
-  color: var(--primary);
-}
-.metric-tile.metric-loss {
-  color: var(--danger);
-  background: rgba(197, 55, 47, 0.08);
-}
-html[data-theme="dark"] .metric-tile.metric-cost {
-  background: #3b1e1e;
-  color: #ffb4ad;
-}
-html[data-theme="dark"] .metric-tile.metric-icon,
-html[data-theme="dark"] .metric-tile .metric-icon {
-  background: rgba(255, 255, 255, 0.08);
-}
+
 
 /* ---------- Riwayat ---------- */
 .history-item {
@@ -449,10 +376,7 @@ html[data-theme="dark"] .btn-tonal-warning {
   color: #e7c87a;
 }
 
-/* Bar aksi cepat Home tanpa bayangan. */
-.quick-actions.floating-actions {
-  box-shadow: none !important;
-}
+
 
 /* Tombol hapus isi pencarian dan indikator filter aktif. */
 .search-wrap {
@@ -537,8 +461,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 /* Padding inti disamakan dengan APK. */
 .card,
 .history-item,
-.list-item,
-.metric-card {
+.list-item {
   padding: 16px !important;
 }
 .page-header {

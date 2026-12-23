@@ -290,8 +290,7 @@
         align-items: center;
         gap: 8px;
       }
-      body.in-app .web-only,
-      body:not(.in-app) .app-only {
+      body.in-app .web-only {
         display: none !important;
       }
       .menu-list {
@@ -400,80 +399,7 @@
         color: var(--text-muted);
       }
 
-      /* Musim active card */
-      .musim-card {
-        background: var(--primary-bg);
-        color: var(--primary-dark);
-        border-radius: var(--radius);
-        padding: 14px;
-        margin-bottom: 10px;
-        box-shadow: var(--shadow);
-      }
-      .musim-card-label {
-        font-size: 12px;
-        opacity: 0.8;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-      .musim-card-name {
-        font-size: 18px;
-        font-weight: 700;
-        margin: 2px 0 6px;
-      }
-      .musim-card-meta {
-        font-size: 13px;
-        opacity: 0.8;
-      }
-      .musim-progress {
-        background: rgba(46, 125, 50, 0.18);
-        height: 6px;
-        border-radius: 3px;
-        margin-top: 8px;
-        overflow: hidden;
-      }
-      .musim-progress-bar {
-        background: var(--primary);
-        height: 100%;
-        border-radius: 3px;
-        transition: width 0.5s;
-      }
-      .musim-card-click {
-        cursor: pointer;
-        transition:
-          transform 0.1s,
-          box-shadow 0.15s;
-      }
-      .musim-card-click:hover {
-        transform: translateY(-1px);
-        box-shadow: var(--shadow-lg);
-      }
-      .musim-card-click:active {
-        transform: none;
-      }
-      .musim-card-top {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        gap: 8px;
-      }
-      .musim-card-switch {
-        flex: 0 0 auto;
-        width: 32px;
-        height: 32px;
-        border-radius: 50%;
-        background: rgba(46, 125, 50, 0.14);
-        color: var(--primary-dark);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
-        font-weight: 700;
-      }
-      .musim-card-hint {
-        font-size: 11px;
-        opacity: 0.75;
-        margin-top: 10px;
-      }
+
 
       /* Musim switcher (modal) */
       .musim-option-list {
@@ -544,61 +470,7 @@
         gap: 8px;
         margin-bottom: 10px;
       }
-      .metric-card {
-        background: white;
-        border-radius: var(--radius);
-        padding: 12px;
-        box-shadow: var(--shadow);
-        text-align: center;
-      }
-      .metric-wide {
-        grid-column: 1 / -1;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        text-align: left;
-        padding: 10px 12px;
-      }
-      .metric-wide .metric-label {
-        margin-bottom: 0;
-        font-size: 12px;
-      }
-      .metric-wide .metric-value {
-        font-size: 18px;
-      }
-      .metric-profit {
-        background: var(--primary-bg);
-        color: var(--primary-dark);
-      }
-      .metric-loss {
-        background: rgba(211, 47, 47, 0.1);
-        color: var(--danger);
-      }
-      .metric-cost {
-        background: rgba(211, 47, 47, 0.06);
-      }
-      .metric-harvest {
-        background: var(--primary-bg);
-      }
-      .metric-label {
-        font-size: 11px;
-        color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.3px;
-        margin-bottom: 4px;
-      }
-      .metric-value {
-        font-size: 15px;
-        font-weight: 700;
-        color: var(--text);
-        word-break: break-word;
-      }
-      .metric-value.profit {
-        color: var(--success);
-      }
-      .metric-value.loss {
-        color: var(--danger);
-      }
+
 
       /* Section header */
       .section-header {
@@ -746,14 +618,7 @@
         gap: 4px;
         flex: 0 0 auto;
       }
-      .list-item-actions {
-        display: flex;
-        gap: 2px;
-      }
-      .list-item-actions .btn-ghost {
-        font-size: 15px;
-        line-height: 1;
-      }
+
       .list-item-amount.expense {
         color: var(--danger);
       }
@@ -779,15 +644,7 @@
         margin-top: 12px;
       }
 
-      /* Quick actions */
-      .quick-actions {
-        display: flex;
-        gap: 8px;
-        margin: 10px 0;
-      }
-      .quick-actions .btn {
-        flex: 1;
-      }
+
 
       /* Bottom Nav */
       .bottom-nav {
@@ -1056,7 +913,6 @@
 
       /* ===== Dark mode: elemen dengan warna hardcoded ===== */
       html[data-theme="dark"] .card,
-      html[data-theme="dark"] .metric-card,
       html[data-theme="dark"] .list-item,
       html[data-theme="dark"] .modal,
       html[data-theme="dark"] .bottom-nav,
@@ -1082,7 +938,6 @@
         border-color: #5c4a1c;
         color: #ffe0a0;
       }
-      html[data-theme="dark"] .musim-card,
       html[data-theme="dark"] .laba-box {
         background: #1b3324;
         color: #b7e4bc;
@@ -1091,13 +946,7 @@
         background: #3b1e1e;
         color: #ef9a9a;
       }
-      html[data-theme="dark"] .musim-card-switch {
-        background: rgba(183, 228, 188, 0.14);
-        color: #b7e4bc;
-      }
-      html[data-theme="dark"] .musim-progress {
-        background: rgba(183, 228, 188, 0.2);
-      }
+
 
       @media print {
         * {
@@ -1132,7 +981,6 @@
           color: #212121 !important;
         }
         html[data-theme="dark"] .card,
-        html[data-theme="dark"] .metric-card,
         html[data-theme="dark"] .list-item {
           background: white !important;
           color: #212121 !important;
@@ -1158,18 +1006,8 @@
         .metrics-grid {
           gap: 10px;
         }
-        .metric-value {
-          font-size: 17px;
-        }
       }
-      @media (max-width: 380px) {
-        .metric-value {
-          font-size: 13px;
-        }
-        .metric-label {
-          font-size: 10px;
-        }
-      }
+
 
       .chip {
         display: inline-block;
@@ -1208,21 +1046,7 @@
         font-size: 12px;
         line-height: 1.4;
       }
-      .filter-info {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 6px;
-        margin-bottom: 10px;
-        font-size: 12px;
-        color: var(--text-muted);
-      }
-      .filter-info button {
-        color: var(--danger);
-        font-size: 12px;
-        font-weight: 600;
-        padding: 2px 4px;
-      }
+
       .confirm-message {
         font-size: 14px;
         color: var(--text);
@@ -1268,30 +1092,9 @@
   }
 }
 
-/* Bold metric labels */
-.metric-label { font-weight: 700 !important; color: var(--text) !important; }
-.metric-wide .metric-label { font-weight: 700 !important; color: var(--text) !important; }
 
-/* Floating +Catat above bottom nav */
-.quick-actions.floating-actions {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: calc(58px + env(safe-area-inset-bottom));
-  z-index: 45;
-  background: var(--bg);
-  padding: 8px 12px;
-  border-radius: 16px;
-  box-shadow: 0 -4px 12px rgba(0,0,0,0.10);
-  display: flex;
-  gap: 8px;
-}
-.quick-actions.floating-actions .btn { flex: 1; }
-body.in-app .quick-actions.floating-actions { bottom: calc(58px + env(safe-area-inset-bottom)); }
-.quick-actions.floating-actions {
-  animation: none !important;
-  transition: none !important;
-}
+
+
 
 /* Scrollable history list */
 .history-scroll {
@@ -1312,7 +1115,6 @@ body.in-app .quick-actions.floating-actions { bottom: calc(58px + env(safe-area-
 body:has(#page-home:not(.hidden)) { overflow: hidden; height: 100%; }
 body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 
-.quick-actions.floating-actions { animation: none !important; transition: none !important; }
 
 #page-lahan .page-header,
 #page-aktivitas .page-header,
@@ -1339,26 +1141,7 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
 }
 
 
-/* +Catat home: selaraskan posisi & ukuran dengan toolbar Cari/Filter/+Catat */
-.quick-actions.floating-actions {
-  left: 12px !important;
-  right: 12px !important;
-  bottom: calc(50px + env(safe-area-inset-bottom)) !important;
-  z-index: 45 !important;
-  padding: 8px 12px !important;
-  border-radius: 16px !important;
-  box-shadow: 0 -4px 12px rgba(0,0,0,0.10) !important;
-  background: var(--bg) !important;
-  display: flex !important;
-  gap: 8px !important;
-  animation: none !important;
-  transition: none !important;
-}
-.quick-actions.floating-actions .btn {
-  flex: 1 !important;
-  min-width: 0 !important;
-  white-space: nowrap !important;
-}
+
 
 /* Cari/Filter/+Catat: perbesar mirip +Catat home */
 #page-lahan .page-header .btn-sm,
