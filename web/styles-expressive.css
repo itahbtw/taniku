@@ -223,9 +223,6 @@ body:has(#page-home:not(.hidden)) .app-main {
 .header-actions[hidden] {
   display: none !important;
 }
-.app-main {
-  padding: 12px 12px 96px;
-}
 .page-title {
   font-size: 30px;
   font-weight: 700;
@@ -244,10 +241,6 @@ body:has(#page-home:not(.hidden)) .app-main {
 #panenList .list-item,
 #saprotanList .list-item {
   margin: 0;
-}
-.card,
-.list-item {
-  padding: 12px;
 }
 .grouped-single {
   border-radius: 24px;

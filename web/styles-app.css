@@ -49,9 +49,6 @@
 #page-panen {
   padding-bottom: 176px;
 }
-.history-scroll {
-  padding-bottom: 92px;
-}
 
 /* ---------- Kartu musim aktif (grid tile) ---------- */
 .musim-grid {
@@ -61,11 +58,7 @@
   margin-bottom: 12px;
 }
 .musim-tile {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   padding: 14px;
-  box-shadow: var(--shadow);
   min-width: 0;
   min-height: 108px;
 }
@@ -105,7 +98,6 @@
   z-index: 1;
 }
 .musim-tile-click {
-  cursor: pointer;
   transition: transform 0.12s ease, box-shadow 0.18s ease;
 }
 .musim-tile-click:hover {
@@ -202,7 +194,6 @@
 .metrics-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
 }
 
 
