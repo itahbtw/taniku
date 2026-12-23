@@ -21,16 +21,6 @@
 }
 
 /* ---------- Navigasi pill mengambang ---------- */
-.bottom-nav {
-  left: 16px;
-  right: 16px;
-  bottom: calc(10px + env(safe-area-inset-bottom));
-  border-radius: 26px;
-  border: 1px solid var(--border);
-  padding: 7px 8px;
-  justify-content: space-between;
-  box-shadow: 0 10px 30px rgba(10, 30, 15, 0.16);
-}
 @property --nav-p {
   syntax: "<number>";
   inherits: true;
@@ -38,45 +28,19 @@
 }
 .nav-item {
   --nav-p: 0;
-  flex: 0 0 auto;
-  flex-direction: row;
-  gap: calc(6px * var(--nav-p));
-  padding: 9px calc(11px + 3px * var(--nav-p));
   margin: 0;
-  border-radius: 999px;
-  font-size: 12px;
   font-weight: 600;
-  transition:
-    --nav-p 240ms cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 240ms cubic-bezier(0.4, 0, 0.2, 1),
-    color 240ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 .nav-item.active {
   --nav-p: 1;
-  background: var(--primary-bg);
 }
 .nav-item > span:last-child {
-  display: inline-block;
-  overflow: hidden;
   white-space: nowrap;
-  max-width: calc(90px * var(--nav-p));
-  opacity: clamp(0, calc((var(--nav-p) - 0.3) / 0.7), 1);
-}
-.nav-icon {
-  width: 22px;
-  height: 22px;
 }
 .nav-item.active .nav-icon {
-  width: 22px;
-  height: 22px;
-  background: none;
   border-radius: 0;
 }
 
-/* Ruang untuk nav mengambang yang lebih tinggi */
-.app {
-  padding-bottom: calc(104px + env(safe-area-inset-bottom));
-}
 #page-home {
   padding-bottom: 176px;
 }
