@@ -260,7 +260,7 @@
   width: 36px;
   height: 4px;
   margin: 0 auto 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--border);
 }
 .modal-header {
@@ -415,7 +415,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 }
 .home-fab-action {
   padding: 10px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--card);
   color: var(--text);
   font-weight: 700;
@@ -451,7 +451,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 #aktivitasList > .card,
 #panenList > .card {
   margin-bottom: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
 }
 #recentAktivitas .history-item:only-child,
 #lahanList > .card:only-child,
@@ -487,7 +487,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 /* Radius toolbar dan tombol aksi konsisten. */
 .page-header .btn,
 .page-header .btn-sm {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 .search-clear {
   border-radius: 50%;
@@ -510,7 +510,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 #page-panen .page-header .btn-sm,
 #page-saprotan .page-header .btn,
 #page-saprotan .page-header .btn-sm {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 /* Aksi edit/hapus memakai ikon Material, bukan emoji. */
@@ -536,7 +536,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 
 /* FAB utama bulat dan ikon aksi ikut warna tema. */
 .home-fab {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 .home-fab-action {
   display: inline-flex;
@@ -555,7 +555,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 /* Radius kartu berkelompok harus menang atas aturan !important lama. */
 #activeMusimCard .musim-tile {
   padding: 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
 }
 #activeMusimCard .musim-tile:first-child {
   border-radius: 28px 28px 6px 6px;
@@ -590,7 +590,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 #panenList > .list-item,
 #saprotanList > .list-item {
   margin-bottom: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
 }
 #aktivitasList > .list-item:first-child,
 #panenList > .list-item:first-child,

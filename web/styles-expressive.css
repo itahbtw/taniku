@@ -46,7 +46,7 @@ html[data-theme="dark"] {
   border: 0;
   box-shadow: none;
 }
-.card { border-radius: 28px; }
+.card { border-radius: var(--radius-xl); }
 .list-item,
 .musim-tile,
 .menu-item { border-radius: var(--radius-xs); }
@@ -65,7 +65,7 @@ html[data-theme="dark"] {
 .header-search {
   border: 0;
   background: var(--surface-high);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 18px;
   font-size: 15px;
 }
@@ -107,7 +107,7 @@ html[data-theme="dark"] {
   height: 32px;
   transform: translateX(-50%) scaleX(0.55);
   opacity: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--primary-bg);
   transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease;
   z-index: 0;
@@ -197,7 +197,7 @@ body:has(#page-home:not(.hidden)) .app-main {
   height: 32px;
   transform: translateX(-50%) scale(0.7);
   opacity: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--primary-bg);
   transition:
     transform 240ms cubic-bezier(0.2, 0, 0, 1),
@@ -304,7 +304,7 @@ body:has(#page-home:not(.hidden)) .app-main {
   gap: 4px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
   padding: 4px 8px;
   margin: 2px 0 6px;
 }
@@ -317,7 +317,7 @@ body:has(#page-home:not(.hidden)) .app-main {
   color: var(--text);
 }
 .saprotan-bar {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
   margin-top: 6px;
 }
@@ -327,7 +327,7 @@ html[data-theme="dark"] .saprotan-bar {
 .saprotan-bar > span {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--primary);
 }
 .saprotan-bar.low > span {
@@ -345,7 +345,7 @@ html[data-theme="dark"] .saprotan-bar {
 .modal-handle {
   width: 36px;
   height: 4px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--border);
   margin: 10px auto 2px;
 }
