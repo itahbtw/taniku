@@ -407,16 +407,16 @@ html[data-amoled="1"] {
   flex: 1;
 }
 .modal-delete .action-icon {
-  background-color: var(--danger) !important;
+  background-color: var(--danger);
 }
 .sel-delete .action-icon {
-  background-color: var(--danger) !important;
+  background-color: var(--danger);
 }
 .list-item-amount.expense {
-  color: var(--danger) !important;
+  color: var(--danger);
 }
 .list-item-amount.income {
-  color: var(--success) !important;
+  color: var(--success);
 }
 /* Nominal harga selalu mepet ke tepi kanan kartu */
 .list-item-top {
