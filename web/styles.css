@@ -117,7 +117,6 @@
       .btn {
         padding: 9px 14px;
         border-radius: var(--radius-sm);
-        font-weight: 600;
         font-size: 14px;
         transition: all 0.15s;
         display: inline-flex;
@@ -227,14 +226,10 @@
         border-bottom: none;
       }
       .header-brand {
-        font-size: 18px;
         font-weight: 700;
-        letter-spacing: -0.3px;
         display: flex;
         align-items: center;
         background: none;
-        color: var(--primary);
-        -webkit-text-fill-color: var(--primary);
         padding: 0;
         cursor: pointer;
       }
@@ -266,14 +261,8 @@
         flex: 1 1 auto;
         width: 100%;
         min-width: 0;
-        height: 32px;
-        padding: 0 10px;
-        font-size: 13px;
-        /* sama dengan radius tombol Filter / +Catat / +Lahan */
-        border-radius: 8px;
       }
       .page-header .btn-sm {
-        height: 32px;
         flex: 0 0 auto;
       }
       .page-header .btn-add-compact {
@@ -1131,7 +1120,6 @@ body:has(#page-home:not(.hidden)) .app-main { overflow: hidden; }
   height: 38px !important;
   font-size: 14px !important;
   padding: 0 12px !important;
-  border-radius: 8px !important;
 }
 #page-lahan .page-header .form-input,
 #page-aktivitas .page-header .form-input,

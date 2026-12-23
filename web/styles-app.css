@@ -501,8 +501,7 @@ html[data-theme="dark"] .btn-tonal-warning {
 
 /* Radius toolbar dan tombol aksi konsisten. */
 .page-header .btn,
-.page-header .btn-sm,
-.header-search {
+.page-header .btn-sm {
   border-radius: 999px !important;
 }
 .search-clear {
