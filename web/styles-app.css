@@ -250,7 +250,6 @@
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 12px;
   margin-bottom: 8px;
   box-shadow: var(--shadow);
 }
@@ -263,19 +262,6 @@
   align-items: center;
   justify-content: center;
   font-size: 17px;
-  background: var(--primary-bg);
-}
-.history-aktivitas .history-icon {
-  background: rgba(197, 55, 47, 0.1);
-}
-.history-panen .history-icon {
-  background: rgba(178, 106, 0, 0.12);
-}
-.history-jual .history-icon {
-  background: var(--primary-bg);
-}
-.history-lahan .history-icon {
-  background: rgba(33, 150, 243, 0.12);
 }
 .history-item .list-item-main {
   flex: 1;
@@ -305,15 +291,6 @@
 }
 .history-lahan .list-item-amount {
   color: var(--text-muted);
-}
-html[data-theme="dark"] .history-aktivitas .history-icon {
-  background: rgba(255, 107, 97, 0.14);
-}
-html[data-theme="dark"] .history-panen .history-icon {
-  background: rgba(231, 200, 122, 0.14);
-}
-html[data-theme="dark"] .history-lahan .history-icon {
-  background: rgba(100, 181, 246, 0.14);
 }
 
 /* ---------- Modal sebagai bottom sheet ---------- */
@@ -400,7 +377,6 @@ html[data-theme="dark"] .btn-tonal-warning {
   height: 28px;
   margin: 0;
   padding: 0;
-  border-radius: 50%;
   color: var(--text-muted);
   font-size: 20px;
   line-height: 1;
@@ -499,7 +475,6 @@ html[data-theme="dark"] .btn-tonal-warning {
 .home-fab {
   width: 56px;
   height: 56px;
-  border-radius: 18px;
   background: var(--primary);
   color: var(--card);
   font-size: 28px;
@@ -521,18 +496,6 @@ html[data-theme="dark"] .btn-tonal-warning {
 #activeMusimCard .musim-grid {
   gap: 2px;
 }
-#activeMusimCard .musim-tile {
-  border-radius: var(--radius-xs);
-}
-#activeMusimCard .musim-tile:first-child {
-  border-radius: 28px 28px 6px 6px;
-}
-#activeMusimCard .musim-tile:nth-child(4) {
-  border-radius: 6px 6px 6px 28px;
-}
-#activeMusimCard .musim-tile:nth-child(5) {
-  border-radius: 6px 6px 28px 6px;
-}
 
 #recentAktivitas .history-item,
 #lahanList > .card,
@@ -541,18 +504,6 @@ html[data-theme="dark"] .btn-tonal-warning {
   margin-bottom: 2px !important;
   border-radius: 6px !important;
 }
-#recentAktivitas .history-item:first-child,
-#lahanList > .card:first-child,
-#aktivitasList > .card:first-child,
-#panenList > .card:first-child {
-  border-radius: 24px 24px 6px 6px !important;
-}
-#recentAktivitas .history-item:last-child,
-#lahanList > .card:last-child,
-#aktivitasList > .card:last-child,
-#panenList > .card:last-child {
-  border-radius: 6px 6px 24px 24px !important;
-}
 #recentAktivitas .history-item:only-child,
 #lahanList > .card:only-child,
 #aktivitasList > .card:only-child,
@@ -560,11 +511,6 @@ html[data-theme="dark"] .btn-tonal-warning {
   border-radius: 24px !important;
 }
 
-.home-fab-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
 .home-fab-action img {
   width: 20px;
   height: 20px;
