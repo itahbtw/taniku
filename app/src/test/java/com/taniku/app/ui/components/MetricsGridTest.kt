@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Payments
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -81,5 +82,45 @@ class MetricsGridTest {
         (0..5).forEach { compose.onNodeWithTag("metric-$it").assertIsDisplayed() }
         assertWidth(0, 159.dp)
         assertWidth(5, 159.dp)
+    }
+
+    private fun assertShape(index: Int, count: Int, topStart: Float, topEnd: Float, bottomEnd: Float, bottomStart: Float) {
+        val expected = RoundedCornerShape(topStart.dp, topEnd.dp, bottomEnd.dp, bottomStart.dp)
+        assertEquals("kartu #$index dari $count", expected, groupedMetricShape(index, count))
+    }
+
+    @Test
+    fun `bentuk grup satu kartu kedua sudut bawah 28`() {
+        assertShape(0, 1, 6f, 6f, 28f, 28f)
+    }
+
+    @Test
+    fun `bentuk grup dua kartu sudut luar bawah 28`() {
+        assertShape(0, 2, 6f, 6f, 6f, 28f)
+        assertShape(1, 2, 6f, 6f, 28f, 6f)
+    }
+
+    @Test
+    fun `bentuk grup tiga kartu terakhir melebar penuh`() {
+        assertShape(0, 3, 6f, 6f, 6f, 6f)
+        assertShape(1, 3, 6f, 6f, 6f, 6f)
+        assertShape(2, 3, 6f, 6f, 28f, 28f)
+    }
+
+    @Test
+    fun `bentuk grup empat kartu sudut luar bawah 28`() {
+        assertShape(0, 4, 6f, 6f, 6f, 6f)
+        assertShape(1, 4, 6f, 6f, 6f, 6f)
+        assertShape(2, 4, 6f, 6f, 6f, 28f)
+        assertShape(3, 4, 6f, 6f, 28f, 6f)
+    }
+
+    @Test
+    fun `bentuk grup lima dan enam kartu baris terakhir`() {
+        assertShape(2, 5, 6f, 6f, 6f, 6f)
+        assertShape(4, 5, 6f, 6f, 28f, 28f)
+        assertShape(4, 6, 6f, 6f, 6f, 28f)
+        assertShape(5, 6, 6f, 6f, 28f, 6f)
+        assertShape(0, 6, 6f, 6f, 6f, 6f)
     }
 }
