@@ -56,10 +56,10 @@ html[data-theme="dark"] {
 #aktivitasList,
 #panenList,
 #saprotanList,
-.menu-list { gap: 2px; }
+.menu-list { gap: var(--space-2); }
 .menu-list > .menu-item:first-child { border-radius: 24px 24px 6px 6px; }
 .menu-list > .menu-item:last-child { border-radius: 6px 6px 24px 24px; }
-.history-scroll .list-item { margin-bottom: 2px; }
+.history-scroll .list-item { margin-bottom: var(--space-2); }
 
 /* Kolom pencarian dan tombol aksi utama. */
 .header-search {
@@ -67,7 +67,7 @@ html[data-theme="dark"] {
   background: var(--surface-high);
   border-radius: var(--radius-pill);
   padding: 0 18px;
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 
 /* Navigasi bawah gaya NavigationBar M3. */
@@ -139,7 +139,7 @@ html[data-theme="dark"] {
 .theme-caption {
   margin: 0 4px 8px;
   color: var(--primary);
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 700;
 }
 
@@ -157,7 +157,7 @@ body:has(#page-home:not(.hidden)) .app-main {
 .history-scroll {
   max-height: none;
   overflow: visible;
-  padding-bottom: 8px;
+  padding-bottom: var(--space-8);
 }
 
 
@@ -255,7 +255,7 @@ body:has(#page-home:not(.hidden)) .app-main {
   margin: 0;
 }
 .grouped-single {
-  border-radius: 24px;
+  border-radius: var(--radius-ml);
 }
 .grouped-first {
   border-radius: 24px 24px 4px 4px;
@@ -273,7 +273,7 @@ body:has(#page-home:not(.hidden)) .app-main {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-12);
 }
 .list-item-main {
   min-width: 0;
@@ -282,27 +282,27 @@ body:has(#page-home:not(.hidden)) .app-main {
   flex-shrink: 0;
 }
 .list-item-title {
-  font-size: 15px;
+  font-size: var(--text-lg);
   font-weight: 600;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-6);
   flex-wrap: wrap;
 }
 .list-item-sub {
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 19px;
 }
 .list-item-sub.low-stock {
   color: var(--danger);
 }
 .list-item-unit {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   text-align: right;
 }
 .upah-sub {
-  font-size: 12px;
+  font-size: var(--text-xs);
   color: var(--text-muted);
   text-align: right;
 }
@@ -313,7 +313,7 @@ body:has(#page-home:not(.hidden)) .app-main {
 .selection-bar {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--space-4);
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -323,7 +323,7 @@ body:has(#page-home:not(.hidden)) .app-main {
 .selection-bar .sel-count {
   flex: 1;
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--text-lg);
 }
 .selection-bar .icon-btn {
   color: var(--text);
@@ -331,7 +331,7 @@ body:has(#page-home:not(.hidden)) .app-main {
 .saprotan-bar {
   border-radius: var(--radius-pill);
   overflow: hidden;
-  margin-top: 6px;
+  margin-top: var(--space-6);
 }
 html[data-theme="dark"] .saprotan-bar {
   background: #202a21;
@@ -363,8 +363,8 @@ html[data-theme="dark"] .saprotan-bar {
 }
 .modal .form-group {
   position: relative;
-  margin-bottom: 4px;
-  padding-top: 8px;
+  margin-bottom: var(--space-4);
+  padding-top: var(--space-8);
 }
 .modal .form-group .form-label {
   position: absolute;
@@ -372,7 +372,7 @@ html[data-theme="dark"] .saprotan-bar {
   left: 10px;
   background: var(--card);
   padding: 0 4px;
-  font-size: 12px;
+  font-size: var(--text-xs);
   font-weight: 600;
   line-height: 16px;
   color: var(--text-muted);
@@ -386,8 +386,8 @@ html[data-theme="dark"] .saprotan-bar {
 .modal .form-input,
 .modal .form-select {
   min-height: 52px;
-  padding-top: 12px;
-  padding-bottom: 8px;
+  padding-top: var(--space-12);
+  padding-bottom: var(--space-8);
 }
 .modal .form-textarea {
   min-height: 84px;
@@ -407,7 +407,7 @@ html[data-amoled="1"] {
   color: var(--danger);
 }
 .form-hint {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .filter-round.has-filter {
@@ -565,7 +565,7 @@ html[data-theme="dark"] .bottom-nav {
 .coach-highlight {
   position: fixed;
   z-index: 300;
-  border-radius: 24px;
+  border-radius: var(--radius-ml);
   box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.62);
   outline: 2px solid var(--primary);
   pointer-events: none;
@@ -578,7 +578,7 @@ html[data-theme="dark"] .bottom-nav {
   background: var(--surface-high);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  padding: 14px;
+  padding: var(--space-14);
 }
 .coach-card h3 {
   margin: 0 0 6px;
@@ -586,14 +586,14 @@ html[data-theme="dark"] .bottom-nav {
 }
 .coach-body {
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: var(--text-md);
   line-height: 1.45;
 }
 .coach-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: 12px;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
 }
 .coach-count {
   color: var(--text-muted);
