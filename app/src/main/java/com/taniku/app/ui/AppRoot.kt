@@ -447,70 +447,32 @@ private fun MainScaffold(
         )
     }
 
-    if (pendingExport) {
-        BackupPasswordDialog(
-            title = "Cadangkan Data",
-            message = "Isi kata sandi jika file cadangan ingin dikunci. Kosongkan untuk file biasa.",
-            onConfirm = { password ->
-                backupPassword = password
-                pendingExport = false
-                val name = "taniku-cadangan-" +
-                    SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".json"
-                exportLauncher.launch(name)
-            },
-            onDismiss = { pendingExport = false },
-        )
-    }
-    pendingImportRaw?.let { raw ->
-        BackupPasswordDialog(
-            title = "Pulihkan Cadangan",
-            message = "Masukkan kata sandi cadangan jika file terkunci.",
-            error = backupError,
-            onErrorChange = { backupError = null },
-            onConfirm = { password ->
-                try {
-                    pendingImport = Triple(raw, repo.inspectBackup(raw, password), password)
-                    pendingImportRaw = null
-                    backupError = null
-                } catch (e: BackupException) {
-                    // Snackbar berada di belakang dialog modal; tampilkan di dialog.
-                    backupError = e.message ?: "File cadangan tidak valid"
-                }
-            },
-            onDismiss = { pendingImportRaw = null; backupError = null },
-        )
-    }
-    pendingImport?.let { (raw, preview, password) ->
-        val tanggal = remember(preview.exportedAt) {
-            if (preview.exportedAt > 0) {
-                SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("id-ID"))
-                    .format(Date(preview.exportedAt))
+    BackupDialogs(
+        repo = repo,
+        pendingExport = pendingExport,
+        pendingImportRaw = pendingImportRaw,
+        pendingImport = pendingImport,
+        backupError = backupError,
+        onExportPassword = { password ->
+            backupPassword = password
+            pendingExport = false
+            val name = "taniku-cadangan-" +
+                SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".json"
+            exportLauncher.launch(name)
+        },
+        onExportDismiss = { pendingExport = false },
+        onImportResolved = { pendingImport = it; pendingImportRaw = null; backupError = null },
+        onImportRawChange = { pendingImportRaw = it },
+        onBackupErrorChange = { backupError = it },
+        onRestoreConfirm = { raw, password ->
+            val error = repo.importBackup(raw, password)
+            if (error != null) {
+                repo.message(error, ToastType.ERROR)
             } else {
-                "-"
+                repo.message("Data dipulihkan", ToastType.SUCCESS)
             }
-        }
-        ConfirmDialog(
-            title = "Pulihkan Cadangan?",
-            message = buildString {
-                append("Cadangan dibuat ").append(tanggal)
-                if (preview.versionName.isNotBlank()) append(" (versi ").append(preview.versionName).append(")")
-                if (preview.accountEmail.isNotBlank()) append("\nAkun: ").append(preview.accountEmail)
-                append("\nIsi: ").append(preview.lahan).append(" lahan, ").append(preview.musim)
-                    .append(" musim, ").append(preview.aktivitas).append(" aktivitas, ")
-                    .append(preview.panen).append(" panen.")
-                append("\n\nIsi cadangan akan digabung dengan data akun yang sedang aktif, lalu disinkronkan.")
-            },
-            confirmText = "Pulihkan",
-            onConfirm = {
-                val error = repo.importBackup(raw, password)
-                if (error != null) {
-                    repo.message(error, ToastType.ERROR)
-                } else {
-                    repo.message("Data dipulihkan", ToastType.SUCCESS)
-                }
-                pendingImport = null
-            },
-            onDismiss = { pendingImport = null },
-        )
-    }
+            pendingImport = null
+        },
+        onRestoreDismiss = { pendingImport = null },
+    )
 }
