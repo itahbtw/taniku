@@ -81,6 +81,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
+import com.taniku.app.ui.components.selectedCardBorderWidth
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
@@ -217,7 +218,7 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(cardShape)
-                        .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, cardShape) else Modifier)
+                        .then(Modifier.border(selectedCardBorderWidth(isSelected), MaterialTheme.colorScheme.primary, cardShape))
                         .combinedClickable(
                             onClick = {
                                 if (selectionMode) {

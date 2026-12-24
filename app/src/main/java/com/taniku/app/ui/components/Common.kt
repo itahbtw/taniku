@@ -59,6 +59,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -81,6 +82,10 @@ import androidx.compose.ui.unit.Velocity
 import com.taniku.app.data.today
 
 // ============ FORMAT ============
+
+/** Lebar border kartu daftar terpilih: 2dp bila terpilih, 0dp (tanpa border) bila tidak. */
+fun selectedCardBorderWidth(selected: Boolean): Dp =
+    if (selected) 2.dp else 0.dp
 
 /** Tambahkan teks angka dengan bobot semibold ke AnnotatedString;
  *  ukuran huruf tidak berubah, hanya angkanya yang lebih menonjol. */

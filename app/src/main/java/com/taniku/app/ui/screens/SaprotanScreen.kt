@@ -74,6 +74,7 @@ import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
 import com.taniku.app.ui.components.parseNumberOrNull
 import com.taniku.app.ui.components.Chip
+import com.taniku.app.ui.components.selectedCardBorderWidth
 import com.taniku.app.data.formatTanggal
 
 private val KATEGORI_SAPROTAN = listOf("Pupuk", "Pestisida", "Benih", "Alat", "Lainnya")
@@ -184,7 +185,7 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(cardShape)
-                        .then(if (isSelected) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, cardShape) else Modifier)
+                        .then(Modifier.border(selectedCardBorderWidth(isSelected), MaterialTheme.colorScheme.primary, cardShape))
                         .combinedClickable(
                             onClick = {
                                 if (selectionMode) {
