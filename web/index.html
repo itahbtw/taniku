@@ -66,7 +66,7 @@
         <button
           type="button"
           class="header-brand"
-          onclick="navigate('home')"
+          data-action="navigate" data-page="home"
           aria-label="Beranda Taniku"
           title="Beranda Taniku"
         >
@@ -93,7 +93,7 @@
           <button
             type="button"
             class="header-icon-button"
-            onclick="openDataModal()"
+            data-action="call" data-fn="openDataModal"
             aria-label="Cadangkan dan pulihkan data"
             title="Cadangkan dan pulihkan data"
             id="dataButton"
@@ -106,7 +106,7 @@
             type="button"
             class="header-icon-button"
             id="themeButton"
-            onclick="toggleTheme()"
+            data-action="call" data-fn="toggleTheme"
             aria-label="Aktifkan mode gelap"
             title="Aktifkan mode gelap"
           >
@@ -117,7 +117,7 @@
           <button
             type="button"
             class="header-icon-button header-avatar-button"
-            onclick="openAccountModal()"
+            data-action="call" data-fn="openAccountModal"
             aria-label="Akun dan Sinkronisasi"
             title="Akun dan Sinkronisasi"
             id="accountButton"
@@ -133,7 +133,7 @@
           type="button"
           class="header-icon-button"
           id="menuButton"
-          onclick="openAppMenu()"
+          data-action="call" data-fn="openAppMenu"
           aria-label="Menu"
           title="Menu"
         >
@@ -156,12 +156,12 @@
           <div id="recentAktivitas" class="history-scroll"></div>
           <div class="home-fab-root">
             <div id="homeFabActions" class="home-fab-actions hidden">
-              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openLahanModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-landscape.svg')"></span>Lahan</button>
-              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openAktivitasModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-description.svg')"></span>Aktivitas</button>
-              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openPanenModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-agriculture.svg')"></span>Panen</button>
-              <button type="button" class="home-fab-action" onclick="toggleHomeFab(); openSaprotanModal()"><span class="fab-action-icon" style="--icon:url('img/icons/filled-inventory_2.svg')"></span>Saprotan</button>
+              <button type="button" class="home-fab-action" data-action="home-fab-open" data-fn="openLahanModal"><span class="fab-action-icon" style="--icon:url('img/icons/filled-landscape.svg')"></span>Lahan</button>
+              <button type="button" class="home-fab-action" data-action="home-fab-open" data-fn="openAktivitasModal"><span class="fab-action-icon" style="--icon:url('img/icons/filled-description.svg')"></span>Aktivitas</button>
+              <button type="button" class="home-fab-action" data-action="home-fab-open" data-fn="openPanenModal"><span class="fab-action-icon" style="--icon:url('img/icons/filled-agriculture.svg')"></span>Panen</button>
+              <button type="button" class="home-fab-action" data-action="home-fab-open" data-fn="openSaprotanModal"><span class="fab-action-icon" style="--icon:url('img/icons/filled-inventory_2.svg')"></span>Saprotan</button>
             </div>
-            <button type="button" class="home-fab" id="homeFab" aria-label="Catat cepat" onclick="toggleHomeFab()">
+            <button type="button" class="home-fab" id="homeFab" aria-label="Catat cepat" data-action="call" data-fn="toggleHomeFab">
               <span>+</span>
             </button>
           </div>
@@ -173,12 +173,12 @@
           <div class="page-header">
             <div style="display:flex; gap:6px; flex:1;">
               <div class="search-wrap">
-                <input class="form-input header-search" id="searchLahan" type="search" placeholder="Cari lahan..." oninput="setSearch('lahan', this.value)">
-                <button type="button" class="search-clear" aria-label="Hapus pencarian" onclick="clearSearch('lahan')">×</button>
+                <input class="form-input header-search" id="searchLahan" type="search" placeholder="Cari lahan..." data-input="set-search" data-page="lahan">
+                <button type="button" class="search-clear" aria-label="Hapus pencarian" data-action="clear-search" data-page="lahan">×</button>
               </div>
-              <button id="lahanFilterBtn" class="btn btn-outline btn-sm" onclick="openLahanListFilter()">Filter</button>
+              <button id="lahanFilterBtn" class="btn btn-outline btn-sm" data-action="call" data-fn="openLahanListFilter">Filter</button>
             </div>
-            <button class="btn btn-primary btn-sm btn-add-compact" onclick="openLahanModal()">
+            <button class="btn btn-primary btn-sm btn-add-compact" data-action="call" data-fn="openLahanModal">
               + Lahan
             </button>
           </div>
@@ -192,19 +192,19 @@
           <div class="page-header">
             <div style="display: flex; gap: 6px; flex:1;">
               <div class="search-wrap">
-                <input class="form-input header-search" id="searchAktivitas" type="search" placeholder="Cari aktivitas..." oninput="setSearch('aktivitas', this.value)">
-                <button type="button" class="search-clear" aria-label="Hapus pencarian" onclick="clearSearch('aktivitas')">×</button>
+                <input class="form-input header-search" id="searchAktivitas" type="search" placeholder="Cari aktivitas..." data-input="set-search" data-page="aktivitas">
+                <button type="button" class="search-clear" aria-label="Hapus pencarian" data-action="clear-search" data-page="aktivitas">×</button>
               </div>
               <button
                 id="aktivitasFilterBtn"
                 class="btn btn-outline btn-sm"
-                onclick="openLahanFilter('aktivitas')"
+                data-action="open-lahan-filter" data-page="aktivitas"
               >
                 Filter
               </button>
               <button
                 class="btn btn-primary btn-sm"
-                onclick="openAktivitasModal()"
+                data-action="call" data-fn="openAktivitasModal"
               >
                 + Catat
               </button>
@@ -220,17 +220,17 @@
           <div class="page-header">
             <div style="display: flex; gap: 6px; flex:1;">
               <div class="search-wrap">
-                <input class="form-input header-search" id="searchPanen" type="search" placeholder="Cari panen..." oninput="setSearch('panen', this.value)">
-                <button type="button" class="search-clear" aria-label="Hapus pencarian" onclick="clearSearch('panen')">×</button>
+                <input class="form-input header-search" id="searchPanen" type="search" placeholder="Cari panen..." data-input="set-search" data-page="panen">
+                <button type="button" class="search-clear" aria-label="Hapus pencarian" data-action="clear-search" data-page="panen">×</button>
               </div>
               <button
                 id="panenFilterBtn"
                 class="btn btn-outline btn-sm"
-                onclick="openLahanFilter('panen')"
+                data-action="open-lahan-filter" data-page="panen"
               >
                 Filter
               </button>
-              <button class="btn btn-primary btn-sm" onclick="openPanenModal()">
+              <button class="btn btn-primary btn-sm" data-action="call" data-fn="openPanenModal">
                 + Catat
               </button>
             </div>
@@ -245,12 +245,12 @@
           <div class="page-header">
             <div style="display:flex; gap:6px; flex:1;">
               <div class="search-wrap">
-                <input class="form-input header-search" id="searchSaprotan" type="search" placeholder="Cari saprotan..." oninput="setSearch('saprotan', this.value)">
-                <button type="button" class="search-clear" aria-label="Hapus pencarian" onclick="clearSearch('saprotan')">×</button>
+                <input class="form-input header-search" id="searchSaprotan" type="search" placeholder="Cari saprotan..." data-input="set-search" data-page="saprotan">
+                <button type="button" class="search-clear" aria-label="Hapus pencarian" data-action="clear-search" data-page="saprotan">×</button>
               </div>
-              <button id="saprotanFilterBtn" class="btn btn-outline btn-sm filter-round" onclick="openSaprotanFilter()">Filter</button>
+              <button id="saprotanFilterBtn" class="btn btn-outline btn-sm filter-round" data-action="call" data-fn="openSaprotanFilter">Filter</button>
             </div>
-            <button class="btn btn-primary btn-sm btn-add-compact" onclick="openSaprotanModal()">
+            <button class="btn btn-primary btn-sm btn-add-compact" data-action="call" data-fn="openSaprotanModal">
               + Item
             </button>
           </div>
@@ -269,14 +269,14 @@
               style="font-size: 18px;"
               aria-label="Keluar dari laporan"
               title="Keluar"
-              onclick="navigate('home')"
+              data-action="navigate" data-page="home"
             >
               ✕
             </button>
             <h1 class="page-title" style="margin: 0;">Laporan</h1>
           </div>
           <div class="page-header no-print">
-            <button class="btn btn-outline btn-sm" onclick="window.print()">
+            <button class="btn btn-outline btn-sm" data-action="print-page">
               🖨 Cetak
             </button>
           </div>
@@ -289,32 +289,32 @@
           class="nav-item active"
           data-page="home"
           aria-current="page"
-          onclick="navigate('home')"
+          data-action="navigate"
         >
           <span class="nav-icon-pair">
             <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-home.svg')"></span>
             <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-home.svg')"></span>
           </span><span>Beranda</span>
         </button>
-        <button class="nav-item" data-page="lahan" onclick="navigate('lahan')">
+        <button class="nav-item" data-page="lahan" data-action="navigate">
           <span class="nav-icon-pair">
             <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-landscape.svg')"></span>
             <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-landscape.svg')"></span>
           </span><span>Lahan</span>
         </button>
-        <button class="nav-item" data-page="aktivitas" onclick="navigate('aktivitas')">
+        <button class="nav-item" data-page="aktivitas" data-action="navigate">
           <span class="nav-icon-pair">
             <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-description.svg')"></span>
             <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-description.svg')"></span>
           </span><span>Aktivitas</span>
         </button>
-        <button class="nav-item" data-page="panen" onclick="navigate('panen')">
+        <button class="nav-item" data-page="panen" data-action="navigate">
           <span class="nav-icon-pair">
             <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-agriculture.svg')"></span>
             <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-agriculture.svg')"></span>
           </span><span>Panen</span>
         </button>
-        <button class="nav-item" data-page="saprotan" onclick="navigate('saprotan')">
+        <button class="nav-item" data-page="saprotan" data-action="navigate">
           <span class="nav-icon-pair">
             <span class="nav-icon nav-icon-filled" style="--icon:url('img/icons/filled-inventory_2.svg')"></span>
             <span class="nav-icon nav-icon-outlined" style="--icon:url('img/icons/outlined-inventory_2.svg')"></span>
