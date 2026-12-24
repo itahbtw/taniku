@@ -14,17 +14,17 @@
         openModal(
           "Filter Saprotan",
           `
-    <form onsubmit="event.preventDefault(); closeModal();">
+    <form data-form="close-only">
       <div class="form-group">
         <label class="form-label">Kategori</label>
-        <select class="form-select" name="kategori" onchange="setSaprotanFilter('kategori', this.value)">
+        <select class="form-select" name="kategori" data-change="set-saprotan-filter" data-arg="kategori">
           <option value="" ${f.kategori === "" ? "selected" : ""}>Semua</option>
           ${kategoriSet.map((k) => `<option value="${escapeHtml(k)}" ${f.kategori === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
         </select>
       </div>
       <div class="form-group">
         <label class="form-label">Stok</label>
-        <select class="form-select" name="stok" onchange="setSaprotanFilter('stok', this.value)">
+        <select class="form-select" name="stok" data-change="set-saprotan-filter" data-arg="stok">
           <option value="" ${f.stok === "" ? "selected" : ""}>Semua</option>
           <option value="menipis" ${f.stok === "menipis" ? "selected" : ""}>Menipis</option>
           <option value="habis" ${f.stok === "habis" ? "selected" : ""}>Habis</option>
@@ -103,14 +103,14 @@
         openModal(
           row ? "Edit Saprotan" : "Tambah Saprotan",
           `
-    <form onsubmit="saveSaprotan(event, ${editId || "null"})">
+    <form data-form="save-saprotan" data-id="${editId || "null"}">
       ${stokSection}      <div class="form-group">
         <label class="form-label">Nama *</label>
         <input class="form-input" name="nama" required maxlength="80" value="${row ? escapeHtml(row.nama) : ""}" placeholder="Contoh: Pupuk Urea">
       </div>
       <div class="form-group">
         <label class="form-label">Kategori</label>
-        <select class="form-select" name="kategori" onchange="updateSaprotanLain()">
+        <select class="form-select" name="kategori" data-change="call-change" data-fn="updateSaprotanLain">
           ${SAPROTAN_KATEGORI.map((k) => `<option ${k === selectedKategori ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
         </select>
         <div class="form-group" id="sapKategoriLainWrap" style="display:${selectedKategori === "Lainnya" ? "" : "none"};margin-top:8px;">
@@ -120,7 +120,7 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Satuan *</label>
-          <select class="form-select" name="satuan" onchange="updateSaprotanLain()">
+          <select class="form-select" name="satuan" data-change="call-change" data-fn="updateSaprotanLain">
             ${[...SAPROTAN_SATUAN, "Lainnya"].map((s) => `<option ${s === selectedSatuan ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
           </select>
           <div class="form-group" id="sapSatuanLainWrap" style="display:${selectedSatuan === "Lainnya" ? "" : "none"};margin-top:8px;">

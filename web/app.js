@@ -1294,7 +1294,7 @@
       <button type="button" class="auth-tab ${register ? "" : "active"}" data-action="set-auth-mode" data-arg="login">Masuk</button>
       <button type="button" class="auth-tab ${register ? "active" : ""}" data-action="set-auth-mode" data-arg="register">Daftar</button>
     </div>
-    <form id="authForm" onsubmit="submitAuth(event)">
+    <form id="authForm" data-form="submit-auth">
       <label class="auth-field">Email
         <input id="authEmail" type="email" autocomplete="email" required placeholder="nama@email.com" />
       </label>
@@ -1333,7 +1333,7 @@
     <div class="card-sub" style="margin-bottom:14px;">
       Masukkan email akun kamu. Kami akan mengirim tautan untuk mengganti kata sandi.
     </div>
-    <form onsubmit="forgotPassword(event)">
+    <form data-form="forgot-password">
       <label class="auth-field">Email
         <input id="forgotEmail" type="email" required autocomplete="email" placeholder="nama@email.com" />
       </label>
@@ -1365,7 +1365,7 @@
           "Ganti Kata Sandi",
           `
     <div class="card-sub" style="margin-bottom:14px;">Masukkan kata sandi baru kamu.</div>
-    <form onsubmit="submitReset(event)">
+    <form data-form="submit-reset">
       <label class="auth-field">Kata sandi baru
         <input id="resetPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" />
       </label>
@@ -1573,7 +1573,7 @@
           "Pengaturan Akun",
           `
     <div class="form-section-title">Ganti kata sandi</div>
-    <form onsubmit="submitChangePassword(event)" style="margin-bottom:18px;">
+    <form data-form="submit-change-password" style="margin-bottom:18px;">
       <label class="auth-field">Kata sandi lama
         <input type="password" name="current_password" required autocomplete="current-password" />
       </label>
@@ -1587,7 +1587,7 @@
     </form>
 
     <div class="form-section-title">Ganti email</div>
-    <form onsubmit="submitChangeEmail(event)" style="margin-bottom:18px;">
+    <form data-form="submit-change-email" style="margin-bottom:18px;">
       <label class="auth-field">Email baru
         <input type="email" name="new_email" required autocomplete="email" placeholder="nama@email.com" />
       </label>
@@ -1659,7 +1659,7 @@
     <div class="card-sub" style="margin-bottom:14px;color:var(--danger);">
       Akun beserta seluruh data di server akan dihapus permanen. Salinan data akun ini di perangkat juga dibersihkan. Tindakan ini tidak bisa dibatalkan.
     </div>
-    <form onsubmit="submitDeleteAccount(event)">
+    <form data-form="submit-delete-account">
       <label class="auth-field">Kata sandi
         <input type="password" name="password" required autocomplete="current-password" />
       </label>
@@ -1789,7 +1789,7 @@
     </div>
     <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" data-action="call" data-fn="exportBackup">Cadangkan data</button>
     <button type="button" class="btn btn-outline" style="width:100%;" data-action="pick-backup-file">Pulihkan data</button>
-    <input id="backupFileInput" type="file" accept="application/json,.json" style="display:none" onchange="handleBackupFile(this)" />
+    <input id="backupFileInput" type="file" accept="application/json,.json" style="display:none" data-change="handle-backup-file" />
     <div class="auth-note">Pemulihan mengganti data yang sedang aktif setelah konfirmasi.</div>`,
         );
       }
@@ -1955,24 +1955,24 @@
           `
     <div class="form-group">
       <label class="form-label">Lokasi</label>
-      <select class="form-select" onchange="setLahanFilter('lokasi', this.value)">
+      <select class="form-select" data-change="set-lahan-filter" data-arg="lokasi">
         <option value="" ${f.lokasi === "" ? "selected" : ""}>Semua lokasi</option>
         ${lokasiOptions}
       </select>
     </div>
     <div class="form-group">
       <label class="form-label">Komoditas</label>
-      <select class="form-select" onchange="setLahanFilter('komoditas', this.value)">
+      <select class="form-select" data-change="set-lahan-filter" data-arg="komoditas">
         <option value="" ${f.komoditas === "" ? "selected" : ""}>Semua komoditas</option>
         ${komoditasList.map((k) => `<option value="${escapeHtml(k)}" ${f.komoditas === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
       </select>
     </div>
     <div class="form-row">
       <label class="auth-field">Min (m²)
-        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMin)}" placeholder="0" oninput="setLahanFilter('luasMin', this.value)">
+        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMin)}" placeholder="0" data-input="set-lahan-filter" data-arg="luasMin">
       </label>
       <label class="auth-field">Maks (m²)
-        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMax)}" placeholder="∞" oninput="setLahanFilter('luasMax', this.value)">
+        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMax)}" placeholder="∞" data-input="set-lahan-filter" data-arg="luasMax">
       </label>
     </div>
     <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" data-action="call" data-fn="resetLahanFilter">Reset filter</button>`
@@ -2343,24 +2343,24 @@
           `
     <div class="form-group">
       <label class="form-label">Lahan</label>
-      <select class="form-select" onchange="setFilterLahan('${page}', this.value)">
+      <select class="form-select" data-change="set-filter-lahan" data-page="${page}">
         <option value="0" ${aktifId === 0 ? "selected" : ""}>Semua lahan</option>
         ${options}
       </select>
     </div>
     <div class="form-group">
       <label class="form-label">Komoditas</label>
-      <select class="form-select" onchange="setKomoditasFilter('${page}', this.value)">
+      <select class="form-select" data-change="set-komoditas-filter" data-page="${page}">
         <option value="" ${aktifKomoditas === "" ? "selected" : ""}>Semua komoditas</option>
         ${komoditasList.map((k) => `<option value="${escapeHtml(k)}" ${aktifKomoditas === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
       </select>
     </div>
     <div class="form-row">
       <label class="auth-field">Dari tanggal
-        <input class="form-input" type="date" value="${escapeHtml(dates.from)}" onchange="setDateFilter('${page}','from',this.value)">
+        <input class="form-input" type="date" value="${escapeHtml(dates.from)}" data-change="set-date-filter" data-page="${page}" data-which="from">
       </label>
       <label class="auth-field">Sampai tanggal
-        <input class="form-input" type="date" value="${escapeHtml(dates.to)}" onchange="setDateFilter('${page}','to',this.value)">
+        <input class="form-input" type="date" value="${escapeHtml(dates.to)}" data-change="set-date-filter" data-page="${page}" data-which="to">
       </label>
     </div>
     <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" data-action="reset-list-filter" data-page="${page}">Reset filter</button>`
@@ -3310,7 +3310,7 @@
     <div class="card">
       <div class="form-group no-print">
         <label class="form-label">Pilih Musim Tanam</label>
-        <select class="form-select" onchange="document.getElementById('laporanPrintArea')._selectedMusimId = parseInt(this.value); kvSet('taniku_report_musim', this.value); renderLaporan();">
+        <select class="form-select" data-change="laporan-musim">
           ${allMusim
             .map((m) => {
               const l = getLahanById(m.lahanId);
@@ -3691,7 +3691,7 @@
         openModal(
           l ? "Edit Lahan" : "Tambah Lahan",
           `
-    <form onsubmit="saveLahan(event, ${editId || "null"})">
+    <form data-form="save-lahan" data-id="${editId || "null"}">
       <div class="form-group">
         <label class="form-label">Nama Lahan *</label>
         <input class="form-input" name="nama" required maxlength="80" value="${l ? escapeHtml(l.nama) : ""}" placeholder="Contoh: Kebun Cabai Wonorejo">
@@ -3818,7 +3818,7 @@
         openModal(
           "Buat Musim Tanam",
           `
-    <form onsubmit="saveMusim(event, ${lahanId})">
+    <form data-form="save-musim" data-id="${lahanId}">
       <div class="form-group">
         <label class="form-label">Lahan</label>
         <input class="form-input" value="${escapeHtml(l.nama)}" disabled>
@@ -3826,7 +3826,7 @@
       <div class="form-group">
         <label class="form-label">Komoditas *</label>
         <select class="form-input form-select" name="komoditas" required
-                onchange="document.getElementById('komoditasLainnyaWrap').classList.toggle('hidden', this.value !== 'Lainnya')">
+                data-change="musim-komoditas-lainnya">
           <option value="" disabled selected>Pilih komoditas</option>
           <option value="Cabai">Cabai</option>
           <option value="Tomat">Tomat</option>
@@ -3980,7 +3980,7 @@
         openModal(
           a ? "Edit Aktivitas" : "Catat Aktivitas",
           `
-    <form onsubmit="saveAktivitas(event, ${editId || "null"})">
+    <form data-form="save-aktivitas" data-id="${editId || "null"}">
       <div class="form-group">
         <label class="form-label">Lahan & Musim *</label>
         <select class="form-select" name="musimId" required>
@@ -3995,7 +3995,7 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Jenis Aktivitas *</label>
-          <select class="form-select" name="jenis" required onchange="updateAktivitasLain()">
+          <select class="form-select" name="jenis" required data-change="call-change" data-fn="updateAktivitasLain">
             ${jenisList.map((j) => `<option ${j === selectedJenis ? "selected" : ""}>${escapeHtml(j)}</option>`).join("")}
           </select>
           <div class="form-group" id="jenisLainWrap" style="display:${selectedJenis === "Lainnya" ? "" : "none"};margin-top:8px;">
@@ -4009,7 +4009,7 @@
       </div>
       <div class="form-group" id="saprotanWrap" style="display:${saprotanRelevan.length ? "" : "none"};">
         <label class="form-label">Saprotan (dari stok)</label>
-        <select class="form-select" name="saprotanId" onchange="updateAktivitasSaprotan()">
+        <select class="form-select" name="saprotanId" data-change="call-change" data-fn="updateAktivitasSaprotan">
           <option value="0">Tidak pakai stok</option>
           ${saprotanRelevan.map((s) => `<option value="${s.id}" ${a && Number(a.saprotanId) === s.id ? "selected" : ""}>${escapeHtml(s.nama)} — stok ${formatAngka(stokTersediaUntukItem(s, a))} ${escapeHtml(s.satuan)}</option>`).join("")}
         </select>
@@ -4021,14 +4021,14 @@
         </div>
         <div class="form-group">
           <label class="form-label">Jumlah</label>
-          <input class="form-input" name="jumlah" type="number" inputmode="decimal" min="0" step="0.1" oninput="updateAktivitasSaprotan()" value="${a && a.jumlah ? a.jumlah : ""}" placeholder="25">
+          <input class="form-input" name="jumlah" type="number" inputmode="decimal" min="0" step="0.1" data-input="call-input" data-fn="updateAktivitasSaprotan" value="${a && a.jumlah ? a.jumlah : ""}" placeholder="25">
         </div>
       </div>
       <div id="stokInfo" class="form-hint" style="display:none;margin-top:4px;"></div>
       <div class="form-row" id="satuanKategoriRow">
         <div class="form-group">
           <label class="form-label">Satuan</label>
-          <select class="form-select" name="satuan" onchange="updateAktivitasLain()">
+          <select class="form-select" name="satuan" data-change="call-change" data-fn="updateAktivitasLain">
             ${[...satuanList, "Lainnya"].map((s) => `<option ${s === selectedSatuan ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
           </select>
           <div class="form-group" id="satuanLainWrap" style="display:${selectedSatuan === "Lainnya" ? "" : "none"};margin-top:8px;">
@@ -4037,7 +4037,7 @@
         </div>
         <div class="form-group" id="kategoriGroup">
           <label class="form-label">Kategori Biaya *</label>
-          <select class="form-select" name="kategori" required onchange="updateAktivitasLain()">
+          <select class="form-select" name="kategori" required data-change="call-change" data-fn="updateAktivitasLain">
             ${kategoriList.map((k) => `<option ${k === selectedKategori ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
           </select>
           <div class="form-group" id="kategoriLainWrap" style="display:${selectedKategori === "Lainnya" ? "" : "none"};margin-top:8px;">
@@ -4322,17 +4322,17 @@
         openModal(
           "Filter Saprotan",
           `
-    <form onsubmit="event.preventDefault(); closeModal();">
+    <form data-form="close-only">
       <div class="form-group">
         <label class="form-label">Kategori</label>
-        <select class="form-select" name="kategori" onchange="setSaprotanFilter('kategori', this.value)">
+        <select class="form-select" name="kategori" data-change="set-saprotan-filter" data-arg="kategori">
           <option value="" ${f.kategori === "" ? "selected" : ""}>Semua</option>
           ${kategoriSet.map((k) => `<option value="${escapeHtml(k)}" ${f.kategori === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
         </select>
       </div>
       <div class="form-group">
         <label class="form-label">Stok</label>
-        <select class="form-select" name="stok" onchange="setSaprotanFilter('stok', this.value)">
+        <select class="form-select" name="stok" data-change="set-saprotan-filter" data-arg="stok">
           <option value="" ${f.stok === "" ? "selected" : ""}>Semua</option>
           <option value="menipis" ${f.stok === "menipis" ? "selected" : ""}>Menipis</option>
           <option value="habis" ${f.stok === "habis" ? "selected" : ""}>Habis</option>
@@ -4411,14 +4411,14 @@
         openModal(
           row ? "Edit Saprotan" : "Tambah Saprotan",
           `
-    <form onsubmit="saveSaprotan(event, ${editId || "null"})">
+    <form data-form="save-saprotan" data-id="${editId || "null"}">
       ${stokSection}      <div class="form-group">
         <label class="form-label">Nama *</label>
         <input class="form-input" name="nama" required maxlength="80" value="${row ? escapeHtml(row.nama) : ""}" placeholder="Contoh: Pupuk Urea">
       </div>
       <div class="form-group">
         <label class="form-label">Kategori</label>
-        <select class="form-select" name="kategori" onchange="updateSaprotanLain()">
+        <select class="form-select" name="kategori" data-change="call-change" data-fn="updateSaprotanLain">
           ${SAPROTAN_KATEGORI.map((k) => `<option ${k === selectedKategori ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
         </select>
         <div class="form-group" id="sapKategoriLainWrap" style="display:${selectedKategori === "Lainnya" ? "" : "none"};margin-top:8px;">
@@ -4428,7 +4428,7 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Satuan *</label>
-          <select class="form-select" name="satuan" onchange="updateSaprotanLain()">
+          <select class="form-select" name="satuan" data-change="call-change" data-fn="updateSaprotanLain">
             ${[...SAPROTAN_SATUAN, "Lainnya"].map((s) => `<option ${s === selectedSatuan ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
           </select>
           <div class="form-group" id="sapSatuanLainWrap" style="display:${selectedSatuan === "Lainnya" ? "" : "none"};margin-top:8px;">
@@ -4680,7 +4680,7 @@
         openModal(
           p ? "Edit Panen & Penjualan" : "Catat Panen & Penjualan",
           `
-    <form onsubmit="savePanen(event, ${editId || "null"})" id="panenForm">
+    <form data-form="save-panen" data-id="${editId || "null"}" id="panenForm">
       <div class="form-group">
         <label class="form-label">Lahan & Musim *</label>
         <select class="form-select" name="musimId" required>
@@ -4696,16 +4696,16 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Tanggal Panen *</label>
-          <input class="form-input" name="tglPanen" type="date" required value="${p ? p.tglPanen : today()}" max="${today()}" onchange="syncSaleDates()">
+          <input class="form-input" name="tglPanen" type="date" required value="${p ? p.tglPanen : today()}" max="${today()}" data-change="call-change" data-fn="syncSaleDates">
         </div>
         <div class="form-group">
           <label class="form-label">Kuantitas *</label>
-          <input class="form-input" name="kuantitas" type="number" inputmode="decimal" min="0.1" step="0.1" required value="${p ? p.kuantitas : ""}" placeholder="1000" id="panenQty" oninput="updateJualSummary()">
+          <input class="form-input" name="kuantitas" type="number" inputmode="decimal" min="0.1" step="0.1" required value="${p ? p.kuantitas : ""}" placeholder="1000" id="panenQty" data-input="call-input" data-fn="updateJualSummary">
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">Satuan *</label>
-        <select class="form-select" name="satuan" required onchange="syncSaleUnits()" ${hasSales ? "disabled" : ""}>
+        <select class="form-select" name="satuan" required data-change="call-change" data-fn="syncSaleUnits" ${hasSales ? "disabled" : ""}>
           ${satuanList.map((s) => `<option ${s === selectedSatuan ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
         </select>
         ${hasSales ? `<input type="hidden" name="satuan" value="${escapeHtml(selectedSatuan)}"><div class="card-sub" style="margin-top:4px;">Satuan tidak bisa diubah karena sudah ada penjualan.</div>` : ""}
@@ -4725,7 +4725,7 @@
              </div>`
           : `<div class="form-group">
                <label class="form-label" style="display:flex; align-items:center; gap:8px;">
-                 <input type="checkbox" name="sudahDijual" id="sudahDijual" onchange="toggleSaleFields()">
+                 <input type="checkbox" name="sudahDijual" id="sudahDijual" data-change="call-change" data-fn="toggleSaleFields">
                  <span>Jual sekarang / sudah dijual</span>
                </label>
                <div class="card-sub" style="margin-top:4px;">Centang untuk mencatat penjualan ke satu atau beberapa pembeli.</div>
@@ -4770,18 +4770,18 @@
         </div>
         <div class="form-group">
           <label class="form-label">Kuantitas *</label>
-          <input class="form-input" name="kuantitasJual[]" type="number" inputmode="decimal" min="0.1" step="0.1" value="${row.kuantitasJual != null ? row.kuantitasJual : ""}" placeholder="0" required oninput="updateJualSummary()">
+          <input class="form-input" name="kuantitasJual[]" type="number" inputmode="decimal" min="0.1" step="0.1" value="${row.kuantitasJual != null ? row.kuantitasJual : ""}" placeholder="0" required data-input="call-input" data-fn="updateJualSummary">
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">Satuan *</label>
-        <select class="form-select" name="satuanJual[]" onchange="syncSaleRowUnit(this)" ${row.satuan ? 'data-touched="1"' : ""}>
+        <select class="form-select" name="satuanJual[]" data-change="call-change" data-fn="syncSaleRowUnit" ${row.satuan ? 'data-touched="1"' : ""}>
           ${units.map((u) => `<option ${u === satuanJual ? "selected" : ""}>${escapeHtml(u)}</option>`).join("")}
         </select>
       </div>
       <div class="form-group">
         <label class="form-label">Harga per <span class="jual-satuan">${escapeHtml(satuanJual)}</span> (Rp) *</label>
-        <input class="form-input" name="hargaSatuan[]" type="number" inputmode="numeric" min="1" step="1" value="${row.hargaSatuan ? row.hargaSatuan : ""}" placeholder="5500" required oninput="updateJualSummary()">
+        <input class="form-input" name="hargaSatuan[]" type="number" inputmode="numeric" min="1" step="1" value="${row.hargaSatuan ? row.hargaSatuan : ""}" placeholder="5500" required data-input="call-input" data-fn="updateJualSummary">
       </div>`;
       }
 

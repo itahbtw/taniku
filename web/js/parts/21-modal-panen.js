@@ -56,7 +56,7 @@
         openModal(
           p ? "Edit Panen & Penjualan" : "Catat Panen & Penjualan",
           `
-    <form onsubmit="savePanen(event, ${editId || "null"})" id="panenForm">
+    <form data-form="save-panen" data-id="${editId || "null"}" id="panenForm">
       <div class="form-group">
         <label class="form-label">Lahan & Musim *</label>
         <select class="form-select" name="musimId" required>
@@ -72,16 +72,16 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Tanggal Panen *</label>
-          <input class="form-input" name="tglPanen" type="date" required value="${p ? p.tglPanen : today()}" max="${today()}" onchange="syncSaleDates()">
+          <input class="form-input" name="tglPanen" type="date" required value="${p ? p.tglPanen : today()}" max="${today()}" data-change="call-change" data-fn="syncSaleDates">
         </div>
         <div class="form-group">
           <label class="form-label">Kuantitas *</label>
-          <input class="form-input" name="kuantitas" type="number" inputmode="decimal" min="0.1" step="0.1" required value="${p ? p.kuantitas : ""}" placeholder="1000" id="panenQty" oninput="updateJualSummary()">
+          <input class="form-input" name="kuantitas" type="number" inputmode="decimal" min="0.1" step="0.1" required value="${p ? p.kuantitas : ""}" placeholder="1000" id="panenQty" data-input="call-input" data-fn="updateJualSummary">
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">Satuan *</label>
-        <select class="form-select" name="satuan" required onchange="syncSaleUnits()" ${hasSales ? "disabled" : ""}>
+        <select class="form-select" name="satuan" required data-change="call-change" data-fn="syncSaleUnits" ${hasSales ? "disabled" : ""}>
           ${satuanList.map((s) => `<option ${s === selectedSatuan ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
         </select>
         ${hasSales ? `<input type="hidden" name="satuan" value="${escapeHtml(selectedSatuan)}"><div class="card-sub" style="margin-top:4px;">Satuan tidak bisa diubah karena sudah ada penjualan.</div>` : ""}
@@ -101,7 +101,7 @@
              </div>`
           : `<div class="form-group">
                <label class="form-label" style="display:flex; align-items:center; gap:8px;">
-                 <input type="checkbox" name="sudahDijual" id="sudahDijual" onchange="toggleSaleFields()">
+                 <input type="checkbox" name="sudahDijual" id="sudahDijual" data-change="call-change" data-fn="toggleSaleFields">
                  <span>Jual sekarang / sudah dijual</span>
                </label>
                <div class="card-sub" style="margin-top:4px;">Centang untuk mencatat penjualan ke satu atau beberapa pembeli.</div>
@@ -146,18 +146,18 @@
         </div>
         <div class="form-group">
           <label class="form-label">Kuantitas *</label>
-          <input class="form-input" name="kuantitasJual[]" type="number" inputmode="decimal" min="0.1" step="0.1" value="${row.kuantitasJual != null ? row.kuantitasJual : ""}" placeholder="0" required oninput="updateJualSummary()">
+          <input class="form-input" name="kuantitasJual[]" type="number" inputmode="decimal" min="0.1" step="0.1" value="${row.kuantitasJual != null ? row.kuantitasJual : ""}" placeholder="0" required data-input="call-input" data-fn="updateJualSummary">
         </div>
       </div>
       <div class="form-group">
         <label class="form-label">Satuan *</label>
-        <select class="form-select" name="satuanJual[]" onchange="syncSaleRowUnit(this)" ${row.satuan ? 'data-touched="1"' : ""}>
+        <select class="form-select" name="satuanJual[]" data-change="call-change" data-fn="syncSaleRowUnit" ${row.satuan ? 'data-touched="1"' : ""}>
           ${units.map((u) => `<option ${u === satuanJual ? "selected" : ""}>${escapeHtml(u)}</option>`).join("")}
         </select>
       </div>
       <div class="form-group">
         <label class="form-label">Harga per <span class="jual-satuan">${escapeHtml(satuanJual)}</span> (Rp) *</label>
-        <input class="form-input" name="hargaSatuan[]" type="number" inputmode="numeric" min="1" step="1" value="${row.hargaSatuan ? row.hargaSatuan : ""}" placeholder="5500" required oninput="updateJualSummary()">
+        <input class="form-input" name="hargaSatuan[]" type="number" inputmode="numeric" min="1" step="1" value="${row.hargaSatuan ? row.hargaSatuan : ""}" placeholder="5500" required data-input="call-input" data-fn="updateJualSummary">
       </div>`;
       }
 

@@ -639,7 +639,7 @@
       <button type="button" class="auth-tab ${register ? "" : "active"}" data-action="set-auth-mode" data-arg="login">Masuk</button>
       <button type="button" class="auth-tab ${register ? "active" : ""}" data-action="set-auth-mode" data-arg="register">Daftar</button>
     </div>
-    <form id="authForm" onsubmit="submitAuth(event)">
+    <form id="authForm" data-form="submit-auth">
       <label class="auth-field">Email
         <input id="authEmail" type="email" autocomplete="email" required placeholder="nama@email.com" />
       </label>
@@ -678,7 +678,7 @@
     <div class="card-sub" style="margin-bottom:14px;">
       Masukkan email akun kamu. Kami akan mengirim tautan untuk mengganti kata sandi.
     </div>
-    <form onsubmit="forgotPassword(event)">
+    <form data-form="forgot-password">
       <label class="auth-field">Email
         <input id="forgotEmail" type="email" required autocomplete="email" placeholder="nama@email.com" />
       </label>
@@ -710,7 +710,7 @@
           "Ganti Kata Sandi",
           `
     <div class="card-sub" style="margin-bottom:14px;">Masukkan kata sandi baru kamu.</div>
-    <form onsubmit="submitReset(event)">
+    <form data-form="submit-reset">
       <label class="auth-field">Kata sandi baru
         <input id="resetPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" />
       </label>
@@ -918,7 +918,7 @@
           "Pengaturan Akun",
           `
     <div class="form-section-title">Ganti kata sandi</div>
-    <form onsubmit="submitChangePassword(event)" style="margin-bottom:18px;">
+    <form data-form="submit-change-password" style="margin-bottom:18px;">
       <label class="auth-field">Kata sandi lama
         <input type="password" name="current_password" required autocomplete="current-password" />
       </label>
@@ -932,7 +932,7 @@
     </form>
 
     <div class="form-section-title">Ganti email</div>
-    <form onsubmit="submitChangeEmail(event)" style="margin-bottom:18px;">
+    <form data-form="submit-change-email" style="margin-bottom:18px;">
       <label class="auth-field">Email baru
         <input type="email" name="new_email" required autocomplete="email" placeholder="nama@email.com" />
       </label>
@@ -1004,7 +1004,7 @@
     <div class="card-sub" style="margin-bottom:14px;color:var(--danger);">
       Akun beserta seluruh data di server akan dihapus permanen. Salinan data akun ini di perangkat juga dibersihkan. Tindakan ini tidak bisa dibatalkan.
     </div>
-    <form onsubmit="submitDeleteAccount(event)">
+    <form data-form="submit-delete-account">
       <label class="auth-field">Kata sandi
         <input type="password" name="password" required autocomplete="current-password" />
       </label>

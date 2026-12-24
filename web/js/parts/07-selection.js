@@ -174,24 +174,24 @@
           `
     <div class="form-group">
       <label class="form-label">Lahan</label>
-      <select class="form-select" onchange="setFilterLahan('${page}', this.value)">
+      <select class="form-select" data-change="set-filter-lahan" data-page="${page}">
         <option value="0" ${aktifId === 0 ? "selected" : ""}>Semua lahan</option>
         ${options}
       </select>
     </div>
     <div class="form-group">
       <label class="form-label">Komoditas</label>
-      <select class="form-select" onchange="setKomoditasFilter('${page}', this.value)">
+      <select class="form-select" data-change="set-komoditas-filter" data-page="${page}">
         <option value="" ${aktifKomoditas === "" ? "selected" : ""}>Semua komoditas</option>
         ${komoditasList.map((k) => `<option value="${escapeHtml(k)}" ${aktifKomoditas === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
       </select>
     </div>
     <div class="form-row">
       <label class="auth-field">Dari tanggal
-        <input class="form-input" type="date" value="${escapeHtml(dates.from)}" onchange="setDateFilter('${page}','from',this.value)">
+        <input class="form-input" type="date" value="${escapeHtml(dates.from)}" data-change="set-date-filter" data-page="${page}" data-which="from">
       </label>
       <label class="auth-field">Sampai tanggal
-        <input class="form-input" type="date" value="${escapeHtml(dates.to)}" onchange="setDateFilter('${page}','to',this.value)">
+        <input class="form-input" type="date" value="${escapeHtml(dates.to)}" data-change="set-date-filter" data-page="${page}" data-which="to">
       </label>
     </div>
     <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" data-action="reset-list-filter" data-page="${page}">Reset filter</button>`

@@ -59,24 +59,24 @@
           `
     <div class="form-group">
       <label class="form-label">Lokasi</label>
-      <select class="form-select" onchange="setLahanFilter('lokasi', this.value)">
+      <select class="form-select" data-change="set-lahan-filter" data-arg="lokasi">
         <option value="" ${f.lokasi === "" ? "selected" : ""}>Semua lokasi</option>
         ${lokasiOptions}
       </select>
     </div>
     <div class="form-group">
       <label class="form-label">Komoditas</label>
-      <select class="form-select" onchange="setLahanFilter('komoditas', this.value)">
+      <select class="form-select" data-change="set-lahan-filter" data-arg="komoditas">
         <option value="" ${f.komoditas === "" ? "selected" : ""}>Semua komoditas</option>
         ${komoditasList.map((k) => `<option value="${escapeHtml(k)}" ${f.komoditas === k ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
       </select>
     </div>
     <div class="form-row">
       <label class="auth-field">Min (m²)
-        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMin)}" placeholder="0" oninput="setLahanFilter('luasMin', this.value)">
+        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMin)}" placeholder="0" data-input="set-lahan-filter" data-arg="luasMin">
       </label>
       <label class="auth-field">Maks (m²)
-        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMax)}" placeholder="∞" oninput="setLahanFilter('luasMax', this.value)">
+        <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMax)}" placeholder="∞" data-input="set-lahan-filter" data-arg="luasMax">
       </label>
     </div>
     <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" data-action="call" data-fn="resetLahanFilter">Reset filter</button>`

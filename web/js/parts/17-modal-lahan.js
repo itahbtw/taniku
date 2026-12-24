@@ -26,7 +26,7 @@
         openModal(
           l ? "Edit Lahan" : "Tambah Lahan",
           `
-    <form onsubmit="saveLahan(event, ${editId || "null"})">
+    <form data-form="save-lahan" data-id="${editId || "null"}">
       <div class="form-group">
         <label class="form-label">Nama Lahan *</label>
         <input class="form-input" name="nama" required maxlength="80" value="${l ? escapeHtml(l.nama) : ""}" placeholder="Contoh: Kebun Cabai Wonorejo">

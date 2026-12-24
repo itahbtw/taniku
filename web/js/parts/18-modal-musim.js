@@ -5,7 +5,7 @@
         openModal(
           "Buat Musim Tanam",
           `
-    <form onsubmit="saveMusim(event, ${lahanId})">
+    <form data-form="save-musim" data-id="${lahanId}">
       <div class="form-group">
         <label class="form-label">Lahan</label>
         <input class="form-input" value="${escapeHtml(l.nama)}" disabled>
@@ -13,7 +13,7 @@
       <div class="form-group">
         <label class="form-label">Komoditas *</label>
         <select class="form-input form-select" name="komoditas" required
-                onchange="document.getElementById('komoditasLainnyaWrap').classList.toggle('hidden', this.value !== 'Lainnya')">
+                data-change="musim-komoditas-lainnya">
           <option value="" disabled selected>Pilih komoditas</option>
           <option value="Cabai">Cabai</option>
           <option value="Tomat">Tomat</option>

@@ -75,7 +75,7 @@
         openModal(
           a ? "Edit Aktivitas" : "Catat Aktivitas",
           `
-    <form onsubmit="saveAktivitas(event, ${editId || "null"})">
+    <form data-form="save-aktivitas" data-id="${editId || "null"}">
       <div class="form-group">
         <label class="form-label">Lahan & Musim *</label>
         <select class="form-select" name="musimId" required>
@@ -90,7 +90,7 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Jenis Aktivitas *</label>
-          <select class="form-select" name="jenis" required onchange="updateAktivitasLain()">
+          <select class="form-select" name="jenis" required data-change="call-change" data-fn="updateAktivitasLain">
             ${jenisList.map((j) => `<option ${j === selectedJenis ? "selected" : ""}>${escapeHtml(j)}</option>`).join("")}
           </select>
           <div class="form-group" id="jenisLainWrap" style="display:${selectedJenis === "Lainnya" ? "" : "none"};margin-top:8px;">
@@ -104,7 +104,7 @@
       </div>
       <div class="form-group" id="saprotanWrap" style="display:${saprotanRelevan.length ? "" : "none"};">
         <label class="form-label">Saprotan (dari stok)</label>
-        <select class="form-select" name="saprotanId" onchange="updateAktivitasSaprotan()">
+        <select class="form-select" name="saprotanId" data-change="call-change" data-fn="updateAktivitasSaprotan">
           <option value="0">Tidak pakai stok</option>
           ${saprotanRelevan.map((s) => `<option value="${s.id}" ${a && Number(a.saprotanId) === s.id ? "selected" : ""}>${escapeHtml(s.nama)} — stok ${formatAngka(stokTersediaUntukItem(s, a))} ${escapeHtml(s.satuan)}</option>`).join("")}
         </select>
@@ -116,14 +116,14 @@
         </div>
         <div class="form-group">
           <label class="form-label">Jumlah</label>
-          <input class="form-input" name="jumlah" type="number" inputmode="decimal" min="0" step="0.1" oninput="updateAktivitasSaprotan()" value="${a && a.jumlah ? a.jumlah : ""}" placeholder="25">
+          <input class="form-input" name="jumlah" type="number" inputmode="decimal" min="0" step="0.1" data-input="call-input" data-fn="updateAktivitasSaprotan" value="${a && a.jumlah ? a.jumlah : ""}" placeholder="25">
         </div>
       </div>
       <div id="stokInfo" class="form-hint" style="display:none;margin-top:4px;"></div>
       <div class="form-row" id="satuanKategoriRow">
         <div class="form-group">
           <label class="form-label">Satuan</label>
-          <select class="form-select" name="satuan" onchange="updateAktivitasLain()">
+          <select class="form-select" name="satuan" data-change="call-change" data-fn="updateAktivitasLain">
             ${[...satuanList, "Lainnya"].map((s) => `<option ${s === selectedSatuan ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
           </select>
           <div class="form-group" id="satuanLainWrap" style="display:${selectedSatuan === "Lainnya" ? "" : "none"};margin-top:8px;">
@@ -132,7 +132,7 @@
         </div>
         <div class="form-group" id="kategoriGroup">
           <label class="form-label">Kategori Biaya *</label>
-          <select class="form-select" name="kategori" required onchange="updateAktivitasLain()">
+          <select class="form-select" name="kategori" required data-change="call-change" data-fn="updateAktivitasLain">
             ${kategoriList.map((k) => `<option ${k === selectedKategori ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
           </select>
           <div class="form-group" id="kategoriLainWrap" style="display:${selectedKategori === "Lainnya" ? "" : "none"};margin-top:8px;">

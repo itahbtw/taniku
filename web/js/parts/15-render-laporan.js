@@ -46,7 +46,7 @@
     <div class="card">
       <div class="form-group no-print">
         <label class="form-label">Pilih Musim Tanam</label>
-        <select class="form-select" onchange="document.getElementById('laporanPrintArea')._selectedMusimId = parseInt(this.value); kvSet('taniku_report_musim', this.value); renderLaporan();">
+        <select class="form-select" data-change="laporan-musim">
           ${allMusim
             .map((m) => {
               const l = getLahanById(m.lahanId);

@@ -98,7 +98,7 @@
     </div>
     <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" data-action="call" data-fn="exportBackup">Cadangkan data</button>
     <button type="button" class="btn btn-outline" style="width:100%;" data-action="pick-backup-file">Pulihkan data</button>
-    <input id="backupFileInput" type="file" accept="application/json,.json" style="display:none" onchange="handleBackupFile(this)" />
+    <input id="backupFileInput" type="file" accept="application/json,.json" style="display:none" data-change="handle-backup-file" />
     <div class="auth-note">Pemulihan mengganti data yang sedang aktif setelah konfirmasi.</div>`,
         );
       }
