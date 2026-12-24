@@ -32,23 +32,23 @@ import java.util.concurrent.atomic.AtomicBoolean
 class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     private val app = context.applicationContext
-    private val store = LocalStore(app)
+    internal val store = LocalStore(app)
 
     private val _uiState = MutableStateFlow(UiState())
     val uiState: StateFlow<UiState> = _uiState.asStateFlow()
 
     var data: JSONObject = emptyData()
-        private set
+        internal set
     var meta: JSONObject = JSONObject()
-        private set
+        internal set
 
-    private var base = BaseState()
-    private var savedData: JSONObject? = null
+    internal var base = BaseState()
+    internal var savedData: JSONObject? = null
     @Volatile
-    private var auth: Auth? = null
+    internal var auth: Auth? = null
     private var lastUserId: Long? = null
-    private var suffix = ""
-    private var activeMusimId: Long? = null
+    internal var suffix = ""
+    internal var activeMusimId: Long? = null
     @Volatile
     private var timeOffsetMs: Long = 0
     @Volatile
@@ -56,7 +56,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private var syncing = false
     private var syncTimer: Job? = null
     private var syncQueued = false
-    private var syncGeneration = 0L
+    internal var syncGeneration = 0L
     private val persistScope = CoroutineScope(SupervisorJob() + Dispatchers.IO.limitedParallelism(1))
     private val envelopeScheduled = AtomicBoolean(false)
     private val snapshotScheduled = AtomicBoolean(false)
@@ -66,8 +66,8 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
     private var foreground = true
     private var initialized = false
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
-    private var undoKey: String? = null
-    private var undoRecord: JSONObject? = null
+    internal var undoKey: String? = null
+    internal var undoRecord: JSONObject? = null
     private var toastCounter = 0L
 
     private val timeProvider = TimeProvider { System.currentTimeMillis() + timeOffsetMs }
@@ -173,11 +173,11 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     // ============ STATE ============
 
-    private fun bump(selectedMusimId: Long? = activeMusimId) {
+    internal fun bump(selectedMusimId: Long? = activeMusimId) {
         _uiState.update { it.copy(revision = it.revision + 1, selectedMusimId = selectedMusimId) }
     }
 
-    private fun toast(text: String, type: ToastType = ToastType.INFO, undoable: Boolean = false) {
+    internal fun toast(text: String, type: ToastType = ToastType.INFO, undoable: Boolean = false) {
         val message = ToastMessage(++toastCounter, text, type, undoable)
         _uiState.update { it.copy(toast = message, canUndo = undoable) }
     }
@@ -260,9 +260,9 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    private fun storageKey() = "taniku_v1$suffix"
-    private fun metaKey() = "taniku_meta_v1$suffix"
-    private fun baseKey() = "taniku_sync_base_v1$suffix"
+    internal fun storageKey() = "taniku_v1$suffix"
+    internal fun metaKey() = "taniku_meta_v1$suffix"
+    internal fun baseKey() = "taniku_sync_base_v1$suffix"
 
     /** Envelope atomik {data, meta, base} dalam satu file; null bila format lama/rusak. */
     private fun loadEnvelope(): JSONObject? {
@@ -275,7 +275,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    private fun loadData(): JSONObject {
+    internal fun loadData(): JSONObject {
         loadEnvelope()?.optJSONObject("data")?.let { return normalizeDataShape(it) }
         val raw = store.get(storageKey())
         if (raw != null) {
@@ -290,7 +290,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         return fresh
     }
 
-    private fun loadMeta(loaded: JSONObject): JSONObject {
+    internal fun loadMeta(loaded: JSONObject): JSONObject {
         var result = JSONObject()
         try {
             val rawMeta = loadEnvelope()?.optJSONObject("meta")?.toString() ?: store.get(metaKey())
@@ -330,7 +330,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         return result
     }
 
-    private fun loadBase(): BaseState {
+    internal fun loadBase(): BaseState {
         loadEnvelope()?.optJSONObject("base")?.let { json ->
             return BaseState(
                 version = json.optInt("version", 0),
@@ -357,20 +357,20 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         put("meta", base.meta)
     }.toString()
 
-    private fun persistData() {
+    internal fun persistData() {
         if (loadComplete) enqueueEnvelope() else store.set(storageKey(), data.toString())
     }
 
-    private fun persistMeta() {
+    internal fun persistMeta() {
         if (loadComplete) enqueueEnvelope() else store.set(metaKey(), meta.toString())
     }
 
-    private fun persistBase() {
+    internal fun persistBase() {
         if (loadComplete) enqueueEnvelope() else store.set(baseKey(), baseJsonString())
     }
 
     /** Satu penulisan atomik data+meta+base; digabung bila dipanggil beruntun. */
-    private fun enqueueEnvelope() {
+    internal fun enqueueEnvelope() {
         if (!envelopeScheduled.compareAndSet(false, true)) return
         val key = storageKey()
         val content = JSONObject().apply {
@@ -392,7 +392,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         }
     }
 
-    private fun persistSnapshot() {
+    internal fun persistSnapshot() {
         val content = try {
             JSONObject().apply {
                 put("data", data)
@@ -424,7 +424,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     // ============ WAKTU & PERANGKAT ============
 
-    private fun serverNow(): Long = System.currentTimeMillis() + timeOffsetMs
+    internal fun serverNow(): Long = System.currentTimeMillis() + timeOffsetMs
 
     private fun deviceId(): String = deviceIdValue
 
@@ -434,7 +434,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         return System.currentTimeMillis().toString(36) + "-" + suffixRandom
     }
 
-    private fun jamSekarang(): String =
+    internal fun jamSekarang(): String =
         SimpleDateFormat("HH:mm", Locale.forLanguageTag("id-ID")).format(Date())
 
     // ============ KONEKSI ============
@@ -488,7 +488,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         _uiState.update { it.copy(syncPhase = phase, syncMessage = message) }
     }
 
-    private fun scheduleSync() {
+    internal fun scheduleSync() {
         if (auth == null) {
             updateSync(SyncPhase.IDLE, "Data tersimpan lokal")
             return
@@ -728,7 +728,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
 
     // ============ SIMPAN PERUBAHAN ============
 
-    private fun saveData() {
+    internal fun saveData() {
         stampChanges(savedData, data, meta, serverNow())
         savedData = data.deepCopy()
         persistData()
@@ -1102,99 +1102,6 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         _uiState.update { it.copy(busy = value) }
     }
 
-    // ============ QUERY UNTUK UI ============
-
-    fun lahanList(): List<JSONObject> = data.optJSONArray(Collections.LAHAN)?.objects() ?: emptyList()
-
-    fun musimList(): List<JSONObject> = data.optJSONArray(Collections.MUSIM)?.objects() ?: emptyList()
-
-    fun aktivitasList(): List<JSONObject> = data.optJSONArray(Collections.AKTIVITAS)?.objects() ?: emptyList()
-
-    fun panenList(): List<JSONObject> = data.optJSONArray(Collections.PANEN)?.objects() ?: emptyList()
-
-    fun saprotanList(): List<JSONObject> = data.optJSONArray(Collections.SAPROTAN)?.objects() ?: emptyList()
-
-    fun saprotanById(id: Long): JSONObject? = saprotanList().find { it.idOf() == id }
-
-    fun saprotanUsage(id: Long): Double = saprotanUsageById(data)[id] ?: 0.0
-
-    fun stokEfektif(row: JSONObject): Double = stokEfektifSaprotan(data, row)
-
-    fun stokTersediaUntukItem(row: JSONObject, existing: JSONObject?): Double =
-        stokTersediaUntukItem(data, row, existing)
-
-    /** Kapasitas bar stok: level terakhir saat stok diisi (restock memperbaruinya). */
-    fun saprotanKapasitas(row: JSONObject): Double = saprotanKapasitasOf(row)
-
-    /** Catat pergerakan stok (masuk/koreksi) untuk riwayat; dipanggil dari simpan Saprotan. */
-    private fun catatPergerakanStok(row: JSONObject, delta: Double, harga: Double) {
-        if (delta == 0.0) return
-        val arr = data.optJSONArray(Collections.RIWAYAT_STOK)
-            ?: JSONArray().also { data.put(Collections.RIWAYAT_STOK, it) }
-        arr.put(JSONObject().apply {
-            put("id", nextId(Collections.RIWAYAT_STOK))
-            put("saprotanId", row.idOf())
-            put("nama", row.text("nama"))
-            put("kategori", row.text("kategori"))
-            put("tanggal", today())
-            put("jenis", if (delta > 0) "masuk" else "koreksi")
-            putNumber("jumlah", delta)
-            put("satuan", row.text("satuan"))
-            putNumber("hargaSatuan", harga)
-            putNumber("totalHarga", delta * harga)
-        })
-    }
-
-    fun saprotanLinkedCount(id: Long): Int =
-        aktivitasAll().count { it.optLong("saprotanId") == id }
-
-    fun lahanById(id: Long): JSONObject? = lahanById(data, id)
-
-    fun musimById(id: Long): JSONObject? = musimById(data, id)
-
-    fun aktivitasById(id: Long): JSONObject? = aktivitasList().find { it.idOf() == id }
-
-    fun panenById(id: Long): JSONObject? = panenList().find { it.idOf() == id }
-
-    fun lahanMusim(lahanId: Long): List<JSONObject> = musimList().filter { toNumber(it.opt("lahanId")).toLong() == lahanId }
-
-    fun aktivitasForMusim(musimId: Long): List<JSONObject> =
-        aktivitasList().filter { toNumber(it.opt("musimId")).toLong() == musimId }
-            .sortedByDescending { it.text("tanggal") }
-
-    fun panenForMusim(musimId: Long): List<JSONObject> =
-        panenList().filter { toNumber(it.opt("musimId")).toLong() == musimId }
-            .sortedByDescending { it.text("tglPanen") }
-
-    fun aktivitasAll(): List<JSONObject> {
-        val musimIds = musimList().filter { m -> lahanList().any { it.idOf() == toNumber(m.opt("lahanId")).toLong() } }
-            .map { it.idOf() }.toSet()
-        return aktivitasList().filter { toNumber(it.opt("musimId")).toLong() in musimIds }
-            .sortedByDescending { it.text("tanggal") }
-    }
-
-    fun panenAll(): List<JSONObject> {
-        val musimIds = musimList().filter { m -> lahanList().any { it.idOf() == toNumber(m.opt("lahanId")).toLong() } }
-            .map { it.idOf() }.toSet()
-        return panenList().filter { toNumber(it.opt("musimId")).toLong() in musimIds }
-            .sortedByDescending { it.text("tglPanen") }
-    }
-
-    fun activeMusim(): JSONObject? {
-        val lahanIds = lahanList().map { it.idOf() }.toSet()
-        val aktifList = musimList().filter {
-            toNumber(it.opt("lahanId")).toLong() in lahanIds && it.optString("status") == "aktif"
-        }
-        if (aktifList.isEmpty()) return null
-        return aktifList.find { it.idOf() == activeMusimId } ?: aktifList.first()
-    }
-
-    fun selectMusim(musimId: Long?) {
-        activeMusimId = musimId
-        if (musimId == null) store.remove(StorageKeys.ACTIVE_MUSIM) else store.set(StorageKeys.ACTIVE_MUSIM, musimId.toString())
-        bump(selectedMusimId = musimId)
-    }
-
     fun nextId(key: String): Long {
         // Lantai ID dari tombstone (meta) dan base server: dua perangkat yang
         // belum saling melihat record baru tidak boleh sama-sama mengambil
@@ -1212,382 +1119,11 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         return nextId(key, data, serverNow(), floor)
     }
 
-    // ============ CRUD LAHAN ============
-
-    fun saveLahan(editId: Long?, nama: String, luas: Double, lokasi: String): String? {
-        val cleanNama = nama.trim()
-        val cleanLokasi = lokasi.trim()
-        if (cleanNama.isEmpty() || !luas.isFinite() || luas <= 0 || cleanLokasi.isEmpty()) {
-            return "Lengkapi data dengan benar"
-        }
-        if (cleanNama.toByteArray(Charsets.UTF_8).size > 500 ||
-            cleanLokasi.toByteArray(Charsets.UTF_8).size > 500
-        ) {
-            return "Teks terlalu panjang (maksimal 500 karakter)"
-        }
-        if (lahanList().any { it.idOf() != (editId ?: 0L) && it.text("nama").lowercase() == cleanNama.lowercase() }) {
-            return "Nama lahan sudah ada"
-        }
-        if (editId != null) {
-            val existing = lahanById(editId) ?: return "Lahan tidak ditemukan"
-            existing.put("nama", cleanNama)
-            existing.putNumber("luas", luas)
-            existing.put("lokasi", cleanLokasi)
-        } else {
-            data.getJSONArray(Collections.LAHAN).put(
-                JSONObject().apply {
-                    put("id", nextId(Collections.LAHAN))
-                    put("nama", cleanNama)
-                    putNumber("luas", luas)
-                    put("lokasi", cleanLokasi)
-                    put("createdAt", today())
-                },
-            )
-        }
-        saveData()
-        return null
-    }
-
-    fun deleteLahan(id: Long): String? {
-        val lahan = lahanById(id) ?: return null
-        val lahanMusimList = lahanMusim(id)
-        if (lahanMusimList.any { it.optString("status") == "aktif" }) {
-            return "Tidak bisa hapus: tutup musim tanam aktif terlebih dahulu"
-        }
-        val musimIds = lahanMusimList.map { it.idOf() }.toSet()
-        removeRows(Collections.MUSIM, { toNumber(it.opt("lahanId")).toLong() == id })
-        removeRows(Collections.AKTIVITAS, { toNumber(it.opt("musimId")).toLong() in musimIds })
-        removeRows(Collections.PANEN, { toNumber(it.opt("musimId")).toLong() in musimIds })
-        removeRows(Collections.LAHAN, { it.idOf() == id })
-        resetSelectedMusim(musimIds)
-        saveData()
-        return null
-    }
-
-    // ============ CRUD SAPROTAN ============
-
-    fun saveSaprotan(
-        editId: Long?,
-        nama: String,
-        kategori: String,
-        satuan: String,
-        stok: Double,
-        stokMin: Double,
-        harga: Double,
-    ): String? {
-        val cleanNama = nama.trim()
-        val cleanSatuan = satuan.trim()
-        if (cleanNama.isEmpty() || cleanSatuan.isEmpty() || !stok.isFinite() || stok < 0 ||
-            !stokMin.isFinite() || stokMin < 0 || !harga.isFinite() || harga < 0
-        ) {
-            return "Lengkapi data dengan benar"
-        }
-        if (saprotanList().any {
-                it.idOf() != (editId ?: 0L) && it.text("nama").lowercase() == cleanNama.lowercase()
-            }
-        ) {
-            return "Nama saprotan sudah ada"
-        }
-        if (editId != null) {
-            val row = saprotanById(editId) ?: return "Saprotan tidak ditemukan"
-            val efektifSebelumnya = stokEfektif(row)
-            val dasarLama = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
-                row.num("stokDasar")
-            } else {
-                row.num("stok")
-            }
-            row.put("nama", cleanNama)
-            row.put("kategori", kategori.trim())
-            row.put("satuan", cleanSatuan)
-            val dasar = stok + saprotanUsage(editId)
-            row.putNumber("stok", dasar)
-            row.putNumber("stokDasar", dasar)
-            // Perubahan stok lewat edit (restok atau koreksi) menetapkan kapasitas
-            // baru ke angka hasil edit sehingga bar penuh lagi setelahnya;
-            // edit yang tidak mengubah stok mempertahankan kapasitas terakhir.
-            val kapasitas = when {
-                stok != efektifSebelumnya -> stok
-                row.has("stokKapasitas") && row.opt("stokKapasitas") != JSONObject.NULL -> row.num("stokKapasitas")
-                else -> dasarLama
-            }
-            row.putNumber("stokKapasitas", kapasitas)
-            row.putNumber("stokMin", stokMin)
-            row.putNumber("harga", harga)
-            row.put("updatedAt", nowStamp())
-            catatPergerakanStok(row, stok - efektifSebelumnya, harga)
-        } else {
-            data.getJSONArray(Collections.SAPROTAN).put(
-                JSONObject().apply {
-                    put("id", nextId(Collections.SAPROTAN))
-                    put("nama", cleanNama)
-                    put("kategori", kategori.trim())
-                    put("satuan", cleanSatuan)
-                    putNumber("stok", stok)
-                    putNumber("stokDasar", stok)
-                    putNumber("stokKapasitas", stok)
-                    putNumber("stokMin", stokMin)
-                    putNumber("harga", harga)
-                    put("createdAt", nowStamp())
-                    put("updatedAt", nowStamp())
-                },
-            )
-        }
-        if (editId == null) {
-            val baru = saprotanList().firstOrNull { it.text("nama").equals(cleanNama, ignoreCase = true) }
-            if (baru != null && stok > 0) catatPergerakanStok(baru, stok, harga)
-        }
-        saveData()
-        return null
-    }
-
-    /** Menambah stok item lama tanpa membuka mode edit. */
-    fun tambahStokSaprotan(id: Long, jumlah: Double, harga: Double): String? {
-        if (!jumlah.isFinite() || jumlah <= 0) return "Jumlah masuk harus > 0"
-        if (!harga.isFinite() || harga < 0) return "Harga tidak valid"
-        val row = saprotanById(id) ?: return "Saprotan tidak ditemukan"
-        val dasar = if (row.has("stokDasar") && row.opt("stokDasar") != JSONObject.NULL) {
-            row.num("stokDasar")
-        } else {
-            row.num("stok")
-        }
-        val baru = dasar + jumlah
-        row.putNumber("stokDasar", baru)
-        row.putNumber("stok", baru)
-        // Sama seperti edit stok: kapasitas mengikuti stok efektif terbaru
-        // agar bar langsung penuh setelah stok ditambahkan.
-        row.putNumber("stokKapasitas", baru - saprotanUsage(id))
-        if (harga > 0) row.putNumber("harga", harga)
-        row.put("updatedAt", nowStamp())
-        catatPergerakanStok(row, jumlah, if (harga > 0) harga else row.num("harga"))
-        saveData()
-        return null
-    }
-
-    fun deleteSaprotan(id: Long) {
-        removeRows(Collections.SAPROTAN) { it.idOf() == id }
-        removeRows(Collections.RIWAYAT_STOK) { it.optLong("saprotanId") == id }
-        saveData()
-    }
-
-    // ============ CRUD MUSIM ============
-
-    fun saveMusim(lahanId: Long, komoditas: String, tglMulai: String): String? {
-        val cleanKomoditas = komoditas.trim()
-        if (cleanKomoditas.isEmpty() || tglMulai.isEmpty()) return "Lengkapi data"
-        if (cleanKomoditas.toByteArray(Charsets.UTF_8).size > 500) return "Komoditas terlalu panjang"
-        if (tglMulai > today()) return "Tanggal mulai tidak boleh masa depan"
-        if (musimList().any { toNumber(it.opt("lahanId")).toLong() == lahanId && it.optString("status") == "aktif" }) {
-            return "Lahan sudah punya musim aktif"
-        }
-        data.getJSONArray(Collections.MUSIM).put(
-            JSONObject().apply {
-                put("id", nextId(Collections.MUSIM))
-                put("lahanId", lahanId)
-                put("komoditas", cleanKomoditas)
-                put("tglMulai", tglMulai)
-                put("tglSelesai", JSONObject.NULL)
-                put("status", "aktif")
-            },
-        )
-        saveData()
-        return null
-    }
-
-    fun closeMusim(id: Long) {
-        val musim = musimById(id) ?: return
-        musim.put("status", "selesai")
-        musim.put("tglSelesai", today())
-        resetSelectedMusim(setOf(id))
-        saveData()
-    }
-
-    private fun resetSelectedMusim(musimIds: Set<Long>) {
-        if (activeMusimId != null && activeMusimId in musimIds) {
-            activeMusimId = null
-            store.remove(StorageKeys.ACTIVE_MUSIM)
-        }
-    }
-
-    // ============ CRUD AKTIVITAS ============
-
-    /** Server menolak field teks > 500 byte; cegah record lokal meracuni batch sync. */
-    private fun rowTooLong(row: JSONObject): Boolean =
+    internal fun rowTooLong(row: JSONObject): Boolean =
         row.keys().asSequence().any { key ->
             val v = row.opt(key)
             v is String && v.toByteArray(Charsets.UTF_8).size > 500
         }
-
-    fun saveAktivitas(editId: Long?, fields: JSONObject): String? {
-        val jenis = fields.optString("jenis").trim()
-        val kategori = fields.optString("kategori").trim()
-        val tanggal = fields.optString("tanggal")
-        val nominal = toNumber(fields.opt("nominal"))
-        val jumlah = toNumber(fields.opt("jumlah"))
-        val satuan = fields.optString("satuan").trim()
-        if (jenis.isEmpty() || kategori.isEmpty()) return "Isi jenis dan kategori aktivitas"
-        if (jumlah > 0 && satuan.isEmpty()) return "Isi satuan untuk jumlah tersebut"
-        if (!jumlah.isFinite() || jumlah < 0) return "Jumlah tidak valid"
-        // Nominal boleh 0 untuk semua aktivitas: kerja sendiri tanpa bantuan
-        // tenaga kerja bayar, atau sarana dari stok Saprotan (biaya barangnya
-        // tidak dihitung lagi di sini).
-        val saranaClean = fields.optString("sarana").trim()
-        if (!nominal.isFinite() || nominal < 0) return "Biaya tidak valid"
-        if (tanggal > today()) return "Tanggal tidak boleh masa depan"
-
-        val clean = JSONObject().apply {
-            put("musimId", fields.optLong("musimId"))
-            put("tanggal", tanggal)
-            put("jenis", jenis)
-            put("sarana", saranaClean)
-            putNumber("jumlah", jumlah)
-            put("satuan", satuan)
-            put("kategori", kategori)
-            putNumber("nominal", nominal)
-            put("catatan", fields.optString("catatan").trim())
-        }
-        if (rowTooLong(clean)) return "Teks terlalu panjang (maksimal 500 karakter)"
-        val target = if (editId != null) {
-            val existing = aktivitasById(editId) ?: return "Aktivitas tidak ditemukan"
-            clean.keys().asSequence().forEach { key -> existing.put(key, clean.opt(key)) }
-            existing
-        } else {
-            JSONObject().put("id", nextId(Collections.AKTIVITAS)).apply {
-                clean.keys().asSequence().forEach { key -> put(key, clean.opt(key)) }
-            }.also { data.getJSONArray(Collections.AKTIVITAS).put(it) }
-        }
-        target.remove("saprotanId")
-        target.remove("saprotanJumlah")
-        val sarana = target.text("sarana")
-        if (sarana.isNotEmpty() && jumlah > 0) {
-            val match = saprotanList().find {
-                it.text("nama").equals(sarana, ignoreCase = true) &&
-                    it.text("satuan").equals(satuan, ignoreCase = true)
-            }
-            if (match != null) {
-                target.put("saprotanId", match.idOf())
-                target.putNumber("saprotanJumlah", jumlah)
-                val sisa = stokEfektif(match)
-                if (sisa < 0) {
-                    toast(
-                        "Stok ${match.text("nama")} tidak cukup (sisa ${jsNumber(sisa)} ${match.text("satuan")}) — pemakaian tetap dicatat",
-                        ToastType.INFO,
-                    )
-                } else {
-                    toast(
-                        "Stok ${match.text("nama")} dikurangi ${jsNumber(jumlah)} ${match.text("satuan")}",
-                        ToastType.SUCCESS,
-                    )
-                }
-            } else if (!bolehTanpaSaprotan(sarana)) {
-                val namaAda = saprotanList().firstOrNull {
-                    it.text("nama").equals(sarana, ignoreCase = true)
-                }
-                toast(
-                    if (namaAda != null) {
-                        "Satuan $satuan tidak cocok dengan stok ${namaAda.text("nama")} (${namaAda.text("satuan")})"
-                    } else {
-                        "Sarana \"$sarana\" belum ada di stok Saprotan"
-                    },
-                    ToastType.INFO,
-                )
-            }
-        }
-        saveData()
-        return null
-    }
-
-    private fun bolehTanpaSaprotan(nama: String): Boolean {
-        val n = nama.trim().lowercase()
-        return n == "air" || n.startsWith("air ") || n.contains("tenaga kerja") || n == "tenaga"
-    }
-
-    fun deleteAktivitas(id: Long) {
-        val record = aktivitasById(id) ?: return
-        removeRows(Collections.AKTIVITAS, { it.idOf() == id })
-        undoKey = Collections.AKTIVITAS
-        undoRecord = record.deepCopy()
-        saveData()
-        toast("Aktivitas dihapus", ToastType.SUCCESS, undoable = true)
-    }
-
-    // ============ CRUD PANEN ============
-
-    fun savePanen(
-        editId: Long?,
-        musimId: Long,
-        tglPanen: String,
-        kuantitas: Double,
-        satuan: String,
-        sudahDijual: Boolean,
-        salesRows: List<JSONObject>,
-    ): String? {
-        if (!kuantitas.isFinite() || kuantitas <= 0) return "Kuantitas harus > 0"
-        if (tglPanen.isEmpty()) return "Tanggal panen wajib diisi"
-        if (tglPanen > today()) return "Tanggal tidak boleh masa depan"
-        if (satuan.toByteArray(Charsets.UTF_8).size > 500) return "Satuan terlalu panjang"
-
-        if (sudahDijual) {
-            if (salesRows.isEmpty()) return "Tambahkan minimal satu pembeli atau hilangkan centang 'Jual sekarang'"
-            var totalQty = 0.0
-            salesRows.forEach { row ->
-                if (row.optString("pembeli").isBlank()) return "Nama pembeli wajib diisi"
-                if (row.optString("tglJual").isEmpty()) return "Tanggal jual wajib diisi"
-                val qty = toNumber(row.opt("kuantitasJual"))
-                val harga = toNumber(row.opt("hargaSatuan"))
-                if (!qty.isFinite() || qty <= 0) return "Kuantitas dijual harus > 0"
-                if (!harga.isFinite() || harga <= 0) return "Harga harus > 0"
-                if (row.optString("pembeli").toByteArray(Charsets.UTF_8).size > 200) {
-                    return "Nama pembeli terlalu panjang (maksimal 200 karakter)"
-                }
-                if (row.optString("tglJual") < tglPanen) return "Tanggal jual harus ≥ tanggal panen"
-                if (row.optString("tglJual") > today()) return "Tanggal jual tidak boleh masa depan"
-                val konv = konversiJumlah(qty, row.optString("satuan").ifEmpty { satuan }, satuan)
-                if (konv != null) totalQty += konv
-            }
-            if (!totalQty.isFinite()) return "Kuantitas dijual tidak valid"
-            if (totalQty > kuantitas + 1e-9) {
-                return "Total kuantitas melebihi hasil panen (${jsNumber(kuantitas)} $satuan)"
-            }
-        }
-
-        val existing = editId?.let { panenById(it) }
-        if (editId != null && existing == null) return "Data panen tidak ditemukan"
-        val target = existing ?: JSONObject().also { data.getJSONArray(Collections.PANEN).put(it) }
-        if (existing == null) target.put("id", nextId(Collections.PANEN))
-        target.put("musimId", musimId)
-        target.put("tglPanen", tglPanen)
-        target.putNumber("kuantitas", kuantitas)
-        target.put("satuan", satuan)
-        if (!sudahDijual) {
-            target.remove("penjualan")
-            target.put("tglJual", "")
-            target.put("pembeli", "")
-            target.putNumber("hargaSatuan", 0.0)
-        } else {
-            applySalesRows(target, salesRows)
-        }
-        saveData()
-        return null
-    }
-
-    fun resetPenjualan(panenId: Long) {
-        val panen = panenById(panenId) ?: return
-        panen.remove("penjualan")
-        panen.put("tglJual", "")
-        panen.put("pembeli", "")
-        panen.putNumber("hargaSatuan", 0.0)
-        saveData()
-        toast("Penjualan dibatalkan", ToastType.SUCCESS)
-    }
-
-    fun deletePanen(id: Long) {
-        val record = panenById(id) ?: return
-        removeRows(Collections.PANEN, { it.idOf() == id })
-        undoKey = Collections.PANEN
-        undoRecord = record.deepCopy()
-        saveData()
-        toast("Data panen dihapus", ToastType.SUCCESS, undoable = true)
-    }
 
     fun undoLastDelete() {
         val key = undoKey ?: return
@@ -1602,155 +1138,12 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         toast("Data dipulihkan", ToastType.SUCCESS)
     }
 
-    private fun removeRows(key: String, predicate: (JSONObject) -> Boolean) {
+    internal fun removeRows(key: String, predicate: (JSONObject) -> Boolean) {
         val arr = data.optJSONArray(key) ?: return
         val kept = JSONArray()
         arr.objects().forEach { if (!predicate(it)) kept.put(it) }
         data.put(key, kept)
     }
-
-    // ============ CADANGAN & PEMULIHAN DATA ============
-
-    /** Menyusun file cadangan JSON dari state akun yang sedang aktif. */
-    fun exportBackup(password: String = ""): String {
-        val plain = JSONObject().apply {
-            put("app", "taniku")
-            put("format", 1)
-            put("exportedAt", System.currentTimeMillis())
-            put("versionName", BuildConfig.VERSION_NAME)
-            put("accountEmail", auth?.email ?: "")
-            put("data", data.deepCopy())
-            put("meta", meta.deepCopy())
-            put("base", JSONObject().apply {
-                put("version", base.version)
-                put("data", base.data.deepCopy())
-                put("meta", base.meta.deepCopy())
-            })
-        }.toString(2)
-        return if (password.isBlank()) plain else BackupCrypto.encrypt(plain, password)
-    }
-
-    private fun readBackupJson(raw: String, password: String): JSONObject {
-        if (BackupCrypto.isEncrypted(raw)) {
-            return try {
-                JSONObject(BackupCrypto.decrypt(raw, password))
-            } catch (e: Exception) {
-                throw BackupException(e.message ?: "Cadangan tidak bisa dibuka")
-            }
-        }
-        return try {
-            JSONObject(raw)
-        } catch (e: Exception) {
-            throw BackupException("File cadangan tidak valid")
-        }
-    }
-
-    /** Membaca ringkasan cadangan tanpa mengubah data apa pun. */
-    fun inspectBackup(raw: String, password: String = ""): BackupPreview {
-        val json = readBackupJson(raw, password)
-        if (json.optString("app") != "taniku") throw BackupException("File ini bukan cadangan Taniku")
-        val payload = json.optJSONObject("data") ?: throw BackupException("File cadangan tidak berisi data")
-        val normalized = normalizeDataShape(payload)
-        return BackupPreview(
-            exportedAt = json.optLong("exportedAt"),
-            accountEmail = json.optString("accountEmail"),
-            versionName = json.optString("versionName"),
-            lahan = normalized.optJSONArray(Collections.LAHAN)?.length() ?: 0,
-            musim = normalized.optJSONArray(Collections.MUSIM)?.length() ?: 0,
-            aktivitas = normalized.optJSONArray(Collections.AKTIVITAS)?.length() ?: 0,
-            panen = normalized.optJSONArray(Collections.PANEN)?.length() ?: 0,
-        )
-    }
-
-    /**
-     * Mengganti data akun aktif dengan isi cadangan. Metadata sinkron ikut
-     * dipulihkan agar perubahan yang belum terkirim tetap terdeteksi.
-     * Mengembalikan pesan error, atau null bila berhasil.
-     */
-    fun importBackup(raw: String, password: String = ""): String? {
-        try {
-            inspectBackup(raw, password)
-        } catch (e: BackupException) {
-            return e.message
-        }
-        val json = try {
-            readBackupJson(raw, password)
-        } catch (e: Exception) {
-            return e.message ?: "File cadangan tidak valid"
-        }
-        // Cadangan milik akun lain tidak boleh menyatu ke akun ini.
-        val backupEmail = json.optString("accountEmail").trim()
-        val currentEmail = auth?.email?.trim().orEmpty()
-        if (backupEmail.isNotBlank() && currentEmail.isBlank()) {
-            return "Cadangan ini milik akun $backupEmail. Masuk dengan akun tersebut dulu untuk memulihkannya."
-        }
-        if (backupEmail.isNotBlank() && currentEmail.isNotBlank() &&
-            !backupEmail.equals(currentEmail, ignoreCase = true)
-        ) {
-            return "Cadangan ini milik akun lain ($backupEmail), bukan akun yang sedang aktif ($currentEmail)."
-        }
-        val normalized = normalizeDataShape(json.optJSONObject("data"))
-        val importedMeta = json.optJSONObject("meta")?.deepCopy() ?: JSONObject()
-
-        // ID hilang/duplikat pada file lama diperbaiki agar tidak bentrok
-        // (kunci LazyColumn dan metadata sync mengandalkan ID unik).
-        Collections.ALL.forEach { key ->
-            val rows = normalized.optJSONArray(key)?.objects() ?: return@forEach
-            var maxId = rows.maxOf { it.idOf() }
-            val seen = mutableSetOf<Long>()
-            rows.forEach { row ->
-                val id = row.idOf()
-                if (id == 0L || !seen.add(id)) {
-                    maxId += 1
-                    row.put("id", maxId)
-                    seen.add(maxId)
-                }
-            }
-        }
-
-        // Lengkapi metadata yang tidak ada di file lama.
-        Collections.ALL.forEach { key ->
-            normalized.optJSONArray(key)?.objects()?.forEach { row ->
-                val uid = uidOf(key, row.idOf())
-                if (importedMeta.optJSONObject(uid) == null) {
-                    val timestamp = serverNow()
-                    val fields = JSONObject()
-                    row.keys().asSequence().forEach { field ->
-                        if (field != "id") fields.put(field, timestamp)
-                    }
-                    importedMeta.put(uid, JSONObject().apply {
-                        put("u", timestamp)
-                        put("d", 0)
-                        put("f", fields)
-                    })
-                }
-            }
-        }
-
-        val baseJson = json.optJSONObject("base")
-        data = normalized
-        meta = importedMeta
-        savedData = data.deepCopy()
-        base = if (baseJson != null) {
-            BaseState(
-                version = baseJson.optInt("version", 0),
-                data = baseJson.optJSONObject("data") ?: emptyData(),
-                meta = baseJson.optJSONObject("meta") ?: JSONObject(),
-            )
-        } else {
-            BaseState()
-        }
-        syncGeneration++
-        persistData()
-        persistMeta()
-        persistBase()
-        persistSnapshot()
-        scheduleSync()
-        bump()
-        return null
-    }
-
-    // ============ UPDATE APLIKASI ============
 
     fun checkForUpdate(silent: Boolean = false) {
         scope.launch {

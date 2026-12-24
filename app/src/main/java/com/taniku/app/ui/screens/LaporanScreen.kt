@@ -68,6 +68,13 @@ import com.taniku.app.ui.components.SelectField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.taniku.app.data.activeMusim
+import com.taniku.app.data.aktivitasForMusim
+import com.taniku.app.data.lahanById
+import com.taniku.app.data.musimById
+import com.taniku.app.data.musimList
+import com.taniku.app.data.panenForMusim
+import com.taniku.app.data.saprotanById
 
 private val CHART_COLORS_LIGHT = listOf(
     Color(0xFF2E7D32), Color(0xFFF57C00), Color(0xFFD32F2F), Color(0xFF1976D2),

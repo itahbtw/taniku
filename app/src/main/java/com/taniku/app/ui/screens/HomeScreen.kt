@@ -97,6 +97,9 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.ui.draw.rotate
 import androidx.compose.material.icons.filled.Inventory2
 import com.taniku.app.ui.components.coachTarget
+import com.taniku.app.data.activeMusim
+import com.taniku.app.data.aktivitasForMusim
+import com.taniku.app.data.panenForMusim
 
 @Composable
 fun HomeScreen(

@@ -79,6 +79,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.taniku.app.ui.components.BackToTopButton
 import com.taniku.app.ui.components.selectedCardBorderWidth
+import com.taniku.app.data.aktivitasList
+import com.taniku.app.data.closeMusim
+import com.taniku.app.data.deleteLahan
+import com.taniku.app.data.lahanList
+import com.taniku.app.data.lahanMusim
+import com.taniku.app.data.musimList
+import com.taniku.app.data.panenList
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)

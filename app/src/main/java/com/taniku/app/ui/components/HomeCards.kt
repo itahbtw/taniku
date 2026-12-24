@@ -57,6 +57,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import com.taniku.app.data.lahanById
 
 internal data class HeroMetrics(
     val biaya: Double,
