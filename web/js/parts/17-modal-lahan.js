@@ -42,7 +42,7 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">Batal</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
       </div>
     </form>`,

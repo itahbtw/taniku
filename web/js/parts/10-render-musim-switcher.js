@@ -13,7 +13,7 @@
             );
             if (!aktif) {
               return `
-        <button type="button" class="musim-option" onclick="buatMusimDariSwitcher(${l.id})">
+        <button type="button" class="musim-option" data-action="buat-musim-dari-switcher" data-id="${l.id}">
           <span class="musim-option-main">
             <span class="musim-option-name">${escapeHtml(l.nama)}</span>
             <span class="musim-option-sub">Belum ada musim aktif</span>
@@ -23,7 +23,7 @@
             }
             const isCurrent = aktifSekarang && aktif.id === aktifSekarang.id;
             return `
-      <button type="button" class="musim-option ${isCurrent ? "selected" : ""}" onclick="pilihMusimAktif(${aktif.id})">
+      <button type="button" class="musim-option ${isCurrent ? "selected" : ""}" data-action="pilih-musim-aktif" data-id="${aktif.id}">
         <span class="musim-option-main">
           <span class="musim-option-name">${escapeHtml(l.nama)}</span>
           <span class="musim-option-sub">${escapeHtml(aktif.komoditas)} · mulai ${formatTanggal(aktif.tglMulai)}</span>

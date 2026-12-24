@@ -96,8 +96,8 @@
     <div class="card-sub" style="margin-bottom:14px;">
       Simpan data ke file JSON atau pulihkan dari cadangan. File yang sama bisa dipakai di aplikasi Android Taniku. Saat menyimpan, kamu bisa mengisi kata sandi untuk mengunci file.
     </div>
-    <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="exportBackup()">Cadangkan data</button>
-    <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('backupFileInput').click()">Pulihkan data</button>
+    <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" data-action="call" data-fn="exportBackup">Cadangkan data</button>
+    <button type="button" class="btn btn-outline" style="width:100%;" data-action="pick-backup-file">Pulihkan data</button>
     <input id="backupFileInput" type="file" accept="application/json,.json" style="display:none" onchange="handleBackupFile(this)" />
     <div class="auth-note">Pemulihan mengganti data yang sedang aktif setelah konfirmasi.</div>`,
         );

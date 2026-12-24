@@ -44,7 +44,7 @@
           const filtered = query || f.lokasi || f.komoditas || f.luasMin !== "" || f.luasMax !== "";
           el.innerHTML = filtered
             ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Tidak ada lahan yang cocok.<br>Coba ubah pencarian atau filter.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Belum ada lahan.<br>Tap "+ Lahan" untuk menambahkan.</div><button class="btn btn-primary btn-sm" onclick="openLahanModal()">+ Lahan</button></div>`;
+            : `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Belum ada lahan.<br>Tap "+ Lahan" untuk menambahkan.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openLahanModal">+ Lahan</button></div>`;
           return;
         }
         el.innerHTML = lahanList
@@ -76,10 +76,10 @@
                    <span style="font-weight:600; margin-left:6px; font-size:13px;">${escapeHtml(aktif.komoditas)}</span>
                    <div class="card-sub" style="margin-top:4px;">Sejak ${formatTanggal(aktif.tglMulai)}</div>
                  </div>
-                 <button class="btn btn-sm btn-tonal-warning" onclick="event.stopPropagation(); closeMusim(${aktif.id})">Tutup</button>
+                 <button class="btn btn-sm btn-tonal-warning" data-action="close-musim" data-id="${aktif.id}">Tutup</button>
                </div>
              </div>`
-            : `<button class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="event.stopPropagation(); openMusimModal(${l.id})">+ Buat Musim Tanam</button>`
+            : `<button class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" data-action="open-musim-modal" data-id="${l.id}">+ Buat Musim Tanam</button>`
         }
       </div>`;
           })

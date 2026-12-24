@@ -636,8 +636,8 @@
       Masuk agar data tersinkron otomatis antar perangkat. Aplikasi tetap bisa dipakai tanpa akun.
     </div>
     <div class="auth-tabs">
-      <button type="button" class="auth-tab ${register ? "" : "active"}" onclick="setAuthMode('login')">Masuk</button>
-      <button type="button" class="auth-tab ${register ? "active" : ""}" onclick="setAuthMode('register')">Daftar</button>
+      <button type="button" class="auth-tab ${register ? "" : "active"}" data-action="set-auth-mode" data-arg="login">Masuk</button>
+      <button type="button" class="auth-tab ${register ? "active" : ""}" data-action="set-auth-mode" data-arg="register">Daftar</button>
     </div>
     <form id="authForm" onsubmit="submitAuth(event)">
       <label class="auth-field">Email
@@ -652,12 +652,12 @@
       <label class="auth-field" style="${register ? "" : "display:none"}">Konfirmasi kata sandi
         <input id="authPasswordConfirm" type="password" autocomplete="new-password" ${register ? "required" : ""} minlength="8" placeholder="Ulangi kata sandi" />
       </label>
-      ${register ? "" : `<button type="button" class="link" style="font-size:13px;padding:2px 0;margin-bottom:6px;" onclick="openForgotModal()">Lupa kata sandi?</button>`}
+      ${register ? "" : `<button type="button" class="link" style="font-size:13px;padding:2px 0;margin-bottom:6px;" data-action="call" data-fn="openForgotModal">Lupa kata sandi?</button>`}
       <button id="authSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
         ${register ? "Buat Akun" : "Masuk"}
       </button>
     </form>
-    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;display:flex;flex-direction:column;gap:2px;" onclick="skipAuth()">
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;display:flex;flex-direction:column;gap:2px;" data-action="call" data-fn="skipAuth">
       <span style="font-size:15px;font-weight:600;">Lanjutkan tanpa akun</span>
       <span style="font-size:11px;font-weight:400;opacity:0.75;">Data hanya tersimpan di perangkat ini</span>
     </button>
@@ -684,7 +684,7 @@
       </label>
       <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Kirim Tautan Reset</button>
     </form>
-    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="setAuthMode('login')">Kembali ke Masuk</button>`
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" data-action="set-auth-mode" data-arg="login">Kembali ke Masuk</button>`
         );
       }
 
@@ -779,10 +779,10 @@
     </div>
     ${message ? `<div class="card-sub" style="margin-bottom:12px;color:var(--warning)">${escapeHtml(message)}</div>` : ""}
     <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="resendVerification()">Kirim Ulang</button>
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="afterVerify()">Sudah Verifikasi</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="resendVerification">Kirim Ulang</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" data-action="call" data-fn="afterVerify">Sudah Verifikasi</button>
     </div>
-    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="closeModal()">Nanti saja</button>
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" data-action="call" data-fn="closeModal">Nanti saja</button>
     <div class="auth-note">Akun baru aktif setelah email diverifikasi.</div>`
         );
       }
@@ -838,8 +838,8 @@
       data tersinkron otomatis dan bisa dibuka dari perangkat lain.
     </div>
     <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="setAuthMode('login')">Masuk / Daftar</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="skipAuth()">Lanjutkan tanpa akun</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" data-action="set-auth-mode" data-arg="login">Masuk / Daftar</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="skipAuth">Lanjutkan tanpa akun</button>
     </div>`
         );
       }
@@ -859,11 +859,11 @@
     <div class="card" style="padding:12px;margin-bottom:14px;">
       <div style="font-size:13px;color:var(--text-muted);">Status sinkronisasi</div>
       <div id="syncStatusText" style="font-weight:600;">${escapeHtml(status)}</div>
-      <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" onclick="syncNow(2, true)">Sinkron sekarang</button>
+      <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" data-action="call" data-fn="syncNow">Sinkron sekarang</button>
     </div>
     <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="openAccountSettings()">Pengaturan</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="logoutAccount()">Keluar</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="openAccountSettings">Pengaturan</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="logoutAccount">Keluar</button>
     </div>`
         );
       }
@@ -944,8 +944,8 @@
 
     <div class="form-section-title">Sesi &amp; akun</div>
     <!-- Kirim ulang semua data dihapus -->
-    <button type="button" class="btn btn-soft" style="width:100%;margin-bottom:8px;" onclick="logoutAllDevices()">Keluar dari semua perangkat</button>
-    <button type="button" class="btn btn-outline" style="width:100%;color:var(--danger);border-color:var(--danger);" onclick="openDeleteAccount()">Hapus akun</button>`
+    <button type="button" class="btn btn-soft" style="width:100%;margin-bottom:8px;" data-action="call" data-fn="logoutAllDevices">Keluar dari semua perangkat</button>
+    <button type="button" class="btn btn-outline" style="width:100%;color:var(--danger);border-color:var(--danger);" data-action="call" data-fn="openDeleteAccount">Hapus akun</button>`
         );
       }
 
@@ -1013,7 +1013,7 @@
       </label>
       <button type="submit" class="btn btn-danger" style="width:100%;">Hapus Akun Saya</button>
     </form>
-    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="openAccountSettings()">Batal</button>`
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" data-action="call" data-fn="openAccountSettings">Batal</button>`
         );
       }
 

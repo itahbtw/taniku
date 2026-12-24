@@ -35,6 +35,10 @@
         tambahStokItemLama: () => tambahStokItemLama(),
         startCoachTour: () => startCoachTour(),
         syncNow: () => syncNow(2, true),
+        openForgotModal: () => openForgotModal(),
+        openAccountSettings: () => openAccountSettings(),
+        resetLahanFilter: () => resetLahanFilter(),
+        resetSaprotanFilter: () => resetSaprotanFilter(),
       };
       const TANIKU_ACTIONS = {
         navigate: (el) => navigate(el.dataset.page),
@@ -57,6 +61,7 @@
         "print-page": () => window.print(),
         "set-auth-mode": (el) => setAuthMode(el.dataset.arg),
         "show-more": (el) => showMoreList(el.dataset.page),
+        "reset-list-filter": (el) => resetListFilter(el.dataset.page),
         "set-theme-mode": (el) => setThemeModeWeb(el.dataset.arg),
         "pilih-palette": (el) => pilihPalette(el.dataset.arg),
         "open-external": (el) => openExternal(el.dataset.arg),

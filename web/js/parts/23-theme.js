@@ -88,7 +88,7 @@
         ]
           .map(
             ([key, label]) =>
-              `<button type="button" class="btn ${mode === key ? "btn-primary" : "btn-outline"}" onclick="setThemeModeWeb('${key}')">${label}</button>`,
+              `<button type="button" class="btn ${mode === key ? "btn-primary" : "btn-outline"}" data-action="set-theme-mode" data-arg="${key}">${label}</button>`,
           )
           .join("")}
       </div>
@@ -102,7 +102,7 @@
           ${PALETTES.filter((p) => p.group === group)
             .map(
               (p, i, arr) => `
-            <button type="button" class="menu-item" onclick="pilihPalette('${p.key}')">
+            <button type="button" class="menu-item" data-action="pilih-palette" data-arg="${p.key}">
               <span class="menu-icon" style="width:26px;height:26px;border-radius:50%;background:${p.swatch};"></span>
               <span style="flex:1;text-align:left;">${p.label}</span>
               ${active === p.key ? "<span>✓</span>" : ""}

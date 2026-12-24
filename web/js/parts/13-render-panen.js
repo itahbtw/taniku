@@ -42,8 +42,8 @@
         if (filtered.length === 0) {
           const lahan = lahanId ? getLahanById(lahanId) : null;
           el.innerHTML = lahan
-            ? `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openPanenModal()">+ Catat</button></div>`
-            : `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen tercatat.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openPanenModal()">+ Catat</button></div>`;
+            ? `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openPanenModal">+ Catat</button></div>`
+            : `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen tercatat.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openPanenModal">+ Catat</button></div>`;
           return;
         }
         el.innerHTML = visible
@@ -103,7 +103,7 @@
           })
           .join("") +
           (filtered.length > visible.length
-            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('panen')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
+            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" data-action="show-more" data-page="panen">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
             : "");
         bindCards("panen", "editPanen", filtered);
       }

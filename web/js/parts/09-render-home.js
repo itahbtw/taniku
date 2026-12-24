@@ -26,7 +26,7 @@
             const valueAttrs =
               (item.valueClass ? ` class="${item.valueClass}"` : "") +
               (item.valueStyle ? ` style="${item.valueStyle}"` : "");
-            return `<div class="${cls}" role="button" tabindex="0" onclick="navigate('laporan')">
+            return `<div class="${cls}" role="button" tabindex="0" data-action="navigate" data-page="laporan">
             <div class="musim-tile-label">${item.label}</div>
             <div class="musim-stat-body">
               ${item.icon}
@@ -50,7 +50,7 @@
         <div style="font-size: 36px; margin-bottom: 8px;">🌱</div>
         <div style="font-weight: 600; margin-bottom: 6px;">Belum ada musim tanam aktif</div>
         <div class="card-sub" style="margin-bottom: 12px;">Mulai dengan menambahkan lahan &amp; musim tanam</div>
-        <button class="btn btn-primary btn-sm" onclick="navigate('lahan')">Kelola Lahan</button>
+        <button class="btn btn-primary btn-sm" data-action="navigate" data-page="lahan">Kelola Lahan</button>
       </div>`;
           metricsGrid.innerHTML = "";
         } else {
@@ -105,8 +105,7 @@
       <div class="musim-grid">
           <div class="musim-tile musim-tile-wide musim-tile-click musim-hero" role="button" tabindex="0"
                aria-label="Ganti lahan dan musim aktif"
-               onclick="openMusimSwitcher()"
-               onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusimSwitcher(); }">
+               data-action="call" data-fn="openMusimSwitcher">
             ${foto ? `<div class="musim-hero-foto" style="background-image:url('img/komoditas/${foto}.jpg');background-image:image-set(url('img/komoditas/${foto}.webp') type('image/webp'), url('img/komoditas/${foto}.jpg') type('image/jpeg'))" aria-hidden="true"></div><div class="musim-hero-fade" aria-hidden="true"></div>` : ""}
             <div class="musim-hero-head">
               <span class="musim-hero-label">Musim aktif</span>
@@ -134,7 +133,7 @@
         const history = buildCombinedHistory();
         const recentEl = document.getElementById("recentAktivitas");
         if (history.length === 0) {
-          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada riwayat tercatat</div><button class="btn btn-primary btn-sm" onclick="navigate('lahan')">Kelola Lahan</button></div>`;
+          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada riwayat tercatat</div><button class="btn btn-primary btn-sm" data-action="navigate" data-page="lahan">Kelola Lahan</button></div>`;
         } else {
           recentEl.innerHTML = history.map(renderHistoryItem).join("");
         }

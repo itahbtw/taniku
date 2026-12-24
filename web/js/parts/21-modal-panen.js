@@ -95,9 +95,9 @@
              </div>
              <div id="saleFields">
                <div id="jualRows">${saleRowsHtml}</div>
-               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" onclick="tambahJualRow()">+ Tambah pembeli</button>
+               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" data-action="call" data-fn="tambahJualRow">+ Tambah pembeli</button>
                ${summaryHtml}
-               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" onclick="resetPenjualan(${p.id})">Batalkan semua penjualan</button>
+               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" data-action="reset-penjualan" data-id="${p.id}">Batalkan semua penjualan</button>
              </div>`
           : `<div class="form-group">
                <label class="form-label" style="display:flex; align-items:center; gap:8px;">
@@ -108,12 +108,12 @@
              </div>
              <div id="saleFields" class="hidden">
                <div id="jualRows"></div>
-               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" onclick="tambahJualRow()">+ Tambah pembeli</button>
+               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" data-action="call" data-fn="tambahJualRow">+ Tambah pembeli</button>
                ${summaryHtml}
              </div>`
       }
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">Batal</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
       </div>
     </form>`,
@@ -133,7 +133,7 @@
         return `
       <div class="jual-row-head">
         <span class="jual-row-title"></span>
-        <button type="button" class="btn-ghost btn-sm icon-btn" onclick="hapusJualRow(this)" aria-label="Hapus pembeli">✕</button>
+        <button type="button" class="btn-ghost btn-sm icon-btn" data-action="hapus-jual-row" aria-label="Hapus pembeli">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">Pembeli *</label>

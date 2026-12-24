@@ -1291,8 +1291,8 @@
       Masuk agar data tersinkron otomatis antar perangkat. Aplikasi tetap bisa dipakai tanpa akun.
     </div>
     <div class="auth-tabs">
-      <button type="button" class="auth-tab ${register ? "" : "active"}" onclick="setAuthMode('login')">Masuk</button>
-      <button type="button" class="auth-tab ${register ? "active" : ""}" onclick="setAuthMode('register')">Daftar</button>
+      <button type="button" class="auth-tab ${register ? "" : "active"}" data-action="set-auth-mode" data-arg="login">Masuk</button>
+      <button type="button" class="auth-tab ${register ? "active" : ""}" data-action="set-auth-mode" data-arg="register">Daftar</button>
     </div>
     <form id="authForm" onsubmit="submitAuth(event)">
       <label class="auth-field">Email
@@ -1307,12 +1307,12 @@
       <label class="auth-field" style="${register ? "" : "display:none"}">Konfirmasi kata sandi
         <input id="authPasswordConfirm" type="password" autocomplete="new-password" ${register ? "required" : ""} minlength="8" placeholder="Ulangi kata sandi" />
       </label>
-      ${register ? "" : `<button type="button" class="link" style="font-size:13px;padding:2px 0;margin-bottom:6px;" onclick="openForgotModal()">Lupa kata sandi?</button>`}
+      ${register ? "" : `<button type="button" class="link" style="font-size:13px;padding:2px 0;margin-bottom:6px;" data-action="call" data-fn="openForgotModal">Lupa kata sandi?</button>`}
       <button id="authSubmit" type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;">
         ${register ? "Buat Akun" : "Masuk"}
       </button>
     </form>
-    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;display:flex;flex-direction:column;gap:2px;" onclick="skipAuth()">
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;display:flex;flex-direction:column;gap:2px;" data-action="call" data-fn="skipAuth">
       <span style="font-size:15px;font-weight:600;">Lanjutkan tanpa akun</span>
       <span style="font-size:11px;font-weight:400;opacity:0.75;">Data hanya tersimpan di perangkat ini</span>
     </button>
@@ -1339,7 +1339,7 @@
       </label>
       <button type="submit" class="btn btn-primary" style="width:100%;margin-top:8px;">Kirim Tautan Reset</button>
     </form>
-    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="setAuthMode('login')">Kembali ke Masuk</button>`
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" data-action="set-auth-mode" data-arg="login">Kembali ke Masuk</button>`
         );
       }
 
@@ -1434,10 +1434,10 @@
     </div>
     ${message ? `<div class="card-sub" style="margin-bottom:12px;color:var(--warning)">${escapeHtml(message)}</div>` : ""}
     <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="resendVerification()">Kirim Ulang</button>
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="afterVerify()">Sudah Verifikasi</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="resendVerification">Kirim Ulang</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" data-action="call" data-fn="afterVerify">Sudah Verifikasi</button>
     </div>
-    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="closeModal()">Nanti saja</button>
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" data-action="call" data-fn="closeModal">Nanti saja</button>
     <div class="auth-note">Akun baru aktif setelah email diverifikasi.</div>`
         );
       }
@@ -1493,8 +1493,8 @@
       data tersinkron otomatis dan bisa dibuka dari perangkat lain.
     </div>
     <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="setAuthMode('login')">Masuk / Daftar</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="skipAuth()">Lanjutkan tanpa akun</button>
+      <button type="button" class="btn btn-primary" style="flex:1;" data-action="set-auth-mode" data-arg="login">Masuk / Daftar</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="skipAuth">Lanjutkan tanpa akun</button>
     </div>`
         );
       }
@@ -1514,11 +1514,11 @@
     <div class="card" style="padding:12px;margin-bottom:14px;">
       <div style="font-size:13px;color:var(--text-muted);">Status sinkronisasi</div>
       <div id="syncStatusText" style="font-weight:600;">${escapeHtml(status)}</div>
-      <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" onclick="syncNow(2, true)">Sinkron sekarang</button>
+      <button type="button" class="btn btn-primary btn-block" style="margin-top:8px;" data-action="call" data-fn="syncNow">Sinkron sekarang</button>
     </div>
     <div style="display:flex; gap:8px;">
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="openAccountSettings()">Pengaturan</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="logoutAccount()">Keluar</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="openAccountSettings">Pengaturan</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="logoutAccount">Keluar</button>
     </div>`
         );
       }
@@ -1599,8 +1599,8 @@
 
     <div class="form-section-title">Sesi &amp; akun</div>
     <!-- Kirim ulang semua data dihapus -->
-    <button type="button" class="btn btn-soft" style="width:100%;margin-bottom:8px;" onclick="logoutAllDevices()">Keluar dari semua perangkat</button>
-    <button type="button" class="btn btn-outline" style="width:100%;color:var(--danger);border-color:var(--danger);" onclick="openDeleteAccount()">Hapus akun</button>`
+    <button type="button" class="btn btn-soft" style="width:100%;margin-bottom:8px;" data-action="call" data-fn="logoutAllDevices">Keluar dari semua perangkat</button>
+    <button type="button" class="btn btn-outline" style="width:100%;color:var(--danger);border-color:var(--danger);" data-action="call" data-fn="openDeleteAccount">Hapus akun</button>`
         );
       }
 
@@ -1668,7 +1668,7 @@
       </label>
       <button type="submit" class="btn btn-danger" style="width:100%;">Hapus Akun Saya</button>
     </form>
-    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" onclick="openAccountSettings()">Batal</button>`
+    <button type="button" class="btn btn-soft" style="width:100%;margin-top:8px;" data-action="call" data-fn="openAccountSettings">Batal</button>`
         );
       }
 
@@ -1787,8 +1787,8 @@
     <div class="card-sub" style="margin-bottom:14px;">
       Simpan data ke file JSON atau pulihkan dari cadangan. File yang sama bisa dipakai di aplikasi Android Taniku. Saat menyimpan, kamu bisa mengisi kata sandi untuk mengunci file.
     </div>
-    <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" onclick="exportBackup()">Cadangkan data</button>
-    <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('backupFileInput').click()">Pulihkan data</button>
+    <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" data-action="call" data-fn="exportBackup">Cadangkan data</button>
+    <button type="button" class="btn btn-outline" style="width:100%;" data-action="pick-backup-file">Pulihkan data</button>
     <input id="backupFileInput" type="file" accept="application/json,.json" style="display:none" onchange="handleBackupFile(this)" />
     <div class="auth-note">Pemulihan mengganti data yang sedang aktif setelah konfirmasi.</div>`,
         );
@@ -1975,7 +1975,7 @@
         <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMax)}" placeholder="∞" oninput="setLahanFilter('luasMax', this.value)">
       </label>
     </div>
-    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="resetLahanFilter()">Reset filter</button>`
+    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" data-action="call" data-fn="resetLahanFilter">Reset filter</button>`
         );
       }
 
@@ -2008,7 +2008,7 @@
           escapeHtml(msg) +
           "</span>" +
           (t._action
-            ? `<button type="button" class="toast-action" onclick="runToastAction()">${escapeHtml(t._action.label)}</button>`
+            ? `<button type="button" class="toast-action" data-action="call" data-fn="runToastAction">${escapeHtml(t._action.label)}</button>`
             : "");
         t.className = "toast show " + (type || "");
         clearTimeout(t._timer);
@@ -2363,7 +2363,7 @@
         <input class="form-input" type="date" value="${escapeHtml(dates.to)}" onchange="setDateFilter('${page}','to',this.value)">
       </label>
     </div>
-    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="resetListFilter('${page}')">Reset filter</button>`
+    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" data-action="reset-list-filter" data-page="${page}">Reset filter</button>`
         );
       }
       function setKomoditasFilter(page, value) {
@@ -2591,7 +2591,7 @@
             const valueAttrs =
               (item.valueClass ? ` class="${item.valueClass}"` : "") +
               (item.valueStyle ? ` style="${item.valueStyle}"` : "");
-            return `<div class="${cls}" role="button" tabindex="0" onclick="navigate('laporan')">
+            return `<div class="${cls}" role="button" tabindex="0" data-action="navigate" data-page="laporan">
             <div class="musim-tile-label">${item.label}</div>
             <div class="musim-stat-body">
               ${item.icon}
@@ -2615,7 +2615,7 @@
         <div style="font-size: 36px; margin-bottom: 8px;">🌱</div>
         <div style="font-weight: 600; margin-bottom: 6px;">Belum ada musim tanam aktif</div>
         <div class="card-sub" style="margin-bottom: 12px;">Mulai dengan menambahkan lahan &amp; musim tanam</div>
-        <button class="btn btn-primary btn-sm" onclick="navigate('lahan')">Kelola Lahan</button>
+        <button class="btn btn-primary btn-sm" data-action="navigate" data-page="lahan">Kelola Lahan</button>
       </div>`;
           metricsGrid.innerHTML = "";
         } else {
@@ -2670,8 +2670,7 @@
       <div class="musim-grid">
           <div class="musim-tile musim-tile-wide musim-tile-click musim-hero" role="button" tabindex="0"
                aria-label="Ganti lahan dan musim aktif"
-               onclick="openMusimSwitcher()"
-               onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMusimSwitcher(); }">
+               data-action="call" data-fn="openMusimSwitcher">
             ${foto ? `<div class="musim-hero-foto" style="background-image:url('img/komoditas/${foto}.jpg');background-image:image-set(url('img/komoditas/${foto}.webp') type('image/webp'), url('img/komoditas/${foto}.jpg') type('image/jpeg'))" aria-hidden="true"></div><div class="musim-hero-fade" aria-hidden="true"></div>` : ""}
             <div class="musim-hero-head">
               <span class="musim-hero-label">Musim aktif</span>
@@ -2699,7 +2698,7 @@
         const history = buildCombinedHistory();
         const recentEl = document.getElementById("recentAktivitas");
         if (history.length === 0) {
-          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada riwayat tercatat</div><button class="btn btn-primary btn-sm" onclick="navigate('lahan')">Kelola Lahan</button></div>`;
+          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada riwayat tercatat</div><button class="btn btn-primary btn-sm" data-action="navigate" data-page="lahan">Kelola Lahan</button></div>`;
         } else {
           recentEl.innerHTML = history.map(renderHistoryItem).join("");
         }
@@ -2856,7 +2855,7 @@
             );
             if (!aktif) {
               return `
-        <button type="button" class="musim-option" onclick="buatMusimDariSwitcher(${l.id})">
+        <button type="button" class="musim-option" data-action="buat-musim-dari-switcher" data-id="${l.id}">
           <span class="musim-option-main">
             <span class="musim-option-name">${escapeHtml(l.nama)}</span>
             <span class="musim-option-sub">Belum ada musim aktif</span>
@@ -2866,7 +2865,7 @@
             }
             const isCurrent = aktifSekarang && aktif.id === aktifSekarang.id;
             return `
-      <button type="button" class="musim-option ${isCurrent ? "selected" : ""}" onclick="pilihMusimAktif(${aktif.id})">
+      <button type="button" class="musim-option ${isCurrent ? "selected" : ""}" data-action="pilih-musim-aktif" data-id="${aktif.id}">
         <span class="musim-option-main">
           <span class="musim-option-name">${escapeHtml(l.nama)}</span>
           <span class="musim-option-sub">${escapeHtml(aktif.komoditas)} · mulai ${formatTanggal(aktif.tglMulai)}</span>
@@ -2959,7 +2958,7 @@
           const filtered = query || f.lokasi || f.komoditas || f.luasMin !== "" || f.luasMax !== "";
           el.innerHTML = filtered
             ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Tidak ada lahan yang cocok.<br>Coba ubah pencarian atau filter.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Belum ada lahan.<br>Tap "+ Lahan" untuk menambahkan.</div><button class="btn btn-primary btn-sm" onclick="openLahanModal()">+ Lahan</button></div>`;
+            : `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Belum ada lahan.<br>Tap "+ Lahan" untuk menambahkan.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openLahanModal">+ Lahan</button></div>`;
           return;
         }
         el.innerHTML = lahanList
@@ -2991,10 +2990,10 @@
                    <span style="font-weight:600; margin-left:6px; font-size:13px;">${escapeHtml(aktif.komoditas)}</span>
                    <div class="card-sub" style="margin-top:4px;">Sejak ${formatTanggal(aktif.tglMulai)}</div>
                  </div>
-                 <button class="btn btn-sm btn-tonal-warning" onclick="event.stopPropagation(); closeMusim(${aktif.id})">Tutup</button>
+                 <button class="btn btn-sm btn-tonal-warning" data-action="close-musim" data-id="${aktif.id}">Tutup</button>
                </div>
              </div>`
-            : `<button class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" onclick="event.stopPropagation(); openMusimModal(${l.id})">+ Buat Musim Tanam</button>`
+            : `<button class="btn btn-outline btn-sm btn-block" style="margin-top:8px;" data-action="open-musim-modal" data-id="${l.id}">+ Buat Musim Tanam</button>`
         }
       </div>`;
           })
@@ -3045,8 +3044,8 @@
         if (filtered.length === 0) {
           const lahan = lahanId ? getLahanById(lahanId) : null;
           el.innerHTML = lahan
-            ? `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openAktivitasModal()">+ Catat</button></div>`
-            : `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas tercatat.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openAktivitasModal()">+ Catat</button></div>`;
+            ? `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openAktivitasModal">+ Catat</button></div>`
+            : `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas tercatat.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openAktivitasModal">+ Catat</button></div>`;
           return;
         }
         el.innerHTML = visible
@@ -3079,7 +3078,7 @@
           })
           .join("") +
           (filtered.length > visible.length
-            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('aktivitas')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
+            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" data-action="show-more" data-page="aktivitas">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
             : "");
         bindCards("aktivitas", "editAktivitas", filtered);
       }
@@ -3128,8 +3127,8 @@
         if (filtered.length === 0) {
           const lahan = lahanId ? getLahanById(lahanId) : null;
           el.innerHTML = lahan
-            ? `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openPanenModal()">+ Catat</button></div>`
-            : `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen tercatat.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openPanenModal()">+ Catat</button></div>`;
+            ? `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openPanenModal">+ Catat</button></div>`
+            : `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen tercatat.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openPanenModal">+ Catat</button></div>`;
           return;
         }
         el.innerHTML = visible
@@ -3189,7 +3188,7 @@
           })
           .join("") +
           (filtered.length > visible.length
-            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('panen')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
+            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" data-action="show-more" data-page="panen">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
             : "");
         bindCards("panen", "editPanen", filtered);
       }
@@ -3228,7 +3227,7 @@
           const dicari = query || filterAktif;
           el.innerHTML = dicari
             ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Saprotan tidak ditemukan.<br>Coba ubah pencarian atau filter.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Item" untuk menambah pupuk, pestisida, atau benih.</div><button class="btn btn-primary btn-sm" onclick="openSaprotanModal()">+ Item</button></div>`;
+            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Item" untuk menambah pupuk, pestisida, atau benih.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openSaprotanModal">+ Item</button></div>`;
           bindCards("saprotan", "editSaprotan", filtered);
           return;
         }
@@ -3258,7 +3257,7 @@
             })
             .join("") +
           (filtered.length > visible.length
-            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('saprotan')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
+            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" data-action="show-more" data-page="saprotan">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
             : "");
         bindCards("saprotan", "editSaprotan", filtered);
       }
@@ -3270,7 +3269,7 @@
         );
         const el = document.getElementById("laporanPrintArea");
         if (allMusim.length === 0) {
-          el.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada musim tanam untuk dilaporkan.</div><button class="btn btn-primary btn-sm" onclick="navigate('lahan')">Kelola Lahan</button></div>`;
+          el.innerHTML = `<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">Belum ada musim tanam untuk dilaporkan.</div><button class="btn btn-primary btn-sm" data-action="navigate" data-page="lahan">Kelola Lahan</button></div>`;
           return;
         }
         const selectedId =
@@ -3564,7 +3563,7 @@
     <div class="modal-handle"></div>
     <div class="modal-header">
       <div class="modal-title" id="modalTitle" style="flex:1">${title}</div>
-      <button class="modal-close" onclick="closeModal()" aria-label="Tutup">×</button>
+      <button class="modal-close" data-action="call" data-fn="closeModal" aria-label="Tutup">×</button>
     </div>
     ${contentHTML}`;
         overlay.classList.remove("hidden");
@@ -3611,8 +3610,8 @@
           `
     <div class="confirm-message">${escapeHtml(opts.message)}</div>
     <div class="confirm-actions">
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">${escapeHtml(opts.cancelText || "Batal")}</button>
-      <button type="button" class="btn ${opts.danger === false ? "btn-primary" : "btn-danger"}" style="flex:1;" onclick="jalankanKonfirmasi()">${escapeHtml(opts.confirmText || "Ya, Lanjutkan")}</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">${escapeHtml(opts.cancelText || "Batal")}</button>
+      <button type="button" class="btn ${opts.danger === false ? "btn-primary" : "btn-danger"}" style="flex:1;" data-action="call" data-fn="jalankanKonfirmasi">${escapeHtml(opts.confirmText || "Ya, Lanjutkan")}</button>
     </div>`,
         );
       }
@@ -3708,7 +3707,7 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">Batal</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
       </div>
     </form>`,
@@ -3849,7 +3848,7 @@
         <input class="form-input" name="tglMulai" type="date" required value="${today()}" max="${today()}">
       </div>
       <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">Batal</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
       </div>
     </form>`,
@@ -4055,7 +4054,7 @@
         <textarea class="form-textarea" name="catatan" placeholder="Opsional">${a ? escapeHtml(a.catatan) : ""}</textarea>
       </div>
       <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">Batal</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
       </div>
     </form>`,
@@ -4340,7 +4339,7 @@
         </select>
       </div>
       <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="resetSaprotanFilter()">Reset filter</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="resetSaprotanFilter">Reset filter</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Tutup</button>
       </div>
     </form>`,
@@ -4406,7 +4405,7 @@
           <input class="form-input" id="stokMasukHarga" type="number" inputmode="numeric" min="0" step="1" placeholder="Opsional">
         </div>
       </div>
-      <button type="button" class="btn btn-outline" style="width:100%;" onclick="tambahStokItemLama()">Tambah stok</button>
+      <button type="button" class="btn btn-outline" style="width:100%;" data-action="call" data-fn="tambahStokItemLama">Tambah stok</button>
       <div class="form-section-title" style="margin-top:16px;">Atau buat item baru</div>`
             : "";
         openModal(
@@ -4452,7 +4451,7 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">Batal</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
       </div>
     </form>`,
@@ -4720,9 +4719,9 @@
              </div>
              <div id="saleFields">
                <div id="jualRows">${saleRowsHtml}</div>
-               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" onclick="tambahJualRow()">+ Tambah pembeli</button>
+               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" data-action="call" data-fn="tambahJualRow">+ Tambah pembeli</button>
                ${summaryHtml}
-               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" onclick="resetPenjualan(${p.id})">Batalkan semua penjualan</button>
+               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" data-action="reset-penjualan" data-id="${p.id}">Batalkan semua penjualan</button>
              </div>`
           : `<div class="form-group">
                <label class="form-label" style="display:flex; align-items:center; gap:8px;">
@@ -4733,12 +4732,12 @@
              </div>
              <div id="saleFields" class="hidden">
                <div id="jualRows"></div>
-               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" onclick="tambahJualRow()">+ Tambah pembeli</button>
+               <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:12px;" data-action="call" data-fn="tambahJualRow">+ Tambah pembeli</button>
                ${summaryHtml}
              </div>`
       }
       <div style="display:flex; gap:8px; margin-top:12px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">Batal</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
       </div>
     </form>`,
@@ -4758,7 +4757,7 @@
         return `
       <div class="jual-row-head">
         <span class="jual-row-title"></span>
-        <button type="button" class="btn-ghost btn-sm icon-btn" onclick="hapusJualRow(this)" aria-label="Hapus pembeli">✕</button>
+        <button type="button" class="btn-ghost btn-sm icon-btn" data-action="hapus-jual-row" aria-label="Hapus pembeli">✕</button>
       </div>
       <div class="form-group">
         <label class="form-label">Pembeli *</label>
@@ -5237,31 +5236,31 @@
           "Menu Taniku",
           `
     <div class="menu-list">
-      <button type="button" class="menu-item" onclick="closeModal(); openAccountModal()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openAccountModal">
         <span class="menu-icon">👤</span><span style="flex:1;text-align:left;">Akun &amp; Sinkronisasi<small style="display:block;color:var(--text-muted);font-weight:400;">${escapeHtml(state.auth?.email || "Belum masuk")}</small></span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); openDataModal()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openDataModal">
         <span class="menu-icon">💾</span><span>Cadangkan data</span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); openDataModal()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openDataModal">
         <span class="menu-icon">📥</span><span>Pulihkan data</span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); openThemeSheet()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openThemeSheet">
         <span class="menu-icon">🎨</span><span>Tema &amp; warna</span>
       </button>
       ${isApp()
-        ? `<button type="button" class="menu-item" onclick="closeModal(); checkForUpdate()">
+        ? `<button type="button" class="menu-item" data-action="close-and-call" data-fn="checkForUpdate">
         <span class="menu-icon">⬆️</span><span>Cek update aplikasi</span>
       </button>`
-        : `<button type="button" class="menu-item" onclick="closeModal(); downloadStableApk()">
+        : `<button type="button" class="menu-item" data-action="close-and-call" data-fn="downloadStableApk">
         <span class="menu-icon">⬇️</span><span>Unduh aplikasi</span>
       </button>`}
-      <button type="button" class="menu-item" onclick="closeModal(); openHelpModal()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openHelpModal">
         <span class="menu-icon">ℹ️</span><span>Bantuan &amp; FAQ</span>
       </button>
       ${
         loggedIn
-          ? `<button type="button" class="menu-item danger" onclick="closeModal(); logoutAccount()">
+          ? `<button type="button" class="menu-item danger" data-action="close-and-call" data-fn="logoutAccount">
         <span class="menu-icon">🚪</span><span>Keluar akun</span>
       </button>`
           : ""
@@ -5356,12 +5355,12 @@
       <div style="font-size:13px;color:var(--text-muted);">Versi aplikasi</div>
       <div style="font-weight:700;">${versionText}</div>
     </div>
-    <button type="button" class="btn btn-outline btn-block" style="margin-top:14px;" onclick="closeModal(); startCoachTour()">Putar ulang tur</button>
+    <button type="button" class="btn btn-outline btn-block" style="margin-top:14px;" data-action="close-and-call" data-fn="startCoachTour">Putar ulang tur</button>
     <div class="menu-list">
       ${links
         .map(
           ([icon, label, url]) => `
-        <button type="button" class="menu-item" onclick="openExternal('${url}')">
+        <button type="button" class="menu-item" data-action="open-external" data-arg="${url}">
           <span class="menu-icon">${icon}</span><span>${label}</span>
         </button>`,
         )
@@ -5421,7 +5420,7 @@
           `
     <div class="card-sub">Versi terbaru <b>${escapeHtml(String(info.versionName || ""))}</b> tersedia.</div>
     ${changelog}
-    <button type="button" class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="downloadUpdate()">
+    <button type="button" class="btn btn-primary" style="width:100%;margin-top:14px;" data-action="call" data-fn="downloadUpdate">
       Unduh APK
     </button>`
         );
@@ -5561,7 +5560,7 @@
         ]
           .map(
             ([key, label]) =>
-              `<button type="button" class="btn ${mode === key ? "btn-primary" : "btn-outline"}" onclick="setThemeModeWeb('${key}')">${label}</button>`,
+              `<button type="button" class="btn ${mode === key ? "btn-primary" : "btn-outline"}" data-action="set-theme-mode" data-arg="${key}">${label}</button>`,
           )
           .join("")}
       </div>
@@ -5575,7 +5574,7 @@
           ${PALETTES.filter((p) => p.group === group)
             .map(
               (p, i, arr) => `
-            <button type="button" class="menu-item" onclick="pilihPalette('${p.key}')">
+            <button type="button" class="menu-item" data-action="pilih-palette" data-arg="${p.key}">
               <span class="menu-icon" style="width:26px;height:26px;border-radius:50%;background:${p.swatch};"></span>
               <span style="flex:1;text-align:left;">${p.label}</span>
               ${active === p.key ? "<span>✓</span>" : ""}
@@ -6131,6 +6130,10 @@
         tambahStokItemLama: () => tambahStokItemLama(),
         startCoachTour: () => startCoachTour(),
         syncNow: () => syncNow(2, true),
+        openForgotModal: () => openForgotModal(),
+        openAccountSettings: () => openAccountSettings(),
+        resetLahanFilter: () => resetLahanFilter(),
+        resetSaprotanFilter: () => resetSaprotanFilter(),
       };
       const TANIKU_ACTIONS = {
         navigate: (el) => navigate(el.dataset.page),
@@ -6153,6 +6156,7 @@
         "print-page": () => window.print(),
         "set-auth-mode": (el) => setAuthMode(el.dataset.arg),
         "show-more": (el) => showMoreList(el.dataset.page),
+        "reset-list-filter": (el) => resetListFilter(el.dataset.page),
         "set-theme-mode": (el) => setThemeModeWeb(el.dataset.arg),
         "pilih-palette": (el) => pilihPalette(el.dataset.arg),
         "open-external": (el) => openExternal(el.dataset.arg),

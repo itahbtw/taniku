@@ -32,7 +32,7 @@
           const dicari = query || filterAktif;
           el.innerHTML = dicari
             ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Saprotan tidak ditemukan.<br>Coba ubah pencarian atau filter.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Item" untuk menambah pupuk, pestisida, atau benih.</div><button class="btn btn-primary btn-sm" onclick="openSaprotanModal()">+ Item</button></div>`;
+            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Item" untuk menambah pupuk, pestisida, atau benih.</div><button class="btn btn-primary btn-sm" data-action="call" data-fn="openSaprotanModal">+ Item</button></div>`;
           bindCards("saprotan", "editSaprotan", filtered);
           return;
         }
@@ -62,7 +62,7 @@
             })
             .join("") +
           (filtered.length > visible.length
-            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" onclick="showMoreList('saprotan')">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
+            ? `<button class="btn btn-outline" style="width:100%;margin-top:8px;" data-action="show-more" data-page="saprotan">Tampilkan lebih banyak (${filtered.length - visible.length})</button>`
             : "");
         bindCards("saprotan", "editSaprotan", filtered);
       }

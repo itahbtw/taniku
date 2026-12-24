@@ -8,7 +8,7 @@
     <div class="modal-handle"></div>
     <div class="modal-header">
       <div class="modal-title" id="modalTitle" style="flex:1">${title}</div>
-      <button class="modal-close" onclick="closeModal()" aria-label="Tutup">×</button>
+      <button class="modal-close" data-action="call" data-fn="closeModal" aria-label="Tutup">×</button>
     </div>
     ${contentHTML}`;
         overlay.classList.remove("hidden");
@@ -55,8 +55,8 @@
           `
     <div class="confirm-message">${escapeHtml(opts.message)}</div>
     <div class="confirm-actions">
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">${escapeHtml(opts.cancelText || "Batal")}</button>
-      <button type="button" class="btn ${opts.danger === false ? "btn-primary" : "btn-danger"}" style="flex:1;" onclick="jalankanKonfirmasi()">${escapeHtml(opts.confirmText || "Ya, Lanjutkan")}</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">${escapeHtml(opts.cancelText || "Batal")}</button>
+      <button type="button" class="btn ${opts.danger === false ? "btn-primary" : "btn-danger"}" style="flex:1;" data-action="call" data-fn="jalankanKonfirmasi">${escapeHtml(opts.confirmText || "Ya, Lanjutkan")}</button>
     </div>`,
         );
       }

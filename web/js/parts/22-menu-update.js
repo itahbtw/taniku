@@ -12,31 +12,31 @@
           "Menu Taniku",
           `
     <div class="menu-list">
-      <button type="button" class="menu-item" onclick="closeModal(); openAccountModal()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openAccountModal">
         <span class="menu-icon">👤</span><span style="flex:1;text-align:left;">Akun &amp; Sinkronisasi<small style="display:block;color:var(--text-muted);font-weight:400;">${escapeHtml(state.auth?.email || "Belum masuk")}</small></span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); openDataModal()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openDataModal">
         <span class="menu-icon">💾</span><span>Cadangkan data</span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); openDataModal()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openDataModal">
         <span class="menu-icon">📥</span><span>Pulihkan data</span>
       </button>
-      <button type="button" class="menu-item" onclick="closeModal(); openThemeSheet()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openThemeSheet">
         <span class="menu-icon">🎨</span><span>Tema &amp; warna</span>
       </button>
       ${isApp()
-        ? `<button type="button" class="menu-item" onclick="closeModal(); checkForUpdate()">
+        ? `<button type="button" class="menu-item" data-action="close-and-call" data-fn="checkForUpdate">
         <span class="menu-icon">⬆️</span><span>Cek update aplikasi</span>
       </button>`
-        : `<button type="button" class="menu-item" onclick="closeModal(); downloadStableApk()">
+        : `<button type="button" class="menu-item" data-action="close-and-call" data-fn="downloadStableApk">
         <span class="menu-icon">⬇️</span><span>Unduh aplikasi</span>
       </button>`}
-      <button type="button" class="menu-item" onclick="closeModal(); openHelpModal()">
+      <button type="button" class="menu-item" data-action="close-and-call" data-fn="openHelpModal">
         <span class="menu-icon">ℹ️</span><span>Bantuan &amp; FAQ</span>
       </button>
       ${
         loggedIn
-          ? `<button type="button" class="menu-item danger" onclick="closeModal(); logoutAccount()">
+          ? `<button type="button" class="menu-item danger" data-action="close-and-call" data-fn="logoutAccount">
         <span class="menu-icon">🚪</span><span>Keluar akun</span>
       </button>`
           : ""
@@ -131,12 +131,12 @@
       <div style="font-size:13px;color:var(--text-muted);">Versi aplikasi</div>
       <div style="font-weight:700;">${versionText}</div>
     </div>
-    <button type="button" class="btn btn-outline btn-block" style="margin-top:14px;" onclick="closeModal(); startCoachTour()">Putar ulang tur</button>
+    <button type="button" class="btn btn-outline btn-block" style="margin-top:14px;" data-action="close-and-call" data-fn="startCoachTour">Putar ulang tur</button>
     <div class="menu-list">
       ${links
         .map(
           ([icon, label, url]) => `
-        <button type="button" class="menu-item" onclick="openExternal('${url}')">
+        <button type="button" class="menu-item" data-action="open-external" data-arg="${url}">
           <span class="menu-icon">${icon}</span><span>${label}</span>
         </button>`,
         )
@@ -196,7 +196,7 @@
           `
     <div class="card-sub">Versi terbaru <b>${escapeHtml(String(info.versionName || ""))}</b> tersedia.</div>
     ${changelog}
-    <button type="button" class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="downloadUpdate()">
+    <button type="button" class="btn btn-primary" style="width:100%;margin-top:14px;" data-action="call" data-fn="downloadUpdate">
       Unduh APK
     </button>`
         );

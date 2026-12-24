@@ -79,7 +79,7 @@
         <input class="form-input" type="number" min="0" inputmode="numeric" value="${escapeHtml(f.luasMax)}" placeholder="∞" oninput="setLahanFilter('luasMax', this.value)">
       </label>
     </div>
-    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" onclick="resetLahanFilter()">Reset filter</button>`
+    <button type="button" class="btn btn-outline" style="width:100%;margin-top:10px;" data-action="call" data-fn="resetLahanFilter">Reset filter</button>`
         );
       }
 
@@ -112,7 +112,7 @@
           escapeHtml(msg) +
           "</span>" +
           (t._action
-            ? `<button type="button" class="toast-action" onclick="runToastAction()">${escapeHtml(t._action.label)}</button>`
+            ? `<button type="button" class="toast-action" data-action="call" data-fn="runToastAction">${escapeHtml(t._action.label)}</button>`
             : "");
         t.className = "toast show " + (type || "");
         clearTimeout(t._timer);

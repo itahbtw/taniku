@@ -31,7 +31,7 @@
         </select>
       </div>
       <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="resetSaprotanFilter()">Reset filter</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="resetSaprotanFilter">Reset filter</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Tutup</button>
       </div>
     </form>`,
@@ -97,7 +97,7 @@
           <input class="form-input" id="stokMasukHarga" type="number" inputmode="numeric" min="0" step="1" placeholder="Opsional">
         </div>
       </div>
-      <button type="button" class="btn btn-outline" style="width:100%;" onclick="tambahStokItemLama()">Tambah stok</button>
+      <button type="button" class="btn btn-outline" style="width:100%;" data-action="call" data-fn="tambahStokItemLama">Tambah stok</button>
       <div class="form-section-title" style="margin-top:16px;">Atau buat item baru</div>`
             : "";
         openModal(
@@ -143,7 +143,7 @@
         </div>
       </div>
       <div style="display:flex; gap:8px; margin-top:16px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeModal()">Batal</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" data-action="call" data-fn="closeModal">Batal</button>
         <button type="submit" class="btn btn-primary" style="flex:1;">Simpan</button>
       </div>
     </form>`,
