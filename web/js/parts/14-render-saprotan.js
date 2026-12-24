@@ -32,7 +32,7 @@
           const dicari = query || filterAktif;
           el.innerHTML = dicari
             ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Saprotan tidak ditemukan.<br>Coba ubah pencarian atau filter.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Item" untuk menambah pupuk, pestisida, atau benih.</div></div>`;
+            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Item" untuk menambah pupuk, pestisida, atau benih.</div><button class="btn btn-primary btn-sm" onclick="openSaprotanModal()">+ Item</button></div>`;
           bindCards("saprotan", "editSaprotan", filtered);
           return;
         }

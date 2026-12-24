@@ -42,8 +42,8 @@
         if (filtered.length === 0) {
           const lahan = lahanId ? getLahanById(lahanId) : null;
           el.innerHTML = lahan
-            ? `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen tercatat.<br>Tap "+ Catat" untuk mulai.</div></div>`;
+            ? `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openPanenModal()">+ Catat</button></div>`
+            : `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen tercatat.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openPanenModal()">+ Catat</button></div>`;
           return;
         }
         el.innerHTML = visible

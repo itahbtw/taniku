@@ -170,6 +170,8 @@ fun SaprotanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Bool
                         title = if (search.isNotBlank() || hasFilter) "Saprotan tidak ditemukan" else "Belum ada saprotan",
                         subtitle = if (search.isNotBlank() || hasFilter) "Coba ubah pencarian atau filter." else "Tap \"+ Item\" untuk menambah pupuk, pestisida, atau benih.",
                         icon = "📦",
+                        actionLabel = if (search.isNotBlank() || hasFilter) null else "+ Item",
+                        onAction = if (search.isNotBlank() || hasFilter) null else ({ editId = null; showForm = true }),
                     )
                 }
             }

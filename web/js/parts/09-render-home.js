@@ -134,7 +134,7 @@
         const history = buildCombinedHistory();
         const recentEl = document.getElementById("recentAktivitas");
         if (history.length === 0) {
-          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada riwayat tercatat</div></div>`;
+          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada riwayat tercatat</div><button class="btn btn-primary btn-sm" onclick="navigate('lahan')">Kelola Lahan</button></div>`;
         } else {
           recentEl.innerHTML = history.map(renderHistoryItem).join("");
         }

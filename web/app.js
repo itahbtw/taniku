@@ -2699,7 +2699,7 @@
         const history = buildCombinedHistory();
         const recentEl = document.getElementById("recentAktivitas");
         if (history.length === 0) {
-          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada riwayat tercatat</div></div>`;
+          recentEl.innerHTML = `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada riwayat tercatat</div><button class="btn btn-primary btn-sm" onclick="navigate('lahan')">Kelola Lahan</button></div>`;
         } else {
           recentEl.innerHTML = history.map(renderHistoryItem).join("");
         }
@@ -2959,7 +2959,7 @@
           const filtered = query || f.lokasi || f.komoditas || f.luasMin !== "" || f.luasMax !== "";
           el.innerHTML = filtered
             ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Tidak ada lahan yang cocok.<br>Coba ubah pencarian atau filter.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Belum ada lahan.<br>Tap "+ Lahan" untuk menambahkan.</div></div>`;
+            : `<div class="empty-state"><div class="empty-icon">🌱</div><div class="empty-text">Belum ada lahan.<br>Tap "+ Lahan" untuk menambahkan.</div><button class="btn btn-primary btn-sm" onclick="openLahanModal()">+ Lahan</button></div>`;
           return;
         }
         el.innerHTML = lahanList
@@ -3045,8 +3045,8 @@
         if (filtered.length === 0) {
           const lahan = lahanId ? getLahanById(lahanId) : null;
           el.innerHTML = lahan
-            ? `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas tercatat.<br>Tap "+ Catat" untuk mulai.</div></div>`;
+            ? `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openAktivitasModal()">+ Catat</button></div>`
+            : `<div class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Belum ada aktivitas tercatat.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openAktivitasModal()">+ Catat</button></div>`;
           return;
         }
         el.innerHTML = visible
@@ -3128,8 +3128,8 @@
         if (filtered.length === 0) {
           const lahan = lahanId ? getLahanById(lahanId) : null;
           el.innerHTML = lahan
-            ? `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen tercatat.<br>Tap "+ Catat" untuk mulai.</div></div>`;
+            ? `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen untuk ${escapeHtml(lahan.nama)}.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openPanenModal()">+ Catat</button></div>`
+            : `<div class="empty-state"><div class="empty-icon">🌾</div><div class="empty-text">Belum ada panen tercatat.<br>Tap "+ Catat" untuk mulai.</div><button class="btn btn-primary btn-sm" onclick="openPanenModal()">+ Catat</button></div>`;
           return;
         }
         el.innerHTML = visible
@@ -3228,7 +3228,7 @@
           const dicari = query || filterAktif;
           el.innerHTML = dicari
             ? `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-text">Saprotan tidak ditemukan.<br>Coba ubah pencarian atau filter.</div></div>`
-            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Item" untuk menambah pupuk, pestisida, atau benih.</div></div>`;
+            : `<div class="empty-state"><div class="empty-icon">📦</div><div class="empty-text">Belum ada saprotan.<br>Tap "+ Item" untuk menambah pupuk, pestisida, atau benih.</div><button class="btn btn-primary btn-sm" onclick="openSaprotanModal()">+ Item</button></div>`;
           bindCards("saprotan", "editSaprotan", filtered);
           return;
         }

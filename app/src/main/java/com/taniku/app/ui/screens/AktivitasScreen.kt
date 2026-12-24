@@ -185,6 +185,8 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                             "Belum ada aktivitas tercatat",
                             "Tap \"+ Catat\" untuk mulai.",
                             "📝",
+                            actionLabel = "+ Catat",
+                            onAction = { editId = null; showForm = true },
                         )
                     }
                 }

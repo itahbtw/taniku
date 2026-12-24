@@ -186,7 +186,13 @@ fun PanenScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                             icon = "🔍",
                         )
                     } else {
-                        EmptyState("Belum ada panen tercatat", "Tap \"+ Catat\" untuk mulai.", "🌾")
+                        EmptyState(
+                            "Belum ada panen tercatat",
+                            "Tap \"+ Catat\" untuk mulai.",
+                            "🌾",
+                            actionLabel = "+ Catat",
+                            onAction = { editId = null; showForm = true },
+                        )
                     }
                 }
             }

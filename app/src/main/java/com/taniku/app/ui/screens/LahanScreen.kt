@@ -177,6 +177,8 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                         title = if (isFiltering) "Tidak ada lahan yang cocok" else "Belum ada lahan",
                         subtitle = if (isFiltering) "Coba ubah pencarian atau filter." else "Tap \"+ Lahan\" untuk menambahkan.",
                         icon = if (isFiltering) "🔍" else "🌱",
+                        actionLabel = if (isFiltering) null else "+ Lahan",
+                        onAction = if (isFiltering) null else ({ editId = null; showForm = true }),
                     )
                 }
             }
