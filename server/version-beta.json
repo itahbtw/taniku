@@ -1,10 +1,20 @@
 {
-  "versionCode": 2060304,
-  "versionName": "2.6.3-beta.4",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.3-beta.4/taniku-2.6.3-beta.4.apk",
-  "notes": "Rilis Taniku 2.6.3-beta.4.",
+  "versionCode": 2060305,
+  "versionName": "2.6.3-beta.5",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.3-beta.5/taniku-2.6.3-beta.5.apk",
+  "notes": "Rilis Taniku 2.6.3-beta.5.",
   "changes": [
-  "fix(android): timestamp lengkap dan bar stok penuh setelah tambah stok",
-  "fix(web): timestamp lengkap dan bar stok penuh setelah tambah stok"
+  "chore(web): naikkan versi cache ke v39",
+  "test(android): uji bentuk tile metrik per posisi",
+  "feat(android): bentuk tile metrik mengikuti posisi dalam grup",
+  "revert(web): kembalikan bentuk berkelompok tile metrik",
+  "chore(web): naikkan versi cache ke v38 untuk perbaikan tile dan riwayat",
+  "fix(web): urutkan riwayat tanggal sama berdasarkan id seperti Android",
+  "fix(web): seragamkan radius tile metrik 20px seperti Android",
+  "chore(web): naikkan versi cache CSS dan service worker",
+  "refactor(web): sapu token radius bernilai sama",
+  "refactor(web): lepas !important toolbar lengket styles.css",
+  "refactor(web): lepas !important grup berkelompok dan ikon",
+  "refactor(web): lepas !important grup kartu di expressive"
 ]
 }
