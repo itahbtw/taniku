@@ -505,6 +505,62 @@ html[data-theme="dark"] .bottom-nav {
   font-weight: 700;
 }
 
+/* Hover konsisten: tint seperti tombol Filter + angkatan kartu.
+   Semua aturan hover dibungkus @media (hover: hover) agar sentuhan tidak lengket. */
+#aktivitasList .list-item,
+#panenList .list-item,
+#saprotanList .list-item {
+  transition: transform 0.1s, background-color 0.15s;
+}
+#lahanList .card {
+  transition: transform 0.12s ease, box-shadow 0.18s ease, background-color 0.15s;
+}
+.menu-list .menu-item {
+  transition: background-color 0.15s;
+}
+.musim-tile-click {
+  transition: transform 0.12s ease, box-shadow 0.18s ease, background-color 0.15s;
+}
+@media (hover: hover) {
+  #lahanList .card:hover,
+  #aktivitasList .list-item:hover,
+  #panenList .list-item:hover,
+  #saprotanList .list-item:hover,
+  .menu-list .menu-item:not(.danger):not(:disabled):hover,
+  .musim-tile-click:hover {
+    background-color: var(--primary-bg);
+  }
+  .menu-list .menu-item.danger:not(:disabled):hover {
+    background-color: color-mix(in srgb, var(--danger) 12%, transparent);
+  }
+  #lahanList .card:is(.grouped-first, .grouped-middle, .grouped-last):hover,
+  #aktivitasList .list-item:is(.grouped-first, .grouped-middle, .grouped-last):hover,
+  #panenList .list-item:is(.grouped-first, .grouped-middle, .grouped-last):hover,
+  #saprotanList .list-item:is(.grouped-first, .grouped-middle, .grouped-last):hover {
+    transform: translateY(-1px);
+  }
+  #lahanList .grouped-single[data-sel-id]:hover,
+  #aktivitasList .grouped-single[data-sel-id]:hover,
+  #panenList .grouped-single[data-sel-id]:hover,
+  #saprotanList .grouped-single[data-sel-id]:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-lg);
+  }
+  #lahanList .grouped-single[data-sel-id]:active,
+  #aktivitasList .grouped-single[data-sel-id]:active,
+  #panenList .grouped-single[data-sel-id]:active,
+  #saprotanList .grouped-single[data-sel-id]:active {
+    transform: none;
+  }
+  .bottom-nav .nav-item:hover {
+    color: var(--primary);
+  }
+  .bottom-nav .nav-item:not(.active):hover::before {
+    opacity: 0.55;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
 /* Tur panduan (coach marks), sama seperti di aplikasi Android. */
 .coach-highlight {
   position: fixed;
