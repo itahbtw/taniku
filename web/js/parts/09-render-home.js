@@ -151,6 +151,7 @@
             title: a.jenis + (a.kategori ? " · " + a.kategori : ""),
             subtitle: (l ? l.nama : "-") + (a.sarana ? " · " + a.sarana : "") + (a.jumlah ? " · " + a.jumlah + " " + a.satuan : ""),
             amount: (Number(a.nominal) || 0) + nilaiStokAktivitas(a),
+            sortId: Number(a.id) || 0,
           });
         });
 
@@ -165,6 +166,7 @@
             subtitle: l ? l.nama : "-",
             amount: null,
             detail: p.kuantitas + " " + p.satuan,
+            sortId: Number(p.id) || 0,
           });
           // Penjualan: multi-buyer penjualan[] + legacy
           salesOf(p).forEach((s) => {
@@ -175,6 +177,7 @@
               title: "Jual " + (m ? m.komoditas : ""),
               subtitle: (s.pembeli || "-") + " · " + (s.kuantitasJual || 0) + " " + (s.satuan || p.satuan) + " × Rp " + formatRupiah(s.hargaSatuan || 0),
               amount: (Number(s.kuantitasJual) || 0) * (Number(s.hargaSatuan) || 0),
+              sortId: Number(s.id ?? p.id) || 0,
             });
           });
         });
@@ -188,6 +191,7 @@
             title: "Lahan dibuat",
             subtitle: l.nama + (l.luas ? " · " + l.luas + " m²" : ""),
             amount: null,
+            sortId: Number(l.id) || 0,
           });
         });
         state.data.musimTanam.forEach((m) => {
@@ -198,6 +202,7 @@
             title: "Musim mulai",
             subtitle: (m.komoditas || "-") + (l ? " · " + l.nama : ""),
             amount: null,
+            sortId: Number(m.id) || 0,
           });
           if (m.tglSelesai) {
             items.push({
@@ -206,6 +211,7 @@
               title: "Musim selesai",
               subtitle: (m.komoditas || "-") + (l ? " · " + l.nama : ""),
               amount: null,
+              sortId: Number(m.id) || 0,
             });
           }
         });
@@ -224,10 +230,18 @@
               (r.jenis === "masuk" ? "Stok masuk" : "Koreksi stok") +
               (r.kategori ? " · " + r.kategori : ""),
             amount: Number(r.totalHarga) || 0,
+            sortId: Number(r.id) || 0,
           });
         });
 
-        items.sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+        // Urut utama tanggal; pada tanggal yang sama yang paling baru dicatat
+        // (id terbesar, berbasis waktu pembuatan) tampil lebih dulu. Sama
+        // dengan Android (Models.kt buildCombinedHistory).
+        items.sort((a, b) => {
+          const byDate = (b.tanggal || "").localeCompare(a.tanggal || "");
+          if (byDate !== 0) return byDate;
+          return (Number(b.sortId) || 0) - (Number(a.sortId) || 0);
+        });
         return items;
       }
 
