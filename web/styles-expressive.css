@@ -208,6 +208,18 @@ body:has(#page-home:not(.hidden)) .app-main {
   opacity: 1;
   transform: translateX(-50%) scale(1);
 }
+/* Feedback tekan mengikuti bentuk pill (::before), bukan kotak tombol. */
+.nav-item:active::before {
+  opacity: 0.7;
+}
+/* Fokus keyboard juga lewat pill yang sama, bukan outline kotak tombol. */
+.bottom-nav .nav-item:focus-visible {
+  outline: none;
+}
+.bottom-nav .nav-item:focus-visible::before {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
 .bottom-nav .nav-item > * {
   position: relative;
   z-index: 1;

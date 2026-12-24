@@ -170,7 +170,6 @@
       .btn:focus-visible,
       .icon-btn:focus-visible,
       .header-icon-button:focus-visible,
-      .nav-item:focus-visible,
       .menu-item:focus-visible,
       .list-item:focus-visible,
       .form-input:focus-visible,
@@ -178,9 +177,6 @@
       .form-textarea:focus-visible {
         outline: 2px solid var(--primary);
         outline-offset: 2px;
-      }
-      .nav-item:active {
-        background: var(--primary-bg);
       }
       .form-select:disabled,
       .form-textarea:disabled {
