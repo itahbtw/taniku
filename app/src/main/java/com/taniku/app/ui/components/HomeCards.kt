@@ -78,6 +78,23 @@ internal data class MetricItem(
     val onClick: () -> Unit,
 )
 
+/** Bentuk berkelompok mengikuti web: sudut luar bawah baris terakhir 28dp, sisanya 6dp. */
+internal fun groupedMetricShape(index: Int, count: Int): RoundedCornerShape {
+    val lastRow = (count - 1) / 2
+    val row = index / 2
+    val col = index % 2
+    val inLastRow = count > 0 && row == lastRow
+    val itemsInLastRow = if (count > 0) count - lastRow * 2 else 0
+    val bottomStart = if (inLastRow && col == 0) 28.dp else 6.dp
+    val bottomEnd = if (inLastRow && (col == 1 || itemsInLastRow == 1)) 28.dp else 6.dp
+    return RoundedCornerShape(
+        topStart = 6.dp,
+        topEnd = 6.dp,
+        bottomEnd = bottomEnd,
+        bottomStart = bottomStart,
+    )
+}
+
 /** Grid metrik dua kolom; jumlah kartu tidak dibatasi empat. */
 @Composable
 internal fun MetricsGrid(items: List<MetricItem>) {
@@ -94,7 +111,7 @@ internal fun MetricsGrid(items: List<MetricItem>) {
                         value = item.value,
                         sub = item.sub,
                         modifier = Modifier.weight(1f).testTag("metric-$index"),
-                        shape = MaterialTheme.shapes.medium,
+                        shape = groupedMetricShape(index, items.size),
                         onClick = item.onClick,
                         valueColor = item.valueColor ?: MaterialTheme.colorScheme.onSurface,
                         coachKey = item.coachKey,
