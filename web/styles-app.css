@@ -555,10 +555,16 @@ html[data-theme="dark"] .btn-tonal-warning {
 /* Radius kartu berkelompok harus menang atas aturan !important lama. */
 #activeMusimCard .musim-tile {
   padding: 16px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xs);
 }
 #activeMusimCard .musim-tile:first-child {
   border-radius: 28px 28px 6px 6px;
+}
+#activeMusimCard .musim-tile:nth-child(4) {
+  border-radius: 6px 6px 6px 28px;
+}
+#activeMusimCard .musim-tile:nth-child(5) {
+  border-radius: 6px 6px 28px 6px;
 }
 #recentAktivitas .history-item:first-child,
 #lahanList > .card:first-child,
