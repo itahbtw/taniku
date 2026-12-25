@@ -739,6 +739,7 @@ class TanikuRepository(context: Context, private val scope: CoroutineScope) {
         persistSnapshot()
         scheduleSync()
         bump()
+        com.taniku.app.work.LowStockNotifier.check(app, saprotanList()) { stokEfektif(it) }
     }
 
     // ============ AKUN ============
