@@ -2005,6 +2005,39 @@
         return Math.max(remoteSafeId, maxExisting + 1);
       }
 
+      // ============ DUPLIKAT CEPAT AKTIVITAS ============
+      function duplicateAktivitas(id) {
+        const a = state.data.aktivitas.find((x) => x.id === id);
+        if (!a) {
+          showToast("Aktivitas tidak ditemukan", "error");
+          return;
+        }
+        confirmAction({
+          title: "Duplikat Aktivitas?",
+          message:
+            'Catat ulang "' +
+            a.jenis +
+            '" sebagai entri baru tanggal ' +
+            formatTanggal(today()) +
+            "? Pemakaian stok mengikuti aturan simpan biasa.",
+          confirmText: "Duplikat",
+          onConfirm() {
+            const fields = {
+              musimId: a.musimId,
+              tanggal: today(),
+              jenis: a.jenis,
+              sarana: a.sarana || "",
+              jumlah: Number(a.jumlah) || 0,
+              satuan: a.satuan || "",
+              kategori: a.kategori || "",
+              nominal: Number(a.nominal) || 0,
+              catatan: a.catatan || "",
+            };
+            const err = saveAktivitas(null, null, fields);
+            if (err) showToast(err, "error");
+          },
+        });
+      }
       // ============ HELPERS ============
       function setSearch(key, value) {
         state.search[key] = String(value || "").toLowerCase();
@@ -3183,6 +3216,7 @@
           <div class="list-item-side">
             <div class="list-item-amount expense" style="color:var(--danger)">${formatRupiah(totalAktivitas)}</div>
             ${nilaiStok > 0 && Number(a.nominal) > 0 ? `<div class="upah-sub">upah ${formatRupiah(a.nominal)}</div>` : ""}
+            <button type="button" class="btn btn-outline btn-sm" style="margin-top:4px;" data-action="duplicate-aktivitas" data-id="${a.id}">Duplikat</button>
           </div>
         </div>
       </div>`;
@@ -4285,9 +4319,11 @@
         }
       }
 
-      function saveAktivitas(e, editId) {
-        e.preventDefault();
-        const fd = new FormData(e.target);
+      function saveAktivitas(e, editId, fieldOverride = null) {
+        if (e && e.preventDefault) e.preventDefault();
+        const get = (key) =>
+          fieldOverride ? fieldOverride[key] : new FormData(e.target).get(key);
+        const fd = { get };
         let jenis = String(fd.get("jenis") || "").trim();
         let kategori = String(fd.get("kategori") || "").trim();
         if (jenis === "Lainnya") jenis = String(fd.get("jenisLain") || "").trim();
@@ -6276,6 +6312,7 @@
         "open-external": (el) => openExternal(el.dataset.arg),
         "pick-backup-file": () => document.getElementById("backupFileInput").click(),
         "hapus-jual-row": (el) => hapusJualRow(el),
+        "duplicate-aktivitas": (el) => duplicateAktivitas(Number(el.dataset.id)),
         "reset-penjualan": (el) => resetPenjualan(Number(el.dataset.id)),
         "pilih-musim-aktif": (el) => pilihMusimAktif(Number(el.dataset.id)),
         "buat-musim-dari-switcher": (el) => buatMusimDariSwitcher(Number(el.dataset.id)),

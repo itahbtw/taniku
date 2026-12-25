@@ -125,6 +125,24 @@ private fun TanikuRepository.bolehTanpaSaprotan(nama: String): Boolean {
     return n == "air" || n.startsWith("air ") || n.contains("tenaga kerja") || n == "tenaga"
 }
 
+fun TanikuRepository.duplicateAktivitas(id: Long): String? {
+    val a = aktivitasById(id) ?: return "Aktivitas tidak ditemukan"
+    return saveAktivitas(
+        null,
+        JSONObject().apply {
+            put("musimId", a.optLong("musimId"))
+            put("tanggal", today())
+            put("jenis", a.text("jenis"))
+            put("sarana", a.text("sarana"))
+            putNumber("jumlah", a.num("jumlah"))
+            put("satuan", a.text("satuan"))
+            put("kategori", a.text("kategori"))
+            putNumber("nominal", a.num("nominal"))
+            put("catatan", a.text("catatan"))
+        },
+    )
+}
+
 fun TanikuRepository.deleteAktivitas(id: Long) {
     val record = aktivitasById(id) ?: return
     removeRows(Collections.AKTIVITAS, { it.idOf() == id })

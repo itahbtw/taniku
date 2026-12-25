@@ -68,6 +68,7 @@
         "open-external": (el) => openExternal(el.dataset.arg),
         "pick-backup-file": () => document.getElementById("backupFileInput").click(),
         "hapus-jual-row": (el) => hapusJualRow(el),
+        "duplicate-aktivitas": (el) => duplicateAktivitas(Number(el.dataset.id)),
         "reset-penjualan": (el) => resetPenjualan(Number(el.dataset.id)),
         "pilih-musim-aktif": (el) => pilihMusimAktif(Number(el.dataset.id)),
         "buat-musim-dari-switcher": (el) => buatMusimDariSwitcher(Number(el.dataset.id)),

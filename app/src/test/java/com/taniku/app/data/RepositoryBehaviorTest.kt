@@ -7,6 +7,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.taniku.app.data.duplicateAktivitas
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -141,6 +142,42 @@ class RepositoryBehaviorTest {
         )
         assertNull(repo.saveAktivitas(null, aktivitasFields(musimId)))
         assertEquals(1, repo.aktivitasList().size)
+    }
+
+    @Test
+    fun `duplikat aktivitas membuat entri baru tanggal hari ini lewat jalur simpan`() {
+        val repo = repo()
+        assertNull(repo.saveLahan(null, "Kebun H", 1000.0, "Uji"))
+        val lahanId = repo.lahanList()[0].idOf()
+        assertNull(repo.saveMusim(lahanId, "Cabai", today()))
+        val musimId = repo.musimList()[0].idOf()
+        assertNull(repo.saveSaprotan(null, "Pupuk Urea", "Pupuk", "kg", 100.0, 2.0, 5000.0))
+        val sap = repo.saprotanList().single()
+        assertNull(
+            repo.saveAktivitas(
+                null,
+                aktivitasFields(
+                    musimId,
+                    tanggal = "2020-01-01",
+                    sarana = "Pupuk Urea",
+                    jumlah = 30.0,
+                    nominal = 0.0,
+                ),
+            )
+        )
+        val originalId = repo.aktivitasList().single().idOf()
+        assertEquals(70.0, repo.stokEfektif(repo.saprotanById(sap.idOf())!!), 0.0)
+
+        assertNull(repo.duplicateAktivitas(originalId))
+        val rows = repo.aktivitasList()
+        assertEquals(2, rows.size)
+        val dup = rows.first { it.idOf() != originalId }
+        assertEquals(today(), dup.text("tanggal"))
+        assertEquals("Pupuk Urea", dup.text("sarana"))
+        assertEquals(30.0, dup.num("jumlah"), 0.0)
+        assertEquals(sap.idOf(), dup.optLong("saprotanId"))
+        // Efek stok mengikuti jalur simpan normal: 70 -> 40.
+        assertEquals(40.0, repo.stokEfektif(repo.saprotanById(sap.idOf())!!), 0.0)
     }
 
     @Test

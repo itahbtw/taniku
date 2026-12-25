@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -79,6 +80,9 @@ import com.taniku.app.ui.components.BackToTopButton
 import com.taniku.app.ui.components.selectedCardBorderWidth
 import com.taniku.app.data.aktivitasAll
 import com.taniku.app.data.deleteAktivitas
+import com.taniku.app.data.duplicateAktivitas
+import com.taniku.app.data.today
+import com.taniku.app.data.ToastType
 import com.taniku.app.data.lahanById
 import com.taniku.app.data.lahanList
 import com.taniku.app.data.musimById
@@ -100,6 +104,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
     var selectionMode by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf<Set<Long>>(emptySet()) }
     var showBulkDelete by remember { mutableStateOf(false) }
+    var duplicateId by remember { mutableStateOf<Long?>(null) }
 
     val semua = remember(revision) { repo.aktivitasAll() }
     val saprotanById = remember(revision) { repo.saprotanList().associateBy { it.idOf() } }
@@ -289,6 +294,12 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
+                            TextButton(
+                                onClick = { duplicateId = a.idOf() },
+                                modifier = Modifier.heightIn(min = 36.dp),
+                            ) {
+                                Text("Duplikat", style = MaterialTheme.typography.labelSmall)
+                            }
                         }
                     }
                 }
@@ -312,6 +323,22 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
 
     if (showForm) {
         AktivitasFormDialog(repo, editId, onDismiss = { showForm = false; editId = null })
+    }
+    if (duplicateId != null) {
+        val id = duplicateId
+        ConfirmDialog(
+            title = "Duplikat Aktivitas?",
+            message = "Catat ulang sebagai entri baru tanggal ${formatTanggal(today())}? Pemakaian stok mengikuti aturan simpan biasa.",
+            confirmText = "Duplikat",
+            onConfirm = {
+                if (id != null) {
+                    val err = repo.duplicateAktivitas(id)
+                    if (err != null) repo.message(err, ToastType.ERROR)
+                }
+                duplicateId = null
+            },
+            onDismiss = { duplicateId = null },
+        )
     }
     if (showBulkDelete) {
         ConfirmDialog(

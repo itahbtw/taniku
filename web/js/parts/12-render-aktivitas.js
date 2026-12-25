@@ -69,6 +69,7 @@
           <div class="list-item-side">
             <div class="list-item-amount expense" style="color:var(--danger)">${formatRupiah(totalAktivitas)}</div>
             ${nilaiStok > 0 && Number(a.nominal) > 0 ? `<div class="upah-sub">upah ${formatRupiah(a.nominal)}</div>` : ""}
+            <button type="button" class="btn btn-outline btn-sm" style="margin-top:4px;" data-action="duplicate-aktivitas" data-id="${a.id}">Duplikat</button>
           </div>
         </div>
       </div>`;

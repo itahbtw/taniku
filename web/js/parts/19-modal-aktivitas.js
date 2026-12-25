@@ -269,9 +269,11 @@
         }
       }
 
-      function saveAktivitas(e, editId) {
-        e.preventDefault();
-        const fd = new FormData(e.target);
+      function saveAktivitas(e, editId, fieldOverride = null) {
+        if (e && e.preventDefault) e.preventDefault();
+        const get = (key) =>
+          fieldOverride ? fieldOverride[key] : new FormData(e.target).get(key);
+        const fd = { get };
         let jenis = String(fd.get("jenis") || "").trim();
         let kategori = String(fd.get("kategori") || "").trim();
         if (jenis === "Lainnya") jenis = String(fd.get("jenisLain") || "").trim();
