@@ -607,3 +607,31 @@ html[data-theme="dark"] .btn-tonal-warning {
 #saprotanList > .list-item:only-child {
   border-radius: var(--radius-ml);
 }
+
+/* Bar perbandingan Pendapatan vs Biaya di Home (tanpa Chart.js). */
+.card-chart-comparison {
+  padding: var(--space-14);
+}
+.compare-row + .compare-row {
+  margin-top: var(--space-8);
+}
+.compare-label {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  font-size: var(--text-sm);
+  margin-bottom: 4px;
+}
+.compare-track {
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-variant);
+  overflow: hidden;
+}
+.compare-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-pill);
+}
+.compare-fill.income { background: var(--primary); }
+.compare-fill.expense { background: var(--danger); }

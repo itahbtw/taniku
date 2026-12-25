@@ -63,6 +63,7 @@ import com.taniku.app.data.num
 import com.taniku.app.data.pendapatanOf
 import com.taniku.app.data.salesOf
 import com.taniku.app.data.text
+import com.taniku.app.ui.components.BarComparisonChart
 import com.taniku.app.ui.components.EmptyState
 import com.taniku.app.ui.components.SelectField
 import kotlinx.coroutines.Dispatchers
@@ -428,52 +429,6 @@ private fun DoughnutChart(entries: List<Pair<String, Double>>) {
                     )
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun BarComparisonChart(pendapatan: Double, biaya: Double) {
-    val maxValue = kotlin.math.max(pendapatan, biaya).takeIf { it > 0 } ?: 1.0
-    val incomeColor = MaterialTheme.colorScheme.primary
-    val costColor = MaterialTheme.colorScheme.error
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        BarRow("Pendapatan", pendapatan, maxValue, incomeColor)
-        BarRow("Biaya", biaya, maxValue, costColor)
-    }
-}
-
-@Composable
-private fun BarRow(label: String, value: Double, maxValue: Double, color: Color) {
-    val fraction = (value / maxValue).toFloat().coerceIn(0f, 1f)
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                label,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                formatRupiah(value),
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-        Spacer(Modifier.height(4.dp))
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(12.dp)
-                .clip(RoundedCornerShape(999.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            Box(
-                Modifier
-                    .fillMaxWidth(fraction)
-                    .height(12.dp)
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(color),
-            )
         }
     }
 }

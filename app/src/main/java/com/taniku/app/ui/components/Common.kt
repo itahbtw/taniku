@@ -690,3 +690,50 @@ fun SearchField(
         }
     }
 }
+
+@Composable
+fun BarComparisonChart(pendapatan: Double, biaya: Double) {
+    val maxValue = kotlin.math.max(pendapatan, biaya).takeIf { it > 0 } ?: 1.0
+    val incomeColor = MaterialTheme.colorScheme.primary
+    val costColor = MaterialTheme.colorScheme.error
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        BarRow("Pendapatan", pendapatan, maxValue, incomeColor)
+        BarRow("Biaya", biaya, maxValue, costColor)
+    }
+}
+
+@Composable
+fun BarRow(label: String, value: Double, maxValue: Double, color: Color) {
+    val fraction = (value / maxValue).toFloat().coerceIn(0f, 1f)
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                com.taniku.app.data.formatRupiah(value),
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+                .clip(RoundedCornerShape(999.dp))
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(fraction)
+                    .height(12.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(color),
+            )
+        }
+    }
+}
+

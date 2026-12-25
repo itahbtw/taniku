@@ -74,6 +74,7 @@ import com.taniku.app.ui.components.AktivitasFormDialog
 import com.taniku.app.ui.components.LahanFormDialog
 import com.taniku.app.ui.components.HeroMetrics
 import com.taniku.app.ui.components.HistoryRowModern
+import com.taniku.app.ui.components.BarComparisonChart
 import com.taniku.app.ui.components.MusimHero
 import com.taniku.app.ui.components.MusimFormDialog
 import com.taniku.app.ui.components.MusimSwitcherDialog
@@ -160,6 +161,18 @@ fun HomeScreen(
                 onKelolaLahan = { onNavigate("lahan") },
                 onOpenLaporan = onOpenLaporan,
             )
+            }
+        }
+        if (heroMetrics != null) {
+            item {
+                Column(Modifier.padding(horizontal = 2.dp, vertical = 6.dp)) {
+                    Text(
+                        "Perbandingan Pendapatan vs Biaya",
+                        style = MaterialTheme.typography.titleSmall,
+                        modifier = Modifier.padding(bottom = 6.dp),
+                    )
+                    BarComparisonChart(heroMetrics.pendapatan, heroMetrics.biaya)
+                }
             }
         }
 

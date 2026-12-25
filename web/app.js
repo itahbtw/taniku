@@ -2836,7 +2836,21 @@
           : ""
       }`;
 
-          metricsGrid.innerHTML = "";
+          const maxVal = Math.max(pendapatan, biaya, 1);
+          const pctP = Math.min(100, Math.round((pendapatan / maxVal) * 100));
+          const pctB = Math.min(100, Math.round((biaya / maxVal) * 100));
+          metricsGrid.innerHTML = `
+        <div class="card card-chart-comparison" style="margin-bottom:10px;">
+          <div class="card-title">Perbandingan Pendapatan vs Biaya</div>
+          <div class="compare-row">
+            <div class="compare-label"><span>Pendapatan</span><b>${formatRupiah(pendapatan)}</b></div>
+            <div class="compare-track"><span class="compare-fill income" style="width:${pctP}%"></span></div>
+          </div>
+          <div class="compare-row">
+            <div class="compare-label"><span>Biaya</span><b>${formatRupiah(biaya)}</b></div>
+            <div class="compare-track"><span class="compare-fill expense" style="width:${pctB}%"></span></div>
+          </div>
+        </div>`;
         }
 
         const history = buildCombinedHistory();
