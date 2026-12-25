@@ -220,6 +220,18 @@ Foto pada kartu "Musim aktif" di aplikasi Android dan situs web berasal dari
 
 Teks lisensi lengkap tersedia di halaman sumber masing-masing.
 
+## Screenshot
+
+Contoh tampilan dengan data demo (lebar ponsel):
+
+- [Beranda web](docs/screenshots/web-home.png)
+- [Laporan web](docs/screenshots/web-laporan.png)
+- [Mode gelap web](docs/screenshots/web-dark.png)
+- [Sheet Tema & warna web](docs/screenshots/web-theme-sheet.png)
+- [Beranda Android](docs/screenshots/android-home.png)
+
+Perubahan pengguna dirangkum di [CHANGELOG.md](CHANGELOG.md).
+
 ## Catatan
 
 - Upgrade dari APK WebView lama cukup dilakukan seperti biasa (applicationId
