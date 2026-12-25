@@ -1753,6 +1753,116 @@
         }
       }
 
+      // ============ EKSPOR CSV (sama dengan buildCsv di Android) ============
+      // Escape satu bidang CSV (RFC 4180). Bila spreadsheetText dan teks diawali
+      // =, +, -, atau @ (setelah spasi/tab), tambahkan awalan ' agar tidak dibaca
+      // sebagai rumus spreadsheet (formula injection).
+      function csvEscape(value, spreadsheetText = false) {
+        let v = String(value ?? "");
+        if (spreadsheetText && /^[ \t]*[=+\-@]/.test(v)) v = "'" + v;
+        return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+      }
+      function csvNum(v) {
+        const n = Number(v);
+        return Number.isFinite(n) ? String(n) : "null";
+      }
+      function buildCsv(data, kind) {
+        const lines = [];
+        const row = (fields) => lines.push(fields.join(","));
+        const musimById = (id) => (data.musimTanam || []).find((m) => m.id === id);
+        const lahanById = (id) => (data.lahan || []).find((l) => l.id === id);
+        if (kind === "lahan") {
+          row(["nama", "luas", "lokasi", "dibuat"]);
+          (data.lahan || []).forEach((l) => {
+            row([
+              csvEscape(l.nama || "", true),
+              csvNum(l.luas),
+              csvEscape(l.lokasi || "", true),
+              csvEscape(l.createdAt || ""),
+            ]);
+          });
+        } else if (kind === "aktivitas") {
+          row(["tanggal", "jenis", "kategori", "sarana", "jumlah", "satuan", "nominal", "catatan", "lahan", "komoditas"]);
+          (data.aktivitas || []).forEach((a) => {
+            const m = musimById(a.musimId);
+            const l = m ? lahanById(m.lahanId) : null;
+            row([
+              csvEscape(a.tanggal || ""),
+              csvEscape(a.jenis || "", true),
+              csvEscape(a.kategori || "", true),
+              csvEscape(a.sarana || "", true),
+              csvNum(a.jumlah),
+              csvEscape(a.satuan || "", true),
+              csvNum(a.nominal),
+              csvEscape(a.catatan || "", true),
+              csvEscape(l ? l.nama : "-"),
+              csvEscape(m ? m.komoditas : "-"),
+            ]);
+          });
+        } else if (kind === "panen") {
+          row(["tanggal", "komoditas", "lahan", "kuantitas", "satuan", "terjual", "jumlah_pembeli", "pendapatan"]);
+          (data.panen || []).forEach((p) => {
+            const m = musimById(p.musimId);
+            const l = m ? lahanById(m.lahanId) : null;
+            row([
+              csvEscape(p.tglPanen || ""),
+              csvEscape(m ? m.komoditas : "-"),
+              csvEscape(l ? l.nama : "-"),
+              csvNum(p.kuantitas),
+              csvEscape(p.satuan || "", true),
+              csvNum(terjualOf(p)),
+              csvNum(salesOf(p).length),
+              csvNum(pendapatanOf(p)),
+            ]);
+          });
+        } else if (kind === "saprotan") {
+          row(["nama", "kategori", "satuan", "harga", "stok_efektif", "stok_minimal", "stok_kapasitas", "diperbarui"]);
+          (data.saprotan || []).forEach((r) => {
+            row([
+              csvEscape(r.nama || "", true),
+              csvEscape(r.kategori || "", true),
+              csvEscape(r.satuan || "", true),
+              csvNum(r.harga),
+              csvNum(stokEfektifSaprotan(r)),
+              csvNum(r.stokMin),
+              csvNum(saprotanKapasitasOf(r)),
+              csvEscape(r.updatedAt || r.createdAt || ""),
+            ]);
+          });
+        } else {
+          return "\uFEFF";
+        }
+        return "\uFEFF" + lines.join("\r\n") + "\r\n";
+      }
+      async function exportCsvAll() {
+        const kinds = ["lahan", "aktivitas", "panen", "saprotan"];
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const stamp =
+          d.getFullYear().toString() +
+          pad(d.getMonth() + 1) +
+          pad(d.getDate()) +
+          "-" +
+          pad(d.getHours()) +
+          pad(d.getMinutes());
+        kinds.forEach((kind, i) => {
+          setTimeout(() => {
+            const blob = new Blob([buildCsv(state.data, kind)], {
+              type: "text/csv;charset=utf-8",
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "taniku-" + kind + "-" + stamp + ".csv";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          }, i * 300);
+        });
+        showToast("CSV tersimpan (4 berkas)", "success");
+      }
+
       function inspectBackup(raw) {
         let json;
         try {
@@ -1788,6 +1898,7 @@
       Simpan data ke file JSON atau pulihkan dari cadangan. File yang sama bisa dipakai di aplikasi Android Taniku. Saat menyimpan, kamu bisa mengisi kata sandi untuk mengunci file.
     </div>
     <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:8px;" data-action="call" data-fn="exportBackup">Cadangkan data</button>
+    <button type="button" class="btn btn-outline" style="width:100%;margin-bottom:8px;" data-action="call" data-fn="exportCsvAll">Ekspor CSV (4 berkas)</button>
     <button type="button" class="btn btn-outline" style="width:100%;" data-action="pick-backup-file">Pulihkan data</button>
     <input id="backupFileInput" type="file" accept="application/json,.json" style="display:none" data-change="handle-backup-file" />
     <div class="auth-note">Pemulihan mengganti data yang sedang aktif setelah konfirmasi.</div>`,
@@ -5914,6 +6025,8 @@
           applySalesRows,
           nextId,
           inspectBackup,
+          buildCsv,
+          csvEscape,
           stokEfektifSaprotan,
           sortSaprotanByUpdated,
           saprotanKapasitasOf,
@@ -6113,6 +6226,7 @@
         skipAuth: () => skipAuth(),
         tambahJualRow: () => tambahJualRow(),
         exportBackup: () => exportBackup(),
+        exportCsvAll: () => exportCsvAll(),
         downloadUpdate: () => downloadUpdate(),
         downloadStableApk: () => downloadStableApk(),
         checkForUpdate: () => checkForUpdate(),

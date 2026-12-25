@@ -18,6 +18,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
@@ -308,6 +309,7 @@ fun MenuSheet(
     onOpenAccount: () -> Unit,
     onExport: () -> Unit,
     onImport: () -> Unit,
+    onExportCsv: () -> Unit,
     onOpenTheme: () -> Unit,
     onCheckUpdate: () -> Unit,
     onOpenHelp: () -> Unit,
@@ -328,6 +330,7 @@ fun MenuSheet(
             listOf(
                 MenuEntry(Icons.Filled.FileDownload, "Cadangkan data") { onDismiss(); onExport() },
                 MenuEntry(Icons.Filled.FileUpload, "Pulihkan data") { onDismiss(); onImport() },
+                MenuEntry(Icons.Filled.Description, "Ekspor CSV") { onDismiss(); onExportCsv() },
             ),
         )
         add(

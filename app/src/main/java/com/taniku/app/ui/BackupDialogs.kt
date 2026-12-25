@@ -1,10 +1,19 @@
 package com.taniku.app.ui
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import com.taniku.app.data.BackupException
 import com.taniku.app.data.BackupPreview
 import com.taniku.app.data.TanikuRepository
+import com.taniku.app.data.ToastType
+import com.taniku.app.data.exportCsv
 import com.taniku.app.data.inspectBackup
 import com.taniku.app.ui.components.BackupPasswordDialog
 import com.taniku.app.ui.components.ConfirmDialog
@@ -27,7 +36,50 @@ internal fun BackupDialogs(
     onBackupErrorChange: (String?) -> Unit,
     onRestoreConfirm: (String, String) -> Unit,
     onRestoreDismiss: () -> Unit,
+    csvRequest: Int = 0,
+    onCsvHandled: () -> Unit = {},
 ) {
+    // Ekspor CSV empat berkas berurutan lewat pemilih dokumen sistem.
+    var csvRemaining by remember { mutableStateOf<List<String>>(emptyList()) }
+    var csvNext by remember { mutableStateOf<((String) -> Unit)?>(null) }
+    val csvContext = LocalContext.current
+    fun csvFileName(kind: String): String =
+        "taniku-$kind-" + SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(Date()) + ".csv"
+    val csvLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv"),
+    ) { uri ->
+        val kind = csvRemaining.firstOrNull()
+        if (kind == null) return@rememberLauncherForActivityResult
+        if (uri == null) {
+            csvRemaining = emptyList()
+            onCsvHandled()
+            return@rememberLauncherForActivityResult
+        }
+        try {
+            val bytes = repo.exportCsv(kind).toByteArray(Charsets.UTF_8)
+            val stream = csvContext.contentResolver.openOutputStream(uri)
+                ?: throw java.io.IOException("Tidak dapat membuka file tujuan")
+            stream.use { it.write(bytes) }
+            repo.message("CSV $kind tersimpan", ToastType.SUCCESS)
+        } catch (e: Exception) {
+            repo.message("Gagal menyimpan CSV: ${e.message}", ToastType.ERROR)
+        }
+        val rest = csvRemaining.drop(1)
+        csvRemaining = rest
+        if (rest.isNotEmpty()) {
+            csvNext?.invoke(csvFileName(rest.first()))
+        } else {
+            onCsvHandled()
+        }
+    }
+    csvNext = { name -> csvLauncher.launch(name) }
+    LaunchedEffect(csvRequest) {
+        if (csvRequest > 0 && csvRemaining.isEmpty()) {
+            csvRemaining = listOf("lahan", "aktivitas", "panen", "saprotan")
+            csvLauncher.launch(csvFileName("lahan"))
+        }
+    }
+
     if (pendingExport) {
         BackupPasswordDialog(
             title = "Cadangkan Data",

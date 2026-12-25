@@ -18,6 +18,7 @@
         skipAuth: () => skipAuth(),
         tambahJualRow: () => tambahJualRow(),
         exportBackup: () => exportBackup(),
+        exportCsvAll: () => exportCsvAll(),
         downloadUpdate: () => downloadUpdate(),
         downloadStableApk: () => downloadStableApk(),
         checkForUpdate: () => checkForUpdate(),

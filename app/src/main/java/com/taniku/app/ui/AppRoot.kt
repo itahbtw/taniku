@@ -198,6 +198,7 @@ private fun MainScaffold(
     var pendingImportRaw by rememberSaveable { mutableStateOf<String?>(null) }
     var backupError by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingExport by rememberSaveable { mutableStateOf(false) }
+    var csvSignal by remember { mutableStateOf(0) }
     var backupPassword by rememberSaveable { mutableStateOf("") }
 
     val exportLauncher = rememberLauncherForActivityResult(
@@ -398,6 +399,7 @@ private fun MainScaffold(
             },
             onExport = { pendingExport = true },
             onImport = { importLauncher.launch(arrayOf("*/*")) },
+            onExportCsv = { csvSignal++ },
             onOpenTheme = { themeOpen = true },
             onCheckUpdate = { updateOpen = true },
             onOpenHelp = { helpOpen = true },
@@ -474,5 +476,7 @@ private fun MainScaffold(
             pendingImport = null
         },
         onRestoreDismiss = { pendingImport = null },
+        csvRequest = csvSignal,
+        onCsvHandled = { csvSignal = 0 },
     )
 }
