@@ -1,5 +1,21 @@
 # Taniku
 
+## English overview
+
+Taniku is a farm bookkeeping app for chili growers, available as a native
+Android app (Kotlin + Jetpack Compose) and a web/PWA frontend backed by the
+same PHP/MySQL REST API. It records plots and growing seasons, farm activities
+and costs, harvests and multi-buyer sales, and derived saprotan (input) stock
+that is deducted when related activities are saved. Reports show profit/loss
+and cost-vs-income comparisons; local JSON backup (optionally password locked),
+CSV export, and incremental offline-first sync are supported across both
+platforms. The UI is in Indonesian.
+
+Web: **https://taniku.alwaysdata.net/**  
+APK: **[GitHub Releases](https://github.com/itahbtw/taniku/releases/latest)**
+
+---
+
 Aplikasi pencatatan usahatani cabai. Versi Android kini **native** (Kotlin +
 Jetpack Compose) dan memakai REST API PHP/MySQL yang sama dengan website.
 Website dibangun dari folder `web/` (`web/index.html`, `web/styles.css`, dan `web/app.js` yang dirakit dari `web/js/parts/*.js` lewat `scripts/build-web.sh`).
