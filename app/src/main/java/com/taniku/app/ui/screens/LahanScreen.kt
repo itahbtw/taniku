@@ -209,7 +209,11 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(cardShape)
-                        .then(Modifier.border(selectedCardBorderWidth(isSelected), MaterialTheme.colorScheme.primary, cardShape))
+                        .then(
+                            if (selectedCardBorderWidth(isSelected) > 0.dp) {
+                                Modifier.border(selectedCardBorderWidth(isSelected), MaterialTheme.colorScheme.primary, cardShape)
+                            } else Modifier
+                        )
                         .combinedClickable(
                             onClick = {
                                 if (selectionMode) {
