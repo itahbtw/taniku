@@ -714,7 +714,7 @@ fun BarRow(label: String, value: Double, maxValue: Double, color: Color) {
             )
             Text(
                 com.taniku.app.data.formatRupiah(value),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
                 fontWeight = FontWeight.Bold,
             )
         }

@@ -25,6 +25,7 @@ import com.taniku.app.ui.components.groupedShape
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Agriculture
 import androidx.compose.material.icons.filled.DateRange
@@ -165,13 +166,22 @@ fun HomeScreen(
         }
         if (heroMetrics != null) {
             item {
-                Column(Modifier.padding(horizontal = 2.dp, vertical = 6.dp)) {
-                    Text(
-                        "Perbandingan Pendapatan vs Biaya",
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.padding(bottom = 6.dp),
-                    )
-                    BarComparisonChart(heroMetrics.pendapatan, heroMetrics.biaya)
+                Surface(
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp, bottom = 2.dp),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            "Perbandingan Pendapatan vs Biaya",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier.padding(bottom = 10.dp),
+                        )
+                        BarComparisonChart(heroMetrics.pendapatan, heroMetrics.biaya)
+                    }
                 }
             }
         }

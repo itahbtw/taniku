@@ -2806,7 +2806,7 @@
           const pctP = Math.min(100, Math.round((pendapatan / maxVal) * 100));
           const pctB = Math.min(100, Math.round((biaya / maxVal) * 100));
           metricsGrid.innerHTML = `
-        <div class="card card-chart-comparison" style="margin-bottom:10px;">
+        <div class="card card-chart-comparison">
           <div class="card-title">Perbandingan Pendapatan vs Biaya</div>
           <div class="compare-row">
             <div class="compare-label"><span>Pendapatan</span><b>${formatRupiah(pendapatan)}</b></div>
