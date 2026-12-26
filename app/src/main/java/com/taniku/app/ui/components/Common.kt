@@ -142,6 +142,7 @@ fun EmptyState(
     icon: String = "🌱",
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    actionModifier: Modifier = Modifier,
 ) {
     Column(
         modifier = Modifier
@@ -162,7 +163,7 @@ fun EmptyState(
         }
         if (actionLabel != null && onAction != null) {
             Spacer(Modifier.height(8.dp))
-            Button(onClick = onAction) { Text(actionLabel) }
+            Button(onClick = onAction, modifier = actionModifier) { Text(actionLabel) }
         }
     }
 }

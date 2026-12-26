@@ -109,6 +109,7 @@ fun LaporanScreen(
                 "📊",
                 actionLabel = "Kelola Lahan",
                 onAction = onKelolaLahan,
+                actionModifier = Modifier.coachTarget("laporanSummary"),
             )
         }
         return
@@ -198,11 +199,16 @@ fun LaporanScreen(
         Surface(
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth().coachTarget("laporanSummary"),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(12.dp)) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("LAPORAN LABA-RUGI", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(
+                        "LAPORAN LABA-RUGI",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.coachTarget("laporanSummary"),
+                    )
                     Text(
                         "${musim.text("komoditas")} · ${lahan?.text("nama") ?: "-"}",
                         style = MaterialTheme.typography.bodyMedium,
@@ -334,13 +340,13 @@ private fun LaporanHeader(onBack: () -> Unit) {
 }
 
 @Composable
-private fun LaporanSectionTitle(text: String) {
+private fun LaporanSectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text.uppercase(),
         style = MaterialTheme.typography.labelLarge,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(bottom = 6.dp),
+        modifier = modifier.padding(bottom = 6.dp),
     )
 }
 
@@ -458,8 +464,8 @@ private fun LegendItem(label: String, color: Color, value: String) {
 
 @Composable
 internal fun AnalitikPanenSection(analitik: AnalitikPanen) {
-    Column(Modifier.fillMaxWidth().coachTarget("laporanAnalytics")) {
-        LaporanSectionTitle("Analitik Panen & Harga")
+    Column(Modifier.fillMaxWidth()) {
+        LaporanSectionTitle("Analitik Panen & Harga", Modifier.coachTarget("laporanAnalytics"))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AnalyticsTile(
                 label = "Biaya / ${analitik.satuan}",

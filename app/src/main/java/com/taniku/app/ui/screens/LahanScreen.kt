@@ -175,7 +175,7 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
 
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize().coachTarget("lahanList"),
+            modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
@@ -232,7 +232,8 @@ fun LahanScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boolean
                                         lahan.text("nama"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = FontWeight.Medium,
-                                        modifier = Modifier.weight(1f, fill = false),
+                                        modifier = Modifier.weight(1f, fill = false)
+                                            .then(if (index == 0) Modifier.coachTarget("lahanList") else Modifier),
                                         maxLines = 1,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                     )

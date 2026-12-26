@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.composed
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -141,7 +142,7 @@ private val COACH_STEPS = listOf(
         key = "lahanList",
         page = "lahan",
         title = "Daftar lahan & musim tanam",
-        body = "Setiap lahan menampilkan musim aktifnya. Tombol + Buat Musim Tanam memulai musim baru, sedangkan Tutup mengakhiri musim yang sudah selesai.",
+        body = "Setelah ada lahan, tiap kartu menampilkan musim aktifnya. Tombol + Buat Musim Tanam memulai musim baru, sedangkan Tutup mengakhiri musim yang sudah selesai.",
         tip = "Tips: Tutup musim aktif lebih dulu sebelum menghapus lahannya.",
     ),
     CoachStep(
@@ -155,7 +156,7 @@ private val COACH_STEPS = listOf(
         key = "aktivitasList",
         page = "aktivitas",
         title = "Daftar aktivitas",
-        body = "Nominal di tiap kartu sudah termasuk nilai stok saprotan terpakai. Ketuk kartu untuk mengedit, atau tahan untuk memilih beberapa catatan sekaligus.",
+        body = "Setelah ada catatan, nominal di tiap kartu sudah termasuk nilai stok saprotan terpakai. Ketuk kartu untuk mengedit, atau tahan untuk memilih beberapa catatan; bila masih kosong, ketuk + Catat.",
         tip = "Tips: Nilai stok terpakai ikut dihitung ke total biaya produksi.",
     ),
     CoachStep(
@@ -169,7 +170,7 @@ private val COACH_STEPS = listOf(
         key = "panenList",
         page = "panen",
         title = "Sisa & progres panen",
-        body = "Setiap kartu menampilkan sisa panen dan bilah progres penjualan. Ketuk kartu untuk menambah pembeli baru atau mengubah penjualan.",
+        body = "Setelah ada panen, tiap kartu menampilkan sisa panen dan bilah progres penjualan. Ketuk kartu untuk menambah pembeli baru; bila masih kosong, ketuk + Catat.",
         tip = "Tips: Panen yang belum dijual tetap tercatat sebagai sisa panen.",
     ),
     CoachStep(
@@ -258,7 +259,7 @@ fun CoachMarkTour(
         CoachMarkTargets.clear()
         onFinish()
     }
-    val target = if (targetReady) current.key?.let { positions[it] } else null
+    val rawTarget = if (targetReady) current.key?.let { positions[it] } else null
     val density = LocalDensity.current
     val highlightColor = MaterialTheme.colorScheme.primary
     val dimColor = Color.Black.copy(alpha = 0.62f)
@@ -270,6 +271,20 @@ fun CoachMarkTour(
         val screenWidth = maxWidth
         val screenHeight = maxHeight
         val padPx = with(density) { 8.dp.toPx() }
+        val cardWidth = minOf(screenWidth - 32.dp, 350.dp)
+        val cardReady = cardHeightPx > 0
+        val measuredCardHeight = if (cardReady) with(density) { cardHeightPx.toDp() } else 0.dp
+        val gap = 16.dp
+        val rawTopDp = rawTarget?.let { with(density) { (it.top - padPx).coerceAtLeast(0f).toDp() } }
+        val rawBottomDp = rawTarget?.let { with(density) { (it.bottom + padPx).toDp() } }
+        val fitsAbove = rawTopDp != null && cardReady &&
+            (rawTopDp - measuredCardHeight - gap) >= 16.dp
+        val fitsBelow = rawBottomDp != null && cardReady &&
+            (rawBottomDp + gap + measuredCardHeight) <= (screenHeight - 16.dp)
+        // Bila kartu tidak muat tepat di atas/bawah tanpa menabrak sorotan,
+        // tampilkan kartu tengah dengan redupan penuh (tanpa sorotan menyesatkan).
+        val placeBelow = fitsBelow && (!fitsAbove || ((rawTopDp!! + rawBottomDp!!) / 2) < screenHeight / 2)
+        val target = rawTarget?.takeIf { fitsAbove || fitsBelow }
 
         val targetLeftPx = target?.let { (it.left - padPx).coerceAtLeast(0f) } ?: 0f
         val targetTopPx = target?.let { (it.top - padPx).coerceAtLeast(0f) } ?: 0f
@@ -315,8 +330,6 @@ fun CoachMarkTour(
             }
         }
 
-        val cardWidth = minOf(screenWidth - 32.dp, 350.dp)
-        val measuredCardHeight = if (cardHeightPx > 0) with(density) { cardHeightPx.toDp() } else 250.dp
         val cardX = if (target == null) {
             (screenWidth - cardWidth) / 2
         } else {
@@ -325,12 +338,10 @@ fun CoachMarkTour(
         }
         val cardY = if (target == null) {
             ((screenHeight - measuredCardHeight) / 2).coerceAtLeast(16.dp)
+        } else if (placeBelow) {
+            rawBottomDp!! + gap
         } else {
-            val targetTopDp = with(density) { targetTopPx.toDp() }
-            val targetBottomDp = with(density) { targetBottomPx.toDp() }
-            val placeBelow = ((targetTopDp + targetBottomDp) / 2) < screenHeight / 2
-            val rawY = if (placeBelow) targetBottomDp + 14.dp else targetTopDp - measuredCardHeight - 14.dp
-            rawY.coerceIn(16.dp, (screenHeight - measuredCardHeight - 16.dp).coerceAtLeast(16.dp))
+            rawTopDp!! - measuredCardHeight - gap
         }
         val animCardX by animateDpAsState(cardX, spring(stiffness = Spring.StiffnessMediumLow), label = "cardX")
         val animCardY by animateDpAsState(cardY, spring(stiffness = Spring.StiffnessMediumLow), label = "cardY")
@@ -340,6 +351,7 @@ fun CoachMarkTour(
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             shadowElevation = 10.dp,
             modifier = Modifier
+                .alpha(if (cardReady) 1f else 0f)
                 .offset(x = animCardX, y = animCardY)
                 .widthIn(max = cardWidth)
                 .clip(RoundedCornerShape(22.dp))
