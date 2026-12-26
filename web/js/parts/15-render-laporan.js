@@ -116,7 +116,7 @@
           </div>
           <div class="analytics-tile">
             <span>Margin laba</span>
-            <b style="color:${analitik.marginPct != null && analitik.marginPct < 0 ? "var(--danger)" : "var(--success)"}">${analitik.marginPct != null ? `${analitik.marginPct}%` : "-"}</b>
+            <b style="color:${analitik.marginPct != null && analitik.marginPct < 0 ? "var(--danger)" : "var(--primary)"}">${analitik.marginPct != null ? `${analitik.marginPct}%` : "-"}</b>
           </div>
         </div>
         ${
