@@ -1,0 +1,259 @@
+{
+  "cases": [
+    {
+      "name": "kosong-tanpa-panen",
+      "panen": [],
+      "biaya": 0,
+      "pendapatan": 0,
+      "laba": 0,
+      "expected": {
+        "hasData": false,
+        "satuan": "kg",
+        "totalPanen": 0,
+        "hpp": null,
+        "avgHarga": null,
+        "minHarga": null,
+        "maxHarga": null,
+        "marginPct": null,
+        "points": []
+      }
+    },
+    {
+      "name": "panen-tanpa-penjualan",
+      "panen": [
+        {
+          "id": 1,
+          "tglPanen": "2026-01-10",
+          "kuantitas": 100,
+          "satuan": "kg",
+          "penjualan": []
+        }
+      ],
+      "biaya": 1500000,
+      "pendapatan": 0,
+      "laba": -1500000,
+      "expected": {
+        "hasData": true,
+        "satuan": "kg",
+        "totalPanen": 100,
+        "hpp": 15000,
+        "avgHarga": null,
+        "minHarga": null,
+        "maxHarga": null,
+        "marginPct": null,
+        "points": []
+      }
+    },
+    {
+      "name": "satu-penjualan-berharga-tanpa-tren",
+      "panen": [
+        {
+          "id": 2,
+          "tglPanen": "2026-02-01",
+          "kuantitas": 50,
+          "satuan": "kg",
+          "penjualan": [
+            {
+              "id": 1,
+              "pembeli": "Pasar Induk",
+              "kuantitasJual": 40,
+              "hargaSatuan": 25000,
+              "tglJual": "2026-02-02"
+            }
+          ]
+        }
+      ],
+      "biaya": 500000,
+      "pendapatan": 1000000,
+      "laba": 500000,
+      "expected": {
+        "hasData": true,
+        "satuan": "kg",
+        "totalPanen": 50,
+        "hpp": 10000,
+        "avgHarga": 25000,
+        "minHarga": 25000,
+        "maxHarga": 25000,
+        "marginPct": 50,
+        "points": [
+          {
+            "tanggal": "2026-02-02",
+            "harga": 25000,
+            "label": "Pasar Induk"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dua-penjualan-rata-rata-tertimbang",
+      "panen": [
+        {
+          "id": 3,
+          "tglPanen": "2026-03-01",
+          "kuantitas": 100,
+          "satuan": "kg",
+          "penjualan": [
+            {
+              "id": 1,
+              "pembeli": "Tengkulak A",
+              "kuantitasJual": 20,
+              "hargaSatuan": 20000,
+              "tglJual": "2026-03-01"
+            },
+            {
+              "id": 2,
+              "pembeli": "Tengkulak B",
+              "kuantitasJual": 80,
+              "hargaSatuan": 30000,
+              "tglJual": "2026-03-05"
+            }
+          ]
+        }
+      ],
+      "biaya": 2000000,
+      "pendapatan": 2800000,
+      "laba": 800000,
+      "expected": {
+        "hasData": true,
+        "satuan": "kg",
+        "totalPanen": 100,
+        "hpp": 20000,
+        "avgHarga": 28000,
+        "minHarga": 20000,
+        "maxHarga": 30000,
+        "marginPct": 29,
+        "points": [
+          {
+            "tanggal": "2026-03-01",
+            "harga": 20000,
+            "label": "Tengkulak A"
+          },
+          {
+            "tanggal": "2026-03-05",
+            "harga": 30000,
+            "label": "Tengkulak B"
+          }
+        ]
+      }
+    },
+    {
+      "name": "biaya-nol-dan-laba-rugi",
+      "panen": [
+        {
+          "id": 4,
+          "tglPanen": "2026-04-01",
+          "kuantitas": 10,
+          "satuan": "ikat",
+          "penjualan": [
+            {
+              "id": 1,
+              "pembeli": "",
+              "kuantitasJual": 10,
+              "hargaSatuan": 5000,
+              "tglJual": "2026-04-02"
+            }
+          ]
+        }
+      ],
+      "biaya": 0,
+      "pendapatan": 50000,
+      "laba": 50000,
+      "expected": {
+        "hasData": true,
+        "satuan": "ikat",
+        "totalPanen": 10,
+        "hpp": 0,
+        "avgHarga": 5000,
+        "minHarga": 5000,
+        "maxHarga": 5000,
+        "marginPct": 100,
+        "points": [
+          {
+            "tanggal": "2026-04-02",
+            "harga": 5000,
+            "label": "Pembeli"
+          }
+        ]
+      }
+    },
+    {
+      "name": "multi-pembeli-urut-tanggal-dengan-fallback-tglPanen",
+      "panen": [
+        {
+          "id": 5,
+          "tglPanen": "2026-05-10",
+          "kuantitas": 60,
+          "satuan": "kg",
+          "penjualan": [
+            {
+              "id": 1,
+              "pembeli": "Toko B",
+              "kuantitasJual": 30,
+              "hargaSatuan": 32000,
+              "tglJual": "2026-05-15"
+            },
+            {
+              "id": 2,
+              "pembeli": "Toko A",
+              "kuantitasJual": 10,
+              "hargaSatuan": 28000,
+              "tglJual": ""
+            },
+            {
+              "id": 3,
+              "pembeli": "Bonus",
+              "kuantitasJual": 5,
+              "hargaSatuan": 0,
+              "tglJual": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "id": 6,
+          "tglPanen": "2026-05-02",
+          "kuantitas": 40,
+          "satuan": "kg",
+          "penjualan": [
+            {
+              "id": 4,
+              "pembeli": "Warung",
+              "kuantitasJual": 20,
+              "hargaSatuan": 26000,
+              "tglJual": "2026-05-03"
+            }
+          ]
+        }
+      ],
+      "biaya": 3000000,
+      "pendapatan": 1760000,
+      "laba": -1240000,
+      "expected": {
+        "hasData": true,
+        "satuan": "kg",
+        "totalPanen": 100,
+        "hpp": 30000,
+        "avgHarga": 29333,
+        "minHarga": 26000,
+        "maxHarga": 32000,
+        "marginPct": -70,
+        "points": [
+          {
+            "tanggal": "2026-05-03",
+            "harga": 26000,
+            "label": "Warung"
+          },
+          {
+            "tanggal": "2026-05-10",
+            "harga": 28000,
+            "label": "Toko A"
+          },
+          {
+            "tanggal": "2026-05-15",
+            "harga": 32000,
+            "label": "Toko B"
+          }
+        ]
+      }
+    }
+  ]
+}

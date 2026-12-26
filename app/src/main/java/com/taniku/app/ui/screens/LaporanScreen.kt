@@ -51,12 +51,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.taniku.app.data.AnalitikPanen
 import com.taniku.app.data.LaporanModel
 import com.taniku.app.data.PdfReport
 import com.taniku.app.data.TanikuRepository
 import com.taniku.app.data.UiState
 import com.taniku.app.data.formatRupiah
 import com.taniku.app.data.formatTanggal
+import com.taniku.app.data.hitungAnalitikPanen
 import com.taniku.app.data.hitungLabaRugi
 import com.taniku.app.data.idOf
 import com.taniku.app.data.num
@@ -249,82 +251,12 @@ fun LaporanScreen(
                     }
                 }
 
-                val totalPanenQty = remember(revision, musimId) { panen.sumOf { it.optDouble("kuantitas", 0.0) } }
-                val primarySatuan = remember(revision, musimId) { panen.firstOrNull()?.text("satuan")?.ifEmpty { "kg" } ?: "kg" }
-                val pricePoints = remember(revision, musimId) {
-                    buildList {
-                        panen.forEach { p ->
-                            salesOf(p).forEach { s ->
-                                val qty = s.optDouble("kuantitasJual", 0.0)
-                                val harga = s.optDouble("hargaSatuan", 0.0)
-                                if (qty > 0 && harga > 0) {
-                                    add(
-                                        Triple(
-                                            s.text("tglJual").ifEmpty { p.text("tglPanen") },
-                                            qty,
-                                            harga,
-                                        ),
-                                    )
-                                }
-                            }
-                        }
-                    }.sortedBy { it.first }
+                val analitik = remember(revision, musimId, biaya, pendapatan, laba) {
+                    hitungAnalitikPanen(panen, biaya, pendapatan, laba)
                 }
-                if (totalPanenQty > 0 || pricePoints.isNotEmpty()) {
-                    val sumQty = pricePoints.sumOf { it.second }
-                    val sumVal = pricePoints.sumOf { it.second * it.third }
-                    val hpp = if (totalPanenQty > 0) biaya / totalPanenQty else null
-                    val avgHarga = if (sumQty > 0) sumVal / sumQty else null
-                    val minHarga = pricePoints.minOfOrNull { it.third }
-                    val maxHarga = pricePoints.maxOfOrNull { it.third }
-                    val marginPct = if (pendapatan > 0) Math.round((laba / pendapatan) * 100).toInt() else null
-
+                if (analitik.hasData) {
                     Spacer(Modifier.height(18.dp))
-                    LaporanSectionTitle("Analitik Panen & Harga")
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AnalyticsTile(
-                            label = "Biaya / $primarySatuan",
-                            value = hpp?.let { formatRupiah(it) } ?: "-",
-                            modifier = Modifier.weight(1f),
-                        )
-                        AnalyticsTile(
-                            label = "Rata-rata jual / $primarySatuan",
-                            value = avgHarga?.let { formatRupiah(it) } ?: "-",
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        AnalyticsTile(
-                            label = "Rentang harga",
-                            value = if (minHarga != null && maxHarga != null) {
-                                "${formatRupiah(minHarga)} – ${formatRupiah(maxHarga)}"
-                            } else {
-                                "-"
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-                        AnalyticsTile(
-                            label = "Margin laba",
-                            value = marginPct?.let { "$it%" } ?: "-",
-                            valueColor = if (marginPct != null && marginPct < 0) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            },
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
-                    if (pricePoints.size >= 2) {
-                        Spacer(Modifier.height(12.dp))
-                        Text(
-                            "Tren Harga Jual / $primarySatuan",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        PriceTrendChart(pricePoints.map { it.first to it.third })
-                    }
+                    AnalitikPanenSection(analitik)
                 }
 
                 Spacer(Modifier.height(18.dp))
@@ -519,6 +451,57 @@ private fun LegendItem(label: String, color: Color, value: String) {
         Column {
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+internal fun AnalitikPanenSection(analitik: AnalitikPanen) {
+    Column(Modifier.fillMaxWidth()) {
+        LaporanSectionTitle("Analitik Panen & Harga")
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AnalyticsTile(
+                label = "Biaya / ${analitik.satuan}",
+                value = analitik.hpp?.let { formatRupiah(it.toDouble()) } ?: "-",
+                modifier = Modifier.weight(1f),
+            )
+            AnalyticsTile(
+                label = "Rata-rata jual / ${analitik.satuan}",
+                value = analitik.avgHarga?.let { formatRupiah(it.toDouble()) } ?: "-",
+                modifier = Modifier.weight(1f),
+            )
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AnalyticsTile(
+                label = "Rentang harga",
+                value = if (analitik.minHarga != null && analitik.maxHarga != null) {
+                    "${formatRupiah(analitik.minHarga)} – ${formatRupiah(analitik.maxHarga)}"
+                } else {
+                    "-"
+                },
+                modifier = Modifier.weight(1f),
+            )
+            AnalyticsTile(
+                label = "Margin laba",
+                value = analitik.marginPct?.let { "$it%" } ?: "-",
+                valueColor = if (analitik.marginPct != null && analitik.marginPct < 0) {
+                    MaterialTheme.colorScheme.error
+                } else {
+                    MaterialTheme.colorScheme.primary
+                },
+                modifier = Modifier.weight(1f),
+            )
+        }
+        if (analitik.points.size >= 2) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                "Tren Harga Jual / ${analitik.satuan}",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(8.dp))
+            PriceTrendChart(analitik.points.map { it.tanggal to it.harga })
         }
     }
 }

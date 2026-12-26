@@ -331,5 +331,6 @@
           saprotanKapasitasOf,
           saprotanUsageOf,
           stokTersediaUntukItem,
+          hitungAnalitikPanen,
         };
       }

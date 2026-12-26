@@ -6214,6 +6214,7 @@
           saprotanKapasitasOf,
           saprotanUsageOf,
           stokTersediaUntukItem,
+          hitungAnalitikPanen,
         };
       }
       // ============ TUR PANDUAN (COACH MARKS) ============
