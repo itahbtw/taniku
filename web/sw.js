@@ -1,6 +1,7 @@
 // Service Worker for Taniku PWA
-// network-first agar update selalu kepakai; cache hanya fallback offline.
-const CACHE_NAME = "taniku-v40";
+// network-first untuk app shell agar update selalu kepakai;
+// cache-first + revalidasi latar belakang untuk aset statis (gambar, ikon, Chart.js).
+const CACHE_NAME = "taniku-v41";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
@@ -17,6 +18,17 @@ const STATIC_ASSETS = [
   "/icon-512.png",
   "/manifest.json",
 ];
+
+function isStaticAsset(pathname) {
+  return (
+    pathname.startsWith("/img/") ||
+    pathname === "/chart.umd.min.js" ||
+    pathname === "/favicon.svg" ||
+    pathname === "/favicon.png" ||
+    pathname === "/icon-192.png" ||
+    pathname === "/icon-512.png"
+  );
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -35,10 +47,13 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
   if (event.request.method !== "GET") return;
+  const url = new URL(event.request.url);
+  // Abaikan request non-HTTP(S) (mis. ekstensi browser) atau lintas origin.
+  if (url.protocol !== "http:" && url.protocol !== "https:") return;
+  if (url.origin !== self.location.origin) return;
 
-  // API: network-first, tidak cache
+  // API: network-first, tidak di-cache
   if (url.pathname.startsWith("/api/")) {
     event.respondWith(
       fetch(event.request).catch(() =>
@@ -50,13 +65,31 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // App shell + assets: NETWORK-FIRST agar update langsung kepakai.
-  // no-store: lewati cache HTTP InfinityFree (max-age 1 jam) supaya deploy
-  // baru tidak tertahan versi lama.
+  // Aset statis/media: stale-while-revalidate agar ringan & instan.
+  if (isStaticAsset(url.pathname)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          const networkFetch = fetch(event.request)
+            .then((response) => {
+              if (response && response.ok && response.type === "basic") {
+                cache.put(event.request, response.clone());
+              }
+              return response;
+            })
+            .catch(() => cached);
+          return cached || networkFetch;
+        })
+      )
+    );
+    return;
+  }
+
+  // App shell (HTML/CSS/JS): NETWORK-FIRST agar deploy baru langsung kepakai.
   event.respondWith(
     fetch(event.request, { cache: "no-store" })
       .then((response) => {
-        if (response && response.ok) {
+        if (response && response.ok && response.type === "basic") {
           const clone = response.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }

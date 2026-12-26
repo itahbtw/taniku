@@ -36,7 +36,6 @@
         tambahStokItemLama: () => tambahStokItemLama(),
         startCoachTour: () => startCoachTour(),
         syncNow: () => syncNow(2, true),
-        openForgotModal: () => openForgotModal(),
         openAccountSettings: () => openAccountSettings(),
         resetLahanFilter: () => resetLahanFilter(),
         resetSaprotanFilter: () => resetSaprotanFilter(),

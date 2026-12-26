@@ -36,7 +36,8 @@
 
         const biayaByKat = {};
         aktivitas.forEach((a) => {
-          biayaByKat[a.kategori] = (biayaByKat[a.kategori] || 0) + a.nominal;
+          const total = (Number(a.nominal) || 0) + nilaiStokAktivitas(a);
+          biayaByKat[a.kategori] = (biayaByKat[a.kategori] || 0) + total;
         });
 
         el._selectedMusimId = musim.id;

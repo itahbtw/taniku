@@ -346,7 +346,7 @@
 
       function pageFromLocation() {
         const hash = String(locationObj.hash || "").replace(/^#/, "");
-        return ["home", "lahan", "aktivitas", "panen", "laporan"].includes(hash)
+        return ["home", "lahan", "aktivitas", "panen", "saprotan", "laporan"].includes(hash)
           ? hash
           : "home";
       }
