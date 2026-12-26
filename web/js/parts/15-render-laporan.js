@@ -60,7 +60,7 @@
       </div>
 
       <div style="text-align:center; padding:12px 0; border-bottom:2px solid var(--text); margin-bottom:14px;">
-        <div style="font-size:18px; font-weight:700;">LAPORAN LABA-RUGI</div>
+        <div class="laporan-heading" style="font-size:18px; font-weight:700;">LAPORAN LABA-RUGI</div>
         <div style="font-size:14px; font-weight:600; margin-top:4px;">${escapeHtml(musim.komoditas)} · ${lahan ? escapeHtml(lahan.nama) : "-"}</div>
         <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
           Musim ${escapeHtml(String(musim.tglMulai).substring(0, 4))} · ${formatTanggal(musim.tglMulai)} s.d. ${musim.tglSelesai ? formatTanggal(musim.tglSelesai) : "sekarang"}

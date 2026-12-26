@@ -2802,21 +2802,7 @@
           : ""
       }`;
 
-          const maxVal = Math.max(pendapatan, biaya, 1);
-          const pctP = Math.min(100, Math.round((pendapatan / maxVal) * 100));
-          const pctB = Math.min(100, Math.round((biaya / maxVal) * 100));
-          metricsGrid.innerHTML = `
-        <div class="card card-chart-comparison">
-          <div class="card-title">Perbandingan Pendapatan vs Biaya</div>
-          <div class="compare-row">
-            <div class="compare-label"><span>Pendapatan</span><b>${formatRupiah(pendapatan)}</b></div>
-            <div class="compare-track"><span class="compare-fill income" style="width:${pctP}%"></span></div>
-          </div>
-          <div class="compare-row">
-            <div class="compare-label"><span>Biaya</span><b>${formatRupiah(biaya)}</b></div>
-            <div class="compare-track"><span class="compare-fill expense" style="width:${pctB}%"></span></div>
-          </div>
-        </div>`;
+          metricsGrid.innerHTML = "";
         }
 
         const history = buildCombinedHistory();
@@ -3448,7 +3434,7 @@
       </div>
 
       <div style="text-align:center; padding:12px 0; border-bottom:2px solid var(--text); margin-bottom:14px;">
-        <div style="font-size:18px; font-weight:700;">LAPORAN LABA-RUGI</div>
+        <div class="laporan-heading" style="font-size:18px; font-weight:700;">LAPORAN LABA-RUGI</div>
         <div style="font-size:14px; font-weight:600; margin-top:4px;">${escapeHtml(musim.komoditas)} · ${lahan ? escapeHtml(lahan.nama) : "-"}</div>
         <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
           Musim ${escapeHtml(String(musim.tglMulai).substring(0, 4))} · ${formatTanggal(musim.tglMulai)} s.d. ${musim.tglSelesai ? formatTanggal(musim.tglSelesai) : "sekarang"}
@@ -6212,8 +6198,8 @@
           page: "home",
           selector: "#metricsGrid",
           fallbackSelector: "#activeMusimCard",
-          title: "Ringkasan & perbandingan",
-          body: "Empat kartu merangkum biaya, panen, penjualan, dan laba. Ketuk kartu untuk membuka Laporan; di bawahnya ada perbandingan Pendapatan vs Biaya.",
+          title: "Ringkasan musim aktif",
+          body: "Empat kartu merangkum biaya, panen, penjualan, dan laba. Ketuk kartu untuk langsung membuka Laporan.",
           tip: "Tips: Pantau margin laba untuk menilai efektivitas biaya.",
         },
         {
@@ -6233,9 +6219,10 @@
         },
         {
           page: "lahan",
-          selector: "#lahanList",
+          selector: "#lahanList > [data-sel-id]:first-of-type .card-title",
+          fallbackSelector: "#lahanList > [data-sel-id]:first-of-type",
           title: "Daftar lahan & musim tanam",
-          body: "Setiap lahan menampilkan musim aktifnya. Tombol + Buat Musim Tanam memulai musim baru, sedangkan Tutup mengakhiri musim yang sudah selesai.",
+          body: "Setelah ada lahan, tiap kartu menampilkan musim aktifnya. Tombol + Buat Musim Tanam memulai musim baru, sedangkan Tutup mengakhiri musim yang sudah selesai.",
           tip: "Tips: Tutup musim aktif lebih dulu sebelum menghapus lahannya.",
         },
         {
@@ -6248,9 +6235,10 @@
         },
         {
           page: "aktivitas",
-          selector: "#aktivitasList",
+          selector: "#aktivitasList > [data-sel-id]:first-of-type .list-item-title",
+          fallbackSelector: "#aktivitasList > [data-sel-id]:first-of-type",
           title: "Daftar aktivitas",
-          body: "Nominal di tiap kartu sudah termasuk nilai stok saprotan terpakai. Ketuk kartu untuk mengedit, atau tahan untuk memilih beberapa catatan sekaligus.",
+          body: "Setelah ada catatan, nominal di tiap kartu sudah termasuk nilai stok saprotan terpakai. Ketuk kartu untuk mengedit, atau tahan untuk memilih beberapa catatan; bila masih kosong, ketuk + Catat.",
           tip: "Tips: Nilai stok terpakai ikut dihitung ke total biaya produksi.",
         },
         {
@@ -6263,9 +6251,10 @@
         },
         {
           page: "panen",
-          selector: "#panenList",
+          selector: "#panenList > [data-sel-id]:first-of-type .list-item-title",
+          fallbackSelector: "#panenList > [data-sel-id]:first-of-type",
           title: "Sisa & progres panen",
-          body: "Setiap kartu menampilkan sisa panen dan bilah progres penjualan. Pengairan, pemupukan, dan catatan lain tetap terpisah dari panen.",
+          body: "Setelah ada panen, tiap kartu menampilkan sisa panen dan bilah progres penjualan. Ketuk kartu untuk menambah pembeli baru; bila masih kosong, ketuk + Catat.",
           tip: "Tips: Klik kartu panen untuk menambah pembeli baru atau mengubah penjualan.",
         },
         {
@@ -6278,21 +6267,24 @@
         },
         {
           page: "saprotan",
-          selector: "#saprotanList",
+          selector: "#saprotanList > [data-sel-id]:first-of-type .list-item-title",
+          fallbackSelector: "#saprotanList > [data-sel-id]:first-of-type",
           title: "Stok & gerakan saprotan",
-          body: "Bilah stok menunjukkan sisa terhadap kapasitas. Stok berkurang otomatis saat dipakai di aktivitas, dan tombol Tambah stok mengisi ulang tanpa mengubah data item.",
+          body: "Setelah ada item, bilah stok menunjukkan sisa terhadap kapasitas. Stok berkurang otomatis saat dipakai di aktivitas, dan tombol Tambah stok mengisi ulang; bila masih kosong, ketuk + Item.",
           tip: "Tips: Badge stok menipis muncul saat sisa di bawah batas minimum.",
         },
         {
           page: "laporan",
-          selector: "#laporanPrintArea",
+          selector: "#laporanPrintArea .laporan-heading",
+          fallbackSelector: "#laporanPrintArea .empty-state button",
           title: "Laporan laba-rugi",
-          body: "Pilih musim tanam untuk melihat pendapatan, biaya produksi, dan laba/rugi. Perbandingan Pendapatan vs Biaya tampil di Beranda dan Laporan.",
+          body: "Pilih musim tanam untuk melihat pendapatan, biaya produksi, dan laba/rugi, termasuk perbandingan Pendapatan vs Biaya.",
           tip: "Tips: Tombol Cetak menghasilkan PDF yang hanya berisi area laporan.",
         },
         {
           page: "laporan",
-          selector: "#laporanPrintArea .analytics-section",
+          selector: "#laporanPrintArea .analytics-title",
+          fallbackSelector: "#laporanPrintArea .chart-grid",
           fallbackSelector: "#page-laporan .page-header",
           title: "Analitik & ekspor",
           body: "Analitik Panen & Harga, Tren Harga Jual, serta grafik biaya dan pendapatan membantu menilai musim. Menu akun menyediakan Ekspor CSV dan Cetak Laporan.",
@@ -6453,8 +6445,9 @@
           const r = step.el.getBoundingClientRect();
           const offscreen = r.top < 16 || r.bottom > browserWindow.innerHeight - 16;
           if (offscreen) {
-            step.el.scrollIntoView({ behavior: "smooth", block: "center" });
-            setTimeout(function () { renderCoachStep(false); }, 320);
+            step.el.scrollIntoView({ behavior: "instant", block: "center" });
+            setTimeout(function () { renderCoachStep(false); }, 120);
+          setTimeout(function () { renderCoachStep(false); }, 320);
           }
         }
 
@@ -6497,7 +6490,21 @@
               : "Selanjutnya";
         els.card.hidden = false;
 
-        if (!step.el) {
+        const cardW = Math.min(350, browserWindow.innerWidth - 32);
+        const cardH = els.card.offsetHeight;
+        const pad = 8;
+        const gap = 20;
+        let target = step.el;
+        if (target) {
+          // Tidak ada ruang cukup di atas/bawah tanpa menabrak sorotan -> kartu tengah.
+          const rect = target.getBoundingClientRect();
+          const top = Math.max(0, rect.top - pad);
+          const bottom = rect.bottom + pad;
+          const fitsAbove = top - cardH - gap >= 16;
+          const fitsBelow = bottom + gap + cardH <= browserWindow.innerHeight - 16;
+          if (!cardH || (!fitsAbove && !fitsBelow)) target = null;
+        }
+        if (!target) {
           els.highlight.hidden = true;
           els.backdrop.hidden = false;
           els.card.classList.add("coach-card-center");
@@ -6506,24 +6513,23 @@
         } else {
           els.backdrop.hidden = true;
           els.card.classList.remove("coach-card-center");
-          const rect = step.el.getBoundingClientRect();
-          const pad = 8;
+          const rect = target.getBoundingClientRect();
           const left = Math.max(0, rect.left - pad);
           const top = Math.max(0, rect.top - pad);
           const width = Math.min(rect.width + pad * 2, browserWindow.innerWidth);
           const height = rect.height + pad * 2;
+          const bottom = rect.bottom + pad;
+          const fitsAbove = top - cardH - gap >= 16;
+          const fitsBelow = bottom + gap + cardH <= browserWindow.innerHeight - 16;
+          const placeBelow = fitsBelow && (!fitsAbove || (top + bottom) / 2 < browserWindow.innerHeight / 2);
           els.highlight.hidden = false;
           els.highlight.style.left = left + "px";
           els.highlight.style.top = top + "px";
           els.highlight.style.width = width + "px";
           els.highlight.style.height = height + "px";
 
-          const cardW = Math.min(350, browserWindow.innerWidth - 32);
-          const cardH = els.card.offsetHeight || 220;
-          const placeBelow = rect.top + rect.height / 2 < browserWindow.innerHeight / 2;
           const cardX = Math.max(16, Math.min(left, browserWindow.innerWidth - cardW - 16));
-          let cardY = placeBelow ? top + height + 14 : top - cardH - 14;
-          cardY = Math.max(16, Math.min(cardY, browserWindow.innerHeight - cardH - 16));
+          const cardY = placeBelow ? bottom + gap : top - cardH - gap;
           els.card.style.left = cardX + "px";
           els.card.style.top = cardY + "px";
         }

@@ -49,9 +49,10 @@
         },
         {
           page: "lahan",
-          selector: "#lahanList",
+          selector: "#lahanList > [data-sel-id]:first-of-type .card-title",
+          fallbackSelector: "#lahanList > [data-sel-id]:first-of-type",
           title: "Daftar lahan & musim tanam",
-          body: "Setiap lahan menampilkan musim aktifnya. Tombol + Buat Musim Tanam memulai musim baru, sedangkan Tutup mengakhiri musim yang sudah selesai.",
+          body: "Setelah ada lahan, tiap kartu menampilkan musim aktifnya. Tombol + Buat Musim Tanam memulai musim baru, sedangkan Tutup mengakhiri musim yang sudah selesai.",
           tip: "Tips: Tutup musim aktif lebih dulu sebelum menghapus lahannya.",
         },
         {
@@ -64,9 +65,10 @@
         },
         {
           page: "aktivitas",
-          selector: "#aktivitasList",
+          selector: "#aktivitasList > [data-sel-id]:first-of-type .list-item-title",
+          fallbackSelector: "#aktivitasList > [data-sel-id]:first-of-type",
           title: "Daftar aktivitas",
-          body: "Nominal di tiap kartu sudah termasuk nilai stok saprotan terpakai. Ketuk kartu untuk mengedit, atau tahan untuk memilih beberapa catatan sekaligus.",
+          body: "Setelah ada catatan, nominal di tiap kartu sudah termasuk nilai stok saprotan terpakai. Ketuk kartu untuk mengedit, atau tahan untuk memilih beberapa catatan; bila masih kosong, ketuk + Catat.",
           tip: "Tips: Nilai stok terpakai ikut dihitung ke total biaya produksi.",
         },
         {
@@ -79,9 +81,10 @@
         },
         {
           page: "panen",
-          selector: "#panenList",
+          selector: "#panenList > [data-sel-id]:first-of-type .list-item-title",
+          fallbackSelector: "#panenList > [data-sel-id]:first-of-type",
           title: "Sisa & progres panen",
-          body: "Setiap kartu menampilkan sisa panen dan bilah progres penjualan. Pengairan, pemupukan, dan catatan lain tetap terpisah dari panen.",
+          body: "Setelah ada panen, tiap kartu menampilkan sisa panen dan bilah progres penjualan. Ketuk kartu untuk menambah pembeli baru; bila masih kosong, ketuk + Catat.",
           tip: "Tips: Klik kartu panen untuk menambah pembeli baru atau mengubah penjualan.",
         },
         {
@@ -272,8 +275,9 @@
           const r = step.el.getBoundingClientRect();
           const offscreen = r.top < 16 || r.bottom > browserWindow.innerHeight - 16;
           if (offscreen) {
-            step.el.scrollIntoView({ behavior: "smooth", block: "center" });
-            setTimeout(function () { renderCoachStep(false); }, 320);
+            step.el.scrollIntoView({ behavior: "instant", block: "center" });
+            setTimeout(function () { renderCoachStep(false); }, 120);
+          setTimeout(function () { renderCoachStep(false); }, 320);
           }
         }
 
@@ -316,7 +320,21 @@
               : "Selanjutnya";
         els.card.hidden = false;
 
-        if (!step.el) {
+        const cardW = Math.min(350, browserWindow.innerWidth - 32);
+        const cardH = els.card.offsetHeight;
+        const pad = 8;
+        const gap = 20;
+        let target = step.el;
+        if (target) {
+          // Tidak ada ruang cukup di atas/bawah tanpa menabrak sorotan -> kartu tengah.
+          const rect = target.getBoundingClientRect();
+          const top = Math.max(0, rect.top - pad);
+          const bottom = rect.bottom + pad;
+          const fitsAbove = top - cardH - gap >= 16;
+          const fitsBelow = bottom + gap + cardH <= browserWindow.innerHeight - 16;
+          if (!cardH || (!fitsAbove && !fitsBelow)) target = null;
+        }
+        if (!target) {
           els.highlight.hidden = true;
           els.backdrop.hidden = false;
           els.card.classList.add("coach-card-center");
@@ -325,24 +343,23 @@
         } else {
           els.backdrop.hidden = true;
           els.card.classList.remove("coach-card-center");
-          const rect = step.el.getBoundingClientRect();
-          const pad = 8;
+          const rect = target.getBoundingClientRect();
           const left = Math.max(0, rect.left - pad);
           const top = Math.max(0, rect.top - pad);
           const width = Math.min(rect.width + pad * 2, browserWindow.innerWidth);
           const height = rect.height + pad * 2;
+          const bottom = rect.bottom + pad;
+          const fitsAbove = top - cardH - gap >= 16;
+          const fitsBelow = bottom + gap + cardH <= browserWindow.innerHeight - 16;
+          const placeBelow = fitsBelow && (!fitsAbove || (top + bottom) / 2 < browserWindow.innerHeight / 2);
           els.highlight.hidden = false;
           els.highlight.style.left = left + "px";
           els.highlight.style.top = top + "px";
           els.highlight.style.width = width + "px";
           els.highlight.style.height = height + "px";
 
-          const cardW = Math.min(350, browserWindow.innerWidth - 32);
-          const cardH = els.card.offsetHeight || 220;
-          const placeBelow = rect.top + rect.height / 2 < browserWindow.innerHeight / 2;
           const cardX = Math.max(16, Math.min(left, browserWindow.innerWidth - cardW - 16));
-          let cardY = placeBelow ? top + height + 14 : top - cardH - 14;
-          cardY = Math.max(16, Math.min(cardY, browserWindow.innerHeight - cardH - 16));
+          const cardY = placeBelow ? bottom + gap : top - cardH - gap;
           els.card.style.left = cardX + "px";
           els.card.style.top = cardY + "px";
         }
