@@ -1,7 +1,7 @@
 // Service Worker for Taniku PWA
 // network-first untuk app shell agar update selalu kepakai;
 // cache-first + revalidasi latar belakang untuk aset statis (gambar, ikon, Chart.js).
-const CACHE_NAME = "taniku-v43";
+const CACHE_NAME = "taniku-v44";
 const STATIC_ASSETS = [
   "/",
   "/index.html",
