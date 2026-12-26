@@ -117,8 +117,8 @@
           fallbackSelector: "#laporanPrintArea .chart-grid",
           fallbackSelector: "#page-laporan .page-header",
           title: "Analitik & ekspor",
-          body: "Analitik Panen & Harga, Tren Harga Jual, serta grafik biaya dan pendapatan membantu menilai musim. Menu akun menyediakan Ekspor CSV dan Cetak Laporan.",
-          tip: "Tips: Ekspor CSV menghasilkan empat berkas untuk Lahan, Aktivitas, Panen, dan Saprotan.",
+          body: "Analitik Panen & Harga, Tren Harga Jual, serta grafik biaya dan pendapatan membantu menilai musim. Tombol Cetak tersedia di halaman ini.",
+          tip: "Tips: Cetak Laporan menghasilkan PDF yang hanya berisi area laporan.",
         },
         {
           page: null,
@@ -131,7 +131,7 @@
           page: null,
           selector: "#menuButton",
           title: "Menu akun & tema",
-          body: "Dari titik tiga ini ada akun dan sinkron, cadangan data, ekspor CSV, Tema & warna, bantuan, dan cek update.",
+          body: "Dari titik tiga ini ada akun dan sinkron, cadangan & pemulihan data, Tema & warna, bantuan, dan cek update.",
           tip: "Tips: Panduan ini bisa diulang kapan saja lewat menu Bantuan.",
         },
       ];

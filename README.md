@@ -8,7 +8,7 @@ same PHP/MySQL REST API. It records plots and growing seasons, farm activities
 and costs, harvests and multi-buyer sales, and derived saprotan (input) stock
 that is deducted when related activities are saved. Reports show profit/loss
 and cost-vs-income comparisons; local JSON backup (optionally password locked),
-CSV export, and incremental offline-first sync are supported across both
+and incremental offline-first sync are supported across both
 platforms. The UI is in Indonesian.
 
 Web: **https://taniku.alwaysdata.net/**  

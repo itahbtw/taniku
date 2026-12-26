@@ -6,9 +6,6 @@ yang sudah ada.
 
 ## Belum dirilis (di atas `v2.6.2`)
 
-- Ekspor CSV untuk Lahan, Aktivitas, Panen, dan Saprotan di web dan Android,
-  dengan quoting RFC 4180 dan penetralan awalan rumus spreadsheet (`=`, `+`,
-  `-`, `@`).
 - Notifikasi lokal Android saat stok Saprotan jatuh di bawah batas minimum
   (memakai izin `POST_NOTIFICATIONS` yang sudah ada); badge stok menipis di web
   dan Android tetap ada.

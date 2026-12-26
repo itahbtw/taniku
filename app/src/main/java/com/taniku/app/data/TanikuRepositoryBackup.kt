@@ -28,9 +28,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 // ============ CADANGAN & PEMULIHAN DATA ============
 
-/** Ekspor CSV per entitas (lahan/aktivitas/panen/saprotan) dari data lokal. */
-fun TanikuRepository.exportCsv(kind: String): String = buildCsv(data, kind)
-
 /** Menyusun file cadangan JSON dari state akun yang sedang aktif. */
 fun TanikuRepository.exportBackup(password: String = ""): String {
     val plain = JSONObject().apply {
