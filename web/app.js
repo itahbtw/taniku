@@ -3539,7 +3539,7 @@
           </div>
           <div class="analytics-tile">
             <span>Margin laba</span>
-            <b style="color:${analitik.marginPct != null && analitik.marginPct < 0 ? "var(--danger)" : "var(--success)"}">${analitik.marginPct != null ? `${analitik.marginPct}%` : "-"}</b>
+            <b style="color:${analitik.marginPct != null && analitik.marginPct < 0 ? "var(--danger)" : "var(--primary)"}">${analitik.marginPct != null ? `${analitik.marginPct}%` : "-"}</b>
           </div>
         </div>
         ${
@@ -6334,7 +6334,7 @@
           '<div class="coach-body" id="coachBody"></div>' +
           '<ol class="coach-flow" id="coachFlow" hidden></ol>' +
           '<div class="coach-tip" id="coachTip" hidden></div>' +
-          '<div class="coach-dots" id="coachDots" role="tablist" aria-label="Langkah panduan"></div>' +
+          '<div class="coach-dots" id="coachDots" role="group" aria-label="Langkah panduan"></div>' +
           '<div class="coach-actions">' +
           '<button type="button" class="btn btn-outline btn-sm" id="coachSkip">Lewati</button>' +
           '<span class="coach-spacer"></span>' +
@@ -6369,7 +6369,7 @@
           dot.type = "button";
           dot.className = "coach-dot" + (i === activeIndex ? " active" : i < activeIndex ? " done" : "");
           dot.setAttribute("aria-label", "Ke langkah " + (i + 1) + " dari " + total);
-          dot.setAttribute("aria-selected", i === activeIndex ? "true" : "false");
+          if (i === activeIndex) dot.setAttribute("aria-current", "step");
           dot.addEventListener("click", function () {
             coachIndex = i;
             renderCoachStep(true);
@@ -6485,6 +6485,27 @@
         if (!coachActive) return;
         if (event.key === "Escape") {
           finishCoachTour();
+        } else if (event.key === "Tab" && coachEls && coachEls.card && !coachEls.card.hidden) {
+          const focusables = Array.prototype.slice
+            .call(
+              coachEls.card.querySelectorAll(
+                'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+              ),
+            )
+            .filter(function (el) { return el.offsetParent !== null; });
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (!coachEls.card.contains(document.activeElement)) {
+            event.preventDefault();
+            (event.shiftKey ? last : first).focus();
+          } else if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+          }
         } else if (event.key === "ArrowRight") {
           event.preventDefault();
           const steps = coachVisibleSteps();
@@ -6505,6 +6526,8 @@
         if (coachActive) return;
         coachLastFocus = document.activeElement;
         if (typeof navigate === "function") navigate("home");
+        const appShell = document.getElementById("app");
+        if (appShell) appShell.inert = true;
         coachActive = true;
         coachIndex = 0;
         browserWindow.addEventListener("resize", coachReposition);
@@ -6523,6 +6546,8 @@
       function finishCoachTour() {
         kvSet(ONBOARDING_KEY, "1");
         coachActive = false;
+        const appShell = document.getElementById("app");
+        if (appShell) appShell.inert = false;
         browserWindow.removeEventListener("resize", coachReposition);
         browserWindow.removeEventListener("scroll", coachReposition, true);
         browserWindow.removeEventListener("keydown", coachKeydown);
