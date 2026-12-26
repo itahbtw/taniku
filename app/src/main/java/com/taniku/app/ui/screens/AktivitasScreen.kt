@@ -1,4 +1,5 @@
 package com.taniku.app.ui.screens
+import com.taniku.app.ui.components.coachTarget
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
@@ -157,7 +158,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
             FilterButton(active = hasFilter, onClick = { showFilter = true })
             Button(
                 onClick = { editId = null; showForm = true },
-                modifier = Modifier.height(52.dp),
+                modifier = Modifier.height(52.dp).coachTarget("aktivitasAdd"),
                 contentPadding = PaddingValues(horizontal = 12.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.width(18.dp))
@@ -178,7 +179,7 @@ fun AktivitasScreen(repo: TanikuRepository, state: UiState, snackbarVisible: Boo
 
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().coachTarget("aktivitasList"),
             contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {

@@ -343,7 +343,14 @@ private fun MainScaffold(
         )
     }
     if (state.showOnboarding || replayTour) {
-        CoachMarkTour(onFinish = { repo.finishOnboarding(); replayTour = false })
+        CoachMarkTour(
+            onFinish = {
+                navigate("home")
+                repo.finishOnboarding()
+                replayTour = false
+            },
+            onNavigate = { target -> navigate(target) },
+        )
     }
     if (authOpen) {
         AuthDialog(

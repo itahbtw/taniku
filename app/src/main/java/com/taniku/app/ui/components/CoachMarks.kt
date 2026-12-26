@@ -32,9 +32,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,11 +53,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.composed
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
 import androidx.compose.ui.unit.sp
 
 /**
@@ -64,15 +68,28 @@ import androidx.compose.ui.unit.sp
  */
 object CoachMarkTargets {
     val positions = mutableStateMapOf<String, Rect>()
+    var epoch by mutableIntStateOf(0)
+
+    /** Hapus posisi lama dan picu ulang pendaftaran target pada komposisi berikutnya. */
+    fun clear() {
+        positions.clear()
+        epoch++
+    }
 }
 
 /** Penanda posisi elemen untuk Coach Marks (tour produk). */
-fun Modifier.coachTarget(key: String): Modifier = onGloballyPositioned { coordinates ->
-    CoachMarkTargets.positions[key] = coordinates.boundsInRoot()
+fun Modifier.coachTarget(key: String): Modifier = composed {
+    val epoch = CoachMarkTargets.epoch
+    onGloballyPositioned { coordinates ->
+        if (epoch == CoachMarkTargets.epoch) {
+            CoachMarkTargets.positions[key] = coordinates.boundsInRoot()
+        }
+    }
 }
 
 private data class CoachStep(
     val key: String?,
+    val page: String? = null,
     val title: String,
     val body: String,
     val tip: String = "",
@@ -94,27 +111,100 @@ private val COACH_STEPS = listOf(
     ),
     CoachStep(
         key = "hero",
+        page = "home",
         title = "Musim aktif",
         body = "Ini kartu musim yang sedang berjalan. Ketuk untuk mengganti musim aktif — semua ringkasan dan laporan mengikuti musim ini.",
         tip = "Tips: Kamu bisa mencatat beberapa lahan & musim sekaligus.",
     ),
     CoachStep(
         key = "statBiaya",
-        title = "Biaya, panen, penjualan, laba",
-        body = "Empat kartu ini merangkum performa musim aktif. Ketuk Biaya, Panen, Penjualan, atau Laba untuk langsung membuka Laporan.",
+        page = "home",
+        title = "Ringkasan & perbandingan",
+        body = "Empat kartu merangkum biaya, panen, penjualan, dan laba. Ketuk kartu untuk membuka Laporan; di bawahnya ada perbandingan Pendapatan vs Biaya.",
         tip = "Tips: Pantau margin laba untuk menilai efektivitas biaya.",
     ),
     CoachStep(
         key = "fab",
+        page = "home",
         title = "Catat cepat",
         body = "Tombol + membuka aksi cepat: catat Lahan, Aktivitas, Panen, dan Saprotan baru tanpa berpindah tab.",
         tip = "Tips: Pilih Lahan, Aktivitas, Panen, atau Saprotan untuk langsung membuka form pencatatan.",
     ),
     CoachStep(
-        key = "navSaprotan",
-        title = "Saprotan",
-        body = "Di tab ini stok pupuk, pestisida, benih/bibit, dan alat tercatat. Stok berkurang otomatis saat dipakai di aktivitas.",
+        key = "lahanAdd",
+        page = "lahan",
+        title = "Tambah lahan",
+        body = "Tombol + Lahan mendaftarkan lahan baru. Isi nama, luas, dan lokasi agar catatan aktivitas serta panen bisa dipilah per lahan.",
+        tip = "Tips: Cari lahan atau buka Filter untuk menyaring daftar.",
+    ),
+    CoachStep(
+        key = "lahanList",
+        page = "lahan",
+        title = "Daftar lahan & musim tanam",
+        body = "Setiap lahan menampilkan musim aktifnya. Tombol + Buat Musim Tanam memulai musim baru, sedangkan Tutup mengakhiri musim yang sudah selesai.",
+        tip = "Tips: Tutup musim aktif lebih dulu sebelum menghapus lahannya.",
+    ),
+    CoachStep(
+        key = "aktivitasAdd",
+        page = "aktivitas",
+        title = "Catat aktivitas & biaya",
+        body = "Tombol + Catat mencatat pemupukan, penyiangan, penyemprotan, pengairan, atau tenaga kerja. Kolom pencarian dan Filter membantu menemukan catatan lama.",
+        tip = "Tips: Pilih saprotan dari stok agar pemakaiannya terpotong otomatis.",
+    ),
+    CoachStep(
+        key = "aktivitasList",
+        page = "aktivitas",
+        title = "Daftar aktivitas",
+        body = "Nominal di tiap kartu sudah termasuk nilai stok saprotan terpakai. Ketuk kartu untuk mengedit, atau tahan untuk memilih beberapa catatan sekaligus.",
         tip = "Tips: Nilai stok terpakai ikut dihitung ke total biaya produksi.",
+    ),
+    CoachStep(
+        key = "panenAdd",
+        page = "panen",
+        title = "Catat panen & penjualan",
+        body = "Tombol + Catat mencatat hasil panen sekaligus penjualan ke beberapa pembeli. Satu panen bisa dijual bertahap dengan satuan yang bisa dipilih.",
+        tip = "Tips: Satuan yang tidak sebanding (mis. ikat vs kg) tidak dihitung ke sisa panen.",
+    ),
+    CoachStep(
+        key = "panenList",
+        page = "panen",
+        title = "Sisa & progres panen",
+        body = "Setiap kartu menampilkan sisa panen dan bilah progres penjualan. Ketuk kartu untuk menambah pembeli baru atau mengubah penjualan.",
+        tip = "Tips: Panen yang belum dijual tetap tercatat sebagai sisa panen.",
+    ),
+    CoachStep(
+        key = "saprotanAdd",
+        page = "saprotan",
+        title = "Tambah item saprotan",
+        body = "Tombol + Item menambah pupuk, pestisida, benih/bibit, atau alat beserta stok, stok minimum, dan harga satuan.",
+        tip = "Tips: Gunakan Filter untuk melihat stok menipis atau kategori tertentu.",
+    ),
+    CoachStep(
+        key = "saprotanList",
+        page = "saprotan",
+        title = "Stok & gerakan saprotan",
+        body = "Bilah stok menunjukkan sisa terhadap kapasitas. Stok berkurang otomatis saat dipakai di aktivitas, dan tombol Tambah stok mengisi ulang tanpa mengubah data item.",
+        tip = "Tips: Badge stok menipis muncul saat sisa di bawah batas minimum.",
+    ),
+    CoachStep(
+        key = "laporanSummary",
+        page = "laporan",
+        title = "Laporan laba-rugi",
+        body = "Pilih musim tanam untuk melihat pendapatan, biaya produksi, dan laba/rugi. Perbandingan Pendapatan vs Biaya tampil di Beranda dan Laporan.",
+        tip = "Tips: Tombol Cetak menghasilkan PDF yang hanya berisi area laporan.",
+    ),
+    CoachStep(
+        key = "laporanAnalytics",
+        page = "laporan",
+        title = "Analitik & ekspor",
+        body = "Analitik Panen & Harga, Tren Harga Jual, serta grafik biaya dan pendapatan membantu menilai musim. Menu akun menyediakan Ekspor CSV dan Cetak Laporan.",
+        tip = "Tips: Ekspor CSV menghasilkan empat berkas untuk Lahan, Aktivitas, Panen, dan Saprotan.",
+    ),
+    CoachStep(
+        key = "bottomNav",
+        title = "Pindah tab",
+        body = "Lima tab di bawah membuka Beranda, Lahan, Aktivitas, Panen, dan Saprotan. Halaman Laporan dibuka dari kartu ringkasan Beranda.",
+        tip = "Tips: Tab aktif ditandai pil hijau, bukan kotak persegi.",
     ),
     CoachStep(
         key = "menu",
@@ -131,22 +221,50 @@ private val COACH_STEPS = listOf(
  * diposisikan otomatis berdasarkan tinggi terukur.
  */
 @Composable
-fun CoachMarkTour(onFinish: () -> Unit) {
+fun CoachMarkTour(
+    onFinish: () -> Unit,
+    onNavigate: (String) -> Unit,
+) {
     val positions = CoachMarkTargets.positions
-    val steps = COACH_STEPS.filter { it.key == null || positions.containsKey(it.key) }
-    if (steps.isEmpty()) return
-
+    val steps = COACH_STEPS
     var stepIndex by rememberSaveable { mutableIntStateOf(0) }
     var cardHeightPx by remember { mutableIntStateOf(0) }
+    var targetReady by remember { mutableStateOf(true) }
+    var lastPage by remember { mutableStateOf<String?>(null) }
     val index = stepIndex.coerceIn(0, steps.lastIndex)
     val current = steps[index]
-    val target = current.key?.let { positions[it] }
+
+    // Pindah ke halaman langkah sebelum menempatkan sorotan. Bersihkan posisi
+    // lama pada perpindahan halaman agar tidak memakai boundsInRoot() basi,
+    // lalu tunggu target baru terdaftar (bila tidak ada, kartu tengah dipakai).
+    LaunchedEffect(index, current.page, current.key) {
+        if (current.page != lastPage) {
+            CoachMarkTargets.clear()
+            lastPage = current.page
+            if (current.page != null) onNavigate(current.page)
+            targetReady = false
+            val deadline = System.currentTimeMillis() + 500
+            while (System.currentTimeMillis() < deadline) {
+                if (current.key == null || CoachMarkTargets.positions.containsKey(current.key)) break
+                delay(40)
+            }
+            targetReady = true
+        } else {
+            targetReady = true
+        }
+    }
+
+    val finish: () -> Unit = {
+        CoachMarkTargets.clear()
+        onFinish()
+    }
+    val target = if (targetReady) current.key?.let { positions[it] } else null
     val density = LocalDensity.current
     val highlightColor = MaterialTheme.colorScheme.primary
     val dimColor = Color.Black.copy(alpha = 0.62f)
     val haloColor = highlightColor.copy(alpha = 0.28f)
 
-    BackHandler { onFinish() }
+    BackHandler { finish() }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val screenWidth = maxWidth
@@ -341,7 +459,7 @@ fun CoachMarkTour(onFinish: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     TextButton(
-                        onClick = onFinish,
+                        onClick = finish,
                         contentPadding = PaddingValues(horizontal = 8.dp),
                     ) { Text("Lewati", maxLines = 1) }
                     Spacer(Modifier.weight(1f))
@@ -353,7 +471,7 @@ fun CoachMarkTour(onFinish: () -> Unit) {
                     }
                     Button(
                         onClick = {
-                            if (index == steps.lastIndex) onFinish() else stepIndex++
+                            if (index == steps.lastIndex) finish() else stepIndex++
                         },
                         contentPadding = PaddingValues(horizontal = 16.dp),
                     ) {

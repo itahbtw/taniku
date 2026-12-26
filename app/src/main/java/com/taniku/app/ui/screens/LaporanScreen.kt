@@ -1,4 +1,5 @@
 package com.taniku.app.ui.screens
+import com.taniku.app.ui.components.coachTarget
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -197,7 +198,7 @@ fun LaporanScreen(
         Surface(
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().coachTarget("laporanSummary"),
         ) {
             Column(Modifier.padding(12.dp)) {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -457,7 +458,7 @@ private fun LegendItem(label: String, color: Color, value: String) {
 
 @Composable
 internal fun AnalitikPanenSection(analitik: AnalitikPanen) {
-    Column(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth().coachTarget("laporanAnalytics")) {
         LaporanSectionTitle("Analitik Panen & Harga")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AnalyticsTile(

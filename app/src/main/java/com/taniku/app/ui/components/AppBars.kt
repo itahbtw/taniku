@@ -97,6 +97,7 @@ fun FloatingNavBar(current: String, onSelect: (String) -> Unit) {
     NavigationBar(
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         tonalElevation = 0.dp,
+        modifier = Modifier.coachTarget("bottomNav"),
     ) {
         NAV_ITEMS.forEach { item ->
             NavigationBarItem(
