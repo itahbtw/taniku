@@ -1,56 +1,100 @@
       // ============ TUR PANDUAN (COACH MARKS) ============
-      // Selaras dengan CoachMarks.kt di aplikasi Android: area di luar target
-      // digelapkan, target diterangi lubang bercahaya 24px, penjelasan menempel
-      // di dekatnya. Tur hanya menampilkan langkah yang targetnya terlihat.
+      // Selaras dengan CoachMarks.kt di aplikasi Android: diawali kartu sambutan
+      // alur pencatatan, lalu area di luar target digelapkan, target diterangi
+      // lubang bercahaya 24px, dan kartu penjelasan menempel di dekatnya.
       const COACH_STEPS = [
         {
-          selector: "#activeMusimCard",
-          title: "Musim aktif",
-          body: "Ini kartu musim yang sedang berjalan. Ketuk untuk mengganti musim aktif — semua ringkasan dan laporan mengikuti musim ini.",
+          selector: null,
+          title: "Selamat datang di Taniku",
+          body: "Alur pencatatan usahatani cukup 4 langkah sederhana:",
+          flow: [
+            "Lahan & Musim",
+            "Aktivitas & Saprotan",
+            "Panen & Penjualan",
+            "Laporan Laba-Rugi",
+          ],
+          tip: "Tips: Semua data tersimpan otomatis di perangkat dan bisa dipakai saat offline.",
         },
         {
-          selector: "#metricsGrid > *:first-child",
+          selector: "#activeMusimCard .musim-hero",
+          fallbackSelector: "#activeMusimCard",
+          title: "Musim aktif",
+          body: "Ini kartu musim yang sedang berjalan. Ketuk untuk mengganti musim aktif — semua ringkasan dan laporan mengikuti musim ini.",
+          tip: "Tips: Kamu bisa mencatat beberapa lahan & musim sekaligus.",
+        },
+        {
+          selector: "#activeMusimCard .musim-grid .musim-tile:nth-child(2)",
           title: "Biaya, panen, penjualan, laba",
-          body: "Empat kartu ini ringkasan musim aktif. Ketuk Biaya, Panen, Penjualan, atau Laba untuk langsung membuka Laporan dengan fokusnya.",
+          body: "Empat kartu ini merangkum performa musim aktif. Ketuk Biaya, Panen, Penjualan, atau Laba untuk langsung membuka Laporan.",
+          tip: "Tips: Pantau margin laba untuk menilai efektivitas biaya.",
         },
         {
           selector: "#homeFab",
           title: "Catat cepat",
           body: "Tombol + membuka aksi cepat: catat Lahan, Aktivitas, Panen, dan Saprotan baru tanpa berpindah tab.",
+          tip: "Tips: Kamu juga bisa menduplikasi aktivitas rutin dengan sekali ketuk.",
         },
         {
           selector: '.bottom-nav .nav-item[data-page="saprotan"]',
           title: "Saprotan",
           body: "Di tab ini stok pupuk, pestisida, benih/bibit, dan alat tercatat. Stok berkurang otomatis saat dipakai di aktivitas.",
+          tip: "Tips: Nilai stok terpakai ikut dihitung ke total biaya produksi.",
         },
         {
           selector: "#menuButton",
           title: "Menu akun & tema",
-          body: "Dari titik tiga ini ada akun dan sinkron, cadangan data, Tema & warna (mode terang/gelap dan pilihan warna), bantuan, dan cek update.",
+          body: "Dari titik tiga ini ada akun dan sinkron, cadangan data, ekspor CSV, Tema & warna, bantuan, dan cek update.",
+          tip: "Tips: Panduan ini bisa diulang kapan saja lewat menu Bantuan.",
         },
       ];
       let coachIndex = 0;
       let coachActive = false;
       let coachEls = null;
       let coachScrollTicking = false;
+      let coachLastFocus = null;
 
       function coachVisibleSteps() {
         const out = [];
         for (const step of COACH_STEPS) {
-          const el = document.querySelector(step.selector);
+          if (!step.selector) {
+            out.push({
+              title: step.title,
+              body: step.body,
+              flow: step.flow || null,
+              tip: step.tip || "",
+              el: null,
+              rect: null,
+            });
+            continue;
+          }
+          let el = document.querySelector(step.selector);
+          if (!el && step.fallbackSelector) {
+            el = document.querySelector(step.fallbackSelector);
+          }
           if (!el) continue;
           const rect = el.getBoundingClientRect();
           const cs = browserWindow.getComputedStyle(el);
           if (rect.width < 8 || rect.height < 8 || cs.display === "none" || cs.visibility === "hidden") {
             continue;
           }
-          out.push({ title: step.title, body: step.body, el: el, rect: rect });
+          out.push({
+            title: step.title,
+            body: step.body,
+            flow: step.flow || null,
+            tip: step.tip || "",
+            el: el,
+            rect: rect,
+          });
         }
         return out;
       }
 
       function ensureCoachEls() {
         if (coachEls) return coachEls;
+        const backdrop = document.createElement("div");
+        backdrop.id = "coachBackdrop";
+        backdrop.className = "coach-backdrop";
+        backdrop.hidden = true;
         const highlight = document.createElement("div");
         highlight.id = "coachHighlight";
         highlight.className = "coach-highlight";
@@ -58,22 +102,33 @@
         const card = document.createElement("div");
         card.id = "coachCard";
         card.className = "coach-card";
+        card.setAttribute("role", "dialog");
+        card.setAttribute("aria-modal", "true");
+        card.setAttribute("aria-labelledby", "coachTitle");
+        card.setAttribute("aria-live", "polite");
         card.hidden = true;
         card.innerHTML =
+          '<div class="coach-head">' +
           '<h3 id="coachTitle"></h3>' +
-          '<div class="coach-body" id="coachBody"></div>' +
-          '<div class="coach-actions">' +
           '<span class="coach-count" id="coachCount"></span>' +
+          "</div>" +
+          '<div class="coach-body" id="coachBody"></div>' +
+          '<ol class="coach-flow" id="coachFlow" hidden></ol>' +
+          '<div class="coach-tip" id="coachTip" hidden></div>' +
+          '<div class="coach-dots" id="coachDots" role="tablist" aria-label="Langkah panduan"></div>' +
+          '<div class="coach-actions">' +
           '<button type="button" class="btn btn-outline btn-sm" id="coachSkip">Lewati</button>' +
+          '<span class="coach-spacer"></span>' +
           '<button type="button" class="btn btn-outline btn-sm" id="coachBack">Kembali</button>' +
           '<button type="button" class="btn btn-primary btn-sm" id="coachNext">Selanjutnya</button>' +
           "</div>";
+        document.body.appendChild(backdrop);
         document.body.appendChild(highlight);
         document.body.appendChild(card);
         card.querySelector("#coachSkip").addEventListener("click", finishCoachTour);
         card.querySelector("#coachBack").addEventListener("click", function () {
           coachIndex = Math.max(0, coachIndex - 1);
-          renderCoachStep();
+          renderCoachStep(true);
         });
         card.querySelector("#coachNext").addEventListener("click", function () {
           const steps = coachVisibleSteps();
@@ -81,14 +136,30 @@
             finishCoachTour();
           } else {
             coachIndex += 1;
-            renderCoachStep();
+            renderCoachStep(true);
           }
         });
-        coachEls = { highlight: highlight, card: card };
+        coachEls = { backdrop: backdrop, highlight: highlight, card: card };
         return coachEls;
       }
 
-      function renderCoachStep() {
+      function renderCoachDots(dotsEl, total, activeIndex) {
+        dotsEl.innerHTML = "";
+        for (let i = 0; i < total; i += 1) {
+          const dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "coach-dot" + (i === activeIndex ? " active" : i < activeIndex ? " done" : "");
+          dot.setAttribute("aria-label", "Ke langkah " + (i + 1) + " dari " + total);
+          dot.setAttribute("aria-selected", i === activeIndex ? "true" : "false");
+          dot.addEventListener("click", function () {
+            coachIndex = i;
+            renderCoachStep(true);
+          });
+          dotsEl.appendChild(dot);
+        }
+      }
+
+      function renderCoachStep(shouldScroll) {
         if (!coachActive) return;
         const steps = coachVisibleSteps();
         if (!steps.length) {
@@ -98,34 +169,88 @@
         coachIndex = Math.max(0, Math.min(coachIndex, steps.length - 1));
         const step = steps[coachIndex];
         const els = ensureCoachEls();
-        const pad = 8;
-        const left = Math.max(0, step.rect.left - pad);
-        const top = Math.max(0, step.rect.top - pad);
-        const width = Math.min(step.rect.width + pad * 2, browserWindow.innerWidth);
-        const height = step.rect.height + pad * 2;
-        els.highlight.hidden = false;
-        els.highlight.style.left = left + "px";
-        els.highlight.style.top = top + "px";
-        els.highlight.style.width = width + "px";
-        els.highlight.style.height = height + "px";
+
+        if (shouldScroll && step.el && typeof step.el.scrollIntoView === "function") {
+          const r = step.el.getBoundingClientRect();
+          const offscreen = r.top < 16 || r.bottom > browserWindow.innerHeight - 16;
+          if (offscreen) {
+            step.el.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(function () { renderCoachStep(false); }, 320);
+          }
+        }
+
         els.card.querySelector("#coachTitle").textContent = step.title;
         els.card.querySelector("#coachBody").textContent = step.body;
         els.card.querySelector("#coachCount").textContent =
-          coachIndex + 1 + " dari " + steps.length;
+          coachIndex + 1 + " / " + steps.length;
+
+        const flowEl = els.card.querySelector("#coachFlow");
+        if (step.flow && step.flow.length) {
+          flowEl.hidden = false;
+          flowEl.innerHTML = step.flow
+            .map(function (label, idx) {
+              return '<li><span class="coach-flow-num">' + (idx + 1) + "</span>" + label + "</li>";
+            })
+            .join("");
+        } else {
+          flowEl.hidden = true;
+          flowEl.innerHTML = "";
+        }
+
+        const tipEl = els.card.querySelector("#coachTip");
+        if (step.tip) {
+          tipEl.hidden = false;
+          tipEl.textContent = step.tip;
+        } else {
+          tipEl.hidden = true;
+          tipEl.textContent = "";
+        }
+
+        renderCoachDots(els.card.querySelector("#coachDots"), steps.length, coachIndex);
+
         els.card.querySelector("#coachBack").style.display = coachIndex > 0 ? "" : "none";
-        els.card.querySelector("#coachNext").textContent =
-          coachIndex === steps.length - 1 ? "Mulai" : "Selanjutnya";
+        const nextBtn = els.card.querySelector("#coachNext");
+        nextBtn.textContent =
+          coachIndex === 0
+            ? "Mulai Tur"
+            : coachIndex === steps.length - 1
+              ? "Selesai"
+              : "Selanjutnya";
         els.card.hidden = false;
-        const cardW = Math.min(340, browserWindow.innerWidth - 32);
-        const cardH = els.card.offsetHeight || 190;
-        const placeBelow = step.rect.top < browserWindow.innerHeight / 2;
-        const cardX = Math.max(16, Math.min(left, browserWindow.innerWidth - cardW - 16));
-        let cardY = placeBelow
-          ? top + height + 12
-          : top - cardH - 12;
-        cardY = Math.max(16, Math.min(cardY, browserWindow.innerHeight - cardH - 16));
-        els.card.style.left = cardX + "px";
-        els.card.style.top = cardY + "px";
+
+        if (!step.el) {
+          els.highlight.hidden = true;
+          els.backdrop.hidden = false;
+          els.card.classList.add("coach-card-center");
+          els.card.style.left = "";
+          els.card.style.top = "";
+        } else {
+          els.backdrop.hidden = true;
+          els.card.classList.remove("coach-card-center");
+          const rect = step.el.getBoundingClientRect();
+          const pad = 8;
+          const left = Math.max(0, rect.left - pad);
+          const top = Math.max(0, rect.top - pad);
+          const width = Math.min(rect.width + pad * 2, browserWindow.innerWidth);
+          const height = rect.height + pad * 2;
+          els.highlight.hidden = false;
+          els.highlight.style.left = left + "px";
+          els.highlight.style.top = top + "px";
+          els.highlight.style.width = width + "px";
+          els.highlight.style.height = height + "px";
+
+          const cardW = Math.min(350, browserWindow.innerWidth - 32);
+          const cardH = els.card.offsetHeight || 220;
+          const placeBelow = rect.top + rect.height / 2 < browserWindow.innerHeight / 2;
+          const cardX = Math.max(16, Math.min(left, browserWindow.innerWidth - cardW - 16));
+          let cardY = placeBelow ? top + height + 14 : top - cardH - 14;
+          cardY = Math.max(16, Math.min(cardY, browserWindow.innerHeight - cardH - 16));
+          els.card.style.left = cardX + "px";
+          els.card.style.top = cardY + "px";
+        }
+        if (shouldScroll) {
+          try { nextBtn.focus({ preventScroll: true }); } catch (_) {}
+        }
       }
 
       function coachReposition() {
@@ -133,23 +258,40 @@
         coachScrollTicking = true;
         browserWindow.requestAnimationFrame(function () {
           coachScrollTicking = false;
-          renderCoachStep();
+          renderCoachStep(false);
         });
       }
 
       function coachKeydown(event) {
-        if (event.key === "Escape") finishCoachTour();
+        if (!coachActive) return;
+        if (event.key === "Escape") {
+          finishCoachTour();
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          const steps = coachVisibleSteps();
+          if (coachIndex < steps.length - 1) {
+            coachIndex += 1;
+            renderCoachStep(true);
+          }
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          if (coachIndex > 0) {
+            coachIndex -= 1;
+            renderCoachStep(true);
+          }
+        }
       }
 
       function startCoachTour() {
         if (coachActive) return;
+        coachLastFocus = document.activeElement;
         if (typeof navigate === "function") navigate("home");
         coachActive = true;
         coachIndex = 0;
         browserWindow.addEventListener("resize", coachReposition);
         browserWindow.addEventListener("scroll", coachReposition, true);
         browserWindow.addEventListener("keydown", coachKeydown);
-        setTimeout(renderCoachStep, 400);
+        setTimeout(function () { renderCoachStep(true); }, 350);
       }
 
       function maybeStartCoachTour() {
@@ -166,7 +308,13 @@
         browserWindow.removeEventListener("scroll", coachReposition, true);
         browserWindow.removeEventListener("keydown", coachKeydown);
         if (coachEls) {
+          coachEls.backdrop.hidden = true;
           coachEls.highlight.hidden = true;
           coachEls.card.hidden = true;
+          coachEls.card.classList.remove("coach-card-center");
         }
+        if (coachLastFocus && typeof coachLastFocus.focus === "function") {
+          try { coachLastFocus.focus({ preventScroll: true }); } catch (_) {}
+        }
+        coachLastFocus = null;
       }
