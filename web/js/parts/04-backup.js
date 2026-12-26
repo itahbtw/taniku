@@ -313,37 +313,3 @@
         const remoteSafeId = Date.now() * 1000 + idSequence;
         return Math.max(remoteSafeId, maxExisting + 1);
       }
-
-      // ============ DUPLIKAT CEPAT AKTIVITAS ============
-      function duplicateAktivitas(id) {
-        const a = state.data.aktivitas.find((x) => x.id === id);
-        if (!a) {
-          showToast("Aktivitas tidak ditemukan", "error");
-          return;
-        }
-        confirmAction({
-          title: "Duplikat Aktivitas?",
-          message:
-            'Catat ulang "' +
-            a.jenis +
-            '" sebagai entri baru tanggal ' +
-            formatTanggal(today()) +
-            "? Pemakaian stok mengikuti aturan simpan biasa.",
-          confirmText: "Duplikat",
-          onConfirm() {
-            const fields = {
-              musimId: a.musimId,
-              tanggal: today(),
-              jenis: a.jenis,
-              sarana: a.sarana || "",
-              jumlah: Number(a.jumlah) || 0,
-              satuan: a.satuan || "",
-              kategori: a.kategori || "",
-              nominal: Number(a.nominal) || 0,
-              catatan: a.catatan || "",
-            };
-            const err = saveAktivitas(null, null, fields);
-            if (err) showToast(err, "error");
-          },
-        });
-      }

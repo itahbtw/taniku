@@ -108,7 +108,7 @@ private val COACH_STEPS = listOf(
         key = "fab",
         title = "Catat cepat",
         body = "Tombol + membuka aksi cepat: catat Lahan, Aktivitas, Panen, dan Saprotan baru tanpa berpindah tab.",
-        tip = "Tips: Kamu juga bisa menduplikasi aktivitas rutin dengan sekali ketuk.",
+        tip = "Tips: Pilih Lahan, Aktivitas, Panen, atau Saprotan untuk langsung membuka form pencatatan.",
     ),
     CoachStep(
         key = "navSaprotan",
