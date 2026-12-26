@@ -249,6 +249,84 @@ fun LaporanScreen(
                     }
                 }
 
+                val totalPanenQty = remember(revision, musimId) { panen.sumOf { it.optDouble("kuantitas", 0.0) } }
+                val primarySatuan = remember(revision, musimId) { panen.firstOrNull()?.text("satuan")?.ifEmpty { "kg" } ?: "kg" }
+                val pricePoints = remember(revision, musimId) {
+                    buildList {
+                        panen.forEach { p ->
+                            salesOf(p).forEach { s ->
+                                val qty = s.optDouble("kuantitasJual", 0.0)
+                                val harga = s.optDouble("hargaSatuan", 0.0)
+                                if (qty > 0 && harga > 0) {
+                                    add(
+                                        Triple(
+                                            s.text("tglJual").ifEmpty { p.text("tglPanen") },
+                                            qty,
+                                            harga,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }.sortedBy { it.first }
+                }
+                if (totalPanenQty > 0 || pricePoints.isNotEmpty()) {
+                    val sumQty = pricePoints.sumOf { it.second }
+                    val sumVal = pricePoints.sumOf { it.second * it.third }
+                    val hpp = if (totalPanenQty > 0) biaya / totalPanenQty else null
+                    val avgHarga = if (sumQty > 0) sumVal / sumQty else null
+                    val minHarga = pricePoints.minOfOrNull { it.third }
+                    val maxHarga = pricePoints.maxOfOrNull { it.third }
+                    val marginPct = if (pendapatan > 0) Math.round((laba / pendapatan) * 100).toInt() else null
+
+                    Spacer(Modifier.height(18.dp))
+                    LaporanSectionTitle("Analitik Panen & Harga")
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AnalyticsTile(
+                            label = "Biaya / $primarySatuan",
+                            value = hpp?.let { formatRupiah(it) } ?: "-",
+                            modifier = Modifier.weight(1f),
+                        )
+                        AnalyticsTile(
+                            label = "Rata-rata jual / $primarySatuan",
+                            value = avgHarga?.let { formatRupiah(it) } ?: "-",
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        AnalyticsTile(
+                            label = "Rentang harga",
+                            value = if (minHarga != null && maxHarga != null) {
+                                "${formatRupiah(minHarga)} – ${formatRupiah(maxHarga)}"
+                            } else {
+                                "-"
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                        AnalyticsTile(
+                            label = "Margin laba",
+                            value = marginPct?.let { "$it%" } ?: "-",
+                            valueColor = if (marginPct != null && marginPct < 0) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.primary
+                            },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                    if (pricePoints.size >= 2) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            "Tren Harga Jual / $primarySatuan",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        PriceTrendChart(pricePoints.map { it.first to it.third })
+                    }
+                }
+
                 Spacer(Modifier.height(18.dp))
                 Text("Grafik Biaya per Kategori", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(8.dp))
@@ -441,6 +519,121 @@ private fun LegendItem(label: String, color: Color, value: String) {
         Column {
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
+@Composable
+private fun AnalyticsTile(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface,
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.28f),
+        modifier = modifier,
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                value,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = valueColor,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PriceTrendChart(points: List<Pair<String, Double>>) {
+    if (points.size < 2) return
+    val lineColor = MaterialTheme.colorScheme.primary
+    val fillColor = lineColor.copy(alpha = 0.14f)
+    val gridColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val minPrice = points.minOf { it.second }
+    val maxPrice = points.maxOf { it.second }
+    val span = (maxPrice - minPrice).takeIf { it > 0 } ?: 1.0
+
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(12.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(
+                    "Maks: ${formatRupiah(maxPrice)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    "Min: ${formatRupiah(minPrice)}",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.height(6.dp))
+            Canvas(Modifier.fillMaxWidth().height(120.dp)) {
+                val padX = 10.dp.toPx()
+                val padY = 12.dp.toPx()
+                val w = (size.width - padX * 2).coerceAtLeast(1f)
+                val h = (size.height - padY * 2).coerceAtLeast(1f)
+
+                drawLine(gridColor, Offset(padX, padY), Offset(size.width - padX, padY), strokeWidth = 1.dp.toPx())
+                drawLine(gridColor, Offset(padX, padY + h / 2), Offset(size.width - padX, padY + h / 2), strokeWidth = 1.dp.toPx())
+                drawLine(gridColor, Offset(padX, padY + h), Offset(size.width - padX, padY + h), strokeWidth = 1.dp.toPx())
+
+                val coords = points.mapIndexed { idx, (_, price) ->
+                    val x = padX + (w * idx / (points.size - 1))
+                    val norm = ((price - minPrice) / span).toFloat()
+                    val y = padY + h * (1f - norm)
+                    Offset(x, y)
+                }
+
+                val fillPath = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(coords.first().x, padY + h)
+                    coords.forEach { lineTo(it.x, it.y) }
+                    lineTo(coords.last().x, padY + h)
+                    close()
+                }
+                drawPath(fillPath, fillColor)
+
+                val linePath = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(coords.first().x, coords.first().y)
+                    for (i in 1 until coords.size) lineTo(coords[i].x, coords[i].y)
+                }
+                drawPath(linePath, lineColor, style = Stroke(width = 2.5.dp.toPx()))
+
+                coords.forEach { pt ->
+                    drawCircle(lineColor, radius = 4.dp.toPx(), center = pt)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    formatTanggal(points.first().first),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    formatTanggal(points.last().first),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
     }
 }

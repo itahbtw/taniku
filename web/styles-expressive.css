@@ -690,3 +690,37 @@ html[data-theme="dark"] .bottom-nav {
   flex: 1;
 }
 
+/* Analitik Panen & Harga di halaman Laporan. */
+.analytics-section {
+  margin-top: 14px;
+}
+.analytics-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.analytics-tile {
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.analytics-tile span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.analytics-tile b {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}

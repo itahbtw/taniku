@@ -40,6 +40,8 @@
           biayaByKat[a.kategori] = (biayaByKat[a.kategori] || 0) + total;
         });
 
+        const analitik = hitungAnalitikPanen(panen, biaya, pendapatan, laba);
+
         el._selectedMusimId = musim.id;
         kvSet("taniku_report_musim", String(musim.id));
 
@@ -95,6 +97,40 @@
         <div class="laba-value">${formatRupiah(laba)}</div>
       </div>
 
+      ${
+        analitik.hasData
+          ? `<div class="analytics-section">
+        <div class="analytics-title">Analitik Panen &amp; Harga</div>
+        <div class="analytics-grid">
+          <div class="analytics-tile">
+            <span>Biaya / ${escapeHtml(analitik.satuan)}</span>
+            <b>${analitik.hpp != null ? formatRupiah(analitik.hpp) : "-"}</b>
+          </div>
+          <div class="analytics-tile">
+            <span>Rata-rata jual / ${escapeHtml(analitik.satuan)}</span>
+            <b>${analitik.avgHarga != null ? formatRupiah(analitik.avgHarga) : "-"}</b>
+          </div>
+          <div class="analytics-tile">
+            <span>Rentang harga</span>
+            <b>${analitik.minHarga != null ? `${formatRupiah(analitik.minHarga)} – ${formatRupiah(analitik.maxHarga)}` : "-"}</b>
+          </div>
+          <div class="analytics-tile">
+            <span>Margin laba</span>
+            <b style="color:${analitik.marginPct != null && analitik.marginPct < 0 ? "var(--danger)" : "var(--success)"}">${analitik.marginPct != null ? `${analitik.marginPct}%` : "-"}</b>
+          </div>
+        </div>
+        ${
+          analitik.points.length >= 2
+            ? `<div class="card chart-card no-print" style="margin-top:10px;">
+          <div class="card-title">Tren Harga Jual / ${escapeHtml(analitik.satuan)}</div>
+          <div class="chart-wrap"><canvas id="hargaChart"></canvas></div>
+        </div>`
+            : ""
+        }
+      </div>`
+          : ""
+      }
+
       <div class="chart-grid no-print">
         <div class="card chart-card">
           <div class="card-title">Grafik Biaya per Kategori</div>
@@ -110,7 +146,47 @@
         Dicetak: ${new Date().toLocaleString("id-ID")}
       </div>
     </div>`;
-        renderLaporanCharts(biayaByKat, pendapatan, biaya);
+        renderLaporanCharts(biayaByKat, pendapatan, biaya, analitik.points);
+      }
+
+      function hitungAnalitikPanen(panenList, biaya, pendapatan, laba) {
+        const list = Array.isArray(panenList) ? panenList : [];
+        const totalPanen = list.reduce((s, p) => s + (Number(p.kuantitas) || 0), 0);
+        const satuan = list.length && list[0].satuan ? String(list[0].satuan) : "kg";
+        let sumQty = 0;
+        let sumVal = 0;
+        let minHarga = null;
+        let maxHarga = null;
+        const points = [];
+        list.forEach((p) => {
+          salesOf(p).forEach((s) => {
+            const qty = Number(s.kuantitasJual) || 0;
+            const harga = Number(s.hargaSatuan) || 0;
+            if (qty > 0 && harga > 0) {
+              sumQty += qty;
+              sumVal += qty * harga;
+              if (minHarga == null || harga < minHarga) minHarga = harga;
+              if (maxHarga == null || harga > maxHarga) maxHarga = harga;
+              points.push({
+                tanggal: s.tglJual || p.tglPanen || "",
+                harga,
+                label: s.pembeli || "Pembeli",
+              });
+            }
+          });
+        });
+        points.sort((a, b) => String(a.tanggal).localeCompare(String(b.tanggal)));
+        return {
+          hasData: totalPanen > 0 || points.length > 0,
+          satuan,
+          totalPanen,
+          hpp: totalPanen > 0 ? Math.round(biaya / totalPanen) : null,
+          avgHarga: sumQty > 0 ? Math.round(sumVal / sumQty) : null,
+          minHarga,
+          maxHarga,
+          marginPct: pendapatan > 0 ? Math.round((laba / pendapatan) * 100) : null,
+          points,
+        };
       }
 
       let chartLoadCallbacks = [];
@@ -137,7 +213,7 @@
         document.head.appendChild(script);
       }
 
-      function renderLaporanCharts(biayaByKat, pendapatan, biaya) {
+      function renderLaporanCharts(biayaByKat, pendapatan, biaya, pricePoints) {
         ensureChart(() => {
           if (typeof Chart === "undefined") return;
           const labels = Object.keys(biayaByKat);
@@ -285,6 +361,61 @@
                   },
                 },
               ],
+            });
+          }
+
+          const c3 = document.getElementById("hargaChart");
+          if (c3 && Array.isArray(pricePoints) && pricePoints.length >= 2) {
+            if (c3._chart) c3._chart.destroy();
+            const lineColor = dark ? "#66bb6a" : "#2e7d32";
+            const fillColor = dark ? "rgba(102,187,106,0.16)" : "rgba(46,125,50,0.12)";
+            c3._chart = new Chart(c3, {
+              type: "line",
+              data: {
+                labels: pricePoints.map((pt) => (pt.tanggal ? formatTanggal(pt.tanggal) : pt.label)),
+                datasets: [
+                  {
+                    label: "Harga Jual",
+                    data: pricePoints.map((pt) => pt.harga),
+                    borderColor: lineColor,
+                    backgroundColor: fillColor,
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: lineColor,
+                  },
+                ],
+              },
+              options: {
+                animation: false,
+                maintainAspectRatio: false,
+                responsive: true,
+                plugins: {
+                  legend: { display: false },
+                  tooltip: {
+                    callbacks: {
+                      label: (ctx) => " " + formatRupiah(ctx.parsed.y),
+                    },
+                  },
+                },
+                scales: {
+                  x: {
+                    grid: { display: false },
+                    border: { display: false },
+                    ticks: { color: textColor, maxRotation: 30, autoSkip: true },
+                  },
+                  y: {
+                    beginAtZero: false,
+                    border: { display: false },
+                    grid: { color: gridColor },
+                    ticks: {
+                      color: textColor,
+                      callback: (value) => formatRupiah(value),
+                    },
+                  },
+                },
+              },
             });
           }
         });
