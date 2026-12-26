@@ -75,7 +75,6 @@ import com.taniku.app.ui.components.AktivitasFormDialog
 import com.taniku.app.ui.components.LahanFormDialog
 import com.taniku.app.ui.components.HeroMetrics
 import com.taniku.app.ui.components.HistoryRowModern
-import com.taniku.app.ui.components.BarComparisonChart
 import com.taniku.app.ui.components.MusimHero
 import com.taniku.app.ui.components.MusimFormDialog
 import com.taniku.app.ui.components.MusimSwitcherDialog
@@ -164,28 +163,6 @@ fun HomeScreen(
             )
             }
         }
-        if (heroMetrics != null) {
-            item {
-                Surface(
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp, bottom = 2.dp),
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(
-                            "Perbandingan Pendapatan vs Biaya",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            modifier = Modifier.padding(bottom = 10.dp),
-                        )
-                        BarComparisonChart(heroMetrics.pendapatan, heroMetrics.biaya)
-                    }
-                }
-            }
-        }
-
         item {
             Text(
                 "Riwayat",

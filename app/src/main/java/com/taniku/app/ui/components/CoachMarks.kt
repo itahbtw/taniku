@@ -119,8 +119,8 @@ private val COACH_STEPS = listOf(
     CoachStep(
         key = "statBiaya",
         page = "home",
-        title = "Ringkasan & perbandingan",
-        body = "Empat kartu merangkum biaya, panen, penjualan, dan laba. Ketuk kartu untuk membuka Laporan; di bawahnya ada perbandingan Pendapatan vs Biaya.",
+        title = "Ringkasan musim aktif",
+        body = "Empat kartu merangkum biaya, panen, penjualan, dan laba. Ketuk kartu untuk langsung membuka Laporan.",
         tip = "Tips: Pantau margin laba untuk menilai efektivitas biaya.",
     ),
     CoachStep(
@@ -183,14 +183,14 @@ private val COACH_STEPS = listOf(
         key = "saprotanList",
         page = "saprotan",
         title = "Stok & gerakan saprotan",
-        body = "Bilah stok menunjukkan sisa terhadap kapasitas. Stok berkurang otomatis saat dipakai di aktivitas, dan tombol Tambah stok mengisi ulang tanpa mengubah data item.",
+        body = "Setelah ada item, bilah stok menunjukkan sisa terhadap kapasitas. Stok berkurang otomatis saat dipakai di aktivitas, dan tombol Tambah stok mengisi ulang; bila masih kosong, ketuk + Item.",
         tip = "Tips: Badge stok menipis muncul saat sisa di bawah batas minimum.",
     ),
     CoachStep(
         key = "laporanSummary",
         page = "laporan",
         title = "Laporan laba-rugi",
-        body = "Pilih musim tanam untuk melihat pendapatan, biaya produksi, dan laba/rugi. Perbandingan Pendapatan vs Biaya tampil di Beranda dan Laporan.",
+        body = "Pilih musim tanam untuk melihat pendapatan, biaya produksi, dan laba/rugi, termasuk perbandingan Pendapatan vs Biaya.",
         tip = "Tips: Tombol Cetak menghasilkan PDF yang hanya berisi area laporan.",
     ),
     CoachStep(
