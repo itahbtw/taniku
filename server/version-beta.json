@@ -1,20 +1,20 @@
 {
-  "versionCode": 2060305,
-  "versionName": "2.6.3-beta.5",
-  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.3-beta.5/taniku-2.6.3-beta.5.apk",
-  "notes": "Rilis Taniku 2.6.3-beta.5.",
+  "versionCode": 2060306,
+  "versionName": "2.6.3-beta.6",
+  "apkUrl": "https://github.com/itahbtw/taniku/releases/download/v2.6.3-beta.6/taniku-2.6.3-beta.6.apk",
+  "notes": "Rilis Taniku 2.6.3-beta.6.",
   "changes": [
-  "chore(web): naikkan versi cache ke v39",
-  "test(android): uji bentuk tile metrik per posisi",
-  "feat(android): bentuk tile metrik mengikuti posisi dalam grup",
-  "revert(web): kembalikan bentuk berkelompok tile metrik",
-  "chore(web): naikkan versi cache ke v38 untuk perbaikan tile dan riwayat",
-  "fix(web): urutkan riwayat tanggal sama berdasarkan id seperti Android",
-  "fix(web): seragamkan radius tile metrik 20px seperti Android",
-  "chore(web): naikkan versi cache CSS dan service worker",
-  "refactor(web): sapu token radius bernilai sama",
-  "refactor(web): lepas !important toolbar lengket styles.css",
-  "refactor(web): lepas !important grup berkelompok dan ikon",
-  "refactor(web): lepas !important grup kartu di expressive"
+  "chore(web): naikkan versi cache ke v44",
+  "refactor: hapus menu dan fitur Ekspor CSV",
+  "fix(android): hilangkan garis tepi hairline pada kartu daftar",
+  "chore(web): naikkan versi cache ke v43",
+  "fix(web): perbaiki sorotan dan penempatan kartu tur panduan",
+  "fix(android): perbaiki sorotan dan penempatan kartu tur panduan",
+  "style: hapus kartu perbandingan dari Beranda dan perbarui copy tur",
+  "feat(android): perluas tur panduan ke semua halaman utama",
+  "chore(web): naikkan versi cache ke v42",
+  "feat(web): perluas tur panduan ke semua halaman utama",
+  "style: rapikan kartu Perbandingan Pendapatan vs Biaya di Beranda",
+  "refactor: hapus fitur Duplikat cepat pada Aktivitas (web + Android)"
 ]
 }
