@@ -6188,6 +6188,7 @@
       // lubang bercahaya 24px, dan kartu penjelasan menempel di dekatnya.
       const COACH_STEPS = [
         {
+          page: null,
           selector: null,
           title: "Selamat datang di Taniku",
           body: "Alur pencatatan usahatani cukup 4 langkah sederhana:",
@@ -6200,6 +6201,7 @@
           tip: "Tips: Semua data tersimpan otomatis di perangkat dan bisa dipakai saat offline.",
         },
         {
+          page: "home",
           selector: "#activeMusimCard .musim-hero",
           fallbackSelector: "#activeMusimCard",
           title: "Musim aktif",
@@ -6207,24 +6209,104 @@
           tip: "Tips: Kamu bisa mencatat beberapa lahan & musim sekaligus.",
         },
         {
-          selector: "#activeMusimCard .musim-grid .musim-tile:nth-child(2)",
-          title: "Biaya, panen, penjualan, laba",
-          body: "Empat kartu ini merangkum performa musim aktif. Ketuk Biaya, Panen, Penjualan, atau Laba untuk langsung membuka Laporan.",
+          page: "home",
+          selector: "#metricsGrid",
+          fallbackSelector: "#activeMusimCard",
+          title: "Ringkasan & perbandingan",
+          body: "Empat kartu merangkum biaya, panen, penjualan, dan laba. Ketuk kartu untuk membuka Laporan; di bawahnya ada perbandingan Pendapatan vs Biaya.",
           tip: "Tips: Pantau margin laba untuk menilai efektivitas biaya.",
         },
         {
+          page: "home",
           selector: "#homeFab",
           title: "Catat cepat",
           body: "Tombol + membuka aksi cepat: catat Lahan, Aktivitas, Panen, dan Saprotan baru tanpa berpindah tab.",
           tip: "Tips: Pilih Lahan, Aktivitas, Panen, atau Saprotan untuk langsung membuka form pencatatan.",
         },
         {
-          selector: '.bottom-nav .nav-item[data-page="saprotan"]',
-          title: "Saprotan",
-          body: "Di tab ini stok pupuk, pestisida, benih/bibit, dan alat tercatat. Stok berkurang otomatis saat dipakai di aktivitas.",
+          page: "lahan",
+          selector: "#page-lahan .page-header",
+          fallbackSelector: "#lahanList",
+          title: "Tambah lahan",
+          body: "Tombol + Lahan mendaftarkan lahan baru. Isi nama, luas, dan lokasi agar catatan aktivitas serta panen bisa dipilah per lahan.",
+          tip: "Tips: Cari lahan atau buka Filter untuk menyaring daftar.",
+        },
+        {
+          page: "lahan",
+          selector: "#lahanList",
+          title: "Daftar lahan & musim tanam",
+          body: "Setiap lahan menampilkan musim aktifnya. Tombol + Buat Musim Tanam memulai musim baru, sedangkan Tutup mengakhiri musim yang sudah selesai.",
+          tip: "Tips: Tutup musim aktif lebih dulu sebelum menghapus lahannya.",
+        },
+        {
+          page: "aktivitas",
+          selector: "#page-aktivitas .page-header",
+          fallbackSelector: "#aktivitasList",
+          title: "Catat aktivitas & biaya",
+          body: "Tombol + Catat mencatat pemupukan, penyiangan, penyemprotan, pengairan, atau tenaga kerja. Kolom pencarian dan Filter membantu menemukan catatan lama.",
+          tip: "Tips: Pilih saprotan dari stok agar pemakaiannya terpotong otomatis.",
+        },
+        {
+          page: "aktivitas",
+          selector: "#aktivitasList",
+          title: "Daftar aktivitas",
+          body: "Nominal di tiap kartu sudah termasuk nilai stok saprotan terpakai. Ketuk kartu untuk mengedit, atau tahan untuk memilih beberapa catatan sekaligus.",
           tip: "Tips: Nilai stok terpakai ikut dihitung ke total biaya produksi.",
         },
         {
+          page: "panen",
+          selector: "#page-panen .page-header",
+          fallbackSelector: "#panenList",
+          title: "Catat panen & penjualan",
+          body: "Tombol + Catat mencatat hasil panen sekaligus penjualan ke beberapa pembeli. Satu panen bisa dijual bertahap dengan satuan yang bisa dipilih.",
+          tip: "Tips: Satuan yang tidak sebanding (mis. ikat vs kg) tidak dihitung ke sisa panen.",
+        },
+        {
+          page: "panen",
+          selector: "#panenList",
+          title: "Sisa & progres panen",
+          body: "Setiap kartu menampilkan sisa panen dan bilah progres penjualan. Pengairan, pemupukan, dan catatan lain tetap terpisah dari panen.",
+          tip: "Tips: Klik kartu panen untuk menambah pembeli baru atau mengubah penjualan.",
+        },
+        {
+          page: "saprotan",
+          selector: "#page-saprotan .page-header",
+          fallbackSelector: "#saprotanList",
+          title: "Tambah item saprotan",
+          body: "Tombol + Item menambah pupuk, pestisida, benih/bibit, atau alat beserta stok, stok minimum, dan harga satuan.",
+          tip: "Tips: Gunakan Filter untuk melihat stok menipis atau kategori tertentu.",
+        },
+        {
+          page: "saprotan",
+          selector: "#saprotanList",
+          title: "Stok & gerakan saprotan",
+          body: "Bilah stok menunjukkan sisa terhadap kapasitas. Stok berkurang otomatis saat dipakai di aktivitas, dan tombol Tambah stok mengisi ulang tanpa mengubah data item.",
+          tip: "Tips: Badge stok menipis muncul saat sisa di bawah batas minimum.",
+        },
+        {
+          page: "laporan",
+          selector: "#laporanPrintArea",
+          title: "Laporan laba-rugi",
+          body: "Pilih musim tanam untuk melihat pendapatan, biaya produksi, dan laba/rugi. Perbandingan Pendapatan vs Biaya tampil di Beranda dan Laporan.",
+          tip: "Tips: Tombol Cetak menghasilkan PDF yang hanya berisi area laporan.",
+        },
+        {
+          page: "laporan",
+          selector: "#laporanPrintArea .analytics-section",
+          fallbackSelector: "#page-laporan .page-header",
+          title: "Analitik & ekspor",
+          body: "Analitik Panen & Harga, Tren Harga Jual, serta grafik biaya dan pendapatan membantu menilai musim. Menu akun menyediakan Ekspor CSV dan Cetak Laporan.",
+          tip: "Tips: Ekspor CSV menghasilkan empat berkas untuk Lahan, Aktivitas, Panen, dan Saprotan.",
+        },
+        {
+          page: null,
+          selector: ".bottom-nav",
+          title: "Pindah tab",
+          body: "Lima tab di bawah membuka Beranda, Lahan, Aktivitas, Panen, dan Saprotan. Halaman Laporan dibuka dari kartu ringkasan Beranda.",
+          tip: "Tips: Tab aktif ditandai pil hijau, bukan kotak persegi.",
+        },
+        {
+          page: null,
           selector: "#menuButton",
           title: "Menu akun & tema",
           body: "Dari titik tiga ini ada akun dan sinkron, cadangan data, ekspor CSV, Tema & warna, bantuan, dan cek update.",
@@ -6236,41 +6318,44 @@
       let coachEls = null;
       let coachScrollTicking = false;
       let coachLastFocus = null;
+      let coachPendingNav = false;
+      let coachStartPage = null;
 
       function coachVisibleSteps() {
-        const out = [];
-        for (const step of COACH_STEPS) {
-          if (!step.selector) {
-            out.push({
-              title: step.title,
-              body: step.body,
-              flow: step.flow || null,
-              tip: step.tip || "",
-              el: null,
-              rect: null,
-            });
-            continue;
+        // Setiap langkah selalu tampil; bila target tidak ada di halaman aktif
+        // (mis. belum ada lahan/musim), kartu ditampilkan di tengah layar.
+        return COACH_STEPS.map(function (step) {
+          let el = null;
+          let rect = null;
+          if (step.selector && (!step.page || state.currentPage === step.page)) {
+            el = document.querySelector(step.selector);
+            if (!el && step.fallbackSelector) {
+              el = document.querySelector(step.fallbackSelector);
+            }
+            if (el) {
+              rect = el.getBoundingClientRect();
+              const cs = browserWindow.getComputedStyle(el);
+              if (
+                rect.width < 8 ||
+                rect.height < 8 ||
+                cs.display === "none" ||
+                cs.visibility === "hidden"
+              ) {
+                el = null;
+                rect = null;
+              }
+            }
           }
-          let el = document.querySelector(step.selector);
-          if (!el && step.fallbackSelector) {
-            el = document.querySelector(step.fallbackSelector);
-          }
-          if (!el) continue;
-          const rect = el.getBoundingClientRect();
-          const cs = browserWindow.getComputedStyle(el);
-          if (rect.width < 8 || rect.height < 8 || cs.display === "none" || cs.visibility === "hidden") {
-            continue;
-          }
-          out.push({
+          return {
+            page: step.page || null,
             title: step.title,
             body: step.body,
             flow: step.flow || null,
             tip: step.tip || "",
             el: el,
             rect: rect,
-          });
-        }
-        return out;
+          };
+        });
       }
 
       function ensureCoachEls() {
@@ -6344,7 +6429,7 @@
       }
 
       function renderCoachStep(shouldScroll) {
-        if (!coachActive) return;
+        if (!coachActive || coachPendingNav) return;
         const steps = coachVisibleSteps();
         if (!steps.length) {
           finishCoachTour();
@@ -6353,6 +6438,16 @@
         coachIndex = Math.max(0, Math.min(coachIndex, steps.length - 1));
         const step = steps[coachIndex];
         const els = ensureCoachEls();
+
+        if (step.page && state.currentPage !== step.page) {
+          coachPendingNav = true;
+          navigate(step.page);
+          setTimeout(function () {
+            coachPendingNav = false;
+            renderCoachStep(shouldScroll);
+          }, 320);
+          return;
+        }
 
         if (shouldScroll && step.el && typeof step.el.scrollIntoView === "function") {
           const r = step.el.getBoundingClientRect();
@@ -6490,6 +6585,7 @@
       function startCoachTour() {
         if (coachActive) return;
         coachLastFocus = document.activeElement;
+        coachStartPage = state.currentPage || "home";
         if (typeof navigate === "function") navigate("home");
         const appShell = document.getElementById("app");
         if (appShell) appShell.inert = true;
@@ -6511,6 +6607,11 @@
       function finishCoachTour() {
         kvSet(ONBOARDING_KEY, "1");
         coachActive = false;
+        coachPendingNav = false;
+        if (typeof navigate === "function" && coachStartPage) {
+          navigate(coachStartPage);
+        }
+        coachStartPage = null;
         const appShell = document.getElementById("app");
         if (appShell) appShell.inert = false;
         browserWindow.removeEventListener("resize", coachReposition);
